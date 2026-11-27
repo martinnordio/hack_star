@@ -8,7 +8,7 @@ const KEYBOARD_HINT: String = (
 	"Move: WASD or arrow keys\nShoot: Space\nSuper: E or right mouse button\n"
 	+ "View: V or 1-8, light: L and K, colours: C"
 )
-const TOUCH_HINT: String = "Move: left stick\nShoot: drag or tap the right stick"
+const TOUCH_HINT: String = "Move: left stick, shoot: right stick\nSuper: the button above it"
 const MORE_IN_INFO: String = "More in Info"
 
 

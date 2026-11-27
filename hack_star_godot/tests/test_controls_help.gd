@@ -46,6 +46,7 @@ func test_the_controls_name_the_keys_and_the_sticks() -> void:
 	for variation_id: String in ColourVariations.ids():
 		assert_true(controls.contains(ColourVariations.variation_name(variation_id)), variation_id)
 	assert_true(ControlsHelp.TOUCH_HINT.contains("stick"))
+	assert_true(ControlsHelp.TOUCH_HINT.contains("Super: the button above it"), "the Super button")
 
 
 func test_the_numbers_match_the_rules() -> void:

@@ -19,6 +19,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 737 k (38 k in · 690 k cached · 8 k out) | CHF 0.21 (24 credits) | Step 3 done (sub-agent `s12-step3` from 10:57) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.52 M (62 k in · 1.44 M cached · 16 k out) | CHF 0.38 (45 credits) | Step 4 done (sub-agent `s12-step4` from 10:59) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.98 M (213 k in · 3.74 M cached · 27 k out) | CHF 0.99 (118 credits) | Step 5 done (sub-agent `s12-step5` from 11:04) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.10 M (86 k in · 2.99 M cached · 28 k out) | CHF 0.67 (80 credits) | Step 6 done (sub-agent `s12-step6` from 11:25) |
 ---
 
 # Part 1 · Requirements
@@ -110,7 +111,7 @@ part of F8).
 | **3** | Shots with their own range, size and walls | ✅ Done | [→ Step 3](#step-3--shots-with-their-own-range-size-and-walls) |
 | **4** | The fighter's meter, speed and damage boost, glow and bar | ✅ Done | [→ Step 4](#step-4--the-fighters-meter-speed-and-damage-boost-glow-and-bar) |
 | **5** | Charging, the Super blast and the Super input in the arena and Training | ✅ Done | [→ Step 5](#step-5--charging-the-super-blast-and-the-super-input-in-the-arena-and-training) |
-| **6** | The Super button on touch screens | ⬜ Not started | [→ Step 6](#step-6--the-super-button-on-touch-screens) |
+| **6** | The Super button on touch screens | ✅ Done | [→ Step 6](#step-6--the-super-button-on-touch-screens) |
 | **7** | Bots charge and use Supers | ⬜ Not started | [→ Step 7](#step-7--bots-charge-and-use-supers) |
 | **8** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 8](#step-8--final-check-readme-architecture-and-vocabulary) |
 
@@ -247,14 +248,16 @@ Started: 2026-11-27 11:04
 Touch players see a Super button next to the aim stick, with the charge and Hypercharge meters around it, that fires the Super without covering a stick at the five sizes (S1, S2, S7).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `scenes/ui/super_button.tscn` + `super_button.gd` (`SuperButton`, D10): the disc, the charge ring, the Hypercharge ring, "SUPER" / "HYPER", the pulse when full; `show_state(charge, hyper_charge, hyper_ready, hyper_active)`; the signal `pressed` from a screen touch in `_input` (and a left click), visible only where `DisplayServer.is_touchscreen_available()`; placed in `arena.tscn`'s `Hud` above `AimJoystick` (so `match.tscn` inherits it); `Arena._process` feeds it from the player's `meter`; its press calls `use_super` with the aim stick's direction when it is held past the dead zone, else the auto-aim. `ControlsHelp.TOUCH_HINT` names the button.
-- [ ] `tests/test_super_button.gd`: the ring follows the charge and the Hypercharge meter, the text changes to "HYPER", a touch inside presses and a touch outside does not, it can be pressed while a stick holds another finger (a second touch index), a press with a full meter fires 5 shots and with an empty one nothing, the aim stick's direction is used when held.
-- [ ] `tests/test_screen_sizes_super.gd` (a new file): in the arena and in the match, at the five sizes, the button is inside the screen, clear of both sticks, **Back**, the FPS label, the match HUD labels and `ControlsHint` (adapt the hint's width on a touch screen if it covers the button), and at least 44 px on the screen after the content scale; `test_controls_hint.gd` and `ControlsHelp` tests adapted.
-- [ ] Check: `tools\test.ps1 -Select super_button`, `-Select screen_sizes_super`, `-Select screen_sizes_match`, `-Select controls_hint`, `-Select arena` and `tools\lint.ps1` pass; no screenshot (headless runs cannot take one).
+- [x] Record the start time in Notes below.
+- [x] `scenes/ui/super_button.tscn` + `super_button.gd` (`SuperButton`, D10): the disc, the charge ring, the Hypercharge ring, "SUPER" / "HYPER", the pulse when full; `show_state(charge, hyper_charge, hyper_ready, hyper_active)`; the signal `pressed` from a screen touch in `_input` (and a left click), visible only where `DisplayServer.is_touchscreen_available()`; placed in `arena.tscn`'s `Hud` above `AimJoystick` (so `match.tscn` inherits it); `Arena._process` feeds it from the player's `meter`; its press calls `use_super` with the aim stick's direction when it is held past the dead zone, else the auto-aim. `ControlsHelp.TOUCH_HINT` names the button.
+- [x] `tests/test_super_button.gd`: the ring follows the charge and the Hypercharge meter, the text changes to "HYPER", a touch inside presses and a touch outside does not, it can be pressed while a stick holds another finger (a second touch index), a press with a full meter fires 5 shots and with an empty one nothing, the aim stick's direction is used when held.
+- [x] `tests/test_screen_sizes_super.gd` (a new file): in the arena and in the match, at the five sizes, the button is inside the screen, clear of both sticks, **Back**, the FPS label, the match HUD labels and `ControlsHint` (adapt the hint's width on a touch screen if it covers the button), and at least 44 px on the screen after the content scale; `test_controls_hint.gd` and `ControlsHelp` tests adapted.
+- [x] Check: `tools\test.ps1 -Select super_button`, `-Select screen_sizes_super`, `-Select screen_sizes_match`, `-Select controls_hint`, `-Select arena` and `tools\lint.ps1` pass; no screenshot (headless runs cannot take one).
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 11:25
+
+**Done (2026-11-27 · ~7 min · Claude Sonnet 5.5)** — `SuperButton` (`scenes/ui/super_button.tscn` + `.gd`, 96 × 96 px, drawn in code: disc, charge ring gold and pulsing when full, outer Hypercharge ring with one segment per Super, "SUPER" / "HYPER") takes its own screen touches and left clicks in `_input` (the mouse click a touch emulates is ignored, so a press counts once) and emits `pressed`; it sits in `arena.tscn`'s `Hud` above `AimJoystick` (so the match has it) and shows only with `touch_controls`. `Arena._process` feeds it from the player's meter; its press calls `use_super` with the aim stick's direction when held past the dead zone, else the auto-aim. `ControlsHelp.TOUCH_HINT` is now "Move: left stick, shoot: right stick" + "Super: the button above it" (two lines, so the hint still clears the countdown on a phone in landscape). Headless runs cannot take a screenshot: layout is checked by `test_screen_sizes_super` (five sizes, arena and match: inside, clear of both sticks, Back, FPS label, match HUD labels and hint, ≥ 44 px on screen). `super_button` 7/7, `screen_sizes_super` 1/1, `screen_sizes_match` 4/4, `controls_hint` 5/5, `controls_help` 6/6, `arena` 54/54, `super_blast` 14/14, `touch_joystick` 6/6, lint OK · 3.10 M · CHF 0.67
 
 ---
 

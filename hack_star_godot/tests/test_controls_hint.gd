@@ -14,6 +14,7 @@ const SIZES: Dictionary = {
 const CLEAR_OF: Array[String] = [
 	"BackButton",
 	"FpsLabel",
+	"SuperButton",
 	"MatchHud/CountdownLabel",
 	"MatchHud/TimerChip",
 	"MatchHud/FightersLeftChip",

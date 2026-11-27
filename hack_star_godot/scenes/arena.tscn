@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scenes/canyon.gd" id="5_canyon"]
 [ext_resource type="PackedScene" path="res://scenes/target_dummy.tscn" id="6_dummy"]
 [ext_resource type="Script" path="res://scenes/arena_effects.gd" id="7_effects"]
+[ext_resource type="PackedScene" path="res://scenes/ui/super_button.tscn" id="8_super"]
 
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
@@ -92,6 +93,19 @@ offset_left = -272.0
 offset_top = -272.0
 offset_right = -32.0
 offset_bottom = -32.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="SuperButton" parent="Hud" instance=ExtResource("8_super")]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -376.0
+offset_right = -24.0
+offset_bottom = -280.0
 grow_horizontal = 0
 grow_vertical = 0
 

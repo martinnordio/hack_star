@@ -94,6 +94,7 @@ var _dust_left: float = 0.0
 @onready var _camera: Camera3D = $Camera
 @onready var _joystick: TouchJoystick = $Hud/TouchJoystick
 @onready var _aim_joystick: TouchJoystick = $Hud/AimJoystick
+@onready var _super_button: SuperButton = $Hud/SuperButton
 @onready var _aim_line: MeshInstance3D = $AimLine
 @onready var _shots: Node3D = $Shots
 @onready var _dummies: Node3D = $Dummies
@@ -136,6 +137,9 @@ func _ready() -> void:
 		GameState.selected_fighter, GameState.selected_skins[GameState.selected_fighter]
 	)
 	_aim_joystick.released.connect(_on_aim_released)
+	_super_button.visible = touch_controls
+	_super_button.segments = GameState.match_settings.supers_per_hypercharge
+	_super_button.pressed.connect(_on_super_pressed)
 	_toast = HudToast.new()
 	$Hud.add_child(_toast)
 	_view = GameState.camera_view
@@ -197,6 +201,12 @@ func _process(delta: float) -> void:
 	if read_player_input and Input.is_action_pressed("shoot"):
 		fire(_aim_direction())
 	_update_aim_line()
+	_super_button.show_state(
+		_fighter.meter.charge,
+		_fighter.meter.hyper_charge,
+		_fighter.meter.hyper_ready(),
+		_fighter.meter.is_hyper()
+	)
 	_dust_left -= delta
 	if _fighter.model.running and _dust_left <= 0.0:
 		_dust_left = DUST_INTERVAL
@@ -453,6 +463,16 @@ func watch_knock_out(fighter: Fighter) -> void:
 				fighter.model.main_color
 			)
 	)
+
+
+func _on_super_pressed() -> void:
+	if not player_can_act():
+		return
+	var aim: Vector2 = _aim_joystick.direction
+	if _aim_joystick.is_held() and aim.length() >= Combat.AIM_DEAD_ZONE:
+		use_super(_fighter, to_world(aim))
+	else:
+		use_super(_fighter, _aim_direction())
 
 
 func _on_aim_released(direction: Vector2, held_seconds: float) -> void:
