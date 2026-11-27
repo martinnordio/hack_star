@@ -1,7 +1,7 @@
 # Super and Hypercharge Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ⬜ Not started — plan ready
+> **Status:** 🔄 In progress
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -14,6 +14,7 @@
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_super_and_hypercharge_spec.md (requirements only) |
 | 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S11 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 2.90 M (155 k in · 2.70 M cached · 40 k out) | CHF 0.88 (105 credits) | Part 2 written (sub-agent `p12-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (41 k in · 1.15 M cached · 14 k out) | CHF 0.30 (36 credits) | Step 1 done (sub-agent `s12-step1` from 10:51) |
 
 ---
 
@@ -101,7 +102,7 @@ part of F8).
 
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
-| **1** | Super numbers in `MatchSettings` and the pure `SuperMeter` | ⬜ Not started | [→ Step 1](#step-1--super-numbers-in-matchsettings-and-the-pure-supermeter) |
+| **1** | Super numbers in `MatchSettings` and the pure `SuperMeter` | ✅ Done | [→ Step 1](#step-1--super-numbers-in-matchsettings-and-the-pure-supermeter) |
 | **2** | The `HYPERCHARGE` hack in `Hacks`, the server list and the QR page | ⬜ Not started | [→ Step 2](#step-2--the-hypercharge-hack-in-hacks-the-server-list-and-the-qr-page) |
 | **3** | Shots with their own range, size and walls | ⬜ Not started | [→ Step 3](#step-3--shots-with-their-own-range-size-and-walls) |
 | **4** | The fighter's meter, speed and damage boost, glow and bar | ⬜ Not started | [→ Step 4](#step-4--the-fighters-meter-speed-and-damage-boost-glow-and-bar) |
@@ -150,14 +151,16 @@ part of F8).
 The Super and Hypercharge numbers are in `MatchSettings`, and the pure `SuperMeter` fills with hits, empties with a Super, fills the Hypercharge after 2 Supers and times a Hypercharge, without a scene (S1, S3, S8).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/match_settings.gd` (D4): the constants and their instance fields (`hits_to_super`, `supers_per_hypercharge`, `hypercharge_seconds`, `hypercharge_boost`, `super_shots`, `hyper_super_shots`, `super_damage`, `super_range_factor`, `super_spread`, `super_shot_size`, `hack_charge_gain`) with setters that keep them sane, and `"hyper"` in `LEVELS` (easy false, medium and hard true). `MatchSettings` keeps under 20 public methods (it adds none).
-- [ ] `game/super_meter.gd` (`SuperMeter`, D5): `register_hit`, `is_full`, `hyper_ready`, `use`, `advance`, `is_hyper`, `speed_factor`, `damage_factor`, `reset`, and the statics `fan_angles` and `bar_color`; the numbers all come from the `MatchSettings` it is given.
-- [ ] `tests/test_super_meter.gd`: 5 hits fill it (4 → 0.8), a hit never goes above 1, using needs a full meter and empties it, `gain` 3 fills in 2 hits, 2 Supers fill the Hypercharge meter and the third Super is a Hypercharge that empties it and starts 5 s, `advance` ends it after 5 s, speed and damage factors 1.25 only while hypercharged, `always_hyper`, `can_hyper` false never fills the Hypercharge meter, changed settings (`hits_to_super` 2, `hypercharge_seconds` 1) are used, `fan_angles` for 5 and 7 (centred, evenly spread, one shot gives `[0.0]`), `bar_color` in the four states, `reset`; `tests/test_match_settings.gd`: the defaults, the setters and the `"hyper"` flags.
-- [ ] Check: `hack_star_godot\tools\test.ps1 -Select super_meter`, `-Select match_settings`, `-Select bot_brain` and `hack_star_godot\tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/match_settings.gd` (D4): the constants and their instance fields (`hits_to_super`, `supers_per_hypercharge`, `hypercharge_seconds`, `hypercharge_boost`, `super_shots`, `hyper_super_shots`, `super_damage`, `super_range_factor`, `super_spread`, `super_shot_size`, `hack_charge_gain`) with setters that keep them sane, and `"hyper"` in `LEVELS` (easy false, medium and hard true). `MatchSettings` keeps under 20 public methods (it adds none).
+- [x] `game/super_meter.gd` (`SuperMeter`, D5): `register_hit`, `is_full`, `hyper_ready`, `use`, `advance`, `is_hyper`, `speed_factor`, `damage_factor`, `reset`, and the statics `fan_angles` and `bar_color`; the numbers all come from the `MatchSettings` it is given.
+- [x] `tests/test_super_meter.gd`: 5 hits fill it (4 → 0.8), a hit never goes above 1, using needs a full meter and empties it, `gain` 3 fills in 2 hits, 2 Supers fill the Hypercharge meter and the third Super is a Hypercharge that empties it and starts 5 s, `advance` ends it after 5 s, speed and damage factors 1.25 only while hypercharged, `always_hyper`, `can_hyper` false never fills the Hypercharge meter, changed settings (`hits_to_super` 2, `hypercharge_seconds` 1) are used, `fan_angles` for 5 and 7 (centred, evenly spread, one shot gives `[0.0]`), `bar_color` in the four states, `reset`; `tests/test_match_settings.gd`: the defaults, the setters and the `"hyper"` flags.
+- [x] Check: `hack_star_godot\tools\test.ps1 -Select super_meter`, `-Select match_settings`, `-Select bot_brain` and `hack_star_godot\tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:51
+
+**Done (2026-11-27 · ~3 min · Claude Sonnet 5.5)** — `MatchSettings` has the 11 Super/Hypercharge constants with sane setters and `"hyper"` in `LEVELS`; the pure `SuperMeter` (`game/super_meter.gd`) is added with `register_hit`, `use`, `advance`, factors, `fan_angles` and `bar_color` (magenta whenever the next Super is a Hypercharge, even while charging). A charge within 0.001 of 1 counts as full (so 3 hits of `hits_to_super` 3 fill it). `test_super_meter` 19/19, `match_settings` 11/11, `bot_brain` 16/16, lint OK · 1.21 M · CHF 0.30
 
 ---
 

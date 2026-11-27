@@ -28,13 +28,56 @@ const CREDITS_PER_TIME_UP: int = 20
 const MIN_POWER: int = 1
 const MAX_POWER: int = 22
 const BOT_POWER: int = 5
+## Hits on an enemy that fill the Super meter.
+const HITS_TO_SUPER: int = 5
+const SUPERS_PER_HYPERCHARGE: int = 2
+const HYPERCHARGE_SECONDS: float = 5.0
+## Extra speed and damage (0.25 = 25%) while hypercharged.
+const HYPERCHARGE_BOOST: float = 0.25
+const SUPER_SHOTS: int = 5
+const HYPER_SUPER_SHOTS: int = 7
+## Damage of a Super shot, times a normal shot's damage.
+const SUPER_DAMAGE: float = 1.2
+## Range of a Super shot, times `Combat.SHOT_RANGE`.
+const SUPER_RANGE_FACTOR: float = 1.3
+## Radians between two shots of the Super fan.
+const SUPER_SPREAD: float = 0.14
+## Look of a Super shot, times a normal shot's.
+const SUPER_SHOT_SIZE: float = 2.0
+## How much faster the HYPERCHARGE hack charges the player's Super.
+const HACK_CHARGE_GAIN: float = 3.0
 
 ## Per level: `reaction` seconds before a bot answers a new target, `aim_error` radians of
-## the aim, `cooldown` and `speed` factors against the player, `sight` in metres.
+## the aim, `cooldown` and `speed` factors against the player, `sight` in metres, `hyper`
+## whether its Super can become a Hypercharge.
 const LEVELS: Dictionary[String, Dictionary] = {
-	"easy": {"reaction": 0.6, "aim_error": 0.35, "cooldown": 2.4, "speed": 0.75, "sight": 8.0},
-	"medium": {"reaction": 0.35, "aim_error": 0.2, "cooldown": 1.6, "speed": 0.9, "sight": 10.0},
-	"hard": {"reaction": 0.15, "aim_error": 0.08, "cooldown": 1.15, "speed": 1.0, "sight": 12.0},
+	"easy":
+	{
+		"reaction": 0.6,
+		"aim_error": 0.35,
+		"cooldown": 2.4,
+		"speed": 0.75,
+		"sight": 8.0,
+		"hyper": false,
+	},
+	"medium":
+	{
+		"reaction": 0.35,
+		"aim_error": 0.2,
+		"cooldown": 1.6,
+		"speed": 0.9,
+		"sight": 10.0,
+		"hyper": true,
+	},
+	"hard":
+	{
+		"reaction": 0.15,
+		"aim_error": 0.08,
+		"cooldown": 1.15,
+		"speed": 1.0,
+		"sight": 12.0,
+		"hyper": true,
+	},
 }
 
 var match_seconds: float = MATCH_SECONDS
@@ -70,6 +113,39 @@ var credits_per_time_up: int = CREDITS_PER_TIME_UP:
 var bot_power: int = BOT_POWER:
 	set(value):
 		bot_power = clampi(value, MIN_POWER, MAX_POWER)
+var hits_to_super: int = HITS_TO_SUPER:
+	set(value):
+		hits_to_super = maxi(value, 1)
+var supers_per_hypercharge: int = SUPERS_PER_HYPERCHARGE:
+	set(value):
+		supers_per_hypercharge = maxi(value, 1)
+var hypercharge_seconds: float = HYPERCHARGE_SECONDS:
+	set(value):
+		hypercharge_seconds = maxf(value, 0.0)
+var hypercharge_boost: float = HYPERCHARGE_BOOST:
+	set(value):
+		hypercharge_boost = maxf(value, 0.0)
+var super_shots: int = SUPER_SHOTS:
+	set(value):
+		super_shots = maxi(value, 1)
+var hyper_super_shots: int = HYPER_SUPER_SHOTS:
+	set(value):
+		hyper_super_shots = maxi(value, 1)
+var super_damage: float = SUPER_DAMAGE:
+	set(value):
+		super_damage = maxf(value, 0.0)
+var super_range_factor: float = SUPER_RANGE_FACTOR:
+	set(value):
+		super_range_factor = maxf(value, 0.0)
+var super_spread: float = SUPER_SPREAD:
+	set(value):
+		super_spread = maxf(value, 0.0)
+var super_shot_size: float = SUPER_SHOT_SIZE:
+	set(value):
+		super_shot_size = maxf(value, 0.1)
+var hack_charge_gain: float = HACK_CHARGE_GAIN:
+	set(value):
+		hack_charge_gain = maxf(value, 0.0)
 
 
 ## The numbers of a level; an unknown name gives "easy".
