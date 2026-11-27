@@ -370,6 +370,7 @@ func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if (
 		fighter.knocked_out
+		or fighter.is_dashing()
 		or direction.is_zero_approx()
 		or not Combat.can_fire(now, fighter.last_fire_seconds, cooldown)
 	):
@@ -395,14 +396,13 @@ func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 
 
 ## Spends the fighter's full Super meter on the Super of its type (`Attacks.super_shots`): the
-## blast (a fan of big shots), the shockwave (a ring), the beam (one piercing shot) or the bomb
-## (one big lobbed shot); a Hypercharge makes it bigger. The shots go through walls and rocks
-## towards `direction` and never charge the meter. False when the fighter is knocked out, the
-## direction is zero, the meter is not full or the type's Super is not made of shots (the dash).
+## blast (a fan of big shots), the shockwave (a ring), the beam (one piercing shot), the bomb (one
+## big lobbed shot) or, for a Speedy fighter, the dash (`Fighter.start_dash`); a Hypercharge makes
+## it bigger. The shots go through walls and rocks towards `direction` and never charge the
+## meter. False when the fighter is knocked out or dashing, the direction is zero or the meter is
+## not full.
 func use_super(fighter: Fighter, direction: Vector2) -> bool:
-	if fighter.knocked_out or direction.is_zero_approx():
-		return false
-	if FighterTypes.numbers(fighter.type_id)["super"] == "dash":
+	if fighter.knocked_out or fighter.is_dashing() or direction.is_zero_approx():
 		return false
 	var used: Dictionary = fighter.meter.use()
 	if not used["used"]:
@@ -410,6 +410,16 @@ func use_super(fighter: Fighter, direction: Vector2) -> bool:
 	var hyper: bool = used["hyper"]
 	fighter.note_action()
 	_aim_fighter(fighter, direction)
+	if FighterTypes.numbers(fighter.type_id)["super"] == "dash":
+		var dash: Dictionary = Attacks.dash(fighter.type_id, hyper, fighter.shot_damage())
+		fighter.start_dash(direction, dash["seconds"], dash["speed"], dash["damage"])
+	else:
+		_fire_super_shots(fighter, hyper, direction)
+	_play_super_burst(fighter, hyper)
+	return true
+
+
+func _fire_super_shots(fighter: Fighter, hyper: bool, direction: Vector2) -> void:
 	for attack: Dictionary in Attacks.super_shots(
 		fighter.type_id, hyper, direction, fighter.shot_damage(), GameState.match_settings
 	):
@@ -422,8 +432,6 @@ func use_super(fighter: Fighter, direction: Vector2) -> bool:
 		shot.blast_radius = attack["blast"]
 		shot.blast_by = fighter
 		_launch_shot(fighter, shot, attack["direction"], attack["damage"])
-	_play_super_burst(fighter, hyper)
-	return true
 
 
 # Turns the fighter towards `direction` and plays its shoot animation.

@@ -28,6 +28,8 @@ const KNOCK_OUT_SECONDS: float = 0.5
 const KNOCK_OUT_SPINS: float = 2.0
 ## The walking speed in m/s of a fighter without a type; a type's speed factor multiplies it.
 const WALK_SPEED: float = 5.0
+## While dashing the fighter collides with the world only, so it rushes through dummies.
+const DASH_MASK: int = 1
 
 static var _glow_material: StandardMaterial3D
 
@@ -58,6 +60,12 @@ var _health_bar: HealthBar
 var _super_bar: HealthBar
 var _glow: MeshInstance3D
 var _knock_out_left: float = 0.0
+var _dash_left: float = 0.0
+var _dash_direction: Vector2 = Vector2.ZERO
+var _dash_speed: float = 0.0
+var _dash_damage: int = 0
+var _dash_touched: Array[Node] = []
+var _walk_mask: int = 0
 
 @onready var model: FighterModel = $Model
 @onready var muzzle: Marker3D = $Muzzle
@@ -128,9 +136,33 @@ func move_speed() -> float:
 	return speed_per_second * meter.speed_factor()
 
 
+## Starts a dash (the Speedy Super): for `seconds` the fighter rushes along `direction` at `speed`
+## metres a second, takes no input (and the arena lets it neither fire nor use a Super), is
+## stopped only by walls and rocks, and hurts every other fighter and target it touches once for
+## `damage`. Nothing happens when knocked out, already dashing or the direction is zero.
+func start_dash(direction: Vector2, seconds: float, speed: float, damage: int) -> void:
+	if knocked_out or is_dashing() or direction.is_zero_approx() or seconds <= 0.0:
+		return
+	_dash_direction = direction.normalized()
+	_dash_left = seconds
+	_dash_speed = speed
+	_dash_damage = damage
+	_dash_touched.clear()
+	_walk_mask = collision_mask
+	collision_mask = DASH_MASK
+	input_direction = Vector2.ZERO
+
+
+func is_dashing() -> bool:
+	return _dash_left > 0.0
+
+
 func _physics_process(delta: float) -> void:
 	meter.advance(delta)
 	if knocked_out:
+		return
+	if is_dashing():
+		_dash_step(delta)
 		return
 	velocity = Movement.velocity(input_direction, move_speed())
 	move_and_slide()
@@ -140,6 +172,40 @@ func _physics_process(delta: float) -> void:
 	if not input_direction.is_zero_approx():
 		rotation.y = Movement.facing_yaw(input_direction)
 		face(screen_direction(input_direction))
+
+
+func _dash_step(delta: float) -> void:
+	var step: float = minf(delta, _dash_left)
+	var ground: Vector2 = _dash_direction * _dash_speed * step / delta
+	velocity = Vector3(ground.x, 0.0, ground.y)
+	move_and_slide()
+	model.running = true
+	_dash_hurt_touched()
+	_dash_left -= step
+	if _dash_left <= 0.0:
+		_end_dash()
+
+
+## Hurts, once each, the fighters and targets the dash touches now.
+func _dash_hurt_touched() -> void:
+	var here: Vector2 = Vector2(global_position.x, global_position.z)
+	for group: String in ["fighters", "targets"]:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			if node == self or node in _dash_touched or not node is Node3D:
+				continue
+			var at: Vector3 = (node as Node3D).global_position
+			if not Combat.dash_contact(here.distance_to(Vector2(at.x, at.z))):
+				continue
+			_dash_touched.append(node)
+			if node.has_method("hit"):
+				node.call("hit", _dash_damage)
+
+
+func _end_dash() -> void:
+	_dash_left = 0.0
+	_dash_touched.clear()
+	collision_mask = _walk_mask
+	velocity = Vector3.ZERO
 
 
 ## Turns a picture fighter to the view of `direction` (input or aim on the screen: x is the
@@ -251,6 +317,8 @@ func knock_out() -> void:
 	if knocked_out:
 		return
 	knocked_out = true
+	if is_dashing():
+		_end_dash()
 	health = 0.0
 	_show_health()
 	_collision.disabled = true

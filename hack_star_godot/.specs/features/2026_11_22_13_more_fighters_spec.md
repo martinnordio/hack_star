@@ -20,7 +20,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.12 M (65 k in · 2.03 M cached · 24 k out) | CHF 0.50 (60 credits) | Step 5 done (sub-agent `s13-step5` from 12:34) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 12.34 M (793 k in · 11.49 M cached · 59 k out) | CHF 3.12 (372 credits) | Step 6 done (sub-agent `s13-step6` from 12:39) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.95 M (73 k in · 1.86 M cached · 20 k out) | CHF 0.48 (57 credits) | Step 7 done (sub-agent `s13-step7` from 13:47) |
-
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.64 M (71 k in · 1.55 M cached · 18 k out) | CHF 0.43 (52 credits) | Step 8 done (sub-agent `s13-step8` from 13:54) |
 ---
 
 # Part 1 · Requirements
@@ -111,7 +111,7 @@ the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md)
 | **5** | Attack rules without a scene | ✅ Done | [→ Step 5](#step-5--attack-rules-without-a-scene) |
 | **6** | Normal attacks by type in Training, matches and bots | ✅ Done | [→ Step 6](#step-6--normal-attacks-by-type-in-training-matches-and-bots) |
 | **7** | Supers by type: shockwave, beam and bomb | ✅ Done | [→ Step 7](#step-7--supers-by-type-shockwave-beam-and-bomb) |
-| **8** | The dash Super of the Speedy type | ⬜ Not started | [→ Step 8](#step-8--the-dash-super-of-the-speedy-type) |
+| **8** | The dash Super of the Speedy type | ✅ Done | [→ Step 8](#step-8--the-dash-super-of-the-speedy-type) |
 | **9** | Bot-only simulation and the fairness test | ⬜ Not started | [→ Step 9](#step-9--bot-only-simulation-and-the-fairness-test) |
 | **10** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 10](#step-10--final-check-readme-architecture-and-vocabulary) |
 
@@ -299,13 +299,15 @@ Started: 2026-11-27 13:47
 A Speedy fighter's Super is a dash that hurts what it touches, in Training and matches, for the player and bots (S4).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Fighter.start_dash(direction, seconds, speed, damage)` and `is_dashing()` (D11): while dashing the fighter moves along `direction` at `speed` in `_physics_process` (still stopped by walls through its collision), takes no input and cannot fire or use a Super, and hurts every other fighter and dummy once when `Combat.dash_contact` says it touches (`hit(damage)`); it ends after `seconds`; a knock-out ends it. `Arena.use_super` starts it for the `dash` kind (the meter and the burst as for the others); `fire_from` and `use_super` refuse while dashing; the Hypercharge dash lasts 0.45 s.
-- [ ] `tests/test_super_dash.gd` (new): the dash covers about 6 m in 0.3 s and 9 m hypercharged, hurts a dummy in its way once for 2.2 × the damage, goes through two dummies in a row hurting each once, stops at a rock, takes no input and no shot meanwhile, then walks and fires again, and a bot Speedy with a full meter dashes at a target within 6 m; five-size layout is not affected (nothing on a screen changes).
-- [ ] Check: `tools\test.ps1 -Select super_dash`, `-Select super_types`, `-Select fighter_super`, `-Select arena` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `Fighter.start_dash(direction, seconds, speed, damage)` and `is_dashing()` (D11): while dashing the fighter moves along `direction` at `speed` in `_physics_process` (still stopped by walls through its collision), takes no input and cannot fire or use a Super, and hurts every other fighter and dummy once when `Combat.dash_contact` says it touches (`hit(damage)`); it ends after `seconds`; a knock-out ends it. `Arena.use_super` starts it for the `dash` kind (the meter and the burst as for the others); `fire_from` and `use_super` refuse while dashing; the Hypercharge dash lasts 0.45 s.
+- [x] `tests/test_super_dash.gd` (new): the dash covers about 6 m in 0.3 s and 9 m hypercharged, hurts a dummy in its way once for 2.2 × the damage, goes through two dummies in a row hurting each once, stops at a rock, takes no input and no shot meanwhile, then walks and fires again, and a bot Speedy with a full meter dashes at a target within 6 m; five-size layout is not affected (nothing on a screen changes).
+- [x] Check: `tools\test.ps1 -Select super_dash`, `-Select super_types`, `-Select fighter_super`, `-Select arena` and `tools\lint.ps1` pass.
 
 ### Notes
-Add the `Done` line here when the Step is finished (see the protocol above).
+Started: 2026-11-27 13:54
+
+**Done (2026-11-27 · ~7 min · Claude Sonnet 5.5)** — `Fighter.start_dash(direction, seconds, speed, damage)` and `is_dashing()`: while dashing the fighter moves along the direction at the dash speed (the last step is cut so it covers exactly speed × seconds), ignores input, collides with the world only (mask 1, so it rushes through dummies but a wall or rock stops it; the walking mask comes back at the end) and hurts each other fighter or dummy once when `Combat.dash_contact` says it touches; a knock-out ends it. `Arena.use_super` now starts the dash for the `dash` kind (meter, burst and Hypercharge 0.45 s as the other Supers; the shot loop moved into `_fire_super_shots`), and `fire_from` and `use_super` refuse while dashing. Bots needed no change: `MatchArena` already calls `use_super` when `BotBrain` says `"super"` within the type's reach (6 m). New `tests/test_super_dash.gd` (8: about 6 m and 9 m hypercharged, one hit of 2.2 × damage, two dummies in a row once each, stop at a rock, no input and no shot meanwhile then walk and fire again, knock-out ends it, a bot Speedy dashes). Nothing on a screen changes, so no layout test was needed. `tools\test.ps1 -Select` super_dash (8), super_types (12), fighter_super (10), arena (9 scripts, 66), super_blast (14), arena_types (12), match_types (5), match_super (6), fighter_health (8) pass; `tools\lint.ps1` OK · 1.64 M · CHF 0.43
 
 ---
 
