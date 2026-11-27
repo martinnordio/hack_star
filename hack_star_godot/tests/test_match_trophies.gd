@@ -90,6 +90,7 @@ func test_a_defeat_changes_no_trophies() -> void:
 
 func test_a_time_up_changes_no_trophies_unless_it_counts_as_a_defeat() -> void:
 	GameState.match_settings.match_seconds = 1.0
+	GameState.match_settings.overtime_seconds = 0.0
 	var arena: MatchArena = await _open_match()
 	await wait_until(func() -> bool: return not GameState.last_result.is_empty(), 5.0)
 	assert_eq(GameState.last_result["outcome"], Match.Result.TIME_UP)
@@ -100,6 +101,7 @@ func test_a_time_up_changes_no_trophies_unless_it_counts_as_a_defeat() -> void:
 
 func test_a_time_up_counted_as_a_defeat_gets_the_trophies_of_a_defeat() -> void:
 	GameState.match_settings.match_seconds = 1.0
+	GameState.match_settings.overtime_seconds = 0.0
 	GameState.match_settings.time_up_result = MatchSettings.TIME_UP_DEFEAT
 	GameState.match_settings.trophies_per_defeat = -20
 	await _open_match()

@@ -81,6 +81,7 @@ func test_a_defeat_gives_20_credits() -> void:
 
 func test_a_time_up_gives_20_credits_once() -> void:
 	GameState.match_settings.match_seconds = 1.0
+	GameState.match_settings.overtime_seconds = 0.0
 	await _open_match()
 	var before: int = GameState.credits
 	await wait_until(func() -> bool: return not GameState.last_result.is_empty(), 5.0)

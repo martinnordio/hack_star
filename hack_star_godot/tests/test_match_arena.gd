@@ -172,6 +172,7 @@ func test_the_player_out_with_two_bots_left_is_a_defeat_in_third_place() -> void
 
 func test_time_up_with_a_bot_left_is_a_draw() -> void:
 	GameState.match_settings.match_seconds = 3.0
+	GameState.match_settings.overtime_seconds = 0.0
 	var arena: MatchArena = await _open(1, 0)
 	var bush: Vector2 = ArenaLayout.BUSHES[3].get_center()
 	_place(_player(arena), bush)

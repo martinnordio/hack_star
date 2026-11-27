@@ -9,12 +9,16 @@ enum Result { NONE, VICTORY, DEFEAT, TIME_UP }
 ## How long "FIGHT!" stays on screen after the countdown.
 const FIGHT_TEXT_SECONDS: float = 0.7
 const RED_TIMER_SECONDS: float = 10.0
+## How long the "OVERTIME!" banner stays on screen.
+const OVERTIME_BANNER_SECONDS: float = 2.0
 
 var phase: Phase = Phase.COUNTDOWN
 var result: Result = Result.NONE
 ## The player's place: the fighters still in when it is knocked out + 1; 1 when it never was
 ## (a victory, or time up).
 var place: int = 0
+## True from the end of the normal time while more than one fighter is still in.
+var in_overtime: bool = false
 ## Fighter indices in the order they were knocked out.
 var knock_out_order: Array[int] = []
 
@@ -35,7 +39,19 @@ func advance(delta: float) -> void:
 	_elapsed += delta
 	if phase == Phase.COUNTDOWN and _elapsed >= _settings.countdown_seconds:
 		phase = Phase.FIGHT
-	if phase == Phase.FIGHT and _fight_seconds() >= _settings.match_seconds:
+	if phase != Phase.FIGHT:
+		return
+	var fight: float = _fight_seconds()
+	if (
+		not in_overtime
+		and fight >= _settings.match_seconds
+		and _settings.overtime_seconds > 0.0
+		and fighters_left() > 1
+	):
+		in_overtime = true
+	if not in_overtime and fight >= _settings.match_seconds:
+		_time_up()
+	elif in_overtime and fight >= _total_seconds():
 		_time_up()
 
 
@@ -52,10 +68,25 @@ func can_act() -> bool:
 	return phase == Phase.FIGHT
 
 
+## True once the walls and bushes are gone (from the start of overtime, if the setting says so).
+func cover_gone() -> bool:
+	return in_overtime and _settings.overtime_removes_cover
+
+
+## "OVERTIME!" for the first seconds of overtime, otherwise "".
+func overtime_banner_text() -> String:
+	if phase == Phase.FIGHT and in_overtime:
+		if _fight_seconds() - _settings.match_seconds < OVERTIME_BANNER_SECONDS:
+			return "OVERTIME!"
+	return ""
+
+
+## The seconds left of the fight; in overtime, of the overtime minute.
 func seconds_left() -> float:
 	if phase == Phase.COUNTDOWN:
 		return _settings.match_seconds
-	return maxf(_settings.match_seconds - _fight_seconds(), 0.0)
+	var total: float = _total_seconds() if in_overtime else _settings.match_seconds
+	return maxf(total - _fight_seconds(), 0.0)
 
 
 ## Minutes and seconds, rounded up: "2:00", then "1:59".
@@ -104,6 +135,10 @@ static func ordinal(n: int) -> String:
 
 func _fight_seconds() -> float:
 	return _elapsed - _settings.countdown_seconds
+
+
+func _total_seconds() -> float:
+	return _settings.match_seconds + _settings.overtime_seconds
 
 
 func _time_up() -> void:

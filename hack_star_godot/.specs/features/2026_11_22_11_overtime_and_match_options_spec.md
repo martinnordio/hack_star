@@ -16,6 +16,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.88 M (36 k in · 1.83 M cached · 9 k out) | CHF 0.31 (37 credits) | Step 1 done (sub-agent `s11-step1` from 10:09) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (43 k in · 1.16 M cached · 10 k out) | CHF 0.27 (32 credits) | Step 2 done (sub-agent `s11-step2` from 10:11) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.88 M (90 k in · 2.76 M cached · 27 k out) | CHF 0.65 (77 credits) | Step 3 done (sub-agent `s11-step3` from 10:13) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.43 M (45 k in · 1.37 M cached · 13 k out) | CHF 0.32 (38 credits) | Step 4 done (sub-agent `s11-step4` from 10:21) |
 
 ---
 
@@ -102,7 +103,7 @@ minute without walls**. This is F8 in the
 | **1** | Match options in `MatchSettings` | ✅ Done | [→ Step 1](#step-1--match-options-in-matchsettings) |
 | **2** | Settings saved with the progress | ✅ Done | [→ Step 2](#step-2--settings-saved-with-the-progress) |
 | **3** | Settings screen and the home button | ✅ Done | [→ Step 3](#step-3--settings-screen-and-the-home-button) |
-| **4** | Overtime in the match flow | ⬜ Not started | [→ Step 4](#step-4--overtime-in-the-match-flow) |
+| **4** | Overtime in the match flow | ✅ Done | [→ Step 4](#step-4--overtime-in-the-match-flow) |
 | **5** | Match HUD: level and bots, OVERTIME banner, timer | ⬜ Not started | [→ Step 5](#step-5--match-hud-level-and-bots-overtime-banner-timer) |
 | **6** | Layout without cover, break effect, the canyon | ⬜ Not started | [→ Step 6](#step-6--layout-without-cover-break-effect-the-canyon) |
 | **7** | Glimmer Isles breaks apart too | ⬜ Not started | [→ Step 7](#step-7--glimmer-isles-breaks-apart-too) |
@@ -205,14 +206,15 @@ Started: 2026-11-27 10:13
 When the 2 minutes end with more than one fighter in, the match goes on for one more minute and ends with the normal result or a draw (S5, S7, S8).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Match` (D3, D4): `OVERTIME_BANNER_SECONDS` 2.0; `in_overtime`; `advance` starts overtime when the fight time reaches `match_seconds` with `fighters_left() > 1` and `overtime_seconds > 0`, and the match ends with `_time_up()` when `match_seconds + overtime_seconds` is reached (also in one big `advance`); `seconds_left`, `timer_text` ("1:00" at the start of overtime) and `timer_red` (last 10 seconds of either part) follow; `cover_gone()` and `overtime_banner_text()`.
-- [ ] Adapt the tests that expect `TIME_UP` at once (D13): `test_match.gd`, `test_match_arena.gd`, `test_match_trophies.gd`, `test_match_credits_power.gd`, `test_match_hud.gd` where it applies set `overtime_seconds = 0.0`; `test_mvp_flow.gd` and the others stay as they are.
-- [ ] `tests/test_match_overtime.gd` (new): no overtime before the time is up; at `match_seconds` it starts (phase still FIGHT, `can_act`, `in_overtime`, timer "1:00", then "0:59"); banner "OVERTIME!" for 2 s only; `cover_gone()` true in overtime, false before and with `overtime_removes_cover` off; one fighter knocked out down to the player → victory in overtime, the player knocked out → defeat with its place; overtime ends with more than one in → `TIME_UP` (draw, place 0) and with `time_up_result = defeat` a defeat; `overtime_seconds = 0` gives the old time up; one big `advance(500.0)` ends the match; the draw gives 0 trophies and 20 credits (`Trophies`, `Economy`, Q1).
-- [ ] Check: `tools\test.ps1 -Select match_overtime`, `-Select test_match.gd`, `-Select match_arena`, `-Select match_trophies`, `-Select match_credits`, `-Select match_hud` (one name each, no broad `-Select match`) and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `Match` (D3, D4): `OVERTIME_BANNER_SECONDS` 2.0; `in_overtime`; `advance` starts overtime when the fight time reaches `match_seconds` with `fighters_left() > 1` and `overtime_seconds > 0`, and the match ends with `_time_up()` when `match_seconds + overtime_seconds` is reached (also in one big `advance`); `seconds_left`, `timer_text` ("1:00" at the start of overtime) and `timer_red` (last 10 seconds of either part) follow; `cover_gone()` and `overtime_banner_text()`.
+- [x] Adapt the tests that expect `TIME_UP` at once (D13): `test_match.gd`, `test_match_arena.gd`, `test_match_trophies.gd`, `test_match_credits_power.gd`, `test_match_hud.gd` where it applies set `overtime_seconds = 0.0`; `test_mvp_flow.gd` and the others stay as they are.
+- [x] `tests/test_match_overtime.gd` (new): no overtime before the time is up; at `match_seconds` it starts (phase still FIGHT, `can_act`, `in_overtime`, timer "1:00", then "0:59"); banner "OVERTIME!" for 2 s only; `cover_gone()` true in overtime, false before and with `overtime_removes_cover` off; one fighter knocked out down to the player → victory in overtime, the player knocked out → defeat with its place; overtime ends with more than one in → `TIME_UP` (draw, place 0) and with `time_up_result = defeat` a defeat; `overtime_seconds = 0` gives the old time up; one big `advance(500.0)` ends the match; the draw gives 0 trophies and 20 credits (`Trophies`, `Economy`, Q1).
+- [x] Check: `tools\test.ps1 -Select match_overtime`, `-Select test_match.gd`, `-Select match_arena`, `-Select match_trophies`, `-Select match_credits`, `-Select match_hud` (one name each, no broad `-Select match`) and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:21
+**Done (2026-11-27 · ~3 min · Claude Sonnet 5.5)** — `Match` got `OVERTIME_BANNER_SECONDS`, `in_overtime`, overtime in `advance` (also in one big advance), `seconds_left` / `timer_text` / `timer_red` for the overtime minute, `cover_gone()` and `overtime_banner_text()`; the time-up tests of `test_match.gd`, `test_match_arena.gd`, `test_match_trophies.gd` and `test_match_credits_power.gd` set `overtime_seconds = 0.0` (`test_match_hud.gd` needed no change); new `tests/test_match_overtime.gd` (12). `test.ps1 -Select` match_overtime 12/12, test_match.gd 10/10, match_arena 10/10, match_trophies 10/10, match_credits 12/12, match_hud 6/6, `lint.ps1` OK · 1.43 M · CHF 0.32
 
 ---
 
