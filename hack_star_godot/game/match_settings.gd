@@ -17,6 +17,12 @@ const HEAL_PER_SECOND: float = 0.13
 const BUSH_SIGHT: float = 2.5
 const TROPHIES_PER_WIN: int = 10
 const TROPHIES_PER_DEFEAT: int = 0
+const CREDITS_PER_WIN: int = 100
+const CREDITS_PER_DEFEAT: int = 20
+const CREDITS_PER_TIME_UP: int = 20
+const MIN_POWER: int = 1
+const MAX_POWER: int = 22
+const BOT_POWER: int = 5
 
 ## Per level: `reaction` seconds before a bot answers a new target, `aim_error` radians of
 ## the aim, `cooldown` and `speed` factors against the player, `sight` in metres.
@@ -44,6 +50,18 @@ var trophies_per_win: int = TROPHIES_PER_WIN:
 var trophies_per_defeat: int = TROPHIES_PER_DEFEAT:
 	set(value):
 		trophies_per_defeat = mini(value, 0)
+var credits_per_win: int = CREDITS_PER_WIN:
+	set(value):
+		credits_per_win = maxi(value, 0)
+var credits_per_defeat: int = CREDITS_PER_DEFEAT:
+	set(value):
+		credits_per_defeat = maxi(value, 0)
+var credits_per_time_up: int = CREDITS_PER_TIME_UP:
+	set(value):
+		credits_per_time_up = maxi(value, 0)
+var bot_power: int = BOT_POWER:
+	set(value):
+		bot_power = clampi(value, MIN_POWER, MAX_POWER)
 
 
 ## The numbers of a level; an unknown name gives "easy".

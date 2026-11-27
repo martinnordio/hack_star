@@ -51,3 +51,23 @@ func test_trophy_settings_are_clamped() -> void:
 	assert_eq(settings.trophies_per_defeat, 0)
 	settings.trophies_per_defeat = -7
 	assert_eq(settings.trophies_per_defeat, -7)
+
+
+func test_credit_and_bot_power_settings() -> void:
+	var settings: MatchSettings = MatchSettings.new()
+	assert_eq(settings.credits_per_win, 100)
+	assert_eq(settings.credits_per_defeat, 20)
+	assert_eq(settings.credits_per_time_up, 20)
+	assert_eq(settings.bot_power, 5)
+	settings.credits_per_win = -1
+	settings.credits_per_defeat = -1
+	settings.credits_per_time_up = -1
+	assert_eq(settings.credits_per_win, 0)
+	assert_eq(settings.credits_per_defeat, 0)
+	assert_eq(settings.credits_per_time_up, 0)
+	settings.bot_power = 0
+	assert_eq(settings.bot_power, 1)
+	settings.bot_power = 40
+	assert_eq(settings.bot_power, 22)
+	settings.bot_power = 11
+	assert_eq(settings.bot_power, 11)

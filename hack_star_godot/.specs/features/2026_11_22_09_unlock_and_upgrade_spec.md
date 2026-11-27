@@ -1,7 +1,7 @@
 # Unlock and Upgrade Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ⬜ Not started — plan ready
+> **Status:** 🔄 In progress
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -14,6 +14,7 @@
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_unlock_and_upgrade_spec.md (requirements only) |
 | 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S13 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 3.42 M (170 k in · 3.23 M cached · 19 k out) | CHF 0.79 (94 credits) | Part 2 written; includes the one-off reading of the kit and of the specs 09–18 for the whole run; suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.47 M (114 k in · 1.34 M cached · 15 k out) | CHF 0.48 (57 credits) | Step 1 done (sub-agent `s09-step1` from 07:48) |
 ---
 
 # Part 1 · Requirements
@@ -108,7 +109,7 @@ at power 5 (S6, S10)._
 
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
-| **1** | Economy rules and settings | ⬜ Not started | [→ Step 1](#step-1--economy-rules-and-settings) |
+| **1** | Economy rules and settings | ✅ Done | [→ Step 1](#step-1--economy-rules-and-settings) |
 | **2** | Buying, earning and saving in `GameState` | ⬜ Not started | [→ Step 2](#step-2--buying-earning-and-saving-in-gamestate) |
 | **3** | Fighter list and fighter screen | ⬜ Not started | [→ Step 3](#step-3--fighter-list-and-fighter-screen) |
 | **4** | Credits and power in matches | ⬜ Not started | [→ Step 4](#step-4--credits-and-power-in-matches) |
@@ -149,13 +150,15 @@ at power 5 (S6, S10)._
 The prices, the upgrade cost, the stats per power level and the credits per result exist as pure rules with tests (S2, S4, S5, S10).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/economy.gd` (`Economy`): `UNLOCK_PRICES` (Rare 160 … Legendary 3800), `UPGRADE_COST_PER_LEVEL` 20, `POWER_BONUS_PER_LEVEL` 0.1; `unlock_price(rarity)`, `upgrade_cost(level)`, `stats(level)`, `credits_for(outcome, settings)`, `power_of(saved_level, hacks)`, and the pure purchases `try_unlock(credits, price, hacks)` / `try_upgrade(credits, level, hacks)` returning `{ok, cost, missing, reason}` (`credits`, `max-power`).
-- [ ] `MatchSettings`: `credits_per_win`, `credits_per_defeat`, `credits_per_time_up` (never negative) and `bot_power` (1–22).
-- [ ] `tests/test_economy.gd`: the price table, 20 → 200 upgrade costs, the stats of power 1, 11 and 22 (3200/480, 6400/960, 9920/1488), credits per result, `power_of` with and without the power-22 hack, the missing credits, free purchases with INFINITY.
-- [ ] Check: `tools/test.ps1` (the new test file) and `tools/lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/economy.gd` (`Economy`): `UNLOCK_PRICES` (Rare 160 … Legendary 3800), `UPGRADE_COST_PER_LEVEL` 20, `POWER_BONUS_PER_LEVEL` 0.1; `unlock_price(rarity)`, `upgrade_cost(level)`, `stats(level)`, `credits_for(outcome, settings)`, `power_of(saved_level, hacks)`, and the pure purchases `try_unlock(credits, price, hacks)` / `try_upgrade(credits, level, hacks)` returning `{ok, cost, missing, reason}` (`credits`, `max-power`).
+- [x] `MatchSettings`: `credits_per_win`, `credits_per_defeat`, `credits_per_time_up` (never negative) and `bot_power` (1–22).
+- [x] `tests/test_economy.gd`: the price table, 20 → 200 upgrade costs, the stats of power 1, 11 and 22 (3200/480, 6400/960, 9920/1488), credits per result, `power_of` with and without the power-22 hack, the missing credits, free purchases with INFINITY.
+- [x] Check: `tools/test.ps1` (the new test file) and `tools/lint.ps1` pass.
 
 ### Notes
+Started: 2026-11-27 07:48
+**Done (2026-11-27 · ~27 min · Claude Sonnet 5.5)** — `Economy` (prices, upgrade cost, stats, `credits_for`, `power_of`, `try_unlock` / `try_upgrade`) and `MatchSettings` credits per result and `bot_power` added; the settings tests are in `test_match_settings.gd` (gdlint allows 20 public methods per file). Full `tools/test.ps1`: 625 tests passed (22 new, 81 scripts) · `tools/lint.ps1` OK · 1.47 M · CHF 0.48
 <!-- On completion, append the Done line. -->
 
 ---
