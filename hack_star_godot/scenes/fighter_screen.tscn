@@ -161,3 +161,13 @@ theme_type_variation = &"GreenButton"
 theme_override_constants/icon_max_width = 32
 theme_override_font_sizes/font_size = 28
 text = "Select"
+
+[node name="BuySkinButton" type="Button" parent="Margin/Column/Body/Details"]
+visible = false
+custom_minimum_size = Vector2(320, 76)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BlueButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+text = "Buy"

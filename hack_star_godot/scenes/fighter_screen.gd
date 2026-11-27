@@ -1,10 +1,12 @@
 extends Control
 ## The fighter screen: the fighter in 3D on its pedestal in a frame, its rarity, trophies, power
 ## level and Prestige, and one button per skin with the fighter's picture in that skin that
-## previews it. **Select** makes an unlocked fighter and the previewed skin the home fighter; for
-## a locked fighter it is disabled and **Unlock** (its price by rarity) takes its place beside
-## it; an unlocked fighter has **Upgrade** to the next power level. Health and damage show the
-## counting power level. The fighter comes from `GameState.viewed_fighter`. An animated
+## previews it; one that is not owned shows a lock and its price. **Select** makes an unlocked
+## fighter and the previewed skin the home fighter; for a locked fighter it is disabled and
+## **Unlock** (its price by rarity) takes its place beside it. While the previewed skin is not
+## owned **Buy · N C** replaces **Select** (disabled with "Unlock <fighter> first" for a locked
+## fighter); an unlocked fighter has **Upgrade** to the next power level. Health and damage show
+## the counting power level. The fighter comes from `GameState.viewed_fighter`. An animated
 ## picture fighter turns with a drag over it and shoots with a tap (spec 09, M9).
 
 const SKIN_BUTTON: PackedScene = preload("res://scenes/ui/skin_button.tscn")
@@ -33,6 +35,7 @@ var _celebration: Celebration = Celebration.new()
 @onready var _unlock_button: Button = $Margin/Column/Body/Details/UnlockButton
 @onready var _upgrade_button: Button = $Margin/Column/Body/Details/UpgradeButton
 @onready var _select_button: Button = $Margin/Column/Body/Details/SelectButton
+@onready var _buy_skin_button: Button = $Margin/Column/Body/Details/BuySkinButton
 
 
 func _ready() -> void:
@@ -46,6 +49,7 @@ func _ready() -> void:
 	_stage.interactive = true
 	_stage.show_fighter(_fighter_id, _skin_id)
 	_select_button.pressed.connect(_on_select_pressed)
+	_buy_skin_button.pressed.connect(_on_buy_skin_pressed)
 	_unlock_button.pressed.connect(_on_unlock_pressed)
 	_upgrade_button.pressed.connect(_on_upgrade_pressed)
 	_unlock_button.icon = Icons.get_icon("coin")
@@ -84,6 +88,33 @@ func _refresh() -> void:
 		_refresh_upgrade()
 	else:
 		_refresh_unlock()
+	_refresh_skins()
+
+
+# The lock and price of the skins not owned, and **Buy** in place of **Select** while the
+# previewed skin is not owned (spec 10, D12).
+func _refresh_skins() -> void:
+	for button: SkinButton in _skin_row.get_children():
+		if GameState.owns_skin(_fighter_id, button.skin_id):
+			button.set_lock("")
+		else:
+			var cost: int = GameState.skin_price(_fighter_id, button.skin_id)
+			button.set_lock(Shop.price_text(cost, GameState.active_hacks))
+	var owned: bool = GameState.owns_skin(_fighter_id, _skin_id)
+	_select_button.visible = owned
+	_buy_skin_button.visible = not owned
+	if owned:
+		return
+	if not GameState.is_unlocked(_fighter_id):
+		_buy_skin_button.disabled = true
+		_buy_skin_button.text = "Unlock %s first" % Fighters.get_fighter(_fighter_id)["name"]
+		_buy_skin_button.icon = Icons.get_icon("lock")
+		return
+	var cost: int = GameState.skin_price(_fighter_id, _skin_id)
+	var result: Dictionary = Shop.try_buy(GameState.credits, cost, GameState.active_hacks)
+	_buy_skin_button.disabled = not result["ok"]
+	_buy_skin_button.text = Shop.buy_text(result, GameState.active_hacks)
+	_buy_skin_button.icon = Icons.get_icon("coin")
 
 
 func _refresh_unlock() -> void:
@@ -140,6 +171,7 @@ func _show_skin_pictures() -> void:
 func _on_skin_pressed(skin_id: String) -> void:
 	_skin_id = skin_id
 	_stage.show_fighter(_fighter_id, _skin_id)
+	_refresh_skins()
 
 
 func _on_select_pressed() -> void:
@@ -147,17 +179,24 @@ func _on_select_pressed() -> void:
 		Screens.go_home()
 
 
+func _on_buy_skin_pressed() -> void:
+	if GameState.buy_skin(_fighter_id, _skin_id)["ok"]:
+		_celebrate("NEW SKIN!")
+
+
 func _on_unlock_pressed() -> void:
 	if GameState.unlock(_fighter_id)["ok"]:
-		_celebrate()
+		_celebrate("UNLOCKED!")
 
 
 func _on_upgrade_pressed() -> void:
 	GameState.upgrade(_fighter_id)
 
 
-# "UNLOCKED!" pops with a burst of stars (the hack screen's celebration) and goes away again.
-func _celebrate() -> void:
+# "UNLOCKED!" or "NEW SKIN!" pops with a burst of stars (the hack screen's celebration) and goes
+# away again.
+func _celebrate(message: String) -> void:
+	_unlocked_label.text = message
 	_unlocked_label.visible = true
 	await get_tree().process_frame
 	if not is_inside_tree():

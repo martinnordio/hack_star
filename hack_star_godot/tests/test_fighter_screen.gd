@@ -58,8 +58,11 @@ func test_one_button_per_skin_with_its_rarity() -> void:
 	var row: Node = screen.get_node(BODY + "/Details/SkinRow")
 	assert_eq(row.get_child_count(), 3)
 	assert_eq(_skin_button(screen, "Default").text, "Default")
-	assert_eq(_skin_button(screen, "Lava").text, "Lava\nEpic")
-	assert_eq(_skin_button(screen, "Phoenix").text, "Phoenix\nLegendary")
+	for skin_name: String in ["Lava", "Phoenix"]:
+		var button: SkinButton = _skin_button(screen, skin_name)
+		var rarity: String = Fighters.get_skin("blaze", button.skin_id)["rarity"]
+		var price: int = GameState.skin_price("blaze", button.skin_id)
+		assert_eq(button.text, "%s\n%s\n%d C" % [skin_name, rarity, price])
 
 
 func test_only_the_legendary_skin_has_the_gold_frame() -> void:

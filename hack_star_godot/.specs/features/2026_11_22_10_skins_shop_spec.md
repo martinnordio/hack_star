@@ -19,6 +19,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.37 M (77 k in · 2.26 M cached · 29 k out) | CHF 0.59 (71 credits) | Step 3 done (sub-agent `s10-step3` from 09:07) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.16 M (282 k in · 5.84 M cached · 42 k out) | CHF 1.43 (170 credits) | Step 4 done (sub-agent `s10-step4` from 09:14) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.22 M (92 k in · 4.09 M cached · 40 k out) | CHF 0.87 (104 credits) | Step 5 done (sub-agent `s10-step5` from 09:39) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.50 M (78 k in · 2.39 M cached · 26 k out) | CHF 0.58 (70 credits) | Step 6 done (sub-agent `s10-step6` from 09:49) |
 ---
 
 # Part 1 · Requirements
@@ -110,7 +111,7 @@ _None._
 | **3** | Buying and the skin of the day in `GameState` | ✅ Done | [→ Step 3](#step-3--buying-and-the-skin-of-the-day-in-gamestate) |
 | **4** | Shop screen and the home button | ✅ Done | [→ Step 4](#step-4--shop-screen-and-the-home-button) |
 | **5** | "NEW SKIN!" celebration and the offer to wear it | ✅ Done | [→ Step 5](#step-5--new-skin-celebration-and-the-offer-to-wear-it) |
-| **6** | Fighter screen: lock, price and **Buy** | ⬜ Not started | [→ Step 6](#step-6--fighter-screen-lock-price-and-buy) |
+| **6** | Fighter screen: lock, price and **Buy** | ✅ Done | [→ Step 6](#step-6--fighter-screen-lock-price-and-buy) |
 | **7** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 7](#step-7--final-check-readme-architecture-and-vocabulary) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
@@ -244,14 +245,15 @@ Started: 2026-11-27 09:39
 On the fighter screen skins that are not owned show a lock and their price, can still be tried on in 3D, and **Select** becomes **Buy · N C** for them (S5, S7).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `SkinButton`: a lock icon and the price line (the skin's price, "free" with INFINITY) for a skin that is not owned, updated when ownership changes; the picture and the preview behaviour stay.
-- [ ] `fighter_screen.tscn` / `.gd` (D12): a `BuySkinButton` that replaces **Select** while the previewed skin is not owned — **Buy · 300 C**, "Buy · free", "Need N more C" (disabled), and for a locked fighter disabled "Unlock <fighter> first"; **Buy** calls `GameState.buy_skin` and shows the "NEW SKIN!" pop (the `_unlocked_label` with another text), then **Select** is shown for the previewed skin; the screen follows `progress_changed` (a hack or another tab) and keeps the layout at the five sizes.
-- [ ] Tests: `tests/test_fighter_screen_skins.gd` (the lock and price on skin buttons, the try-on still changes the 3D fighter, **Select** vs **Buy** by ownership and by hack, the disabled texts, buying makes **Select** work, a locked fighter's skin cannot be bought, the daily price shows on the button of the skin of the day); `test_screen_sizes.gd`: the fighter screen with a not-owned skin previewed at the five sizes.
-- [ ] Check: `tools/test.ps1 -Select fighter`, `-Select screen` and `tools/lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `SkinButton`: a lock icon and the price line (the skin's price, "free" with INFINITY) for a skin that is not owned, updated when ownership changes; the picture and the preview behaviour stay.
+- [x] `fighter_screen.tscn` / `.gd` (D12): a `BuySkinButton` that replaces **Select** while the previewed skin is not owned — **Buy · 300 C**, "Buy · free", "Need N more C" (disabled), and for a locked fighter disabled "Unlock <fighter> first"; **Buy** calls `GameState.buy_skin` and shows the "NEW SKIN!" pop (the `_unlocked_label` with another text), then **Select** is shown for the previewed skin; the screen follows `progress_changed` (a hack or another tab) and keeps the layout at the five sizes.
+- [x] Tests: `tests/test_fighter_screen_skins.gd` (the lock and price on skin buttons, the try-on still changes the 3D fighter, **Select** vs **Buy** by ownership and by hack, the disabled texts, buying makes **Select** work, a locked fighter's skin cannot be bought, the daily price shows on the button of the skin of the day); `test_screen_sizes.gd`: the fighter screen with a not-owned skin previewed at the five sizes.
+- [x] Check: `tools/test.ps1 -Select fighter`, `-Select screen` and `tools/lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 09:49
+**Done (2026-11-27 · ~7 min · Claude Sonnet 5.5)** — `SkinButton.set_lock(price_text)` (a `LockBadge` in its top-right corner and the price as a third text line, empty text takes both away; `is_locked()`), `Shop.price_text` (new, pure: "300 C" or "free"), and `BuySkinButton` on the fighter screen: `_refresh_skins()` (run by `_refresh`, so by `progress_changed`, and by every try-on) shows **Buy · N C** / "Buy · free" / disabled "Need N more C" / disabled "Unlock <fighter> first" (with the fighter's **Unlock** beside it) in place of **Select** while the previewed skin is not owned; **Buy** calls `GameState.buy_skin` and plays the pop with "NEW SKIN!" (the `_unlocked_label` text is now set by `_celebrate(message)`, "UNLOCKED!" for a fighter), after which **Select** shows for the skin. The skin button keeps its 190 px height: 210 pushed **Select** off the phone landscape screen (the picture has a little less room under the third line). `test_fighter_screen.gd` expects the price line now. `test_screen_sizes.gd` is at gdlint's 20 public methods: the not-owned skin tried on (Buy in place of Select, lock and price, 44 px / 14 px check) is in the two fighter-screen tests through the private `_assert_buy_skin_fits` (unlocked fighter and locked fighter). No renderer in headless runs: no screenshot. `test.ps1 -Select` `fighter` 119/119 (11 new in `test_fighter_screen_skins.gd`), `test_screen_sizes` 23/23 (not the broad `screen`), `shop` 45/45, `home` 24/24, and `lint.ps1` OK · 2.50 M · CHF 0.58
 
 ---
 
