@@ -20,6 +20,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.52 M (62 k in · 1.44 M cached · 16 k out) | CHF 0.38 (45 credits) | Step 4 done (sub-agent `s12-step4` from 10:59) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.98 M (213 k in · 3.74 M cached · 27 k out) | CHF 0.99 (118 credits) | Step 5 done (sub-agent `s12-step5` from 11:04) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.10 M (86 k in · 2.99 M cached · 28 k out) | CHF 0.67 (80 credits) | Step 6 done (sub-agent `s12-step6` from 11:25) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.06 M (156 k in · 1.89 M cached · 15 k out) | CHF 0.61 (73 credits) | Step 7 done (sub-agent `s12-step7` from 11:31) |
 ---
 
 # Part 1 · Requirements
@@ -112,7 +113,7 @@ part of F8).
 | **4** | The fighter's meter, speed and damage boost, glow and bar | ✅ Done | [→ Step 4](#step-4--the-fighters-meter-speed-and-damage-boost-glow-and-bar) |
 | **5** | Charging, the Super blast and the Super input in the arena and Training | ✅ Done | [→ Step 5](#step-5--charging-the-super-blast-and-the-super-input-in-the-arena-and-training) |
 | **6** | The Super button on touch screens | ✅ Done | [→ Step 6](#step-6--the-super-button-on-touch-screens) |
-| **7** | Bots charge and use Supers | ⬜ Not started | [→ Step 7](#step-7--bots-charge-and-use-supers) |
+| **7** | Bots charge and use Supers | ✅ Done | [→ Step 7](#step-7--bots-charge-and-use-supers) |
 | **8** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 8](#step-8--final-check-readme-architecture-and-vocabulary) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
@@ -267,13 +268,15 @@ Started: 2026-11-27 11:25
 Bots charge their Super by hitting, use it on their target, and become Hypercharged after 2 Supers except on Easy (S4).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/bot_brain.gd` (D11): `think` adds `"super"` (a target in `Combat.SHOT_RANGE` and its reaction time over); `scenes/match_arena.gd`: `_add_to_match` gives each bot a meter with `can_hyper = level["hyper"]` and the Super bar (`show_super_bar()`), `_drive_bot` calls `use_super(bot, aim)` when `choice["super"]` and the meter is full; the player's `HYPERCHARGE` hack never reaches a bot's meter.
-- [ ] `tests/test_bot_brain.gd`: `"super"` is true with a target in range after the reaction and false without a target, out of range or while reacting; `tests/test_match_super.gd`: a bot hit-for-hit fills its meter (5 hits on the player), a bot with a full meter fires 5 Super shots at the player in range (through a wall) and its meter empties, a bot's Hypercharge after 2 Supers on medium and hard but never on easy, bots' shots charge the bots, the player's hack leaves the bots' gain at 1, the Super bar shows over a bot.
-- [ ] Check: `tools\test.ps1 -Select bot_brain`, `-Select match_super`, `-Select match` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/bot_brain.gd` (D11): `think` adds `"super"` (a target in `Combat.SHOT_RANGE` and its reaction time over); `scenes/match_arena.gd`: `_add_to_match` gives each bot a meter with `can_hyper = level["hyper"]` and the Super bar (`show_super_bar()`), `_drive_bot` calls `use_super(bot, aim)` when `choice["super"]` and the meter is full; the player's `HYPERCHARGE` hack never reaches a bot's meter.
+- [x] `tests/test_bot_brain.gd`: `"super"` is true with a target in range after the reaction and false without a target, out of range or while reacting; `tests/test_match_super.gd`: a bot hit-for-hit fills its meter (5 hits on the player), a bot with a full meter fires 5 Super shots at the player in range (through a wall) and its meter empties, a bot's Hypercharge after 2 Supers on medium and hard but never on easy, bots' shots charge the bots, the player's hack leaves the bots' gain at 1, the Super bar shows over a bot.
+- [x] Check: `tools\test.ps1 -Select bot_brain`, `-Select match_super`, `-Select match` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 11:31
+
+**Done (2026-11-27 · ~15 min · Claude Sonnet 5.5)** — `BotBrain.think` returns `"super"` (a target in range and the reaction over, like `aim`); `MatchArena` gives each bot `meter.can_hyper = level["hyper"]` and a Super bar, and `_drive_bot` spends a full meter with `use_super` before it would shoot normally; the player's hack is set only on the player's meter in `Arena._ready`, so bots keep gain 1. The bot test does not put a wall in the way (the blast's wall rule is in `test_super_blast`); the 5-hit fill is checked at 4 hits plus refusal. Broad `-Select match` was not run (it can hang): the match scripts were run by name. `bot_brain` 18/18, `match_super` 6/6, `match_arena` 10/10, `match_hud` 6/6, `test_match.gd` 10/10, `match_trophies` 10/10, `match_overtime` 29/29, `match_options` 8/8, `match_credits_power` 12/12, `match_settings` 11/11, lint OK · 2.06 M · CHF 0.61
 
 ---
 

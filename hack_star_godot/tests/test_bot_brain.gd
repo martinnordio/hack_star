@@ -164,6 +164,21 @@ func test_every_wander_point_is_free() -> void:
 		assert_true(ArenaLayout.is_free(brain.wander_point, BotBrain.WANDER_CLEARANCE))
 
 
+func test_the_super_flag_is_true_with_a_target_in_range_after_the_reaction() -> void:
+	var brain: BotBrain = _brain()
+	var opponents: Array[Dictionary] = [_opponent(Vector2(5.0, 0.0))]
+	assert_false(brain.think(0.0, Vector2.ZERO, opponents, EASY)["super"], "reacting")
+	assert_false(brain.think(0.5, Vector2.ZERO, opponents, EASY)["super"], "still reacting")
+	assert_true(brain.think(0.61, Vector2.ZERO, opponents, EASY)["super"], "ready")
+
+
+func test_the_super_flag_is_false_without_a_target_or_out_of_range() -> void:
+	var none: Array[Dictionary] = []
+	assert_false(_brain().think(0.0, ArenaLayout.START, none, HARD)["super"], "no target")
+	var far: Array[Dictionary] = [_opponent(Vector2(Combat.SHOT_RANGE + 0.5, 0.0))]
+	assert_false(_think_after_reaction(_brain(), Vector2.ZERO, far, HARD)["super"], "too far")
+
+
 func _largest_spread(level: Dictionary, opponents: Array[Dictionary]) -> float:
 	var brain: BotBrain = _brain()
 	var largest: float = 0.0

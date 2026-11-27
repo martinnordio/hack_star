@@ -57,6 +57,9 @@ func _ready() -> void:
 		bot.set_look(bot_ids[i], Fighters.DEFAULT_SKIN)
 		bot.speed_per_second *= float(_level["speed"])
 		_add_to_match(bot, Combat.COLOR_RED, Color.WHITE, _settings.bot_power)
+		# The player's hack never reaches a bot's meter; easy bots never get a Hypercharge.
+		bot.meter.can_hyper = _level["hyper"]
+		bot.show_super_bar()
 		var brain: BotBrain = BotBrain.new(rng)
 		brain.bush_sight = _settings.bush_sight
 		_brains.append(brain)
@@ -173,6 +176,8 @@ func _drive_bot(index: int, now: float, acting: bool) -> void:
 	var choice: Dictionary = _brains[index - 1].think(now, at, _opponents_of(index), _level)
 	bot.input_direction = choice["move"]
 	var aim: Vector2 = choice["aim"]
+	if choice["super"] and bot.meter.is_full() and use_super(bot, aim):
+		return
 	if aim != Combat.NO_SHOT:
 		fire_from(bot, aim, Combat.COOLDOWN * float(_level["cooldown"]))
 
