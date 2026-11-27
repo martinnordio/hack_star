@@ -1,10 +1,10 @@
 # Unlock and Upgrade Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ⬜ Requirements in progress
+> **Status:** ⬜ Not started — plan ready
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-22
-> **Branch:** `feature/unlock-and-upgrade`
+> **Last updated:** 2026-11-27
+> **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
 > **Moved from:** [2026_11_12_unlock_and_upgrade_spec.md](../../../.specs/features/done/2026_11_12_unlock_and_upgrade_spec.md) (#7)
 
 ## Stage log
@@ -13,7 +13,7 @@
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_unlock_and_upgrade_spec.md (requirements only) |
 | 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S13 added from spec 16 (its S0: bugs whose feature comes with this spec) |
-
+| 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 3.42 M (170 k in · 3.23 M cached · 19 k out) | CHF 0.79 (94 credits) | Part 2 written; includes the one-off reading of the kit and of the specs 09–18 for the whole run; suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 ---
 
 # Part 1 · Requirements
@@ -104,4 +104,153 @@ at power 5 (S6, S10)._
 
 # Part 2 · Plan
 
-_Written by the plan stage once Part 1 is agreed._
+## 2 · Spec Overview
+
+| Step | Description | Status | Detail |
+|------|-------------|--------|--------|
+| **1** | Economy rules and settings | ⬜ Not started | [→ Step 1](#step-1--economy-rules-and-settings) |
+| **2** | Buying, earning and saving in `GameState` | ⬜ Not started | [→ Step 2](#step-2--buying-earning-and-saving-in-gamestate) |
+| **3** | Fighter list and fighter screen | ⬜ Not started | [→ Step 3](#step-3--fighter-list-and-fighter-screen) |
+| **4** | Credits and power in matches | ⬜ Not started | [→ Step 4](#step-4--credits-and-power-in-matches) |
+| **5** | Final check, README and architecture | ⬜ Not started | [→ Step 5](#step-5--final-check-readme-and-architecture) |
+
+> **Step completion protocol (required):** every time a Step is finished, in the same edit:
+> 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
+> 2. Append a **`**Done (YYYY-MM-DD · ~<duration> · <model>)**`** line to that Step's
+>    **Notes**: date, time it took, the AI model that did the work, a one-line summary and
+>    the verifying test/command result, ending with `· ~<tokens> · ~<currency> <amount>` from
+>    the `usage` script.
+>
+> The table and the Step sections must **always agree**.
+
+> **Time tracking (required for every Step):** each Step's **first task** is
+> `Record the start time in Notes` (e.g. `Started: YYYY-MM-DD HH:MM`); the Done line records
+> the finish and the duration.
+
+### Decisions
+
+| # | Decision | Why |
+|---|----------|-----|
+| D1 | **S0 check done.** Every statement fits the Godot game as built (specs 01–09 and 16): there is a fighter list with lock chips, a fighter screen with a disabled **Select** for locked fighters, a result screen with a trophy part, `GameState` saves credits, `unlocked` and `power_levels` already, and hacks turn off by themselves (spec 16). No statement is revised. | The plan stage's first check. |
+| D2 | The numbers live in two places only: `Economy` (`game/economy.gd`) holds the prices, the upgrade cost per level and the 10 % per level; `MatchSettings` holds what a match reads: `credits_per_win` 100, `credits_per_defeat` 20, `credits_per_time_up` 20 and `bot_power` 5, next to the trophy numbers. | S10; the match numbers belong to the match settings a test can change per instance, the prices are constants like the other game numbers. |
+| D3 | Health and damage of a fighter come from `Economy.stats(level)` → `{health, damage}` (`round(3200 × (1 + 0.1 × (level − 1)))`, same for 480). `Fighter` gets a `damage` field (default `Combat.DAMAGE`); `Shot.launch` takes the damage and `Arena.fire_from` passes the shooter's. Training keeps the fixed 480 (its fighter has no health) — only matches use the power level. | S5, S6; one small change in the shot path, no change for Training and for the tests that fire without a match. |
+| D4 | The power level that counts is `min(saved level, Hacks.max_power(hacks))` (`Economy.power_of`); the saved level is never lowered, so after the power-22 hack turns off the level above 11 is kept but counts as 11. | S8, S9, S13. |
+| D5 | `GameState.unlock(fighter_id)` and `GameState.upgrade(fighter_id)` return a result dictionary `{ok, reason, missing, cost}` (`Economy.try_unlock` / `try_upgrade` are pure and return the same shape from plain values); they spend with `Hacks.spend` (free with INFINITY, credits unchanged), change `unlocked` / `power_levels` and save at once. A fighter or level bought while a hack was on stays: nothing removes it when the hack turns off (`expire_hacks` and `reset_hacks` touch hacks only). | S3, S4, S7, S9, S13. |
+| D6 | Credits for a match are added in `MatchArena._store_result_when_over` next to the trophies, saved at once, and kept in `last_result["credits"]` (the amount); the result screen shows "+100 C" with the coin icon. With INFINITY the saved credits still grow (the hack hides them), as in the Svelte game. | S1; same place and same save as the trophy reward. |
+| D7 | Bots get `bot_power` (5): health and damage from `Economy.stats(5)`, so their shots do 1.4 × 480 = 672 damage. A bot's `Fighter` carries its own `damage`. | S6, S10. |
+| D8 | The celebration after **Unlock** is the hack screen's existing "unlocked!" pop (a label with a short burst) in the fighter screen; no new art. | S3; reuse. |
+| D9 | New visible text is English in the scene, as the game has no translations yet (spec 15 adds the languages and moves all texts). | `architecture.md` *Languages*. |
+
+---
+
+## Step 1 — Economy rules and settings
+
+### Goal
+The prices, the upgrade cost, the stats per power level and the credits per result exist as pure rules with tests (S2, S4, S5, S10).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/economy.gd` (`Economy`): `UNLOCK_PRICES` (Rare 160 … Legendary 3800), `UPGRADE_COST_PER_LEVEL` 20, `POWER_BONUS_PER_LEVEL` 0.1; `unlock_price(rarity)`, `upgrade_cost(level)`, `stats(level)`, `credits_for(outcome, settings)`, `power_of(saved_level, hacks)`, and the pure purchases `try_unlock(credits, price, hacks)` / `try_upgrade(credits, level, hacks)` returning `{ok, cost, missing, reason}` (`credits`, `max-power`).
+- [ ] `MatchSettings`: `credits_per_win`, `credits_per_defeat`, `credits_per_time_up` (never negative) and `bot_power` (1–22).
+- [ ] `tests/test_economy.gd`: the price table, 20 → 200 upgrade costs, the stats of power 1, 11 and 22 (3200/480, 6400/960, 9920/1488), credits per result, `power_of` with and without the power-22 hack, the missing credits, free purchases with INFINITY.
+- [ ] Check: `tools/test.ps1` (the new test file) and `tools/lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 2 — Buying, earning and saving in `GameState`
+
+### Goal
+`GameState` unlocks fighters, upgrades power levels and earns credits, saves each change at once and keeps what was bought when a hack ends (S3, S4, S7, S8, S9, S13).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `GameState.unlock`, `GameState.upgrade`, `GameState.earn_credits(amount)`, `GameState.power_of(fighter_id)` (D4, D5); credits never below 0.
+- [ ] `Hacks.power_amount` and the screens read the counting level (`min(level, max)`), so after the power-22 hack ends a level 15 shows `11 / 11`.
+- [ ] `tests/test_game_state_buying.gd`: unlock and upgrade with enough and too few credits, the free purchases with INFINITY (credits unchanged), upgrade to 22 only with power 22, saved and reloaded through a save file, bought fighters and levels kept after `expire_hacks` and `reset_hacks`, level above 11 counted again only with power 22.
+- [ ] Check: `tools/test.ps1` (the new file and `test_game_state*.gd`) and `tools/lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 3 — Fighter list and fighter screen
+
+### Goal
+Players see prices, stats, **Unlock** and **Upgrade** on the screens, with a celebration on unlocking (S2, S3, S4, S5, S7).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `FighterCard`: a locked card shows its unlock price in the lock chip ("160 C"); `fighter_list.tscn` keeps its layout at the five sizes.
+- [ ] `fighter_screen.tscn` / `.gd`: the credits next to the coin, the health and damage of the counting level as `IconChip`s, **Unlock · 160 C** for a locked fighter (disabled with "Need 40 more C" when short, "Unlock · free" with INFINITY, a short celebration "UNLOCKED!" after buying, then **Select** works), **Upgrade · 20 C** for an unlocked fighter ("Need N more C", "Max power" at the limit); the screen follows `progress_changed`.
+- [ ] `tests/test_fighter_screen_buying.gd` (and the existing screen tests): the buttons and their texts in every state, the five-size layout check of `test_screen_sizes.gd` for the new rows.
+- [ ] Check: `tools/test.ps1` and `tools/lint.ps1` pass; the fighter screen is looked at in a screenshot at a desktop and a phone size.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 4 — Credits and power in matches
+
+### Goal
+A match gives credits, the result screen shows them, and fighters play with the health and damage of their power level (S1, S6, S10).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `Fighter.damage`, `Shot.launch(… damage)` and `Arena.fire_from` pass the shooter's damage (D3).
+- [ ] `MatchArena`: the player's `max_health` and `damage` from `Economy.stats(GameState.power_of(player))`, the bots' from `bot_power` (D7); the credits of the result are earned and stored in `last_result["credits"]` (D6).
+- [ ] `ResultScreen`: "+100 C" with the coin icon (hidden when there is no `credits` key); `GameState.last_result` documented.
+- [ ] Tests: `test_match_arena.gd` / `test_result_screen.gd` (credits 100, 20, 20 added and saved; a power 11 player has 6400 health and its shot does 960; bots 4480 health and 672 damage), `test_shot.gd` (damage passed).
+- [ ] Check: `tools/test.ps1` and `tools/lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 5 — Final check, README and architecture
+
+### Goal
+What worked before still works, and the documents describe credits, unlocking, upgrades and power (S9, S12).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `hack_star_godot/README.md` and `docs/architecture.md` (the `Economy` rules, `MatchSettings` credits and bot power, `GameState` buying, the fighter screen, the result screen, the saved progress paragraph "not yet changed by play").
+- [ ] Vocabulary: "Credits", "Power level" updated for what they do now (`Vocabulary`, its tests and `ControlsHelp.how_to_play()`).
+- [ ] `hack_star_godot/.specs/features/README.md`: status *implemented*.
+- [ ] Check: the whole `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Deferred Items
+
+| Task | Reason | Target Spec |
+|------|--------|-------------|
+| Training with power levels (dummies hit for the power's damage) | Training has no health and the spec says "in matches" (S6) | none |
+| "How strong should bots be?" | Question to Mattia; the setting `bot_power` makes it a one-line change | none |
+
+---
+
+## Review Log
+
+| Date | Reviewer | Scope | Outcome | Findings |
+|------|----------|-------|---------|----------|
+| _YYYY-MM-DD_ | _AI assistant (model) / person_ | _requirements / plan / diff_ | _Approve / Request changes_ | _notes_ |
+
+---
+
+## Definition of Done
+
+- [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
+- [x] Plan · Part 2 written; every Step has a goal and tasks
+- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [ ] Review · review page written; no Blocking finding open
+- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted
