@@ -141,6 +141,33 @@ static func bounds() -> Rect2:
 	return Rect2(-SIZE / 2.0, SIZE)
 
 
+## Takes the cover out of the active layout (overtime, spec 11 D10): only the border stays in
+## `walls()` and `bushes()` is empty, so `is_free`, `in_bush` and the bots see the open arena. The
+## constants are not touched (new arrays are assigned); `use` puts the full layout back. Returns
+## what it removed as `{"walls": Array[Rect2], "bushes": Array[Rect2]}`, both empty the second time.
+static func remove_cover() -> Dictionary:
+	var removed_walls: Array[Rect2] = []
+	var kept_walls: Array[Rect2] = []
+	for index: int in _walls.size():
+		if index < _border_count:
+			kept_walls.append(_walls[index])
+		else:
+			removed_walls.append(_walls[index])
+	var removed_bushes: Array[Rect2] = _bushes.duplicate()
+	var no_bushes: Array[Rect2] = []
+	_walls = kept_walls
+	_bushes = no_bushes
+	return {"walls": removed_walls, "bushes": removed_bushes}
+
+
+## True when the point lies in one of `rects`, each grown by `margin` metres on every side.
+static func inside_any(point: Vector2, rects: Array[Rect2], margin: float) -> bool:
+	for rect: Rect2 in rects:
+		if rect.grow(margin).has_point(point):
+			return true
+	return false
+
+
 ## True when the point lies in a patch that hides (`bushes()`).
 static func in_bush(point: Vector2) -> bool:
 	for bush: Rect2 in _bushes:

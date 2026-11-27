@@ -22,6 +22,13 @@ const CACTUS_SPACING: float = 0.85
 ## older pieces keep their places.
 const LOOK_SEED: int = 6
 const DECOR_SEED: int = 61
+## How far (metres) around a removed rock or bush patch the boulders and cacti are hidden; the
+## border boulders stand on the border walls, out of reach of every rock.
+const BOULDER_MARGIN: float = 0.2
+const CACTUS_MARGIN: float = 0.45
+const CACTUS_NODES: Array[String] = [
+	"CactusTrunks", "CactusArms", "CactusFlowers", "CactusBlossoms"
+]
 
 @export var floor_body: StaticBody3D
 @export var walls: Node3D
@@ -102,6 +109,32 @@ func _build_light() -> void:
 # The per-instance material of MultiMesh props whose instances glow where `role` glows.
 func _glowing(role: String) -> ShaderMaterial:
 	return ToonMaterials.instanced(true, CanyonLooks.look(role, variation)["glow_strength"])
+
+
+## Breaks the cover apart (overtime, spec 11 D11): `removed` is what `ArenaLayout.remove_cover()`
+## returned. The rock bodies and the cactus patches' ground go, the boulders stacked on the rocks
+## and the cacti on the patches are hidden, and `effects` plays a debris burst at each piece in
+## the colour of that cover. The border, its boulders and the decoration stay.
+func break_cover(removed: Dictionary, effects: ArenaEffects) -> void:
+	var rocks: Array[Rect2] = []
+	rocks.assign(removed.get("walls", []))
+	var bushes: Array[Rect2] = []
+	bushes.assign(removed.get("bushes", []))
+	CoverBreak.free_bodies(walls)
+	_painted = CoverBreak.free_role(_painted, "bush_ground")
+	CoverBreak.hide_inside(get_node("Boulders"), rocks, BOULDER_MARGIN)
+	for node_name: String in CACTUS_NODES:
+		CoverBreak.hide_inside(get_node(node_name), bushes, CACTUS_MARGIN)
+	if effects == null:
+		return
+	for rock: Rect2 in rocks:
+		var at: Vector2 = rock.get_center()
+		var color: Color = CanyonLooks.color("rock", variation)
+		effects.play(ArenaEffects.DEBRIS, Vector3(at.x, ROCK_HEIGHT / 2.0, at.y), color)
+	for bush: Rect2 in bushes:
+		var at: Vector2 = bush.get_center()
+		var color: Color = CanyonLooks.color("cactus", variation)
+		effects.play(ArenaEffects.DEBRIS, Vector3(at.x, 0.5, at.y), color)
 
 
 ## Height of a wall of `ArenaLayout.WALLS` (by index).
@@ -386,6 +419,7 @@ func _add_multimesh(
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.name = node_name
 	instance.multimesh = multimesh
+	instance.set_meta("transforms", transforms.duplicate())
 	instance.material_override = material
 	add_child(instance)
 	_recipes[instance] = colors

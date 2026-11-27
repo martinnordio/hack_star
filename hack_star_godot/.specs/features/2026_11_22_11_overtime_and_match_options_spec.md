@@ -18,6 +18,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.88 M (90 k in · 2.76 M cached · 27 k out) | CHF 0.65 (77 credits) | Step 3 done (sub-agent `s11-step3` from 10:13) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.43 M (45 k in · 1.37 M cached · 13 k out) | CHF 0.32 (38 credits) | Step 4 done (sub-agent `s11-step4` from 10:21) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 859 k (46 k in · 801 k cached · 12 k out) | CHF 0.26 (31 credits) | Step 5 done (sub-agent `s11-step5` from 10:24) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.16 M (79 k in · 2.05 M cached · 27 k out) | CHF 0.57 (68 credits) | Step 6 done (sub-agent `s11-step6` from 10:26) |
 ---
 
 # Part 1 · Requirements
@@ -105,7 +106,7 @@ minute without walls**. This is F8 in the
 | **3** | Settings screen and the home button | ✅ Done | [→ Step 3](#step-3--settings-screen-and-the-home-button) |
 | **4** | Overtime in the match flow | ✅ Done | [→ Step 4](#step-4--overtime-in-the-match-flow) |
 | **5** | Match HUD: level and bots, OVERTIME banner, timer | ✅ Done | [→ Step 5](#step-5--match-hud-level-and-bots-overtime-banner-timer) |
-| **6** | Layout without cover, break effect, the canyon | ⬜ Not started | [→ Step 6](#step-6--layout-without-cover-break-effect-the-canyon) |
+| **6** | Layout without cover, break effect, the canyon | ✅ Done | [→ Step 6](#step-6--layout-without-cover-break-effect-the-canyon) |
 | **7** | Glimmer Isles breaks apart too | ⬜ Not started | [→ Step 7](#step-7--glimmer-isles-breaks-apart-too) |
 | **8** | Overtime breaks the cover in the match | ⬜ Not started | [→ Step 8](#step-8--overtime-breaks-the-cover-in-the-match) |
 | **9** | Final check, README and architecture | ⬜ Not started | [→ Step 9](#step-9--final-check-readme-and-architecture) |
@@ -241,16 +242,17 @@ Started: 2026-11-27 10:24
 Rocks and bushes can be removed from the active layout, the arena has a break effect, and the canyon breaks its rocks, boulders, cacti and bush patches apart (S6).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `ArenaLayout` (D10): `remove_cover()` (keeps the first `border_count()` walls, empties the bushes, returns `{"walls", "bushes"}`; the second call returns empty arrays) and `inside_any(point, rects, margin)`; the constants stay untouched; `use()` restores the full layout.
-- [ ] `ArenaEffects` (D11): kind `DEBRIS` (a burst of larger chips thrown up and falling, `CPUParticles3D`), pool 12 in `POOL_SIZES` (comment: the most pieces of one world is 12).
-- [ ] A scene helper `scenes/cover_break.gd` (`CoverBreak`, static): `free_bodies(walls)` frees every non-border `StaticBody3D` of `Walls` and returns their centres; `hide_inside(instances, rects, margin)` sets the transform of every instance of a `MultiMeshInstance3D` whose ground position lies inside one of the rects (grown by `margin`) to zero scale, and returns how many.
-- [ ] `Canyon.break_cover(removed, effects)`: `free_bodies`, free the `BushGround` meshes, `hide_inside` on `Boulders` (rock rects, margin 0.2 — the border boulders on the border walls stay) and on `CactusTrunks`, `CactusArms`, `CactusFlowers`, `CactusBlossoms` (bush rects, margin 0.45), play `DEBRIS` at each removed rect's centre in `CanyonLooks.color("rock" / "cactus", variation)`, and prune freed meshes from `_painted`.
-- [ ] `tests/test_cover_removal.gd` (new): `remove_cover()` keeps exactly the border (4 walls) and empties the bushes in both worlds, `in_bush` is false at a former bush, `is_free` is true inside a former rock, the second call removes nothing, `use()` brings the full layout back, `GameState.reset()` too; the decoration spots and the border are never inside a removed rect (data check for both layouts); the canyon after `break_cover`: only `Border*` bodies are left in `Walls`, no `BushGround` and no non-zero cactus instance inside a former bush, the border boulders still visible, 11 `DEBRIS` bursts do not grow the pool, and `Canyon.apply_variation` (and the arena's `set_colour_variation`) still works afterwards (no freed node touched).
-- [ ] Check: `tools\test.ps1 -Select cover_removal`, `-Select arena_effects`, `-Select canyon` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `ArenaLayout` (D10): `remove_cover()` (keeps the first `border_count()` walls, empties the bushes, returns `{"walls", "bushes"}`; the second call returns empty arrays) and `inside_any(point, rects, margin)`; the constants stay untouched; `use()` restores the full layout.
+- [x] `ArenaEffects` (D11): kind `DEBRIS` (a burst of larger chips thrown up and falling, `CPUParticles3D`), pool 12 in `POOL_SIZES` (comment: the most pieces of one world is 12).
+- [x] A scene helper `scenes/cover_break.gd` (`CoverBreak`, static): `free_bodies(walls)` frees every non-border `StaticBody3D` of `Walls` and returns their centres; `hide_inside(instances, rects, margin)` sets the transform of every instance of a `MultiMeshInstance3D` whose ground position lies inside one of the rects (grown by `margin`) to zero scale, and returns how many.
+- [x] `Canyon.break_cover(removed, effects)`: `free_bodies`, free the `BushGround` meshes, `hide_inside` on `Boulders` (rock rects, margin 0.2 — the border boulders on the border walls stay) and on `CactusTrunks`, `CactusArms`, `CactusFlowers`, `CactusBlossoms` (bush rects, margin 0.45), play `DEBRIS` at each removed rect's centre in `CanyonLooks.color("rock" / "cactus", variation)`, and prune freed meshes from `_painted`.
+- [x] `tests/test_cover_removal.gd` (new): `remove_cover()` keeps exactly the border (4 walls) and empties the bushes in both worlds, `in_bush` is false at a former bush, `is_free` is true inside a former rock, the second call removes nothing, `use()` brings the full layout back, `GameState.reset()` too; the decoration spots and the border are never inside a removed rect (data check for both layouts); the canyon after `break_cover`: only `Border*` bodies are left in `Walls`, no `BushGround` and no non-zero cactus instance inside a former bush, the border boulders still visible, 11 `DEBRIS` bursts do not grow the pool, and `Canyon.apply_variation` (and the arena's `set_colour_variation`) still works afterwards (no freed node touched).
+- [x] Check: `tools\test.ps1 -Select cover_removal`, `-Select arena_effects`, `-Select canyon` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:26
+**Done (2026-11-27 · ~5 min · Claude Sonnet 5.5)** — `ArenaLayout.remove_cover()` / `inside_any()`; `ArenaEffects.DEBRIS` (pool 12, box chips); new `scenes/cover_break.gd` (`CoverBreak`: `free_bodies`, `hide_inside`, `free_role`); `Canyon.break_cover(removed, effects)`. A headless MultiMesh cannot be read back, so `hide_inside` works on the node's `transforms` metadata (the canyon's `_add_multimesh` now stores it, like Glimmer's `Baked`) and writes the zero-scale transforms back to it and to the MultiMesh; Step 7 reuses it. New `tests/test_cover_removal.gd` (11; no screenshots headless, so the break is checked as data and nodes). `test.ps1 -Select` cover_removal 11/11, arena_effects 6/6, canyon 2/2, arena_layout 8/8, world_layouts 8/8, colour_variations 14/14, `lint.ps1` OK · 2.16 M · CHF 0.57
 
 ---
 
