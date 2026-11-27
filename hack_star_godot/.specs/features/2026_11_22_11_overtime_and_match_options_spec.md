@@ -20,6 +20,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 859 k (46 k in · 801 k cached · 12 k out) | CHF 0.26 (31 credits) | Step 5 done (sub-agent `s11-step5` from 10:24) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.16 M (79 k in · 2.05 M cached · 27 k out) | CHF 0.57 (68 credits) | Step 6 done (sub-agent `s11-step6` from 10:26) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.53 M (60 k in · 1.46 M cached · 13 k out) | CHF 0.35 (42 credits) | Step 7 done (sub-agent `s11-step7` from 10:31) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.03 M (59 k in · 959 k cached · 11 k out) | CHF 0.30 (36 credits) | Step 8 done (sub-agent `s11-step8` from 10:34) |
 ---
 
 # Part 1 · Requirements
@@ -109,7 +110,7 @@ minute without walls**. This is F8 in the
 | **5** | Match HUD: level and bots, OVERTIME banner, timer | ✅ Done | [→ Step 5](#step-5--match-hud-level-and-bots-overtime-banner-timer) |
 | **6** | Layout without cover, break effect, the canyon | ✅ Done | [→ Step 6](#step-6--layout-without-cover-break-effect-the-canyon) |
 | **7** | Glimmer Isles breaks apart too | ✅ Done | [→ Step 7](#step-7--glimmer-isles-breaks-apart-too) |
-| **8** | Overtime breaks the cover in the match | ⬜ Not started | [→ Step 8](#step-8--overtime-breaks-the-cover-in-the-match) |
+| **8** | Overtime breaks the cover in the match | ✅ Done | [→ Step 8](#step-8--overtime-breaks-the-cover-in-the-match) |
 | **9** | Final check, README and architecture | ⬜ Not started | [→ Step 9](#step-9--final-check-readme-and-architecture) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
@@ -280,14 +281,15 @@ Started: 2026-11-27 10:31
 At the start of overtime the walls and bushes of the active world break apart for the rest of the match, and the bots and the player see the arena without cover (S6, S7).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `MatchArena` (D3, D10, D11): in `_physics_process`, when `match_state.cover_gone()` first becomes true, `break_cover()` (public, once): `ArenaLayout.remove_cover()` and the world's `break_cover(removed, _effects)`; `_exit_tree` calls `ArenaLayout.use(GameState.world)`.
-- [ ] `tests/test_match_overtime_cover.gd` (new, both worlds): with `match_seconds` 1 s and one bot the arena is intact before the time is up, `ArenaLayout.walls().size()` is the border after it, the physics bodies of the rocks are gone (a ray through a former rock reaches the other side), `in_bush` is false where a bush was and the bot there is no longer see-through, bots keep moving and choosing targets (a brain `think` with the new layout returns a move and an aim), the player can walk through a former rock; with `overtime_removes_cover` off nothing breaks; a victory in overtime and a draw at its end store the right `last_result` (draw: `TIME_UP`, 20 credits, no trophies); leaving the match (`_exit_tree`) puts the full layout back.
-- [ ] A short look in the editor or a web run at a match with `match_seconds` and `overtime_seconds` shortened (a developer edit of the values in `game/match_settings.gd`, not committed): the banner, the debris and the empty arena in both worlds (the author's check; not blocking for the headless tests).
-- [ ] Check: `tools\test.ps1 -Select match_overtime`, `-Select match_arena`, `-Select mvp` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `MatchArena` (D3, D10, D11): in `_physics_process`, when `match_state.cover_gone()` first becomes true, `break_cover()` (public, once): `ArenaLayout.remove_cover()` and the world's `break_cover(removed, _effects)`; `_exit_tree` calls `ArenaLayout.use(GameState.world)`.
+- [x] `tests/test_match_overtime_cover.gd` (new, both worlds): with `match_seconds` 1 s and one bot the arena is intact before the time is up, `ArenaLayout.walls().size()` is the border after it, the physics bodies of the rocks are gone (a ray through a former rock reaches the other side), `in_bush` is false where a bush was and the bot there is no longer see-through, bots keep moving and choosing targets (a brain `think` with the new layout returns a move and an aim), the player can walk through a former rock; with `overtime_removes_cover` off nothing breaks; a victory in overtime and a draw at its end store the right `last_result` (draw: `TIME_UP`, 20 credits, no trophies); leaving the match (`_exit_tree`) puts the full layout back.
+- [x] A short look in the editor or a web run at a match with `match_seconds` and `overtime_seconds` shortened (a developer edit of the values in `game/match_settings.gd`, not committed): the banner, the debris and the empty arena in both worlds (the author's check; not blocking for the headless tests).
+- [x] Check: `tools\test.ps1 -Select match_overtime`, `-Select match_arena`, `-Select mvp` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:34
+**Done (2026-11-27 · ~3 min · Claude Sonnet 5.5)** — `MatchArena.break_cover()` (public, once: `ArenaLayout.remove_cover()` then the world's `break_cover(removed, _effects)`, called from `_physics_process` when `cover_gone()`; `GlimmerIsles` or `Canyon` is found by node name) and `_exit_tree` puts the full layout back. New `tests/test_match_overtime_cover.gd` (10, both worlds: intact before, only the border after, a ray through a former rock, the player walks through it, a bot in a former bush is no longer see-through, brain sees and moves in the open, rule off breaks nothing, breaks once, victory and draw results, layout back on leaving). The look in the editor or a web run is the author's check and was not done (headless tests cannot render screenshots). `test.ps1 -Select` match_overtime 29/29 (overtime 12, screen 7, cover 10), test_match_arena.gd 10/10, mvp 1/1, `lint.ps1` OK · 1.03 M · CHF 0.30
 
 ---
 

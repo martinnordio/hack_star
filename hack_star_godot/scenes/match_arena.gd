@@ -27,6 +27,7 @@ var _player_skin: String = ""
 var _level: Dictionary
 var _brains: Array[BotBrain] = []
 var _end_left: float = -1.0
+var _cover_broken: bool = false
 
 @onready var _bots: Node3D = $Bots
 @onready var _countdown_label: Label = $Hud/MatchHud/CountdownLabel
@@ -81,8 +82,30 @@ func tap_targets() -> Array[Vector2]:
 	return targets
 
 
+## Breaks the walls and bushes of the active world apart (overtime, spec 11 D10, D11): the
+## layout loses its cover, so the rules and the bots see the open arena at once, and the world
+## frees its bodies and hides its scenery with a debris burst. Does nothing the second time.
+func break_cover() -> void:
+	if _cover_broken:
+		return
+	_cover_broken = true
+	var removed: Dictionary = ArenaLayout.remove_cover()
+	var world: Node = get_node_or_null("GlimmerIsles")
+	if world == null:
+		world = get_node_or_null("Canyon")
+	if world != null:
+		world.break_cover(removed, _effects)
+
+
+func _exit_tree() -> void:
+	# The layout is shared static state: it never stays without its cover.
+	ArenaLayout.use(GameState.world)
+
+
 func _physics_process(delta: float) -> void:
 	match_state.advance(delta)
+	if match_state.cover_gone():
+		break_cover()
 	super._physics_process(delta)
 	_update_hud()
 	var now: float = Time.get_ticks_msec() / 1000.0
