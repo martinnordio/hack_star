@@ -19,6 +19,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.43 M (45 k in · 1.37 M cached · 13 k out) | CHF 0.32 (38 credits) | Step 4 done (sub-agent `s11-step4` from 10:21) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 859 k (46 k in · 801 k cached · 12 k out) | CHF 0.26 (31 credits) | Step 5 done (sub-agent `s11-step5` from 10:24) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.16 M (79 k in · 2.05 M cached · 27 k out) | CHF 0.57 (68 credits) | Step 6 done (sub-agent `s11-step6` from 10:26) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.53 M (60 k in · 1.46 M cached · 13 k out) | CHF 0.35 (42 credits) | Step 7 done (sub-agent `s11-step7` from 10:31) |
 ---
 
 # Part 1 · Requirements
@@ -107,7 +108,7 @@ minute without walls**. This is F8 in the
 | **4** | Overtime in the match flow | ✅ Done | [→ Step 4](#step-4--overtime-in-the-match-flow) |
 | **5** | Match HUD: level and bots, OVERTIME banner, timer | ✅ Done | [→ Step 5](#step-5--match-hud-level-and-bots-overtime-banner-timer) |
 | **6** | Layout without cover, break effect, the canyon | ✅ Done | [→ Step 6](#step-6--layout-without-cover-break-effect-the-canyon) |
-| **7** | Glimmer Isles breaks apart too | ⬜ Not started | [→ Step 7](#step-7--glimmer-isles-breaks-apart-too) |
+| **7** | Glimmer Isles breaks apart too | ✅ Done | [→ Step 7](#step-7--glimmer-isles-breaks-apart-too) |
 | **8** | Overtime breaks the cover in the match | ⬜ Not started | [→ Step 8](#step-8--overtime-breaks-the-cover-in-the-match) |
 | **9** | Final check, README and architecture | ⬜ Not started | [→ Step 9](#step-9--final-check-readme-and-architecture) |
 
@@ -262,13 +263,14 @@ Started: 2026-11-27 10:26
 In Glimmer Isles the crystal ridges, the fern patches and their baked crystals, ferns and mushrooms break apart the same way (S6).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `GlimmerIsles.break_cover(removed, effects)` (D11): `CoverBreak.free_bodies` (the `Crystal*` bodies), free the `FernGround` meshes, `hide_inside` on the baked `crystal_cluster` parts (wall rects, margin 0.2) and on the `glow_fern` and `small_mushroom` parts (bush rects, margin 0.3), `DEBRIS` at each rect's centre in `GlimmerLooks.color("plinth" / "fern_ground", variation)`, prune freed meshes from `_painted`.
-- [ ] Extend `tests/test_cover_removal.gd` (or a new `test_cover_removal_glimmer.gd` if it grows past the limit for tests per file): in Glimmer Isles only `Border*` bodies are left, no baked crystal cluster is visible inside a former ridge and no fern or small mushroom inside a former patch, the decoration crystals and mushrooms (`GlimmerIslesLayout.DECORATION`) and the border crystals are all still visible, `GlimmerIsles.apply_variation` and the `C` switch (`set_colour_variation`) work afterwards, `Baked` keeps its `transforms` meta and instance counts.
-- [ ] Check: `tools\test.ps1 -Select cover_removal`, `-Select glimmer` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `GlimmerIsles.break_cover(removed, effects)` (D11): `CoverBreak.free_bodies` (the `Crystal*` bodies), free the `FernGround` meshes, `hide_inside` on the baked `crystal_cluster` parts (wall rects, margin 0.2) and on the `glow_fern` and `small_mushroom` parts (bush rects, margin 0.3), `DEBRIS` at each rect's centre in `GlimmerLooks.color("plinth" / "fern_ground", variation)`, prune freed meshes from `_painted`.
+- [x] Extend `tests/test_cover_removal.gd` (or a new `test_cover_removal_glimmer.gd` if it grows past the limit for tests per file): in Glimmer Isles only `Border*` bodies are left, no baked crystal cluster is visible inside a former ridge and no fern or small mushroom inside a former patch, the decoration crystals and mushrooms (`GlimmerIslesLayout.DECORATION`) and the border crystals are all still visible, `GlimmerIsles.apply_variation` and the `C` switch (`set_colour_variation`) work afterwards, `Baked` keeps its `transforms` meta and instance counts.
+- [x] Check: `tools\test.ps1 -Select cover_removal`, `-Select glimmer` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:31
+**Done (2026-11-27 · ~3 min · Claude Sonnet 5.5)** — `GlimmerIsles.break_cover(removed, effects)` (constants `CRYSTAL_MARGIN` 0.2, `FERN_MARGIN` 0.3) reusing `CoverBreak` on the baked parts' `transforms` metadata. `tests/test_cover_removal.gd` gets 3 tests (ridges and patches, decoration and border crystals stay, colour switch afterwards; no screenshots headless, so the break is checked as data and nodes); its canyon helper now tolerates the arena having no `Canyon`. `test.ps1 -Select` cover_removal 14/14, glimmer 20/20, `lint.ps1` OK · 1.53 M · CHF 0.35
 
 ---
 

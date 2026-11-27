@@ -10,11 +10,14 @@ const CACTUS_NODES: Array[String] = [
 # The margins `Canyon` and `GlimmerIsles` hide the instances with: rocks, then bushes.
 const MARGINS: Dictionary = {
 	Worlds.CANYON: [Canyon.BOULDER_MARGIN, Canyon.CACTUS_MARGIN],
-	Worlds.GLIMMER_ISLES: [0.2, 0.3],
+	Worlds.GLIMMER_ISLES: [GlimmerIsles.CRYSTAL_MARGIN, GlimmerIsles.FERN_MARGIN],
 }
+const GLIMMER_RIDGE_PARTS: Array[String] = ["crystal_cluster"]
+const GLIMMER_PATCH_PARTS: Array[String] = ["glow_fern", "small_mushroom"]
 
 var _arena: Node3D
 var _canyon: Canyon
+var _isles: GlimmerIsles
 var _effects: ArenaEffects
 
 
@@ -29,8 +32,36 @@ func after_each() -> void:
 func _build_canyon() -> void:
 	_arena = ARENA_SCENE.instantiate()
 	add_child_autofree(_arena)
-	_canyon = _arena.get_node("Canyon")
+	_canyon = _arena.get_node_or_null("Canyon")
 	_effects = _arena.get_node("Effects")
+
+
+func _build_glimmer() -> void:
+	GameState.world = Worlds.GLIMMER_ISLES
+	_build_canyon()
+	_isles = _arena.get_node("GlimmerIsles")
+
+
+# Instances of the baked parts of these kinds that are still visible inside `rects`.
+func _baked_inside(kinds: Array[String], rects: Array[Rect2], margin: float) -> int:
+	var count: int = 0
+	for child: Node in _isles.get_node("Baked").get_children():
+		if child.get_meta("kind") in kinds:
+			count += _visible_inside(child, rects, margin)
+	return count
+
+
+func _baked_sizes() -> Array[int]:
+	var sizes: Array[int] = []
+	for child: Node in _isles.get_node("Baked").get_children():
+		var instances: MultiMeshInstance3D = child
+		assert_eq(
+			instances.multimesh.instance_count,
+			(instances.get_meta("transforms") as Array).size(),
+			"%s keeps its instances" % child.name
+		)
+		sizes.append(instances.multimesh.instance_count)
+	return sizes
 
 
 func _rects(removed: Dictionary, key: String) -> Array[Rect2]:
@@ -232,4 +263,70 @@ func test_the_canyon_can_change_its_colours_after_breaking() -> void:
 		_arena.set_colour_variation(variation)
 	assert_eq(GameState.colour_variation, ColourVariations.GLOW_NIGHT, "went through them all")
 	_canyon.break_cover({"walls": [], "bushes": []}, null)
+	assert_eq(_bodies(_arena.get_node("Walls")).size(), 4, "a second break changes nothing")
+
+
+func test_glimmer_isles_breaks_its_ridges_and_fern_patches() -> void:
+	_build_glimmer()
+	var walls: Node = _arena.get_node("Walls")
+	assert_eq(_bodies(walls).size(), 11, "four border walls and seven ridges")
+	var ridges: Array[Rect2] = ArenaLayout.walls().slice(4)
+	var patches: Array[Rect2] = ArenaLayout.bushes().duplicate()
+	assert_gt(_baked_inside(GLIMMER_RIDGE_PARTS, ridges, GlimmerIsles.CRYSTAL_MARGIN), 0)
+	assert_gt(_baked_inside(GLIMMER_PATCH_PARTS, patches, GlimmerIsles.FERN_MARGIN), 0)
+	var sizes: Array[int] = _baked_sizes()
+	var removed: Dictionary = ArenaLayout.remove_cover()
+	_isles.break_cover(removed, _effects)
+	var names: Array[String] = _bodies(walls)
+	assert_eq(names.size(), 4, "only the border is left")
+	for node_name: String in names:
+		assert_true(node_name.begins_with("Border"), node_name)
+	var grounds: int = 0
+	for child: Node in _isles.get_children():
+		if String(child.name).begins_with("FernGround") and not child.is_queued_for_deletion():
+			grounds += 1
+	assert_eq(grounds, 0, "no fern ground")
+	var crystals: int = _baked_inside(
+		GLIMMER_RIDGE_PARTS, _rects(removed, "walls"), GlimmerIsles.CRYSTAL_MARGIN
+	)
+	assert_eq(crystals, 0, "no crystal on a ridge")
+	var plants: int = _baked_inside(
+		GLIMMER_PATCH_PARTS, _rects(removed, "bushes"), GlimmerIsles.FERN_MARGIN
+	)
+	assert_eq(plants, 0, "no fern or small mushroom in a patch")
+	assert_eq(_baked_sizes(), sizes, "the baked parts keep their instance counts")
+	var playing: int = 0
+	for particles: CPUParticles3D in _effects.pool(ArenaEffects.DEBRIS):
+		if particles.emitting:
+			playing += 1
+	assert_eq(playing, 12, "a debris burst for each ridge and patch")
+	await wait_physics_frames(2)
+
+
+func test_glimmer_isles_keeps_its_decoration_and_border_crystals() -> void:
+	_build_glimmer()
+	var border: Array[Rect2] = ArenaLayout.walls().slice(0, 4)
+	var all_kinds: Array[String] = ["crystal_cluster", "small_mushroom"]
+	var before: int = _baked_inside(all_kinds, border, 0.3)
+	var spots: Array[Rect2] = []
+	for spot: Dictionary in GlimmerIslesLayout.DECORATION:
+		var at: Vector2 = spot["at"]
+		spots.append(Rect2(at - Vector2(0.05, 0.05), Vector2(0.1, 0.1)))
+	var decoration: int = _baked_inside(all_kinds, spots, 0.0)
+	assert_gt(decoration, 0, "decoration stands in the world")
+	_isles.break_cover(ArenaLayout.remove_cover(), _effects)
+	assert_eq(_baked_inside(all_kinds, spots, 0.0), decoration, "the decoration stays")
+	assert_eq(_baked_inside(all_kinds, border, 0.3), before, "the border crystals stay")
+	await wait_physics_frames(2)
+
+
+func test_glimmer_isles_can_change_its_colours_after_breaking() -> void:
+	_build_glimmer()
+	_isles.break_cover(ArenaLayout.remove_cover(), _effects)
+	await wait_physics_frames(2)
+	for variation: String in ColourVariations.ids():
+		_arena.set_colour_variation(variation)
+	assert_eq(GameState.colour_variation, ColourVariations.GLOW_NIGHT, "went through them all")
+	_isles.apply_variation(GlimmerLooks.DEFAULT)
+	_isles.break_cover({"walls": [], "bushes": []}, null)
 	assert_eq(_bodies(_arena.get_node("Walls")).size(), 4, "a second break changes nothing")
