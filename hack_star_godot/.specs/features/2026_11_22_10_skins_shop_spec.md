@@ -18,6 +18,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.61 M (80 k in · 2.51 M cached · 24 k out) | CHF 0.58 (69 credits) | Step 2 done (sub-agent `s10-step2` from 09:00) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.37 M (77 k in · 2.26 M cached · 29 k out) | CHF 0.59 (71 credits) | Step 3 done (sub-agent `s10-step3` from 09:07) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.16 M (282 k in · 5.84 M cached · 42 k out) | CHF 1.43 (170 credits) | Step 4 done (sub-agent `s10-step4` from 09:14) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.22 M (92 k in · 4.09 M cached · 40 k out) | CHF 0.87 (104 credits) | Step 5 done (sub-agent `s10-step5` from 09:39) |
 ---
 
 # Part 1 · Requirements
@@ -108,7 +109,7 @@ _None._
 | **2** | Owned skins in the saved progress and `GameState` | ✅ Done | [→ Step 2](#step-2--owned-skins-in-the-saved-progress-and-gamestate) |
 | **3** | Buying and the skin of the day in `GameState` | ✅ Done | [→ Step 3](#step-3--buying-and-the-skin-of-the-day-in-gamestate) |
 | **4** | Shop screen and the home button | ✅ Done | [→ Step 4](#step-4--shop-screen-and-the-home-button) |
-| **5** | "NEW SKIN!" celebration and the offer to wear it | ⬜ Not started | [→ Step 5](#step-5--new-skin-celebration-and-the-offer-to-wear-it) |
+| **5** | "NEW SKIN!" celebration and the offer to wear it | ✅ Done | [→ Step 5](#step-5--new-skin-celebration-and-the-offer-to-wear-it) |
 | **6** | Fighter screen: lock, price and **Buy** | ⬜ Not started | [→ Step 6](#step-6--fighter-screen-lock-price-and-buy) |
 | **7** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 7](#step-7--final-check-readme-architecture-and-vocabulary) |
 
@@ -226,13 +227,14 @@ Started: 2026-11-27 09:14
 After **Buy** in the Shop a "NEW SKIN!" celebration shows the skin and offers to wear it (S4).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] In `shop.tscn` / `shop.gd`: after a successful buy a panel with the `Celebration` pop ("NEW SKIN!", the skin name and the fighter name under it) and the buttons **Wear it** (`GameState.select`, then the panel closes and the home fighter is the new skin) and **Later**; a tap beside it also closes it; it never covers the credits chip or **Back**.
-- [ ] `tests/test_shop_screen.gd` (or `test_shop_celebration.gd`): the panel shows once per purchase with the right names, **Wear it** sets `GameState.selected_fighter` and its skin, **Later** changes nothing, no panel when the buy is refused; five-size layout of the open panel in `test_screen_sizes.gd`.
-- [ ] Check: `tools/test.ps1 -Select shop`, `-Select screen` and `tools/lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] In `shop.tscn` / `shop.gd`: after a successful buy a panel with the `Celebration` pop ("NEW SKIN!", the skin name and the fighter name under it) and the buttons **Wear it** (`GameState.select`, then the panel closes and the home fighter is the new skin) and **Later**; a tap beside it also closes it; it never covers the credits chip or **Back**.
+- [x] `tests/test_shop_screen.gd` (or `test_shop_celebration.gd`): the panel shows once per purchase with the right names, **Wear it** sets `GameState.selected_fighter` and its skin, **Later** changes nothing, no panel when the buy is refused; five-size layout of the open panel in `test_screen_sizes.gd`.
+- [x] Check: `tools/test.ps1 -Select shop`, `-Select screen` and `tools/lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 09:39
+**Done (2026-11-27 · ~10 min · Claude Sonnet 5.5)** — `shop.tscn` has a `Celebration` layer (below the header, so the credits chip and Back stay free) with a dim backdrop and a `CardPanel` holding "NEW SKIN!", the skin and fighter name, **Wear it** and **Later**; `shop.gd` shows it after a successful `GameState.buy_skin` only (refused buys show nothing), plays the `Celebration` pop and stars, **Wear it** calls `GameState.select` and closes, **Later** and a tap or touch beside the panel just close (the panel takes its own taps). `CenterContainer` has `mouse_filter` pass so a tap beside the panel bubbles to the layer. New `tests/test_shop_celebration.gd` (7 tests: refused buy, names, once per purchase, Wear it, Later, tap beside vs on the panel, touch); the five-size layout of the open panel (inside the screen, clear of the header, 44 px / 14 px minimum) is in `test_shop_fits_every_size` through a private helper, because `test_screen_sizes.gd` is at gdlint's 20 public methods. No renderer in headless runs: no screenshot. `test.ps1 -Select` `shop` 45/45 and `test_screen_sizes` 23/23 (not the broad `screen`), and `lint.ps1` OK · 4.22 M · CHF 0.87
 
 ---
 

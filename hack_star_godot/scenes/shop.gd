@@ -7,13 +7,25 @@ extends Control
 
 const CARD: PackedScene = preload("res://scenes/ui/shop_card.tscn")
 const CARD_WIDTH: float = 300.0
+const CELEBRATION_COLOR: Color = Color(1.0, 0.85, 0.3)
+const CELEBRATION_GAP: float = 8.0
 
 var _cards: Dictionary[String, ShopCard] = {}
+var _celebration: Celebration = Celebration.new()
+var _new_fighter_id: String = ""
+var _new_skin_id: String = ""
 
+@onready var _header: Control = $Margin/Column/Header
 @onready var _credits_chip: IconChip = $Margin/Column/Header/CreditsChip
 @onready var _scroll: ScrollContainer = $Margin/Column/Scroll
 @onready var _daily_box: Container = $Margin/Column/Scroll/Content/DailyBox
 @onready var _grid: GridContainer = $Margin/Column/Scroll/Content/Grid
+@onready var _layer: Control = $Celebration
+@onready var _new_skin_label: Label = $Celebration/Center/Panel/Column/NewSkinLabel
+@onready var _skin_label: Label = $Celebration/Center/Panel/Column/SkinLabel
+@onready var _fighter_label: Label = $Celebration/Center/Panel/Column/FighterLabel
+@onready var _wear_button: Button = $Celebration/Center/Panel/Column/Buttons/WearButton
+@onready var _later_button: Button = $Celebration/Center/Panel/Column/Buttons/LaterButton
 
 
 func _ready() -> void:
@@ -26,6 +38,10 @@ func _ready() -> void:
 		card.buy_pressed.connect(_on_buy_pressed)
 		_cards[Fighters.skin_key(skin["fighter_id"], skin["skin_id"])] = card
 	_scroll.resized.connect(_update_columns)
+	_wear_button.pressed.connect(_on_wear_pressed)
+	_later_button.pressed.connect(_close_celebration)
+	_layer.gui_input.connect(_on_layer_input)
+	resized.connect(_place_layer)
 	GameState.progress_changed.connect(_refresh)
 	_refresh()
 	_update_columns()
@@ -65,4 +81,43 @@ func _update_columns() -> void:
 
 
 func _on_buy_pressed(fighter_id: String, skin_id: String) -> void:
-	GameState.buy_skin(fighter_id, skin_id)
+	if GameState.buy_skin(fighter_id, skin_id)["ok"]:
+		_celebrate(fighter_id, skin_id)
+
+
+# "NEW SKIN!" pops with a burst of stars over the cards, below the header (the credits chip and
+# Back stay free), and offers to wear the skin.
+func _celebrate(fighter_id: String, skin_id: String) -> void:
+	_new_fighter_id = fighter_id
+	_new_skin_id = skin_id
+	_skin_label.text = Fighters.get_skin(fighter_id, skin_id)["name"]
+	_fighter_label.text = Fighters.get_fighter(fighter_id)["name"]
+	_layer.visible = true
+	_place_layer()
+	await get_tree().process_frame
+	if is_inside_tree() and _layer.visible:
+		_celebration.play(_layer, _new_skin_label, CELEBRATION_COLOR)
+
+
+func _place_layer() -> void:
+	if _layer.visible:
+		_layer.offset_top = _header.get_global_rect().end.y - global_position.y + CELEBRATION_GAP
+
+
+func _on_wear_pressed() -> void:
+	GameState.select(_new_fighter_id, _new_skin_id)
+	_close_celebration()
+
+
+func _close_celebration() -> void:
+	_layer.visible = false
+
+
+# A tap beside the panel closes it (the panel itself takes its own taps).
+func _on_layer_input(event: InputEvent) -> void:
+	var tapped: bool = (
+		(event is InputEventMouseButton and event.pressed)
+		or (event is InputEventScreenTouch and event.pressed)
+	)
+	if tapped:
+		_close_celebration()

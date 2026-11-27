@@ -168,9 +168,12 @@ func test_back_on_the_list_reacts_to_mouse_click_and_touch() -> void:
 
 
 func test_shop_fits_every_size() -> void:
-	GameState.credits = 5000
+	var player_save_path: String = GameState.save_path
+	GameState.save_path = "user://test/screen_sizes_shop.json"
 	for label: String in SIZES:
 		var size: Vector2i = SIZES[label]
+		GameState.owned_skins.clear()
+		GameState.credits = 5000
 		var shown: Array = await _show_in_viewport(SHOP_SCENE, size)
 		var screen: Control = shown[1]
 		var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
@@ -188,7 +191,34 @@ func test_shop_fits_every_size() -> void:
 			var rect: Rect2 = card.get_global_rect()
 			var in_width: bool = rect.position.x >= -0.5 and rect.end.x <= visible_rect.end.x + 0.5
 			assert_true(in_width, "%s card %s %s fits the width" % [label, card.name, rect])
+		await _assert_celebration_fits(screen, size, label)
 		shown[0].queue_free()
+	DirAccess.remove_absolute(GameState.save_path)
+	GameState.save_path = player_save_path
+	GameState.reset()
+
+
+# The "NEW SKIN!" panel after a buy: inside the screen, below the header, big enough to tap.
+func _assert_celebration_fits(screen: Control, size: Vector2i, label: String) -> void:
+	screen.get_node("Margin/Column/Scroll/Content/Grid").get_child(0).buy_button().pressed.emit()
+	await wait_process_frames(2)
+	var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
+	var layer: Control = screen.get_node("Celebration")
+	assert_true(layer.visible, label)
+	for path: String in ["BackButton", "Title", "CreditsChip"]:
+		var header_rect: Rect2 = screen.get_node("Margin/Column/Header/" + path).get_global_rect()
+		assert_false(layer.get_global_rect().intersects(header_rect), "%s %s" % [label, path])
+	var panel: String = "Celebration/Center/Panel"
+	for path: String in [
+		"",
+		"/Column/NewSkinLabel",
+		"/Column/SkinLabel",
+		"/Column/FighterLabel",
+		"/Column/Buttons/WearButton",
+		"/Column/Buttons/LaterButton"
+	]:
+		_assert_inside(screen.get_node(panel + path), visible_rect, "%s %s" % [label, path])
+	_assert_minimums(layer, UiScale.total(Vector2(size), _base_size()), label)
 
 
 func test_back_on_the_shop_reacts_to_mouse_click_and_touch() -> void:

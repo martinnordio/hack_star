@@ -73,3 +73,73 @@ size_flags_horizontal = 3
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 16
 columns = 4
+
+[node name="Celebration" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Celebration"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.02, 0.08, 0.7)
+
+[node name="Center" type="CenterContainer" parent="Celebration"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Panel" type="PanelContainer" parent="Celebration/Center"]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Column" type="VBoxContainer" parent="Celebration/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NewSkinLabel" type="Label" parent="Celebration/Center/Panel/Column"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "NEW SKIN!"
+horizontal_alignment = 1
+
+[node name="SkinLabel" type="Label" parent="Celebration/Center/Panel/Column"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+text = "Skin"
+horizontal_alignment = 1
+
+[node name="FighterLabel" type="Label" parent="Celebration/Center/Panel/Column"]
+layout_mode = 2
+text = "Fighter"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Celebration/Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="WearButton" type="Button" parent="Celebration/Center/Panel/Column/Buttons"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GreenButton"
+text = "Wear it"
+
+[node name="LaterButton" type="Button" parent="Celebration/Center/Panel/Column/Buttons"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Later"
