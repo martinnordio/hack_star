@@ -120,24 +120,30 @@ theme_override_constants/v_separation = 16
 alignment = 1
 
 [node name="TrainingButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
-custom_minimum_size = Vector2(260, 84)
+custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 theme_type_variation = &"PinkButton"
 text = "Training"
 
 [node name="FightersButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
-custom_minimum_size = Vector2(260, 84)
+custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 theme_type_variation = &"BlueButton"
 text = "Fighters"
 
+[node name="ShopButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
+custom_minimum_size = Vector2(200, 84)
+layout_mode = 2
+theme_type_variation = &"TealButton"
+text = "Shop"
+
 [node name="InfoButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
-custom_minimum_size = Vector2(260, 84)
+custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 text = "Info"
 
 [node name="HackButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
-custom_minimum_size = Vector2(260, 84)
+custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 theme_type_variation = &"GreenButton"
 text = "Hack"

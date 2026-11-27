@@ -123,5 +123,11 @@ func test_buying_is_free_with_unlimited_credits() -> void:
 	assert_eq(result["missing"], 0)
 
 
+func test_the_buy_text_by_result() -> void:
+	assert_eq(Shop.buy_text(Shop.try_buy(300, 300, _none), _none), "Buy · 300 C")
+	assert_eq(Shop.buy_text(Shop.try_buy(250, 600, _none), _none), "Need 350 more C")
+	assert_eq(Shop.buy_text(Shop.try_buy(0, 1500, _unlimited), _unlimited), "Buy · free")
+
+
 func _none_owned() -> Array[String]:
 	return []

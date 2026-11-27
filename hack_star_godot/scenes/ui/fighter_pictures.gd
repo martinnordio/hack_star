@@ -43,6 +43,14 @@ static func ensure_skins(host: Node, fighter_id: String) -> void:
 	await _render(host, pairs)
 
 
+## Renders the pictures of every skin of the Shop that are not cached yet.
+static func ensure_shop(host: Node) -> void:
+	var pairs: Array[PackedStringArray] = []
+	for skin: Dictionary in Shop.skins():
+		pairs.append(PackedStringArray([skin["fighter_id"], skin["skin_id"]]))
+	await _render(host, pairs)
+
+
 # A run without a renderer (headless) has nothing to draw and caches nothing.
 static func _render(host: Node, pairs: Array[PackedStringArray]) -> void:
 	if DisplayServer.get_name() == "headless":

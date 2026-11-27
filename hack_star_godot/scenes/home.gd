@@ -1,6 +1,7 @@
 extends Control
 ## The home screen: the chosen fighter and skin, the player's trophies and credits, the
-## fighter's Prestige, **Play** (a match), **Training**, **Fighters**, **Info** and **Hack**, and
+## fighter's Prestige, **Play** (a match), **Training**, **Fighters**, **Shop**, **Info** and
+## **Hack**, and
 ## the world button that opens the world choice (`WorldChoice`) for Play and Training.
 ## At each game start it first plays the entrance: the fighter drops in with a bounce, a light
 ## burst and sparkles, the title pops in; a click, a touch or a key skips to the end state.
@@ -19,6 +20,7 @@ const BUTTON_ICONS: Dictionary[String, String] = {
 	"PlayButton": "play",
 	"TrainingButton": "training",
 	"FightersButton": "fighters",
+	"ShopButton": "coin",
 	"InfoButton": "info",
 	"HackButton": "hack",
 	"WorldButton": "world",
@@ -43,6 +45,7 @@ var _effects: Node3D
 @onready var _training_button: Button = $Margin/Column/Body/Controls/MoreRow/TrainingButton
 @onready var _fighters_button: Button = $Margin/Column/Body/Controls/MoreRow/FightersButton
 @onready var _info_button: Button = $Margin/Column/Body/Controls/MoreRow/InfoButton
+@onready var _shop_button: Button = $Margin/Column/Body/Controls/MoreRow/ShopButton
 @onready var _hack_button: Button = $Margin/Column/Body/Controls/MoreRow/HackButton
 @onready var _world_button: Button = $Margin/Column/TopBar/WorldButton
 @onready var _world_choice: WorldChoice = $WorldChoice
@@ -59,11 +62,18 @@ func _ready() -> void:
 	_training_button.pressed.connect(_on_training_pressed)
 	_fighters_button.pressed.connect(_on_fighters_pressed)
 	_info_button.pressed.connect(_on_info_pressed)
+	_shop_button.pressed.connect(_on_shop_pressed)
 	_hack_button.pressed.connect(_on_hack_pressed)
 	_world_button.pressed.connect(_world_choice.open)
 	_world_choice.chosen.connect(_on_world_chosen)
 	for button: Button in [
-		_play_button, _training_button, _fighters_button, _info_button, _hack_button, _world_button
+		_play_button,
+		_training_button,
+		_fighters_button,
+		_shop_button,
+		_info_button,
+		_hack_button,
+		_world_button
 	]:
 		button.icon = Icons.get_icon(BUTTON_ICONS[button.name])
 	GameState.progress_changed.connect(_refresh)
@@ -128,6 +138,10 @@ func _on_fighters_pressed() -> void:
 
 func _on_info_pressed() -> void:
 	Screens.go_to(Screens.INFO)
+
+
+func _on_shop_pressed() -> void:
+	Screens.go_to(Screens.SHOP)
 
 
 func _on_hack_pressed() -> void:

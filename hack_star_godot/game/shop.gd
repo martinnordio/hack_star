@@ -58,3 +58,13 @@ static func skin_of_the_day(owned: Array[String], hacks: Array[String], day: int
 ## `Economy.try_unlock` (free with the unlimited-credits hack).
 static func try_buy(credits: int, skin_price: int, hacks: Array[String]) -> Dictionary:
 	return Economy.try_unlock(credits, skin_price, hacks)
+
+
+## The text of a buy button for a `try_buy` result: "Buy · 300 C", "Buy · free" with unlimited
+## credits, or "Need 40 more C" when short.
+static func buy_text(result: Dictionary, hacks: Array[String]) -> String:
+	if not result["ok"]:
+		return "Need %d more C" % result["missing"]
+	if Hacks.INFINITE_CREDITS in hacks:
+		return "Buy · free"
+	return "Buy · %d C" % result["cost"]

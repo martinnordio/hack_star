@@ -9,6 +9,7 @@ const FIGHTER_SCENE: PackedScene = preload("res://scenes/fighter_screen.tscn")
 const INFO_SCENE: PackedScene = preload("res://scenes/info.tscn")
 const HACK_SCENE: PackedScene = preload("res://scenes/hack_screen.tscn")
 const QR_SCENE: PackedScene = preload("res://scenes/qr_page.tscn")
+const SHOP_SCENE: PackedScene = preload("res://scenes/shop.tscn")
 const ARENA_SCENE: PackedScene = preload("res://scenes/arena.tscn")
 const MIN_BUTTON_HEIGHT: float = 44.0
 const MIN_TEXT_SIZE: float = 14.0
@@ -75,6 +76,7 @@ func test_home_fits_every_size() -> void:
 		"Margin/Column/Body/Controls/PlayButton",
 		"Margin/Column/Body/Controls/MoreRow/TrainingButton",
 		"Margin/Column/Body/Controls/MoreRow/FightersButton",
+		"Margin/Column/Body/Controls/MoreRow/ShopButton",
 		"Margin/Column/Body/Controls/MoreRow/InfoButton",
 		"Margin/Column/Body/Controls/MoreRow/HackButton",
 		"SkipHint",
@@ -156,6 +158,41 @@ func test_locked_fighter_screen_fits_every_size() -> void:
 
 func test_back_on_the_list_reacts_to_mouse_click_and_touch() -> void:
 	var shown: Array = await _show_in_viewport(LIST_SCENE, Vector2i(844, 390))
+	var button: Button = shown[1].get_node("Margin/Column/Header/BackButton")
+	_drop_handlers(button)
+	watch_signals(button)
+	UiInput.click(shown[0], button)
+	assert_signal_emit_count(button, "pressed", 1, "a click presses Back")
+	UiInput.touch(shown[0], button)
+	assert_signal_emit_count(button, "pressed", 2, "a touch presses Back")
+
+
+func test_shop_fits_every_size() -> void:
+	GameState.credits = 5000
+	for label: String in SIZES:
+		var size: Vector2i = SIZES[label]
+		var shown: Array = await _show_in_viewport(SHOP_SCENE, size)
+		var screen: Control = shown[1]
+		var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
+		for path: String in ["BackButton", "Title", "CreditsChip"]:
+			_assert_inside(screen.get_node("Margin/Column/Header/" + path), visible_rect, label)
+		var scroll: ScrollContainer = screen.get_node("Margin/Column/Scroll")
+		_assert_inside(scroll, visible_rect, "%s scroll" % label)
+		var content: Control = scroll.get_node("Content")
+		assert_lte(content.size.x, scroll.size.x + 0.5, "%s content fits the width" % label)
+		var grid: GridContainer = content.get_node("Grid")
+		assert_lte(grid.size.x, scroll.size.x + 0.5, "%s grid is not wider than the screen" % label)
+		var cards: Array[Node] = grid.get_children() + content.get_node("DailyBox").get_children()
+		assert_eq(cards.size(), 8)
+		for card: Control in cards:
+			var rect: Rect2 = card.get_global_rect()
+			var in_width: bool = rect.position.x >= -0.5 and rect.end.x <= visible_rect.end.x + 0.5
+			assert_true(in_width, "%s card %s %s fits the width" % [label, card.name, rect])
+		shown[0].queue_free()
+
+
+func test_back_on_the_shop_reacts_to_mouse_click_and_touch() -> void:
+	var shown: Array = await _show_in_viewport(SHOP_SCENE, Vector2i(390, 844))
 	var button: Button = shown[1].get_node("Margin/Column/Header/BackButton")
 	_drop_handlers(button)
 	watch_signals(button)
@@ -401,6 +438,7 @@ func test_buttons_and_text_have_a_minimum_size_at_every_size() -> void:
 		"info": INFO_SCENE,
 		"hack": HACK_SCENE,
 		"qr": QR_SCENE,
+		"shop": SHOP_SCENE,
 		"arena": ARENA_SCENE,
 	}
 	for label: String in SIZES:

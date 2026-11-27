@@ -65,10 +65,11 @@ func test_info_opens_the_info_page_by_click_and_by_touch() -> void:
 	await _assert_opens("Info", Screens.INFO, "Margin/Column/Body/Controls/MoreRow/InfoButton")
 
 
-func test_fighters_opens_the_fighter_list_by_click_and_by_touch() -> void:
+func test_fighters_and_shop_open_their_screens_by_click_and_by_touch() -> void:
 	await _assert_opens(
 		"Fighters", Screens.FIGHTERS, "Margin/Column/Body/Controls/MoreRow/FightersButton"
 	)
+	await _assert_opens("Shop", Screens.SHOP, "Margin/Column/Body/Controls/MoreRow/ShopButton")
 
 
 func _assert_opens(label: String, scene_path: String, button_path: String) -> void:

@@ -17,6 +17,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.37 M (51 k in · 1.29 M cached · 25 k out) | CHF 0.42 (50 credits) | Step 1 done (sub-agent `s10-step1` from 08:57) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.61 M (80 k in · 2.51 M cached · 24 k out) | CHF 0.58 (69 credits) | Step 2 done (sub-agent `s10-step2` from 09:00) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.37 M (77 k in · 2.26 M cached · 29 k out) | CHF 0.59 (71 credits) | Step 3 done (sub-agent `s10-step3` from 09:07) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.16 M (282 k in · 5.84 M cached · 42 k out) | CHF 1.43 (170 credits) | Step 4 done (sub-agent `s10-step4` from 09:14) |
 ---
 
 # Part 1 · Requirements
@@ -106,7 +107,7 @@ _None._
 | **1** | Shop rules, skin ownership rule and prices | ✅ Done | [→ Step 1](#step-1--shop-rules-skin-ownership-rule-and-prices) |
 | **2** | Owned skins in the saved progress and `GameState` | ✅ Done | [→ Step 2](#step-2--owned-skins-in-the-saved-progress-and-gamestate) |
 | **3** | Buying and the skin of the day in `GameState` | ✅ Done | [→ Step 3](#step-3--buying-and-the-skin-of-the-day-in-gamestate) |
-| **4** | Shop screen and the home button | ⬜ Not started | [→ Step 4](#step-4--shop-screen-and-the-home-button) |
+| **4** | Shop screen and the home button | ✅ Done | [→ Step 4](#step-4--shop-screen-and-the-home-button) |
 | **5** | "NEW SKIN!" celebration and the offer to wear it | ⬜ Not started | [→ Step 5](#step-5--new-skin-celebration-and-the-offer-to-wear-it) |
 | **6** | Fighter screen: lock, price and **Buy** | ⬜ Not started | [→ Step 6](#step-6--fighter-screen-lock-price-and-buy) |
 | **7** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 7](#step-7--final-check-readme-architecture-and-vocabulary) |
@@ -208,15 +209,15 @@ Started: 2026-11-27 09:07
 Players open the **Shop** from the home screen and see every non-default skin with its picture, names, rarity and price or "Owned", the skin of the day first and Legendary skins glowing; **Buy** works (S3, S4, S5, S6).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Screens.SHOP`, `scenes/shop.tscn` / `shop.gd` and `scenes/ui/shop_card.tscn` / `shop_card.gd` (D8, D9): header, credits chip, the skin of the day alone first with the ribbon and the discount line, the grid of the others, card states "Owned" / "Unlock <fighter> first" / **Buy** (enabled, "Buy · free", "Need N more C"), the gold glow for Legendary, follows `progress_changed`; **Buy** calls `GameState.buy_skin` (the celebration comes in Step 5). The pictures: `FighterPictures.ensure_shop` (D10).
-- [ ] `home.tscn` / `home.gd`: **Shop** button in `MoreRow` with the `coin` icon (D11), opens `Screens.SHOP`.
-- [ ] `tests/test_shop_screen.gd`: 8 cards, the skin of the day first (and not twice), the texts of every state, Legendary cards have the glow style and the others not, a buy changes the card to "Owned" and the credits chip, Back goes home; `test_screens.gd` lists `Screens.SHOP`; `test_home.gd`: the Shop button opens the shop; `test_screen_sizes.gd`: the shop and the home (with the fifth button) at the five sizes, with the 44 px / 14 px minimum check.
-- [ ] Check: `tools/test.ps1 -Select shop`, `-Select screen`, `-Select home` and `tools/lint.ps1` pass; the Shop is looked at in a screenshot at a desktop and a phone size when a renderer is available (headless runs cannot take it).
+- [x] Record the start time in Notes below.
+- [x] `Screens.SHOP`, `scenes/shop.tscn` / `shop.gd` and `scenes/ui/shop_card.tscn` / `shop_card.gd` (D8, D9): header, credits chip, the skin of the day alone first with the ribbon and the discount line, the grid of the others, card states "Owned" / "Unlock <fighter> first" / **Buy** (enabled, "Buy · free", "Need N more C"), the gold glow for Legendary, follows `progress_changed`; **Buy** calls `GameState.buy_skin` (the celebration comes in Step 5). The pictures: `FighterPictures.ensure_shop` (D10).
+- [x] `home.tscn` / `home.gd`: **Shop** button in `MoreRow` with the `coin` icon (D11), opens `Screens.SHOP`.
+- [x] `tests/test_shop_screen.gd`: 8 cards, the skin of the day first (and not twice), the texts of every state, Legendary cards have the glow style and the others not, a buy changes the card to "Owned" and the credits chip, Back goes home; `test_screens.gd` lists `Screens.SHOP`; `test_home.gd`: the Shop button opens the shop; `test_screen_sizes.gd`: the shop and the home (with the fifth button) at the five sizes, with the 44 px / 14 px minimum check.
+- [x] Check: `tools/test.ps1 -Select shop`, `-Select screen`, `-Select home` and `tools/lint.ps1` pass; the Shop is looked at in a screenshot at a desktop and a phone size when a renderer is available (headless runs cannot take it).
 
 ### Notes
-<!-- On completion, append the Done line. -->
-
+Started: 2026-11-27 09:14
+**Done (2026-11-27 · ~24 min · Claude Sonnet 5.5)** — `Screens.SHOP`, `shop.tscn` / `shop.gd` and `ShopCard` (`scenes/ui/shop_card.*`): header with Back and the credits chip, the skin of the day alone and first with a gold ribbon and "30% off · was N C", the other 7 skins in a scrolling grid (the 8 cards stay, the daily one moves to its box, so a bought daily skin stays first as "Owned"), states "Owned" / "Unlock <fighter> first" / **Buy** ("Buy · N C", "Buy · free", disabled "Need N more C"), a gold border and soft gold shadow for Legendary cards, follows `progress_changed`; `Shop.buy_text` (new, pure, so the fighter screen of Step 6 reuses the same texts), `FighterPictures.ensure_shop`, and the **Shop** button (`coin` icon) in the home `MoreRow`. The fifth button made the home column too tall at phone landscape, so the five `MoreRow` buttons have a minimum width of 200 (was 260; Training and Fighters keep their natural ~250) and three fit in a row. `test_home.gd` is at gdlint's 20 test methods: the Shop button is checked in the Fighters test (now `test_fighters_and_shop_open_their_screens_by_click_and_by_touch`). No renderer in headless runs: no screenshot at a desktop and a phone size (layout and state tests at the five sizes instead, with the 44 px / 14 px check). `test.ps1 -Select` `shop` 38/38 (11 new in `test_shop_screen.gd`, 1 in `test_shop.gd`), `test_screen_sizes.gd` 19/19, `home` 24/24, `fighter_list` 12/12, `screens` 7/7, and `lint.ps1` OK · 6.16 M · CHF 1.43
 ---
 
 ## Step 5 — "NEW SKIN!" celebration and the offer to wear it

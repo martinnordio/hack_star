@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/shop_card.gd" id="1_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/icon_chip.tscn" id="2_chip"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ribbon"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 0.82, 0.2, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backdrop"]
+resource_local_to_scene = true
+bg_color = Color(0.7, 0.4, 0.95, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.05, 0.03, 0.12, 1)
+
+[node name="ShopCard" type="PanelContainer"]
+custom_minimum_size = Vector2(280, 0)
+theme_type_variation = &"CardPanel"
+script = ExtResource("1_card")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Ribbon" type="Label" parent="Column"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16, 0.1, 0.33, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_ribbon")
+text = "SKIN OF THE DAY"
+horizontal_alignment = 1
+
+[node name="Backdrop" type="PanelContainer" parent="Column"]
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_backdrop")
+
+[node name="Picture" type="TextureRect" parent="Column/Backdrop"]
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SkinLabel" type="Label" parent="Column"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+text = "Skin"
+horizontal_alignment = 1
+
+[node name="FighterLabel" type="Label" parent="Column"]
+layout_mode = 2
+text = "Fighter"
+horizontal_alignment = 1
+
+[node name="RarityLabel" type="Label" parent="Column"]
+layout_mode = 2
+theme_type_variation = &"RarityLabel"
+text = "Epic"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="DiscountLabel" type="Label" parent="Column"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
+text = "30% off"
+horizontal_alignment = 1
+
+[node name="StatusChip" parent="Column" instance=ExtResource("2_chip")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+icon_name = "check"
+icon_color = Color(0.45, 0.9, 0.5, 1)
+text = "Owned"
+
+[node name="BuyButton" type="Button" parent="Column"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"GreenButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+text = "Buy"

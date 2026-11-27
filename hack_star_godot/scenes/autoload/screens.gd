@@ -11,6 +11,7 @@ const HACK: String = "res://scenes/hack_screen.tscn"
 const QR: String = "res://scenes/qr_page.tscn"
 const MATCH: String = "res://scenes/match.tscn"
 const RESULT: String = "res://scenes/result_screen.tscn"
+const SHOP: String = "res://scenes/shop.tscn"
 
 
 func go_to(path: String) -> Error:
