@@ -12,6 +12,9 @@ const RESPAWN_SECONDS: float = 5.0
 const AIM_DEAD_ZONE: float = 0.3
 const TAP_SECONDS: float = 0.25
 
+## A dashing fighter touches (and hurts) a fighter within this distance (metres).
+const DASH_CONTACT_DISTANCE: float = 1.0
+
 const COLOR_GREEN: Color = Color(0.3, 0.8, 0.3)
 const COLOR_YELLOW: Color = Color(0.95, 0.8, 0.2)
 const COLOR_RED: Color = Color(0.9, 0.2, 0.2)
@@ -72,6 +75,20 @@ static func release_aim(direction: Vector2, held_seconds: float) -> Vector2:
 	if held_seconds < TAP_SECONDS:
 		return Vector2.ZERO
 	return NO_SHOT
+
+
+## Indices of the `points` within `radius` of `center`: who stands in an explosion.
+static func in_blast(center: Vector2, radius: float, points: Array[Vector2]) -> Array[int]:
+	var inside: Array[int] = []
+	for i: int in points.size():
+		if center.distance_to(points[i]) <= radius:
+			inside.append(i)
+	return inside
+
+
+## True when a fighter `distance` metres from a dashing one is touched by the dash.
+static func dash_contact(distance: float) -> bool:
+	return distance <= DASH_CONTACT_DISTANCE
 
 
 ## Index of the target nearest to `from` within `max_range`, or -1.

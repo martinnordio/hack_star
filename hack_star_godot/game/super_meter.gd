@@ -52,9 +52,10 @@ static func bar_color(meter: SuperMeter) -> Color:
 	return BLUE
 
 
-## One hit on an enemy, whatever its damage, adds one share of the meter.
-func register_hit() -> void:
-	charge = _filled(charge + gain / float(_settings.hits_to_super))
+## One hit on an enemy, whatever its damage, adds one share of the meter; a pellet of a fan passes
+## its `share` of a hit (1 by default).
+func register_hit(share: float = 1.0) -> void:
+	charge = _filled(charge + gain * share / float(_settings.hits_to_super))
 
 
 func is_full() -> bool:

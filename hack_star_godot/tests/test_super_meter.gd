@@ -27,6 +27,16 @@ func test_a_new_meter_is_empty() -> void:
 	assert_false(_meter.hyper_ready())
 
 
+func test_a_hit_with_a_share_fills_that_share_of_a_hit() -> void:
+	_meter.register_hit(0.5)
+	assert_almost_eq(_meter.charge, 0.1, 0.001)
+	_meter.register_hit()
+	assert_almost_eq(_meter.charge, 0.3, 0.001)
+	_meter.gain = 3.0
+	_meter.register_hit(0.5)
+	assert_almost_eq(_meter.charge, 0.6, 0.001)
+
+
 func test_five_hits_fill_it() -> void:
 	_hits(4)
 	assert_almost_eq(_meter.charge, 0.8, 0.0001)
@@ -161,15 +171,12 @@ func test_fan_of_5_is_centred_and_even() -> void:
 	assert_almost_eq(angles[4], 0.28, 0.0001)
 
 
-func test_fan_of_7_is_centred() -> void:
+func test_fan_of_7_is_centred_and_a_single_shot_straight() -> void:
 	var angles: Array[float] = SuperMeter.fan_angles(7, 0.14)
 	assert_eq(angles.size(), 7)
 	assert_almost_eq(angles[0], -0.42, 0.0001)
 	assert_almost_eq(angles[3], 0.0, 0.0001)
 	assert_almost_eq(angles[6], 0.42, 0.0001)
-
-
-func test_a_fan_of_one_shot_is_straight() -> void:
 	assert_eq(SuperMeter.fan_angles(1, 0.14), [0.0] as Array[float])
 
 

@@ -17,6 +17,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.05 M (52 k in · 978 k cached · 16 k out) | CHF 0.32 (39 credits) | Step 2 done (sub-agent `s13-step2` from 12:07) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.28 M (137 k in · 5.10 M cached · 39 k out) | CHF 1.04 (124 credits) | Step 3 done (sub-agent `s13-step3` from 12:10) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.11 M (91 k in · 3.00 M cached · 27 k out) | CHF 0.67 (80 credits) | Step 4 done (sub-agent `s13-step4` from 12:26) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.12 M (65 k in · 2.03 M cached · 24 k out) | CHF 0.50 (60 credits) | Step 5 done (sub-agent `s13-step5` from 12:34) |
 
 ---
 
@@ -105,7 +106,7 @@ the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md)
 | **2** | The looks of Kira and Sir Clank | ✅ Done | [→ Step 2](#step-2--the-looks-of-kira-and-sir-clank) |
 | **3** | The four new fighters join the game | ✅ Done | [→ Step 3](#step-3--the-four-new-fighters-join-the-game) |
 | **4** | Fighter types with their numbers on the card and screen | ✅ Done | [→ Step 4](#step-4--fighter-types-with-their-numbers-on-the-card-and-screen) |
-| **5** | Attack rules without a scene | ⬜ Not started | [→ Step 5](#step-5--attack-rules-without-a-scene) |
+| **5** | Attack rules without a scene | ✅ Done | [→ Step 5](#step-5--attack-rules-without-a-scene) |
 | **6** | Normal attacks by type in Training, matches and bots | ⬜ Not started | [→ Step 6](#step-6--normal-attacks-by-type-in-training-matches-and-bots) |
 | **7** | Supers by type: shockwave, beam and bomb | ⬜ Not started | [→ Step 7](#step-7--supers-by-type-shockwave-beam-and-bomb) |
 | **8** | The dash Super of the Speedy type | ⬜ Not started | [→ Step 8](#step-8--the-dash-super-of-the-speedy-type) |
@@ -236,15 +237,17 @@ Started: 2026-11-27 12:26
 The rules of every type's normal attack and Super exist as pure code with tests, and the bots' brain can use a range, before any scene uses them (S4).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/attacks.gd` (`Attacks`, D7, D11): `normal(type_id, aim, damage)` (one shot, a fan of 3 with the damage split by `share`, or a lobbed shot with its blast), `cooldown(type_id, base)`, `super_shots(type_id, hyper, aim, damage, settings)` for blast (as `Arena.use_super` builds it today, from `MatchSettings`), shockwave (16 / 24 shots around), beam and bomb, and `dash(type_id, hyper, damage)` giving `{seconds, speed, damage}` for the Speedy type; every shot a dictionary `{direction, damage, range, speed, size, through_walls, pierce, blast, charge}`; the Basic type gives the old plain shot.
-- [ ] `Combat.in_blast(center, radius, points)` (indices of the points within the radius) and `Combat.dash_contact(distance)` (the contact distance of a dash); `SuperMeter.register_hit(share = 1.0)` (the default keeps today's meter).
-- [ ] `BotBrain.think(…, attack_range = Combat.SHOT_RANGE, super_reach = -1.0)` (D12); the defaults keep today's behaviour.
-- [ ] Tests: `tests/test_attacks.gd` (each type's normal shots: counts, angles, damage split, range, speed, lob and blast, the Basic plain shot; the Supers: 5 blast shots as `MatchSettings.SUPER_SHOTS`, 16 and 24 shockwave shots all around, the beam's single piercing shot, the bomb's blast 3 and 4, the dash's seconds; `cooldown` times the reload), `test_combat.gd` (blast and dash contact), `test_super_meter.gd` (a share of a hit; the default one hit), `test_bot_brain.gd` (a long range makes it hold at a distance a short range would chase from, back-off by range, `"super"` only within the reach, defaults unchanged).
-- [ ] Check: `tools\test.ps1 -Select attacks`, `-Select combat`, `-Select super_meter`, `-Select bot_brain` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/attacks.gd` (`Attacks`, D7, D11): `normal(type_id, aim, damage)` (one shot, a fan of 3 with the damage split by `share`, or a lobbed shot with its blast), `cooldown(type_id, base)`, `super_shots(type_id, hyper, aim, damage, settings)` for blast (as `Arena.use_super` builds it today, from `MatchSettings`), shockwave (16 / 24 shots around), beam and bomb, and `dash(type_id, hyper, damage)` giving `{seconds, speed, damage}` for the Speedy type; every shot a dictionary `{direction, damage, range, speed, size, through_walls, pierce, blast, charge}`; the Basic type gives the old plain shot.
+- [x] `Combat.in_blast(center, radius, points)` (indices of the points within the radius) and `Combat.dash_contact(distance)` (the contact distance of a dash); `SuperMeter.register_hit(share = 1.0)` (the default keeps today's meter).
+- [x] `BotBrain.think(…, attack_range = Combat.SHOT_RANGE, super_reach = -1.0)` (D12); the defaults keep today's behaviour.
+- [x] Tests: `tests/test_attacks.gd` (each type's normal shots: counts, angles, damage split, range, speed, lob and blast, the Basic plain shot; the Supers: 5 blast shots as `MatchSettings.SUPER_SHOTS`, 16 and 24 shockwave shots all around, the beam's single piercing shot, the bomb's blast 3 and 4, the dash's seconds; `cooldown` times the reload), `test_combat.gd` (blast and dash contact), `test_super_meter.gd` (a share of a hit; the default one hit), `test_bot_brain.gd` (a long range makes it hold at a distance a short range would chase from, back-off by range, `"super"` only within the reach, defaults unchanged).
+- [x] Check: `tools\test.ps1 -Select attacks`, `-Select combat`, `-Select super_meter`, `-Select bot_brain` and `tools\lint.ps1` pass.
 
 ### Notes
-Add the `Done` line here when the Step is finished (see the protocol above).
+Started: 2026-11-27 12:34
+
+**Done (2026-11-27 · ~5 min · Claude Sonnet 5.5)** — `Attacks` (`game/attacks.gd`: `normal`, `cooldown`, `super_shots` for blast / shockwave / beam / bomb, `dash`), `Combat.in_blast`, `Combat.dash_contact(distance)` (true within the new `DASH_CONTACT_DISTANCE`, 1 m) and `SuperMeter.register_hit(share = 1.0)`, `BotBrain.think` with `attack_range` and `super_reach` (back-off under `min(3, 0.4 × range)`; `"super"` needs an aim and the target within the reach). Notes for the next Steps: a pellet's `charge` is `share` (0.46), as D7 says, so three pellets that all hit give 1.38 hits; the shockwave shots have size 1 and the bomb the blast's `super_shot_size`; the dash and the shockwave/beam/bomb numbers come from `FighterTypes.SUPERS`. To stay under gdlint's 20 public methods `test_super_meter.gd` merged the two fan tests into one. No scene touched. `tools\test.ps1 -Select` test_attacks (17), test_combat (13), test_super_meter (19), test_bot_brain (20), test_super (41 in all) pass; `tools\lint.ps1` OK · 2.12 M · CHF 0.50
 
 ---
 
