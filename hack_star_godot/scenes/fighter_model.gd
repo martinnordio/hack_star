@@ -229,16 +229,21 @@ func _process(delta: float) -> void:
 
 ## Builds the fighter in a skin, replacing what was built before. An unknown fighter shows
 ## Blaze; an unknown skin shows the Default look. A drawn fighter's look comes from its own file
-## (`DrawnFighters`, spec 09 D14), a picture fighter's from its picture (`CutoutFighters`, D21).
+## (`DrawnFighters`, spec 09 D14), a picture fighter's from its picture (`CutoutFighters`, D21),
+## a fighter of the shape registry from its file in `scenes/shapes/` (`ShapeFighters`, spec 13).
 func setup(new_fighter_id: String, new_skin_id: String = Fighters.DEFAULT_SKIN) -> void:
 	var drawn: bool = DrawnFighters.has(new_fighter_id)
 	var picture: bool = CutoutFighters.has(new_fighter_id)
-	fighter_id = new_fighter_id if LOOKS.has(new_fighter_id) or drawn or picture else "blaze"
+	var shaped: bool = ShapeFighters.has(new_fighter_id)
+	var known: bool = LOOKS.has(new_fighter_id) or drawn or picture or shaped
+	fighter_id = new_fighter_id if known else "blaze"
 	var looks: Dictionary = LOOKS.get(fighter_id, {})
 	if drawn:
 		looks = DrawnFighters.looks(fighter_id)
 	elif picture:
 		looks = CutoutFighters.looks(fighter_id)
+	elif shaped:
+		looks = ShapeFighters.looks(fighter_id)
 	skin_id = new_skin_id if looks.has(new_skin_id) else Fighters.DEFAULT_SKIN
 	var look: Dictionary = looks[skin_id]
 	main_color = look["main"]
@@ -249,6 +254,10 @@ func setup(new_fighter_id: String, new_skin_id: String = Fighters.DEFAULT_SKIN) 
 		_cutout = CutoutFighters.build(fighter_id, self)
 		_animator = CutoutAnimator.new(fighter_id, _cutout.material_override)
 		_animator.apply()
+	elif shaped:
+		ShapeFighters.build(fighter_id, self, look)
+		if look.has("halo"):
+			_legendary_glow(look["halo"])
 	else:
 		_build(look)
 	animate(time_seconds)
@@ -784,36 +793,7 @@ func _legendary_glow(color: Color) -> void:
 		)
 		part(ring, sphere(0.06), sparkle, at)
 	_spinners.append(ring)
-	glow.add_child(_sparkles(color))
-
-
-func _sparkles(color: Color) -> CPUParticles3D:
-	var particles: CPUParticles3D = CPUParticles3D.new()
-	particles.name = "Sparkles"
-	particles.position = Vector3(0.0, 1.1, 0.0)
-	particles.amount = 24
-	particles.lifetime = 1.6
-	# Already sparkling in the first frame, also for still pictures.
-	particles.preprocess = 1.6
-	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	particles.emission_sphere_radius = 1.1
-	particles.direction = Vector3.UP
-	particles.spread = 30.0
-	particles.gravity = Vector3.ZERO
-	particles.initial_velocity_min = 0.2
-	particles.initial_velocity_max = 0.5
-	var fade: Curve = Curve.new()
-	fade.add_point(Vector2(0.0, 0.0))
-	fade.add_point(Vector2(0.3, 1.0))
-	fade.add_point(Vector2(1.0, 0.0))
-	particles.scale_amount_curve = fade
-	var mesh: SphereMesh = sphere(0.05)
-	mesh.radial_segments = 6
-	mesh.rings = 3
-	particles.mesh = mesh
-	particles.material_override = _additive(color.lightened(0.5), 1.0)
-	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return particles
+	glow.add_child(LegendarySparkles.build(_additive(color.lightened(0.5), 1.0)))
 
 
 # --- Shared parts -----------------------------------------------------------------------------

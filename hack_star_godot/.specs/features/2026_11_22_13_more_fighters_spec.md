@@ -1,7 +1,7 @@
 # More Fighters Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ⬜ Not started — plan ready
+> **Status:** 🔄 In progress
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -13,6 +13,7 @@
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_more_fighters_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 6.19 M (207 k in · 5.92 M cached · 64 k out) | CHF 1.46 (175 credits) | Part 2 written (sub-agent `p13-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.34 M (88 k in · 2.22 M cached · 31 k out) | CHF 0.63 (75 credits) | Step 1 done (sub-agent `s13-step1` from 12:02) |
 
 ---
 
@@ -97,7 +98,7 @@ the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md)
 
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
-| **1** | Shape fighter registry and the looks of Coco and Sparky | ⬜ Not started | [→ Step 1](#step-1--shape-fighter-registry-and-the-looks-of-coco-and-sparky) |
+| **1** | Shape fighter registry and the looks of Coco and Sparky | ✅ Done | [→ Step 1](#step-1--shape-fighter-registry-and-the-looks-of-coco-and-sparky) |
 | **2** | The looks of Kira and Sir Clank | ⬜ Not started | [→ Step 2](#step-2--the-looks-of-kira-and-sir-clank) |
 | **3** | The four new fighters join the game | ⬜ Not started | [→ Step 3](#step-3--the-four-new-fighters-join-the-game) |
 | **4** | Fighter types with their numbers on the card and screen | ⬜ Not started | [→ Step 4](#step-4--fighter-types-with-their-numbers-on-the-card-and-screen) |
@@ -151,14 +152,18 @@ the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md)
 `FighterModel` can build Coco and Sparky with their skins from a new registry, without the catalogue knowing them yet (S1, S2: the looks).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `scenes/shapes/shape_fighters.gd` (`ShapeFighters`, `extends RefCounted`, like `DrawnFighters`, D5): `MODELS` (id → preloaded look script), `has`, `looks`, `idea_parts`, `build`. `FighterModel.setup` uses it after `DrawnFighters` and `CutoutFighters` (the id counts as known, `LOOKS` of the six is not touched) and adds `_legendary_glow(look["halo"])` after a build whose look has `halo`. Keep `fighter_model.gd` at most 1000 lines (it has 991): if the dispatch does not fit, first move `_legendary_glow` and `_sparkles` to a helper script.
-- [ ] `scenes/shapes/coco_model.gd`: Coco the monkey, from primitive meshes with the building blocks of `FighterModel` (`part`, `group`, `eyes`, `flicker`) and `ToonMaterials`: `LOOKS` with `default` (brown fur, tan face and belly, a coconut in the raised hand) and `pirate` (Epic: red bandana, eye patch, striped top; a different `main` colour), `IDEA_PARTS` `["Ears", "Tail", "Coconut"]`, `build(model, look)`; original look, nothing imported.
-- [ ] `scenes/shapes/sparky_model.gd`: Sparky the robot dog: `LOOKS` with `default` (yellow and electric-blue plating, antenna ears) and `gold` (Mythic: gold plating with a glow), `IDEA_PARTS` `["Snout", "Tail", "Bolt"]` (a lightning-bolt tail that flickers with `flicker`), `build`.
-- [ ] `tests/test_shape_fighters.gd`: every look of every registry fighter builds (many parts), has its `IDEA_PARTS`, a skin changes the main colour by more than 0.1, no main colour is within 0.1 of any of the 11 existing fighters', setting up again replaces the previous fighter, the fighter turns see-through in a bush and solid again (as the drawn fighters' test), `FighterModel.LOOKS` still holds the six. The fighters are not in `Fighters.LIST` yet.
-- [ ] Check: `hack_star_godot\tools\test.ps1 -Select shape_fighters`, `-Select fighter_model`, `-Select drawn_fighter` and `hack_star_godot\tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `scenes/shapes/shape_fighters.gd` (`ShapeFighters`, `extends RefCounted`, like `DrawnFighters`, D5): `MODELS` (id → preloaded look script), `has`, `looks`, `idea_parts`, `build`. `FighterModel.setup` uses it after `DrawnFighters` and `CutoutFighters` (the id counts as known, `LOOKS` of the six is not touched) and adds `_legendary_glow(look["halo"])` after a build whose look has `halo`. Keep `fighter_model.gd` at most 1000 lines (it has 991): if the dispatch does not fit, first move `_legendary_glow` and `_sparkles` to a helper script.
+- [x] `scenes/shapes/coco_model.gd`: Coco the monkey, from primitive meshes with the building blocks of `FighterModel` (`part`, `group`, `eyes`, `flicker`) and `ToonMaterials`: `LOOKS` with `default` (brown fur, tan face and belly, a coconut in the raised hand) and `pirate` (Epic: red bandana, eye patch, striped top; a different `main` colour), `IDEA_PARTS` `["Ears", "Tail", "Coconut"]`, `build(model, look)`; original look, nothing imported.
+- [x] `scenes/shapes/sparky_model.gd`: Sparky the robot dog: `LOOKS` with `default` (yellow and electric-blue plating, antenna ears) and `gold` (Mythic: gold plating with a glow), `IDEA_PARTS` `["Snout", "Tail", "Bolt"]` (a lightning-bolt tail that flickers with `flicker`), `build`.
+- [x] `tests/test_shape_fighters.gd`: every look of every registry fighter builds (many parts), has its `IDEA_PARTS`, a skin changes the main colour by more than 0.1, no main colour is within 0.1 of any of the 11 existing fighters', setting up again replaces the previous fighter, the fighter turns see-through in a bush and solid again (as the drawn fighters' test), `FighterModel.LOOKS` still holds the six. The fighters are not in `Fighters.LIST` yet.
+- [x] Check: `hack_star_godot\tools\test.ps1 -Select shape_fighters`, `-Select fighter_model`, `-Select drawn_fighter` and `hack_star_godot\tools\lint.ps1` pass.
 
 ### Notes
+Started: 2026-11-27 12:02
+
+**Done (2026-11-27 · ~5 min · Claude Sonnet 5.5)** — `ShapeFighters` registry (`scenes/shapes/shape_fighters.gd`) with the looks of Coco (Default, Pirate) and Sparky (Default, Gold), asked by `FighterModel.setup` after `DrawnFighters` and `CutoutFighters` (a look with `halo` gets the shared Legendary glow); `fighter_model.gd` was too tight (991 lines), so `_sparkles` moved to `scenes/legendary_sparkles.gd` (`LegendarySparkles.build(material)`, now 971 lines). Tests run headless and cannot render, so the looks are checked by structure (parts, colours, see-through, animation), not by screenshots. `tools\test.ps1 -Select shape_fighters` (9), `-Select fighter_model` (16), `-Select drawn_fighter` (12) pass; `tools\lint.ps1` OK · 2.34 M · CHF 0.63
+
 Add the `Done` line here when the Step is finished (see the protocol above).
 
 ---
