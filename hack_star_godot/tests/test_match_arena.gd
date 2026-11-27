@@ -94,7 +94,7 @@ func test_three_bots_by_default_at_their_own_starts_without_dummies() -> void:
 		assert_eq(bot.model.skin_id, Fighters.DEFAULT_SKIN)
 		assert_eq(Vector2(bot.position.x, bot.position.z), ArenaLayout.STARTS[i + 1])
 		assert_eq(bot.health_bar().fixed_color, Combat.COLOR_RED, "a bot's bar is red")
-		assert_eq(bot.max_health, float(MatchSettings.FIGHTER_HEALTH))
+		assert_eq(bot.max_health, float(Economy.stats(MatchSettings.BOT_POWER)["health"]))
 	assert_eq(arena.get_node("Dummies").get_child_count(), 0, "no dummies")
 	assert_false(arena.training)
 
@@ -145,7 +145,7 @@ func test_knocking_out_the_last_bot_is_a_victory_then_the_match_leaves() -> void
 	await wait_physics_frames(2)
 	assert_true(arena.fire(Vector2.RIGHT), "the player fires")
 	await wait_until(func() -> bool: return bot.health < bot.max_health, 1.0)
-	assert_eq(bot.health, bot.max_health - Combat.DAMAGE, "the player's shot hit the bot")
+	assert_eq(bot.health, bot.max_health - _player(arena).damage, "the player's shot hit the bot")
 	bot.hit(int(bot.health))
 	assert_eq(GameState.last_result["outcome"], Match.Result.VICTORY)
 	assert_eq(GameState.last_result["place"], 1)

@@ -81,7 +81,8 @@ func test_the_trophies_go_to_the_selected_fighter_only() -> void:
 
 func test_a_defeat_changes_no_trophies() -> void:
 	var arena: MatchArena = await _open_match(3)
-	arena.get_node("Fighter").hit(MatchSettings.FIGHTER_HEALTH)
+	var player: Fighter = arena.get_node("Fighter")
+	player.hit(int(player.max_health))
 	assert_eq(GameState.last_result["outcome"], Match.Result.DEFEAT)
 	assert_eq(GameState.last_result["reward"]["change"], 0)
 	assert_eq(GameState.trophies["blaze"], 1240)
@@ -111,7 +112,8 @@ func test_the_prestige_floor_holds_after_a_defeat_with_a_loss() -> void:
 	GameState.match_settings.trophies_per_defeat = -20
 	GameState.trophies["blaze"] = 1005
 	var arena: MatchArena = await _open_match(3)
-	arena.get_node("Fighter").hit(MatchSettings.FIGHTER_HEALTH)
+	var player: Fighter = arena.get_node("Fighter")
+	player.hit(int(player.max_health))
 	assert_eq(GameState.trophies["blaze"], 1000)
 
 

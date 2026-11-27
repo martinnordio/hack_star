@@ -54,6 +54,22 @@ func test_a_shot_launched_inside_a_wall_still_hits_it_from_the_cast_start() -> v
 	assert_true(params[1], "hit something")
 
 
+func test_a_shot_launched_with_a_damage_hits_a_target_for_it() -> void:
+	var target: Fighter = preload("res://scenes/fighter.tscn").instantiate()
+	target.position = Vector3(WALL_X, 0.0, 0.0)
+	add_child_autofree(target)
+	await wait_physics_frames(2)
+	var shot: Shot = Shot.new()
+	shot.launch(Vector3(0.0, 0.6, 0.0), Vector3.RIGHT, Color.ORANGE, Vector3.INF, null, null, 960)
+	add_child_autofree(shot)
+	await _ended(shot)
+	assert_eq(target.health, target.max_health - 960, "the shot's own damage")
+
+
+func test_a_shot_without_a_damage_does_the_standard_damage() -> void:
+	assert_eq(_launch(Vector3.RIGHT).damage, Combat.DAMAGE)
+
+
 func test_without_a_wall_a_shot_ends_after_its_range() -> void:
 	var shot: Shot = _launch(Vector3.BACK)
 	var params: Array = await _ended(shot)

@@ -1,6 +1,7 @@
 extends Control
 ## The result screen after a match (spec 07, D10): Victory, Defeat with the place, or Time's up,
-## the player's fighter, **Play again** and **Home**. It reads `GameState.last_result`; with no
+## the player's fighter, the credits of the match ("+100 C" with the coin icon, hidden without a
+## `credits` key), **Play again** and **Home**. It reads `GameState.last_result`; with no
 ## result it goes home. The trophy part shows the reward of the match
 ## (`last_result["reward"]`): the change, the count and the bar count up; a new Prestige is
 ## celebrated.
@@ -20,6 +21,7 @@ var _celebrated: bool = false
 
 @onready var _heading: Label = $Margin/Column/Heading
 @onready var _line: Label = $Margin/Column/Line
+@onready var _credits_chip: IconChip = $Margin/Column/CreditsChip
 @onready var _body: BoxContainer = $Margin/Column/Body
 @onready var _stage: FighterStage = $Margin/Column/Body/FighterStage
 @onready var _trophy_panel: Control = $Margin/Column/TrophyPanel
@@ -79,6 +81,8 @@ func _show_result(result: Dictionary) -> void:
 			_heading.text = "Time's up!"
 			_line.text = "It's a draw"
 	_stage.show_fighter(result["fighter"], result["skin"])
+	_credits_chip.visible = result.has("credits")
+	_credits_chip.text = "+%d C" % result.get("credits", 0)
 	_show_trophies(result.get("reward", {}))
 
 

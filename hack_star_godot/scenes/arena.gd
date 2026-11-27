@@ -335,7 +335,8 @@ func tap_targets() -> Array[Vector2]:
 	return targets
 
 
-## Like `fire`, for any fighter with its own `cooldown`; a knocked-out fighter does not fire.
+## Like `fire`, for any fighter with its own `cooldown`; a knocked-out fighter does not fire. The
+## shot does the fighter's `damage`.
 func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if (
@@ -360,7 +361,15 @@ func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 	var picture: Texture2D = null
 	if CutoutFighters.has(fighter.model.fighter_id):
 		picture = CutoutFighters.projectile(fighter.model.fighter_id)
-	shot.launch(muzzle, Vector3(direction.x, 0.0, direction.y), color, body, fighter, picture)
+	shot.launch(
+		muzzle,
+		Vector3(direction.x, 0.0, direction.y),
+		color,
+		body,
+		fighter,
+		picture,
+		fighter.damage
+	)
 	_shots.add_child(shot)
 	shot.ended.connect(_on_shot_ended.bind(color))
 	_effects.play(ArenaEffects.FLASH, muzzle, Color(1.0, 0.95, 0.7))

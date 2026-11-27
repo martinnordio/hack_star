@@ -22,6 +22,8 @@ const KNOCK_OUT_SPINS: float = 2.0
 ## The fighter counts as running above this speed (m/s).
 @export var running_speed: float = 0.1
 @export var max_health: float = MatchSettings.FIGHTER_HEALTH
+## What one of this fighter's shots takes off a target (a match sets it from the power level).
+@export var damage: int = Combat.DAMAGE
 
 ## Direction from the keyboard or the joystick, length at most 1.
 var input_direction: Vector2 = Vector2.ZERO

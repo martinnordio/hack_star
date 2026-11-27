@@ -5,6 +5,7 @@ const RESULT_SCENE: PackedScene = preload("res://scenes/result_screen.tscn")
 const HEADING: String = "Margin/Column/Heading"
 const LINE: String = "Margin/Column/Line"
 const STAGE: String = "Margin/Column/Body/FighterStage"
+const CREDITS_CHIP: String = "Margin/Column/CreditsChip"
 const PLAY_AGAIN: String = "Margin/Column/Body/Controls/PlayAgainButton"
 const HOME_BUTTON: String = "Margin/Column/Body/Controls/HomeButton"
 
@@ -69,6 +70,19 @@ func test_play_again_opens_the_match_and_home_goes_home() -> void:
 		var shown: Node = await UiInput.settle(self, opened)
 		assert_eq(shown.scene_file_path, target[1], "%s opens %s" % [target[0], target[1]])
 		await UiInput.close(self, shown)
+
+
+func test_the_result_shows_the_credits_with_the_coin_and_hides_them_without_the_key() -> void:
+	_set_result(Match.Result.VICTORY, 1)
+	var chip: IconChip = _show_screen().get_node(CREDITS_CHIP)
+	assert_false(chip.visible, "no credits key: hidden")
+	GameState.last_result["credits"] = 100
+	chip = _show_screen().get_node(CREDITS_CHIP)
+	assert_true(chip.visible, "shown")
+	assert_eq(chip.text, "+100 C")
+	assert_eq(chip.icon_name, "coin")
+	GameState.last_result["credits"] = 20
+	assert_eq(_show_screen().get_node(CREDITS_CHIP).text, "+20 C")
 
 
 func test_showing_a_result_changes_neither_trophies_nor_credits() -> void:

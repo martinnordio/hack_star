@@ -59,8 +59,8 @@ var pictures: Dictionary[String, Texture2D] = {}
 var start_code: String = ""
 ## The numbers the next match reads at its start; session only, not saved.
 var match_settings: MatchSettings = MatchSettings.new()
-## The end of the last match, `{outcome (Match.Result), place, fighter, skin}`, or empty;
-## session only, not saved.
+## The end of the last match, `{outcome (Match.Result), place, fighter, skin, reward (the trophy
+## change, see `Trophies.reward`), credits (the amount earned)}`, or empty; session only, not saved.
 var last_result: Dictionary = {}
 # The revision of the save file this game last read or wrote.
 var _revision: int = 0

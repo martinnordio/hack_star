@@ -6,7 +6,9 @@ extends Arena
 ## `Match` (countdown, fight, knock-outs, timer, result) under `GameState.match_settings`.
 ## Nobody moves or fires before the fight or after it ends; then the player's fighter gets its
 ## trophies (saved at once), the result is stored in `GameState.last_result` and, after
-## `END_WAIT_SECONDS`, the game goes on.
+## `END_WAIT_SECONDS`, the game goes on. The player's fighter and the bots play with the health and
+## damage of their power level (the player's own, the bots' `bot_power`), and the credits of the
+## result are added and saved with the trophies.
 
 ## How long the arena stays after the end, so the last knock-out is seen.
 const END_WAIT_SECONDS: float = 1.5
@@ -38,7 +40,9 @@ func _ready() -> void:
 	_player_skin = GameState.selected_skin()
 	_settings = GameState.match_settings
 	_level = MatchSettings.level(_settings.bot_level)
-	_add_to_match(_fighter, Combat.COLOR_GREEN, Combat.COLOR_RED)
+	_add_to_match(
+		_fighter, Combat.COLOR_GREEN, Combat.COLOR_RED, GameState.power_of(_player_fighter)
+	)
 	var bot_ids: Array[String] = _bot_fighter_ids()
 	for i: int in bot_ids.size():
 		var bot: Fighter = FIGHTER_SCENE.instantiate()
@@ -49,7 +53,7 @@ func _ready() -> void:
 		_bots.add_child(bot)
 		bot.set_look(bot_ids[i], Fighters.DEFAULT_SKIN)
 		bot.speed_per_second *= float(_level["speed"])
-		_add_to_match(bot, Combat.COLOR_RED, Color.WHITE)
+		_add_to_match(bot, Combat.COLOR_RED, Color.WHITE, _settings.bot_power)
 		var brain: BotBrain = BotBrain.new(rng)
 		brain.bush_sight = _settings.bush_sight
 		_brains.append(brain)
@@ -100,8 +104,11 @@ func _update_hud() -> void:
 	_fighters_left_chip.text = str(match_state.fighters_left())
 
 
-func _add_to_match(fighter: Fighter, bar_color: Color, number_color: Color) -> void:
-	fighter.max_health = _settings.fighter_health
+## Adds a fighter with the health and damage of its power level (`Economy.stats`).
+func _add_to_match(fighter: Fighter, bar_color: Color, number_color: Color, power: int) -> void:
+	var stats: Dictionary = Economy.stats(power)
+	fighter.max_health = float(stats["health"])
+	fighter.damage = stats["damage"]
 	fighter.health = fighter.max_health
 	fighter.number_color = number_color
 	fighter.show_health_bar(bar_color)
@@ -168,12 +175,15 @@ func _store_result_when_over() -> void:
 		fighter.invulnerable = true
 	var fighter_id: String = _player_fighter
 	var reward: Dictionary = GameState.award_trophies(fighter_id, match_state.result)
+	var credits: int = Economy.credits_for(match_state.result, _settings)
+	GameState.earn_credits(credits)
 	GameState.last_result = {
 		"outcome": match_state.result,
 		"place": match_state.place,
 		"fighter": fighter_id,
 		"skin": _player_skin,
 		"reward": reward,
+		"credits": credits,
 	}
 
 

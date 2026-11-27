@@ -7,6 +7,7 @@ const HOME_SCENE: PackedScene = preload("res://scenes/home.tscn")
 const RESULT_PATHS: Array[String] = [
 	"Margin/Column/Heading",
 	"Margin/Column/Line",
+	"Margin/Column/CreditsChip",
 	"Margin/Column/TrophyPanel",
 	"Margin/Column/TrophyPanel/Trophies/Celebration",
 	"Margin/Column/Body/FighterStage",
@@ -91,6 +92,7 @@ func _set_result(outcome: Match.Result, place: int, before: int = 1240) -> void:
 		"fighter": "blaze",
 		"skin": "default",
 		"reward": Trophies.reward(before, outcome, GameState.match_settings),
+		"credits": 100,
 	}
 
 

@@ -3,8 +3,9 @@ extends Node3D
 ## A shot: a glowing ball that flies straight at `Combat.SHOT_SPEED`. Every physics frame it
 ## casts a ray from where it is to where it will be, so it never misses a thin wall; it stops
 ## at the first wall, rock or target, or after `Combat.SHOT_RANGE`. A target with `hit` takes
-## `Combat.DAMAGE`. Then it emits `ended` and frees itself. A picture fighter's shot shows its
-## projectile picture instead of the ball (spec 09, D38); only the look changes.
+## the shot's `damage` (`Combat.DAMAGE` unless the shooter's differs). Then it emits `ended` and
+## frees itself. A picture fighter's shot shows its projectile picture instead of the ball
+## (spec 09, D38); only the look changes.
 
 signal ended(end_position: Vector3, hit_something: bool)
 
@@ -25,6 +26,8 @@ static var _materials: Dictionary = {}
 ## Unit direction on the ground plane (y = 0).
 var direction: Vector3 = Vector3.FORWARD
 var travelled: float = 0.0
+## What the shot takes off the target it hits.
+var damage: int = Combat.DAMAGE
 var _done: bool = false
 ## Where the first ray starts: behind the muzzle, so a wall or target the muzzle is already
 ## inside of is still hit (a ray does not report a shape it starts in).
@@ -36,16 +39,18 @@ var _exclude: Array[RID] = []
 ## Sets where the shot starts, where it flies and its colour; call before adding it to a scene.
 ## `cast_from` (default `from`) is where the first ray starts, e.g. the fighter's centre.
 ## The `shooter` is never hit by its own shot. With a `picture` the shot shows it, turned along
-## the flight, instead of the ball.
+## the flight, instead of the ball. The shot takes `hit_damage` off what it hits.
 func launch(
 	from: Vector3,
 	toward: Vector3,
 	color: Color,
 	cast_from: Vector3 = Vector3.INF,
 	shooter: CollisionObject3D = null,
-	picture: Texture2D = null
+	picture: Texture2D = null,
+	hit_damage: int = Combat.DAMAGE
 ) -> void:
 	position = from
+	damage = hit_damage
 	_ray_from = from if cast_from == Vector3.INF else cast_from
 	if shooter != null:
 		_exclude = [shooter.get_rid()]
@@ -70,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		global_position = hit["position"]
 		var collider: Object = hit["collider"]
 		if collider.has_method("hit"):
-			collider.call("hit", Combat.DAMAGE)
+			collider.call("hit", damage)
 		_end(true)
 		return
 	global_position = to

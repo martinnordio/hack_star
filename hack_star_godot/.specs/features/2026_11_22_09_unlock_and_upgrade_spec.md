@@ -17,6 +17,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.47 M (114 k in · 1.34 M cached · 15 k out) | CHF 0.48 (57 credits) | Step 1 done (sub-agent `s09-step1` from 07:48) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 846 k (42 k in · 789 k cached · 15 k out) | CHF 0.27 (33 credits) | Step 2 done (sub-agent `s09-step2` from 08:16) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.59 M (129 k in · 6.41 M cached · 53 k out) | CHF 1.25 (149 credits) | Step 3 done (sub-agent `s09-step3` from 08:19) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.40 M (54 k in · 2.32 M cached · 23 k out) | CHF 0.50 (59 credits) | Step 4 done (sub-agent `s09-step4` from 08:36) |
 ---
 
 # Part 1 · Requirements
@@ -114,7 +115,7 @@ at power 5 (S6, S10)._
 | **1** | Economy rules and settings | ✅ Done | [→ Step 1](#step-1--economy-rules-and-settings) |
 | **2** | Buying, earning and saving in `GameState` | ✅ Done | [→ Step 2](#step-2--buying-earning-and-saving-in-gamestate) |
 | **3** | Fighter list and fighter screen | ✅ Done | [→ Step 3](#step-3--fighter-list-and-fighter-screen) |
-| **4** | Credits and power in matches | ⬜ Not started | [→ Step 4](#step-4--credits-and-power-in-matches) |
+| **4** | Credits and power in matches | ✅ Done | [→ Step 4](#step-4--credits-and-power-in-matches) |
 | **5** | Final check, README and architecture | ⬜ Not started | [→ Step 5](#step-5--final-check-readme-and-architecture) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
@@ -206,14 +207,16 @@ Started: 2026-11-27 08:20<!-- On completion, append the Done line. -->
 A match gives credits, the result screen shows them, and fighters play with the health and damage of their power level (S1, S6, S10).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Fighter.damage`, `Shot.launch(… damage)` and `Arena.fire_from` pass the shooter's damage (D3).
-- [ ] `MatchArena`: the player's `max_health` and `damage` from `Economy.stats(GameState.power_of(player))`, the bots' from `bot_power` (D7); the credits of the result are earned and stored in `last_result["credits"]` (D6).
-- [ ] `ResultScreen`: "+100 C" with the coin icon (hidden when there is no `credits` key); `GameState.last_result` documented.
-- [ ] Tests: `test_match_arena.gd` / `test_result_screen.gd` (credits 100, 20, 20 added and saved; a power 11 player has 6400 health and its shot does 960; bots 4480 health and 672 damage), `test_shot.gd` (damage passed).
-- [ ] Check: `tools/test.ps1` and `tools/lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `Fighter.damage`, `Shot.launch(… damage)` and `Arena.fire_from` pass the shooter's damage (D3).
+- [x] `MatchArena`: the player's `max_health` and `damage` from `Economy.stats(GameState.power_of(player))`, the bots' from `bot_power` (D7); the credits of the result are earned and stored in `last_result["credits"]` (D6).
+- [x] `ResultScreen`: "+100 C" with the coin icon (hidden when there is no `credits` key); `GameState.last_result` documented.
+- [x] Tests: `test_match_arena.gd` / `test_result_screen.gd` (credits 100, 20, 20 added and saved; a power 11 player has 6400 health and its shot does 960; bots 4480 health and 672 damage), `test_shot.gd` (damage passed).
+- [x] Check: `tools/test.ps1` and `tools/lint.ps1` pass.
 
 ### Notes
+Started: 2026-11-27 08:36
+**Done (2026-11-27 · ~12 min · Claude Sonnet 5.5)** — `Fighter.damage` and `Shot.damage` (`launch(…, hit_damage)`, `Arena.fire_from` passes the shooter's); `MatchArena` gives the player `Economy.stats(GameState.power_of(player))` and the bots `bot_power` stats, earns the result's credits (saved at once, `last_result["credits"]`); the result screen has a `CreditsChip` ("+100 C", coin icon, hidden without the key). New `test_match_credits_power.gd` (11 tests: credits 100/20/20/setting/INFINITY saved, power 1/11/15 player, shot 960, bots 4480 and 672, `bot_power`), plus tests in `test_shot.gd` (2) and `test_result_screen.gd` (1); `test_match_arena.gd`, `test_match_trophies.gd` and the result paths of `test_screen_sizes_match.gd` adapted to the new health (the sample progress has Blaze at power 7, so the old 3200 no longer holds). `tools/test.ps1 -Select` match 59, shot 5, result 15, arena 54, fighter 107, screen 79, home 24, cutout 22, views 24, mvp 1 passed · `tools/lint.ps1` OK · 2.40 M · CHF 0.50
 <!-- On completion, append the Done line. -->
 
 ---
@@ -241,6 +244,7 @@ What worked before still works, and the documents describe credits, unlocking, u
 |------|--------|-------------|
 | Training with power levels (dummies hit for the power's damage) | Training has no health and the spec says "in matches" (S6) | none |
 | "How strong should bots be?" | Question to Mattia; the setting `bot_power` makes it a one-line change | none |
+| `MatchSettings.fighter_health` is no longer read by matches (health comes from `Economy.stats`); remove or document it | Step 5 documents the settings; removing it touches `test_match_settings.gd` and the architecture table | Step 5 |
 
 ---
 
