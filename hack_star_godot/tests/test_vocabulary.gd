@@ -8,6 +8,8 @@ const WORDS: Array[String] = [
 	"Rarity",
 	"Skin",
 	"Legendary skin",
+	"Shop",
+	"Skin of the day",
 	"Credits",
 	"Super",
 	"Gadget",
@@ -48,3 +50,14 @@ func test_credits_and_power_level_say_what_they_do_now() -> void:
 	assert_true(meanings["Credits"].contains("unlock"))
 	assert_true(meanings["Power level"].contains("health and damage"))
 	assert_true(meanings["Power level"].contains("credits"))
+
+
+func test_skin_shop_and_skin_of_the_day_say_how_skins_are_bought() -> void:
+	var meanings: Dictionary[String, String] = {}
+	for entry: Dictionary in Vocabulary.LIST:
+		meanings[entry["word"]] = entry["meaning"]
+	assert_true(meanings["Skin"].contains("bought in the Shop"))
+	assert_true(meanings["Shop"].contains("skins"))
+	assert_true(meanings["Shop"].contains("credits"))
+	assert_true(meanings["Skin of the day"].contains("cheaper"))
+	assert_true(meanings["Credits"].contains("skins"))

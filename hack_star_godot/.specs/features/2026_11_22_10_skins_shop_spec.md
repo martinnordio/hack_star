@@ -1,7 +1,7 @@
 # Skins Shop Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** 🔄 In progress
+> **Status:** ✅ Implemented — review and close pending
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -20,6 +20,8 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.16 M (282 k in · 5.84 M cached · 42 k out) | CHF 1.43 (170 credits) | Step 4 done (sub-agent `s10-step4` from 09:14) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.22 M (92 k in · 4.09 M cached · 40 k out) | CHF 0.87 (104 credits) | Step 5 done (sub-agent `s10-step5` from 09:39) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.50 M (78 k in · 2.39 M cached · 26 k out) | CHF 0.58 (70 credits) | Step 6 done (sub-agent `s10-step6` from 09:49) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.79 M (101 k in · 2.66 M cached · 26 k out) | CHF 0.65 (78 credits) | Step 7 done (sub-agent `s10-step7` from 09:55) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.98 M (1.63 M in · 3.34 M cached · 19 k out) | CHF 3.85 (459 credits) | orchestrator of the run (plan and Steps 1–7, 08:52–10:03, main chat: checks and commits) |
 ---
 
 # Part 1 · Requirements
@@ -112,7 +114,7 @@ _None._
 | **4** | Shop screen and the home button | ✅ Done | [→ Step 4](#step-4--shop-screen-and-the-home-button) |
 | **5** | "NEW SKIN!" celebration and the offer to wear it | ✅ Done | [→ Step 5](#step-5--new-skin-celebration-and-the-offer-to-wear-it) |
 | **6** | Fighter screen: lock, price and **Buy** | ✅ Done | [→ Step 6](#step-6--fighter-screen-lock-price-and-buy) |
-| **7** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 7](#step-7--final-check-readme-architecture-and-vocabulary) |
+| **7** | Final check, README, architecture and vocabulary | ✅ Done | [→ Step 7](#step-7--final-check-readme-architecture-and-vocabulary) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
 > 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
@@ -263,14 +265,15 @@ Started: 2026-11-27 09:49
 What worked before still works, and the documents and the Info page describe the Shop, owned skins and the skin of the day (S9, S12).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `hack_star_godot/README.md` (a short section on skins and the Shop, the prices and the daily discount, the hack effects, `-Select`) and `hack_star_godot/docs/architecture.md` (*Screens*: `shop.tscn` and the home **Shop** button, the fighter screen's skin buttons and **Buy**; `scenes/ui/` the shop card; *Game rules*: `Shop`, the new `Hacks.is_skin_unlocked`, `Fighters.skin_key`; *Saved progress*: `owned_skins`, the migration and the union across tabs; *Tests*; the "Spec order" mark).
-- [ ] Info: `Vocabulary` gets "Shop" and "Skin of the day", "Skin" says that skins are bought in the Shop; `ControlsHelp.how_to_play()` gets a "Shop" section (prices and the discount read from `Shop`); `test_vocabulary.gd` and `test_controls_help.gd` are extended.
-- [ ] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
-- [ ] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `hack_star_godot/README.md` (a short section on skins and the Shop, the prices and the daily discount, the hack effects, `-Select`) and `hack_star_godot/docs/architecture.md` (*Screens*: `shop.tscn` and the home **Shop** button, the fighter screen's skin buttons and **Buy**; `scenes/ui/` the shop card; *Game rules*: `Shop`, the new `Hacks.is_skin_unlocked`, `Fighters.skin_key`; *Saved progress*: `owned_skins`, the migration and the union across tabs; *Tests*; the "Spec order" mark).
+- [x] Info: `Vocabulary` gets "Shop" and "Skin of the day", "Skin" says that skins are bought in the Shop; `ControlsHelp.how_to_play()` gets a "Shop" section (prices and the discount read from `Shop`); `test_vocabulary.gd` and `test_controls_help.gd` are extended.
+- [x] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
+- [x] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 09:55
+**Done (2026-11-27 · ~7 min · Claude Sonnet 5.5)** — README has a "Skins and the Shop" section (prices, daily discount, Shop and fighter-screen buying, hack effects, `-Select`) and the outdated lines about skins in the hack sections are fixed (skins bought stay, owned skins are merged across tabs, saved list); `docs/architecture.md` has the Shop screen row, the home **Shop** button, the fighter screen's lock, price and **Buy**, `ShopCard`, `Shop`, `Fighters.skin_key`, `Hacks.is_skin_unlocked`, `owned_skins` with the migration and the union, the new `GameState` skin methods, the tests and the Spec order mark; Info has the words "Shop" and "Skin of the day" (26 words, "Skin" and "Credits" updated) and a "Shop" section of "How to play" (7 sections, numbers read from `Shop`). The row of this spec in `features/README.md` is `implemented`. Full `test.ps1` 753/753 (91 scripts), `lint.ps1` OK, `export_web.ps1` OK · 2.79 M · CHF 0.65
 
 ---
 
@@ -299,7 +302,7 @@ What worked before still works, and the documents and the Info page describe the
 
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
-- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
 - [ ] Review · review page written; no Blocking finding open
 - [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

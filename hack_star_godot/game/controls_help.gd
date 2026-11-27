@@ -92,6 +92,25 @@ static func how_to_play() -> Array[Dictionary]:
 			),
 		},
 		{
+			"title": "Shop",
+			"text":
+			(
+				(
+					"Open Shop on the home screen to buy skins with credits: %d for an Epic, %d for "
+					+ "a Mythic and %d for a Legendary skin. Every day one skin is the Skin of the "
+					+ "day, %d%% off, shown first. A skin of a locked fighter can be bought once you "
+					+ "unlock the fighter. On the Fighters screen you can try on a skin before you "
+					+ "buy it."
+				)
+				% [
+					Shop.price("Epic"),
+					Shop.price("Mythic"),
+					Shop.price("Legendary"),
+					roundi(Shop.DAILY_DISCOUNT * 100.0),
+				]
+			),
+		},
+		{
 			"title": "Hack codes",
 			"text":
 			(

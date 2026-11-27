@@ -28,15 +28,28 @@ const LIST: Array[Dictionary] = [
 	},
 	{
 		"word": "Skin",
-		"meaning": "A different look (costume) for a fighter; it does not make it stronger.",
+		"meaning":
+		(
+			"A different look (costume) for a fighter; it does not make it stronger. "
+			+ "The Default skin is free, the other skins are bought in the Shop."
+		),
 	},
 	{
 		"word": "Legendary skin",
 		"meaning": "The rarest and most special-looking skins.",
 	},
 	{
+		"word": "Shop",
+		"meaning": "The place on the home screen where you buy skins with credits.",
+	},
+	{
+		"word": "Skin of the day",
+		"meaning": "One skin in the Shop that is cheaper for one day; it changes every day.",
+	},
+	{
 		"word": "Credits",
-		"meaning": "Money you earn in matches to unlock fighters and raise their power level.",
+		"meaning":
+		"Money you earn in matches to unlock fighters, raise their power level and buy skins.",
 	},
 	{
 		"word": "Super",

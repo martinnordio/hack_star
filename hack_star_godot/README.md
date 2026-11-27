@@ -5,7 +5,7 @@ This folder holds the Godot version of Hack star: a re-implementation with the
 It is the first basic game so far: a home screen, a fighter list with eleven fighters (each with
 its skins; **Beatbolt** comes from a child's drawing, **Flarekid**, **Echo** and **MagMax** are animated from the author's pictures, and **Beatbolt2** is Echo rebuilt in 3D from shapes), a fighter screen, an info page with the words of the game, a 3D arena in two worlds — the canyon and **Glimmer Isles** — where
 your fighter runs and shoots at three target dummies (with bushes to hide in), and the hack
-codes: a hack screen to type or scan a code, the three hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels and the chosen fighter are saved between visits. The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
+codes: a hack screen to type or scan a code, the three hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels, owned skins and the chosen fighter are saved between visits. The skins are bought in a Shop (see [Skins and the Shop](#skins-and-the-shop)). The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
 
 ## Layout
 
@@ -13,7 +13,7 @@ codes: a hack screen to type or scan a code, the three hacks, and a QR code page
 |--------|------|
 | `project.godot` | The Godot project (open this file in the editor) |
 | `scenes/` | Screens and objects (`.tscn`) with their scripts |
-| `game/` | Pure rules (movement, fighters, Prestige, rarity, credits and power in `Economy`, sample progress, vocabulary, hacks, save file, QR code) without scenes |
+| `game/` | Pure rules (movement, fighters, Prestige, rarity, credits and power in `Economy`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code) without scenes |
 | `tests/` | Automated tests (GUT) |
 | `docs/` | The architecture: where each part lives and what comes next ([architecture](docs/architecture.md)); how a drawing becomes a fighter ([drawing to fighter](docs/drawing_to_fighter.md)); which drawing tools to use ([drawing tools](docs/drawing_tools.md)) |
 | `addons/gut/` | GUT 9.7.1, the test tool, with its licence |
@@ -94,13 +94,14 @@ The versions are fixed in [tools/versions.json](tools/versions.json) for everybo
 1. Start Godot and choose **Import**; select `hack_star_godot\project.godot`; then **Import & Edit**.
 2. Press **F5** (Run Project). The home screen plays a short entrance (a click, a touch or a key
    skips it) and then shows your fighter, trophies, credits, **Hack star**, **Play**, **Training**,
-   **Fighters**, **Info** and **Hack**. The hack codes need the server running, see
+   **Fighters**, **Info**, **Hack** and **Shop**. The hack codes need the server running, see
    [Run the hack server and the web game](#run-the-hack-server-and-the-web-game).
 3. **Play** starts a match (see [How to play a match](#how-to-play-a-match)). **Training** opens the
    arena with three target dummies. **Fighters** lists the eleven fighters with their trophies, power
-   level and Prestige; open one to see its skins, choose a skin and press **Select** to make it
-   the home fighter. **Info** starts with "How to play" (the controls, the match, Training, trophies
-   and the hack codes), then explains the words of the game. **Hack** opens the hack screen
+   level and Prestige; open one to see its skins, try a skin on, and press **Select** to make it
+   the home fighter (a skin you do not own shows a lock and its price, and **Buy** takes the place of **Select**).
+   **Shop** sells skins (see [Skins and the Shop](#skins-and-the-shop)). **Info** starts with "How to play" (the controls, the match, Training, trophies,
+   the Shop and the hack codes), then explains the words of the game. **Hack** opens the hack screen
    (see [Hack codes](#hack-codes)). Every screen has **Back** (top-left) that returns to the home
    screen. The world button at the top (the world's name, **Canyon** at the start) opens the
    world choice: **Canyon** or **Glimmer Isles**, used by **Play** and **Training** while the game
@@ -261,6 +262,41 @@ stay when the hack turns off or is reset; a level above 11 is kept but counts as
 The prices, the upgrade cost and the 10 % are in `game/economy.gd` (`Economy`); the credits per
 result and the bots' power are in `game/match_settings.gd`.
 
+## Skins and the Shop
+
+Every fighter's **Default** skin is owned from the start; every other skin is bought with credits
+(**C**). The price is by the skin's rarity:
+
+| Rarity | Price |
+|--------|-------|
+| Epic | 300 C |
+| Mythic | 600 C |
+| Legendary | 1500 C |
+
+(Rare 100 C and Super Rare 200 C are in the table for later skins; no skin has those rarities yet.)
+
+The **Shop** button on the home screen opens the **Shop**: a card for each of the 8 skins with its
+picture, the skin and fighter name, the rarity and its price or "Owned"; Legendary skins glow
+(a gold border). One skin you do not own is the **Skin of the day**, 30 % off (for example 300 C
+becomes 210 C), shown first with a ribbon; it changes every day (the local day) and stays the same
+all day, also after you buy it (it then shows "Owned"). **Buy** takes the credits, pops "NEW SKIN!"
+and offers **Wear it** or **Later**. Without enough credits the button is disabled and says "Need N
+more C". A skin of a locked fighter says "Unlock <fighter> first" and cannot be bought until the
+fighter is unlocked.
+
+On the **fighter screen**, a skin you do not own shows a lock and its price. Tapping it still shows
+it on the 3D fighter (try it on), but **Select** is replaced by **Buy · N C** (the daily price for
+the skin of the day); after buying, **Select** works.
+
+The hacks: with `OPENSESAME` every skin counts as owned; with `INFINITY` buying is free ("Buy ·
+free") and the saved credits do not change. A skin bought while a hack was on stays owned when the
+hack turns off or is reset; a skin only worn under `OPENSESAME` is Default again when it ends.
+Owned skins are saved at once. A save from before the Shop (no owned skins in it) keeps the skins
+it had chosen as owned.
+
+The prices and the 30 % discount are in `game/shop.gd` (`Shop`). To run only some tests, for
+example `.\tools\test.ps1 -Select shop` runs every test script with "shop" in its name.
+
 ## Commands
 
 Run them from the `hack_star_godot` folder.
@@ -385,15 +421,16 @@ are refreshed every minute while the screen is open.
 
 **When a code turns off:** it goes off by itself. The game checks at the start, when it comes to the
 front and every 30 seconds. What was gained or chosen stays: trophies, power levels, the fighters
-unlocked without the code (also a fighter bought while a code was on) and the skins. A fighter that only OPENSESAME unlocked is locked again; if
+unlocked without the code (also a fighter bought while a code was on) and the skins bought (also
+while a code was on). A fighter that only OPENSESAME unlocked is locked again, and so are the skins it made usable (a skin worn only under it is Default again); if
 it was the chosen fighter, the Home screen shows another unlocked fighter. A match that is running
 keeps the fighter it started with and gets its trophies. **Turn all hacks off** does the same at once.
 
 **Two tabs:** the game can be open in several tabs of the same browser and address (for example a
-hack QR code opened in a new tab). A hack, trophies or unlocked fighters gained in one tab are kept
+hack QR code opened in a new tab). A hack, trophies, unlocked fighters or owned skins gained in one tab are kept
 when another tab saves, because each save first merges the newer save of the other tab. A tab that
 comes back to the front shows the others' changes without a reload. Credits and the chosen fighter
-and skin come from the tab that saved last (the merge keeps the saving tab's skins).
+and skin come from the tab that saved last (the merge keeps the saving tab's credits, so two tabs can both pay for the same skin once).
 
 **Known limitation (two tabs):** a hack turned off in one tab (**Turn all hacks off**) can come
 back when another tab, which has not come to the front since, saves: the merge of hacks is a union.
@@ -401,7 +438,7 @@ Turning all hacks off in a single tab works; with two tabs open, turn them off i
 use and reload the other one first.
 
 **Saved:** the progress and the active hacks, in one save: the trophies,
-power levels, unlocked fighters, credits, the chosen fighter and skins, and the hacks, each with the time it turns off. The game
+power levels, unlocked fighters, owned skins, credits, the chosen fighter and skins, and the hacks, each with the time it turns off. The game
 saves each change at once.
 In the browser the save is in the storage of this address (`localStorage`, key
 `hack_star_save`), so it is kept on the same device and browser only, and every tab of that address
