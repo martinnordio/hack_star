@@ -68,6 +68,29 @@ static func how_to_play() -> Array[Dictionary]:
 			),
 		},
 		{
+			"title": "Super and Hypercharge",
+			"text":
+			(
+				(
+					"Every shot that hits an enemy charges your Super; %d hits fill it. Press E or "
+					+ "the right mouse button (on a touch screen, the Super button above the right "
+					+ "stick) to fire a Super blast: %d big shots that fly farther, go through walls "
+					+ "and do more damage. After %d Supers the next one is a Hypercharge: for %d "
+					+ "seconds you glow, move %d%% faster, do %d%% more damage and the blast has %d "
+					+ "shots. Bots charge and use Supers too, and it works in Training."
+				)
+				% [
+					MatchSettings.HITS_TO_SUPER,
+					MatchSettings.SUPER_SHOTS,
+					MatchSettings.SUPERS_PER_HYPERCHARGE,
+					int(MatchSettings.HYPERCHARGE_SECONDS),
+					roundi(MatchSettings.HYPERCHARGE_BOOST * 100.0),
+					roundi(MatchSettings.HYPERCHARGE_BOOST * 100.0),
+					MatchSettings.HYPER_SUPER_SHOTS,
+				]
+			),
+		},
+		{
 			"title": "Trophies and Prestige",
 			"text":
 			(
@@ -122,7 +145,8 @@ static func how_to_play() -> Array[Dictionary]:
 			"text":
 			(
 				"Open Hack on the home screen. Type a code, or scan its QR code in the browser "
-				+ "version."
+				+ "version. The code HYPERCHARGE makes every Super a Hypercharge and charges it "
+				+ "faster."
 			),
 		},
 	]

@@ -11,7 +11,7 @@ func _all_text() -> String:
 
 func test_every_section_has_a_title_and_a_text() -> void:
 	var sections: Array[Dictionary] = ControlsHelp.how_to_play()
-	assert_eq(sections.size(), 7)
+	assert_eq(sections.size(), 8)
 	var titles: Array[String] = []
 	for section: Dictionary in sections:
 		assert_false(String(section["title"]).is_empty())
@@ -84,6 +84,25 @@ func test_the_credits_text_matches_the_economy() -> void:
 	assert_true(text.contains("%d for a Legendary" % Economy.unlock_price("Legendary")))
 	assert_true(text.contains("%d credits times" % Economy.UPGRADE_COST_PER_LEVEL))
 	assert_true(text.contains("adds 10% health and damage"))
+
+
+func test_the_super_text_matches_the_settings() -> void:
+	var titles: Array[String] = []
+	var text: String = ""
+	for section: Dictionary in ControlsHelp.how_to_play():
+		titles.append(section["title"])
+		if section["title"] == "Super and Hypercharge":
+			text = section["text"]
+	assert_true(titles.has("Super and Hypercharge"))
+	assert_true(text.contains("%d hits fill it" % MatchSettings.HITS_TO_SUPER))
+	assert_true(text.contains("%d big shots" % MatchSettings.SUPER_SHOTS))
+	assert_true(text.contains("After %d Supers" % MatchSettings.SUPERS_PER_HYPERCHARGE))
+	assert_true(text.contains("for %d seconds" % int(MatchSettings.HYPERCHARGE_SECONDS)))
+	assert_true(text.contains("%d%% faster" % roundi(MatchSettings.HYPERCHARGE_BOOST * 100.0)))
+	assert_true(text.contains("%d%% more damage" % roundi(MatchSettings.HYPERCHARGE_BOOST * 100.0)))
+	assert_true(text.contains("blast has %d shots" % MatchSettings.HYPER_SUPER_SHOTS))
+	assert_true(text.contains("E or the right mouse button"))
+	assert_true(_all_text().contains("HYPERCHARGE"), "the hack code is named")
 
 
 func test_the_shop_text_matches_the_shop_rules() -> void:

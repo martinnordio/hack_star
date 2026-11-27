@@ -1,7 +1,7 @@
 # Super and Hypercharge Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** 🔄 In progress
+> **Status:** ✅ Implemented — review and close pending
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -21,6 +21,8 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.98 M (213 k in · 3.74 M cached · 27 k out) | CHF 0.99 (118 credits) | Step 5 done (sub-agent `s12-step5` from 11:04) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.10 M (86 k in · 2.99 M cached · 28 k out) | CHF 0.67 (80 credits) | Step 6 done (sub-agent `s12-step6` from 11:25) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.06 M (156 k in · 1.89 M cached · 15 k out) | CHF 0.61 (73 credits) | Step 7 done (sub-agent `s12-step7` from 11:31) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.61 M (114 k in · 3.47 M cached · 27 k out) | CHF 0.75 (90 credits) | Step 8 done (sub-agent `s12-step8` from 11:46) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.16 M (1.59 M in · 1.56 M cached · 7 k out) | CHF 3.53 (421 credits) | orchestrator of the run (plan and Steps 1–8, 10:45–11:53, main chat: checks and commits) |
 ---
 
 # Part 1 · Requirements
@@ -114,7 +116,7 @@ part of F8).
 | **5** | Charging, the Super blast and the Super input in the arena and Training | ✅ Done | [→ Step 5](#step-5--charging-the-super-blast-and-the-super-input-in-the-arena-and-training) |
 | **6** | The Super button on touch screens | ✅ Done | [→ Step 6](#step-6--the-super-button-on-touch-screens) |
 | **7** | Bots charge and use Supers | ✅ Done | [→ Step 7](#step-7--bots-charge-and-use-supers) |
-| **8** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 8](#step-8--final-check-readme-architecture-and-vocabulary) |
+| **8** | Final check, README, architecture and vocabulary | ✅ Done | [→ Step 8](#step-8--final-check-readme-architecture-and-vocabulary) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
 > 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
@@ -286,15 +288,17 @@ Started: 2026-11-27 11:31
 What worked before still works, and the documents, the hack table and the Info page describe the Super, the Hypercharge and the `HYPERCHARGE` code (S10).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `hack_star_godot/README.md`: the controls (E, right mouse button, the touch button), a short section "Super and Hypercharge" (5 hits, the blast, 2 Supers and the 5 s Hypercharge, the bots, Training), the hack table (`HYPERCHARGE`, "Hypercharge", every Super a Hypercharge and 3× charge), "How long a code lasts" (now three 3-day codes) and the reset text, and `-Select` names of the new tests.
-- [ ] `hack_star_godot/docs/architecture.md`: *Screens* (`arena.tscn` and `match.tscn`: the Super button and the bar over the fighter; `shot.gd`'s new fields and `hit_target`; `fighter.tscn`: the meter, glow and bar; `ui/super_button`), *Input* (the `super` action, auto-aim, the mouse still has no cursor aim), *Game rules* (`SuperMeter`, `MatchSettings` numbers, `Hacks` `HYPERCHARGE`, `BotBrain` `"super"`), *Physics layers* (a shot may leave out the world layer), *Server, hack codes and rooms* (`hypercharge` is known now, `creator` is not), *Tests* and the "Spec order" mark.
-- [ ] Info: `Vocabulary` — "Super" and "Hypercharge" say what they do now and the hack code `HYPERCHARGE` is named (the "Hack code" or "Hypercharge" meaning); `ControlsHelp.how_to_play()` gets a "Super and Hypercharge" section with the numbers read from `MatchSettings` (hits, shots, seconds, percent), and the "Hack codes" section may name it; `test_vocabulary.gd` and `test_controls_help.gd` are extended.
-- [ ] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
-- [ ] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass; the web build's right mouse button (no browser context menu) is noted if it can be looked at, else listed in the Notes.
+- [x] Record the start time in Notes below.
+- [x] `hack_star_godot/README.md`: the controls (E, right mouse button, the touch button), a short section "Super and Hypercharge" (5 hits, the blast, 2 Supers and the 5 s Hypercharge, the bots, Training), the hack table (`HYPERCHARGE`, "Hypercharge", every Super a Hypercharge and 3× charge), "How long a code lasts" (now three 3-day codes) and the reset text, and `-Select` names of the new tests.
+- [x] `hack_star_godot/docs/architecture.md`: *Screens* (`arena.tscn` and `match.tscn`: the Super button and the bar over the fighter; `shot.gd`'s new fields and `hit_target`; `fighter.tscn`: the meter, glow and bar; `ui/super_button`), *Input* (the `super` action, auto-aim, the mouse still has no cursor aim), *Game rules* (`SuperMeter`, `MatchSettings` numbers, `Hacks` `HYPERCHARGE`, `BotBrain` `"super"`), *Physics layers* (a shot may leave out the world layer), *Server, hack codes and rooms* (`hypercharge` is known now, `creator` is not), *Tests* and the "Spec order" mark.
+- [x] Info: `Vocabulary` — "Super" and "Hypercharge" say what they do now and the hack code `HYPERCHARGE` is named (the "Hack code" or "Hypercharge" meaning); `ControlsHelp.how_to_play()` gets a "Super and Hypercharge" section with the numbers read from `MatchSettings` (hits, shots, seconds, percent), and the "Hack codes" section may name it; `test_vocabulary.gd` and `test_controls_help.gd` are extended.
+- [x] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
+- [x] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass; the web build's right mouse button (no browser context menu) is noted if it can be looked at, else listed in the Notes.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 11:46
+
+**Done (2026-11-27 · ~7 min · Claude Sonnet 5.5)** — README (controls with E, right mouse button and the touch button; a "Super and Hypercharge" section; the hack table with `HYPERCHARGE`; "How long a code lasts" with three 3-day codes; bots; the intro and the outdated "planned — spec 12" text), `docs/architecture.md` (Screens, Input, Game rules with `SuperMeter`, `MatchSettings`, `Hacks`, `BotBrain`, Physics layers, Server, Tests, Spec order) and the Info texts (`Vocabulary` "Super" and "Hypercharge" with the code, `ControlsHelp` "Super and Hypercharge" section with numbers from `MatchSettings` and the code in "Hack codes") are updated; `test_controls_help` (8 sections, new Super test) and `test_vocabulary` extended. Right mouse button on the web: the engine's `index.js` has its `contextmenu` handler, but the build was not opened in a browser (no browser in this run), so the missing browser menu is left for the author's play-test. Full `test.ps1` 917/917 (108 scripts, 236 s), `lint.ps1` OK, `export_web.ps1` OK · 3.61 M · CHF 0.75
 
 ---
 
@@ -325,7 +329,7 @@ What worked before still works, and the documents, the hack table and the Info p
 
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
-- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
 - [ ] Review · review page written; no Blocking finding open
 - [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

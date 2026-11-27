@@ -5,7 +5,7 @@ This folder holds the Godot version of Hack star: a re-implementation with the
 It is the first basic game so far: a home screen, a fighter list with eleven fighters (each with
 its skins; **Beatbolt** comes from a child's drawing, **Flarekid**, **Echo** and **MagMax** are animated from the author's pictures, and **Beatbolt2** is Echo rebuilt in 3D from shapes), a fighter screen, an info page with the words of the game, a 3D arena in two worlds — the canyon and **Glimmer Isles** — where
 your fighter runs and shoots at three target dummies (with bushes to hide in), and the hack
-codes: a hack screen to type or scan a code, the three hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels, owned skins, the chosen fighter and the Settings choice (bot level, number of bots) are saved between visits. The skins are bought in a Shop (see [Skins and the Shop](#skins-and-the-shop)). The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
+codes: a hack screen to type or scan a code, the four hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A Super and a Hypercharge (see [Super and Hypercharge](#super-and-hypercharge)) are part of every fight. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels, owned skins, the chosen fighter and the Settings choice (bot level, number of bots) are saved between visits. The skins are bought in a Shop (see [Skins and the Shop](#skins-and-the-shop)). The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
 
 ## Layout
 
@@ -190,7 +190,7 @@ at the start and fades by itself; **How to play** on the Info page has the same 
    number. A fighter that is not hit and does not shoot for 3 seconds slowly gets its health back.
 3. **Bots:** they walk around, go for the nearest opponent they can see and shoot at it. They
    fight each other too. On "easy" they react late, miss more often and shoot more slowly. A bot
-   in a bush is hard to see: it only sees you in a bush within 2.5 m, and a bot in a bush turns see-through, like you.
+   in a bush is hard to see: it only sees you in a bush within 2.5 m, and a bot in a bush turns see-through, like you. Bots charge and use Supers too (see [Super and Hypercharge](#super-and-hypercharge)).
 4. **Knock-out:** a fighter with no health left is knocked out and leaves the arena. The chip
    top-right shows how many fighters are left.
 5. **Timer:** 2:00 at the top of the screen, red in the last 10 seconds.
@@ -209,7 +209,8 @@ at the start and fades by itself; **How to play** on the Info page has the same 
 
 A match gives credits and trophies (see [Trophies and Prestige](#trophies-and-prestige) and
 [Credits, unlocking and power levels](#credits-unlocking-and-power-levels)); it unlocks nothing
-by itself, and the hacks change nothing in a match except the power level limit. Your fighter
+by itself, and the hacks change nothing in a match except the power level limit (`POWER22`) and your
+Super (`HYPERCHARGE`). Your fighter
 plays with the health and damage of its power level, and the bots play at power 5. The bot level
 and the number of bots come from **Settings** (see [Settings](#settings)); harder bots give no
 extra trophies or credits. The other match
@@ -217,6 +218,36 @@ settings (match length, overtime length `overtime_seconds` — 0 switches overti
 whether it removes the cover `overtime_removes_cover`, healing, bush sight, trophies and credits per
 result, the bots' power level) are the values at the top of `game/match_settings.gd`; change a
 value there and the next match uses it. Training has no overtime and no bots.
+
+## Super and Hypercharge
+
+Every fighter has a **Super meter**. Each shot that hits an enemy (a dummy in Training, a fighter in
+a match) adds one share to it: **5 hits** fill it, whatever the damage. A Super blast never charges
+the meter. The meter shows in a bar over the fighter (blue while it fills, gold when it is full)
+and, on a touch screen, as a ring around the Super button.
+
+- **The Super:** when the meter is full, press **E**, the **right mouse button** or the Super button
+  (touch). It fires a **Super blast**: a fan of **5** big shots that fly 30% farther, go through
+  rocks and walls (but stop at the first fighter or dummy they hit) and do 20% more damage than a
+  normal shot. Firing empties the meter. It aims like Space (the nearest target in range, else
+  straight ahead); the touch button uses the right stick's direction when the stick is held.
+- **Hypercharge:** after **2 Supers** the Hypercharge meter is full (the bar turns magenta and the
+  button says "HYPER"). The next Super is a Hypercharge: for **5 seconds** the fighter glows and
+  moves 25% faster, does 25% more damage, and the blast has **7** shots. A knock-out empties both
+  meters; nothing is saved between matches.
+- **Bots:** they charge by hitting and fire their Super at their target when it is in range. On
+  **Easy** a bot never gets a Hypercharge; on **Medium** and **Hard** it does after 2 Supers.
+- **Training:** the Super and the Hypercharge work against the dummies the same way.
+- **Hack `HYPERCHARGE`:** your Super charges 3 times faster (2 hits) and every Super is a
+  Hypercharge. The hack is read when the arena starts; bots are never affected.
+
+The numbers are the values at the top of `game/match_settings.gd` (`HITS_TO_SUPER`,
+`SUPERS_PER_HYPERCHARGE`, `HYPERCHARGE_SECONDS`, `HYPERCHARGE_BOOST`, `SUPER_SHOTS`,
+`HYPER_SUPER_SHOTS`, `SUPER_DAMAGE`, `SUPER_RANGE_FACTOR`, `SUPER_SPREAD`, `SUPER_SHOT_SIZE`,
+`HACK_CHARGE_GAIN`); the rules are the pure `SuperMeter` in `game/super_meter.gd`. To run only the
+tests of this feature: `.\tools\test.ps1 -Select super_meter`, `-Select hack_hypercharge`,
+`-Select shot_super`, `-Select fighter_super`, `-Select super_blast`, `-Select super_button`,
+`-Select screen_sizes_super` (not `-Select screen`) and `-Select match_super`.
 
 ## Settings
 
@@ -413,12 +444,14 @@ webcam on Windows).
 | `INFINITY` | Unlimited credits | Credits never run out (the home screen shows ∞) |
 | `OPENSESAME` | Unlock everything | Every fighter and every skin is unlocked |
 | `POWER22` | Power 22 | Power levels go up to 22 instead of 11 (shown as "Power 7 / 22") |
+| `HYPERCHARGE` | Hypercharge | Your Super charges 3 times faster and every Super is a Hypercharge (bots are not affected; read when the arena starts) |
 
 A hack never changes trophies, unlocks or power levels by itself; turning all hacks off brings the
 normal rules back. `INFINITY` makes unlocking and upgrading free, and `POWER22` raises the upgrade
 limit and lets the higher levels count in matches (see [Credits, unlocking and power
-levels](#credits-unlocking-and-power-levels)). The codes `HYPERCHARGE` and `CREATOR` say
-"Unknown code" until their specs (12 and 15) add them.
+levels](#credits-unlocking-and-power-levels)); `HYPERCHARGE` changes the Super in Training and in a
+match (see [Super and Hypercharge](#super-and-hypercharge)). The code `CREATOR` says "Unknown
+code" until its spec (15 or 17) adds it.
 
 **QR codes:** open the QR page from the Wi-Fi address of this computer
 (`http://<this computer's IPv4 address>:8060`), not from `localhost`: the game puts the address
@@ -427,13 +460,13 @@ code. Scan it with the camera app or with **Scan QR code** in the game: the link
 with the code, which is redeemed once. **Save image** saves the picture as a PNG (a download in
 the browser, or a file in the user folder on the computer), for printing.
 
-**How long a code lasts:** `INFINITY` and `OPENSESAME` stay on for 3 days after they are entered,
+**How long a code lasts:** `INFINITY`, `OPENSESAME` and `HYPERCHARGE` stay on for 3 days after they are entered,
 then turn off by themselves; `POWER22` stays on for ever. Entering a 3-day code again while it is on
 starts a new 3 days. A code that is on when this version first opens gets its 3 days from that
 moment. The times are the server's (`duration_seconds` in `server/src/hack_star_server/hacks.py`).
 
 **Time left:** the hack screen lists each active hack with how long it stays on, for example
-"Unlimited credits · 2 days 5 hours left", "Unlock everything · 1 day left" or "Power 22 · Lasts for
+"Unlimited credits · 2 days 5 hours left", "Hypercharge · 3 days left" or "Power 22 · Lasts for
 ever". Whole hours are shown, rounded down; under an hour it says "Less than 1 hour left". The times
 are refreshed every minute while the screen is open.
 
@@ -485,16 +518,22 @@ the site's data for this address.
 
 - **Computer:** WASD or the arrow keys move the fighter. **Space** shoots: hold it to keep firing
   (the shots come with a short cool-down). Space shoots at the nearest target in range (in a match,
-  the nearest bot; in Training, the nearest dummy), or straight ahead when none is in range. The
-  mouse does not shoot; it does not aim either.
-- **Start hint:** when Training or a match starts, a short hint (Move, Shoot and "View: V or 1-8,
+  the nearest bot; in Training, the nearest dummy), or straight ahead when none is in range.
+  **E** or the **right mouse button** fires the Super when it is full (see
+  [Super and Hypercharge](#super-and-hypercharge)), aimed like Space. The mouse never shoots and
+  never aims with its cursor; the right button is only the Super, and the browser's own context
+  menu does not open over the game.
+- **Start hint:** when Training or a match starts, a short hint (Move, Shoot, Super and "View: V or 1-8,
   light: L and K, colours: C" on their own lines, then "More in Info") shows at the bottom of the
   screen and fades out after a few seconds; it does not block the game.
 - **iPad and phone:** the left touch joystick (bottom-left) moves the fighter. The right stick
   (bottom-right) aims and fires: drag it past the dead zone to fire that way, or tap it to fire at
   the nearest dummy in range (straight ahead when none is in range; in a match, the nearest bot).
   A thin line on the ground shows the aim while the stick is dragged. Both sticks appear only on a touch screen.
-  The start hint stands above the sticks and names only the sticks.
+  The **Super button** (a round button above the right stick, with a charge ring around it) fires
+  the Super when it is full; if the right stick is held past the dead zone the Super flies that
+  way, else at the nearest target. The start hint stands above the sticks and names the sticks
+  and the Super button.
 - **Info:** the "How to play" section of the Info page repeats these controls and the rules.
 - **Camera views:** in Training and a match **V** switches to the next view — **Classic** (the
   default, the angled view from above), **Close** (nearer), **Behind** (low, behind the fighter,
@@ -518,7 +557,8 @@ the site's data for this address.
 - **Dummies:** in Training three straw dummies stand in the arena. A shot takes off part of the health bar
   and shows the damage number; a dummy that breaks apart comes back with full health after 5 s.
 - **Bushes:** in a cactus patch the fighter turns see-through, so you can look at the ground
-  and the cacti behind it. Shots stop at the rocks and walls, and at the dummies and fighters.
+  and the cacti behind it. Shots stop at the rocks and walls, and at the dummies and fighters (a
+  Super blast goes through the rocks and walls).
 - **Back** (top-left) returns to the home screen.
 - **Entrance:** a click, a touch or a key (for example Space) skips the entrance of the home screen.
 - **Frame rate:** hidden for players; with **Info → Show FPS (play-test)** switched on, the label

@@ -64,6 +64,15 @@ func test_skin_shop_and_skin_of_the_day_say_how_skins_are_bought() -> void:
 	assert_true(meanings["Credits"].contains("skins"))
 
 
+func test_super_and_hypercharge_say_what_they_do_and_name_the_code() -> void:
+	var meanings: Dictionary[String, String] = {}
+	for entry: Dictionary in Vocabulary.LIST:
+		meanings[entry["word"]] = entry["meaning"]
+	assert_true(meanings["Super"].contains("blast"))
+	assert_true(meanings["Super"].contains("through walls"))
+	assert_true(meanings["Hypercharge"].contains("HYPERCHARGE"))
+
+
 func test_overtime_says_what_happens() -> void:
 	var meanings: Dictionary[String, String] = {}
 	for entry: Dictionary in Vocabulary.LIST:

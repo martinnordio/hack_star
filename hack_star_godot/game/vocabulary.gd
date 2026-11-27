@@ -53,7 +53,11 @@ const LIST: Array[Dictionary] = [
 	},
 	{
 		"word": "Super",
-		"meaning": "A special attack that charges up by hitting enemies.",
+		"meaning":
+		(
+			"A special attack that charges up by hitting enemies. In Hack star it is a blast "
+			+ "of big shots that fly farther and go through walls."
+		),
 	},
 	{
 		"word": "Gadget",
@@ -65,7 +69,11 @@ const LIST: Array[Dictionary] = [
 	},
 	{
 		"word": "Hypercharge",
-		"meaning": "A boosted Super that makes the fighter extra strong for a short time.",
+		"meaning":
+		(
+			"A boosted Super that makes the fighter extra strong for a short time. "
+			+ "In Hack star the code HYPERCHARGE makes every Super a Hypercharge."
+		),
 	},
 	{
 		"word": "Showdown",
