@@ -64,7 +64,8 @@ var pictures: Dictionary[String, Texture2D] = {}
 ## The code of a QR link the web game was opened with (`?hack=`, D9 of spec 05); the hack
 ## screen redeems it once and empties it.
 var start_code: String = ""
-## The numbers the next match reads at its start; session only, not saved.
+## The numbers the next match reads at its start; the bot level and the number of bots are saved
+## with the progress (`MatchSettings.chosen`), the rest is session only.
 var match_settings: MatchSettings = MatchSettings.new()
 ## The end of the last match, `{outcome (Match.Result), place, fighter, skin, reward (the trophy
 ## change, see `Trophies.reward`), credits (the amount earned)}`, or empty; session only, not saved.
@@ -274,8 +275,8 @@ func _keep_usable_selection() -> void:
 
 
 ## Lays the saved file over the sample progress: the hacks and the saved trophies, power levels,
-## skins, unlocked fighters, credits and chosen fighter. A missing, broken or newer file leaves
-## the sample progress without hacks.
+## skins, unlocked fighters, credits, chosen fighter and match settings (bot level, number of
+## bots). A missing, broken or newer file leaves the sample progress without hacks.
 func load_saved() -> void:
 	var text: String = _store().read()
 	if text.is_empty():
@@ -340,6 +341,7 @@ func _lay_over(saved: Dictionary) -> void:
 			unlocked.append(fighter_id)
 	_add_owned_skins(progress)
 	credits = progress.get("credits", credits)
+	match_settings.apply_chosen(progress.get("settings", {}))
 	var chosen: String = progress.get("selected_fighter", "")
 	if is_unlocked(chosen):
 		if viewed_fighter == selected_fighter:
@@ -349,7 +351,8 @@ func _lay_over(saved: Dictionary) -> void:
 
 # Another tab's newer save joins this game's (spec 16, D7): hacks a union with the later end,
 # `unlocked` and `owned_skins` a union, trophies and power levels per fighter the higher; credits,
-# the chosen fighter and the chosen skins stay this game's. Expired hacks are left out.
+# the chosen fighter, the chosen skins and the settings (bot level, number of bots) stay this
+# game's. Expired hacks are left out.
 func _merge(saved: Dictionary) -> void:
 	var current: int = _now()
 	var stored_hacks: Dictionary = saved["hacks"]
@@ -401,6 +404,7 @@ func save() -> void:
 		"credits": credits,
 		"selected_fighter": selected_fighter,
 		"selected_skins": selected_skins,
+		"settings": match_settings.chosen(),
 	}
 	_revision += 1
 	_store().write(SaveData.to_json(hack_until, progress, _revision))

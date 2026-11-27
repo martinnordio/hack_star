@@ -6,7 +6,9 @@ extends RefCounted
 ## `power_levels` per fighter, `unlocked`, `credits`, `selected_fighter`, `selected_skins` per
 ## fighter and `owned_skins` (the keys `Fighters.skin_key` of the bought non-default skins, spec 10
 ## D4; a progress without the field gets the non-default skins it had chosen as owned, so no skin
-## is lost). A version 1 file (spec 05) gives its hacks and an empty progress, a version 2 file
+## is lost) and an optional `settings` (`{"bot_level", "bot_count"}`, spec 11 D6: only the valid
+## fields are kept, a progress without it gives the default choice). A version 1 file (spec 05)
+## gives its hacks and an empty progress, a version 2 file
 ## (spec 08) its hacks and its progress; their hacks get their time from `now` (the 3 days start
 ## at the first start of version 3). A missing, broken or newer file gives no hacks and an empty
 ## progress. Every field is checked: unknown fighters, hacks and skins, wrong types and numbers
@@ -104,6 +106,23 @@ static func _read_progress(saved: Variant) -> Dictionary:
 		result["owned_skins"] = _read_owned_skins(saved["owned_skins"])
 	else:
 		result["owned_skins"] = _chosen_skin_keys(result.get("selected_skins", {}))
+	var settings: Dictionary = _read_settings(saved.get("settings"))
+	if not settings.is_empty():
+		result["settings"] = settings
+	return result
+
+
+# The bot level and the bot count that pass the checks; a wrong or missing field is left out.
+static func _read_settings(saved: Variant) -> Dictionary:
+	var result: Dictionary = {}
+	if not saved is Dictionary:
+		return result
+	var bot_level: Variant = saved.get("bot_level")
+	if bot_level is String and MatchSettings.LEVELS.has(bot_level):
+		result["bot_level"] = bot_level
+	var bot_count: int = _whole_number(saved.get("bot_count"), MatchSettings.MIN_BOTS)
+	if bot_count >= MatchSettings.MIN_BOTS and bot_count <= MatchSettings.MAX_SETTINGS_BOTS:
+		result["bot_count"] = bot_count
 	return result
 
 

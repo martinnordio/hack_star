@@ -14,7 +14,7 @@
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_overtime_and_match_options_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 4.27 M (153 k in · 4.07 M cached · 44 k out) | CHF 1.03 (123 credits) | Part 2 written (sub-agent `p11-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.88 M (36 k in · 1.83 M cached · 9 k out) | CHF 0.31 (37 credits) | Step 1 done (sub-agent `s11-step1` from 10:09) |
----
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (43 k in · 1.16 M cached · 10 k out) | CHF 0.27 (32 credits) | Step 2 done (sub-agent `s11-step2` from 10:11) |---
 
 # Part 1 · Requirements
 
@@ -97,7 +97,7 @@ minute without walls**. This is F8 in the
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
 | **1** | Match options in `MatchSettings` | ✅ Done | [→ Step 1](#step-1--match-options-in-matchsettings) |
-| **2** | Settings saved with the progress | ⬜ Not started | [→ Step 2](#step-2--settings-saved-with-the-progress) |
+| **2** | Settings saved with the progress | ✅ Done | [→ Step 2](#step-2--settings-saved-with-the-progress) |
 | **3** | Settings screen and the home button | ⬜ Not started | [→ Step 3](#step-3--settings-screen-and-the-home-button) |
 | **4** | Overtime in the match flow | ⬜ Not started | [→ Step 4](#step-4--overtime-in-the-match-flow) |
 | **5** | Match HUD: level and bots, OVERTIME banner, timer | ⬜ Not started | [→ Step 5](#step-5--match-hud-level-and-bots-overtime-banner-timer) |
@@ -163,15 +163,16 @@ Started: 2026-11-27 10:09
 The chosen bot level and number of bots are saved on the device at once and read back at the next start; older saves keep working (S3).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `SaveData` (D6): `_read_progress` reads the optional `settings` dictionary into `progress["settings"]` with only the valid fields (a known `bot_level`, a whole `bot_count` from 1 to `MAX_SETTINGS_BOTS`); the class comment lists the new field; `VERSION` stays 3.
-- [ ] `GameState` (D7, no new public method): `save()` writes `"settings": match_settings.chosen()` into the progress; `_lay_over` calls `match_settings.apply_chosen(progress.get("settings", {}))`; `_merge` leaves the settings alone; the doc comments of `match_settings` ("session only, not saved") and of the saved fields say what is saved now.
-- [ ] `tests/test_save_data_settings.gd` (new): written and read back, a file without `settings` (a version 2 and a version 3 file from before) gives no `settings` and no error, unknown level, count 0 / 6 / 2.5 / a string, a `settings` that is not a dictionary: left out field by field.
-- [ ] `tests/test_game_state_settings.gd` (new, a file under `user://test/`): choose Hard and 5 bots, `save()`, `reset()`, `load_saved()` → Hard and 5 bots again; an old save leaves Easy and 3; `sync_from_store` takes the choice another tab saved (and emits `progress_changed`); `_merge` keeps this game's choice; `reset()` gives the defaults.
-- [ ] Check: `tools\test.ps1 -Select save_data`, `-Select game_state` and `tools\lint.ps1` pass (the existing `test_save_data*.gd` and `test_game_state*.gd` stay green).
+- [x] Record the start time in Notes below.
+- [x] `SaveData` (D6): `_read_progress` reads the optional `settings` dictionary into `progress["settings"]` with only the valid fields (a known `bot_level`, a whole `bot_count` from 1 to `MAX_SETTINGS_BOTS`); the class comment lists the new field; `VERSION` stays 3.
+- [x] `GameState` (D7, no new public method): `save()` writes `"settings": match_settings.chosen()` into the progress; `_lay_over` calls `match_settings.apply_chosen(progress.get("settings", {}))`; `_merge` leaves the settings alone; the doc comments of `match_settings` ("session only, not saved") and of the saved fields say what is saved now.
+- [x] `tests/test_save_data_settings.gd` (new): written and read back, a file without `settings` (a version 2 and a version 3 file from before) gives no `settings` and no error, unknown level, count 0 / 6 / 2.5 / a string, a `settings` that is not a dictionary: left out field by field.
+- [x] `tests/test_game_state_settings.gd` (new, a file under `user://test/`): choose Hard and 5 bots, `save()`, `reset()`, `load_saved()` → Hard and 5 bots again; an old save leaves Easy and 3; `sync_from_store` takes the choice another tab saved (and emits `progress_changed`); `_merge` keeps this game's choice; `reset()` gives the defaults.
+- [x] Check: `tools\test.ps1 -Select save_data`, `-Select game_state` and `tools\lint.ps1` pass (the existing `test_save_data*.gd` and `test_game_state*.gd` stay green).
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:11
+**Done (2026-11-27 · ~3 min · Claude Sonnet 5.5)** — `SaveData._read_progress` reads the optional `settings` (valid fields only, `VERSION` stays 3; the saved count is already an `int` from `_whole_number`, so `apply_chosen` accepts it); `GameState.save()` writes `match_settings.chosen()`, `_lay_over` applies it, `_merge` leaves it alone, doc comments updated; new `tests/test_save_data_settings.gd` (8) and `tests/test_game_state_settings.gd` (6). `test.ps1 -Select save_data` 36/36, `-Select game_state` 67/67, `lint.ps1` OK · 1.21 M · CHF 0.27
 
 ---
 
