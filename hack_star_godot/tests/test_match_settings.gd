@@ -8,7 +8,6 @@ func test_defaults() -> void:
 	assert_eq(settings.bot_level, "easy")
 	assert_eq(settings.time_up_result, "draw")
 	assert_true(settings.bots_fight_each_other)
-	assert_eq(settings.fighter_health, 3200)
 	assert_eq(settings.bush_sight, 2.5)
 
 

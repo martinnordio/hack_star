@@ -1,7 +1,7 @@
 # Unlock and Upgrade Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** 🔄 In progress
+> **Status:** ✅ Implemented — review and close pending
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -18,6 +18,8 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 846 k (42 k in · 789 k cached · 15 k out) | CHF 0.27 (33 credits) | Step 2 done (sub-agent `s09-step2` from 08:16) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.59 M (129 k in · 6.41 M cached · 53 k out) | CHF 1.25 (149 credits) | Step 3 done (sub-agent `s09-step3` from 08:19) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.40 M (54 k in · 2.32 M cached · 23 k out) | CHF 0.50 (59 credits) | Step 4 done (sub-agent `s09-step4` from 08:36) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.74 M (104 k in · 3.61 M cached · 28 k out) | CHF 0.76 (90 credits) | Step 5 done (sub-agent `s09-step5` from 08:45) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.29 M (820 k in · 3.46 M cached · 19 k out) | CHF 2.17 (258 credits) | orchestrator of the run (Steps 1–5, 07:48–08:52, main chat: checks and commits) |
 ---
 
 # Part 1 · Requirements
@@ -116,7 +118,7 @@ at power 5 (S6, S10)._
 | **2** | Buying, earning and saving in `GameState` | ✅ Done | [→ Step 2](#step-2--buying-earning-and-saving-in-gamestate) |
 | **3** | Fighter list and fighter screen | ✅ Done | [→ Step 3](#step-3--fighter-list-and-fighter-screen) |
 | **4** | Credits and power in matches | ✅ Done | [→ Step 4](#step-4--credits-and-power-in-matches) |
-| **5** | Final check, README and architecture | ⬜ Not started | [→ Step 5](#step-5--final-check-readme-and-architecture) |
+| **5** | Final check, README and architecture | ✅ Done | [→ Step 5](#step-5--final-check-readme-and-architecture) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
 > 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
@@ -227,13 +229,15 @@ Started: 2026-11-27 08:36
 What worked before still works, and the documents describe credits, unlocking, upgrades and power (S9, S12).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `hack_star_godot/README.md` and `docs/architecture.md` (the `Economy` rules, `MatchSettings` credits and bot power, `GameState` buying, the fighter screen, the result screen, the saved progress paragraph "not yet changed by play").
-- [ ] Vocabulary: "Credits", "Power level" updated for what they do now (`Vocabulary`, its tests and `ControlsHelp.how_to_play()`).
-- [ ] `hack_star_godot/.specs/features/README.md`: status *implemented*.
-- [ ] Check: the whole `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `hack_star_godot/README.md` and `docs/architecture.md` (the `Economy` rules, `MatchSettings` credits and bot power, `GameState` buying, the fighter screen, the result screen, the saved progress paragraph "not yet changed by play").
+- [x] Vocabulary: "Credits", "Power level" updated for what they do now (`Vocabulary`, its tests and `ControlsHelp.how_to_play()`).
+- [x] `hack_star_godot/.specs/features/README.md`: status *implemented*.
+- [x] Check: the whole `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass.
 
 ### Notes
+Started: 2026-11-27 08:45
+**Done (2026-11-27 · ~7 min · Claude Sonnet 5.5)** — README (new section "Credits, unlocking and power levels", the match, hack-code and `-Select` text) and `docs/architecture.md` (`Economy`, `MatchSettings` credits and `bot_power`, `GameState` buying and `progress_changed`, fighter card and screen, `Celebration`, result credits chip, `Fighter.damage` / `Shot` `hit_damage`, the saved-progress paragraph, tests, `-Select`); `Vocabulary` "Credits" and "Power level" say what they do (still 24 words); `ControlsHelp.how_to_play()` has a new section "Credits and power" (6 sections, numbers from `Economy` / `MatchSettings`; `test_controls_help.gd`, `test_vocabulary.gd` extended); the `fighter_health` leftover resolved by removing the unused `MatchSettings.fighter_health` field (the constant `FIGHTER_HEALTH` stays as the `Fighter` default); the features README row of spec 09 is `implemented`. `tools/test.ps1`: 673 tests passed (84 scripts) · `tools/lint.ps1` OK · `tools/export_web.ps1` OK · 3.74 M · CHF 0.76
 <!-- On completion, append the Done line. -->
 
 ---
@@ -244,7 +248,7 @@ What worked before still works, and the documents describe credits, unlocking, u
 |------|--------|-------------|
 | Training with power levels (dummies hit for the power's damage) | Training has no health and the spec says "in matches" (S6) | none |
 | "How strong should bots be?" | Question to Mattia; the setting `bot_power` makes it a one-line change | none |
-| `MatchSettings.fighter_health` is no longer read by matches (health comes from `Economy.stats`); remove or document it | Step 5 documents the settings; removing it touches `test_match_settings.gd` and the architecture table | Step 5 |
+| `MatchSettings.fighter_health` is no longer read by matches (health comes from `Economy.stats`); remove or document it | Resolved in Step 5: the unused field `fighter_health` was removed (and its line in `test_match_settings.gd`), the architecture table now says health comes from `Economy.stats`; the constant `MatchSettings.FIGHTER_HEALTH` stays as the default of a `Fighter` and of `test_combat.gd` | done |
 
 ---
 
@@ -260,7 +264,7 @@ What worked before still works, and the documents describe credits, unlocking, u
 
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
-- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
 - [ ] Review · review page written; no Blocking finding open
 - [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

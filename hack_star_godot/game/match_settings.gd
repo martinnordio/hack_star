@@ -40,7 +40,6 @@ var bot_level: String = BOT_LEVEL
 var time_up_result: String = TIME_UP_DRAW
 var bots_fight_each_other: bool = true
 var countdown_seconds: int = COUNTDOWN_SECONDS
-var fighter_health: int = FIGHTER_HEALTH
 var heal_delay: float = HEAL_DELAY
 var heal_per_second: float = HEAL_PER_SECOND
 var bush_sight: float = BUSH_SIGHT

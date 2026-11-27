@@ -30,7 +30,7 @@ Update the status of a spec here whenever it changes.
 | 07 | [First Match](done/2026_11_21_07_first_match_spec.md) | [2026_11_12_first_match_spec.md](../../../.specs/features/done/2026_11_12_first_match_spec.md) (#5) | closed |
 | 08 | [Trophies](done/2026_11_21_08_trophies_spec.md) | [2026_11_12_trophies_spec.md](../../../.specs/features/done/2026_11_12_trophies_spec.md) (#6) | closed |
 | 09 | [Better Graphics](done/2026_11_21_09_better_graphics_spec.md) | — (Godot spec) (#35) | closed |
-| 09 | [Unlock and Upgrade](2026_11_22_09_unlock_and_upgrade_spec.md) | [2026_11_12_unlock_and_upgrade_spec.md](../../../.specs/features/done/2026_11_12_unlock_and_upgrade_spec.md) (#7) | planned |
+| 09 | [Unlock and Upgrade](2026_11_22_09_unlock_and_upgrade_spec.md) | [2026_11_12_unlock_and_upgrade_spec.md](../../../.specs/features/done/2026_11_12_unlock_and_upgrade_spec.md) (#7) | implemented |
 | 10 | [Skins Shop](2026_11_22_10_skins_shop_spec.md) | [2026_11_12_skins_shop_spec.md](../../../.specs/features/done/2026_11_12_skins_shop_spec.md) (#8) | requirements |
 | 11 | [Overtime and Match Options](2026_11_22_11_overtime_and_match_options_spec.md) | [2026_11_12_overtime_and_match_options_spec.md](../../../.specs/features/done/2026_11_12_overtime_and_match_options_spec.md) (#9) | requirements |
 | 12 | [Super and Hypercharge](2026_11_22_12_super_and_hypercharge_spec.md) | [2026_11_12_super_and_hypercharge_spec.md](../../../.specs/features/done/2026_11_12_super_and_hypercharge_spec.md) (#11) | requirements |

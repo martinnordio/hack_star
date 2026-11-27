@@ -72,6 +72,26 @@ static func how_to_play() -> Array[Dictionary]:
 			),
 		},
 		{
+			"title": "Credits and power",
+			"text":
+			(
+				(
+					"A match gives credits: %d for a win, %d for a defeat or when the time is up. "
+					+ "Open a fighter on the Fighters screen to unlock it (%d credits for a Rare, "
+					+ "%d for a Legendary) or to raise its power level (%d credits times the level "
+					+ "you have). Each level adds %d%% health and damage."
+				)
+				% [
+					MatchSettings.CREDITS_PER_WIN,
+					MatchSettings.CREDITS_PER_DEFEAT,
+					Economy.unlock_price("Rare"),
+					Economy.unlock_price("Legendary"),
+					Economy.UPGRADE_COST_PER_LEVEL,
+					roundi(Economy.POWER_BONUS_PER_LEVEL * 100.0),
+				]
+			),
+		},
+		{
 			"title": "Hack codes",
 			"text":
 			(

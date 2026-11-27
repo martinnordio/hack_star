@@ -5,7 +5,7 @@ This folder holds the Godot version of Hack star: a re-implementation with the
 It is the first basic game so far: a home screen, a fighter list with eleven fighters (each with
 its skins; **Beatbolt** comes from a child's drawing, **Flarekid**, **Echo** and **MagMax** are animated from the author's pictures, and **Beatbolt2** is Echo rebuilt in 3D from shapes), a fighter screen, an info page with the words of the game, a 3D arena in two worlds — the canyon and **Glimmer Isles** — where
 your fighter runs and shoots at three target dummies (with bushes to hide in), and the hack
-codes: a hack screen to type or scan a code, the three hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A win gives trophies, with Prestige levels, and the trophies and the chosen fighter are saved between visits. The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
+codes: a hack screen to type or scan a code, the three hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels and the chosen fighter are saved between visits. The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
 
 ## Layout
 
@@ -13,7 +13,7 @@ codes: a hack screen to type or scan a code, the three hacks, and a QR code page
 |--------|------|
 | `project.godot` | The Godot project (open this file in the editor) |
 | `scenes/` | Screens and objects (`.tscn`) with their scripts |
-| `game/` | Pure rules (movement, fighters, Prestige, rarity, sample progress, vocabulary, hacks, save file, QR code) without scenes |
+| `game/` | Pure rules (movement, fighters, Prestige, rarity, credits and power in `Economy`, sample progress, vocabulary, hacks, save file, QR code) without scenes |
 | `tests/` | Automated tests (GUT) |
 | `docs/` | The architecture: where each part lives and what comes next ([architecture](docs/architecture.md)); how a drawing becomes a fighter ([drawing to fighter](docs/drawing_to_fighter.md)); which drawing tools to use ([drawing tools](docs/drawing_tools.md)) |
 | `addons/gut/` | GUT 9.7.1, the test tool, with its licence |
@@ -193,15 +193,18 @@ at the start and fades by itself; **How to play** on the Info page has the same 
 5. **Timer:** 2:00 at the top of the screen, red in the last 10 seconds.
 6. **Result:** after the match the result screen shows **Victory!** (you are the last one
    standing), **Defeat** with your place (for example "You finished 3rd") when you are knocked
-   out, or **Time's up!** (a draw) when the time runs out with bots still in. **Play again**
+   out, or **Time's up!** (a draw) when the time runs out with bots still in. The screen also
+   shows the credits you earned ("+100 C" with the coin) and the trophy change. **Play again**
    starts a new match; **Home** goes home. **Back** in a match goes home at any time, with no
    result.
 
-A match changes no credits or unlocks, and the hacks change nothing in a match. The trophies
-change as described in [Trophies and Prestige](#trophies-and-prestige). The match settings (match
-length, number of bots, bot level, health, healing, bush sight, trophies per win and per
-defeat) are the values at the top of `game/match_settings.gd`; change a value there and the next
-match uses it.
+A match gives credits and trophies (see [Trophies and Prestige](#trophies-and-prestige) and
+[Credits, unlocking and power levels](#credits-unlocking-and-power-levels)); it unlocks nothing
+by itself, and the hacks change nothing in a match except the power level limit. Your fighter
+plays with the health and damage of its power level, and the bots play at power 5. The match
+settings (match length, number of bots, bot level, healing, bush sight, trophies and credits per
+result, the bots' power level) are the values at the top of `game/match_settings.gd`; change a
+value there and the next match uses it.
 
 ## Trophies and Prestige
 
@@ -224,6 +227,40 @@ last Prestige. The numbers are `trophies_per_win` and `trophies_per_defeat` in
 The trophies of each fighter are saved with the match (see **Saved** below), so they are there
 after a reload.
 
+## Credits, unlocking and power levels
+
+You start with 500 credits (**C**, the coin) and earn more after every match; the result screen
+shows them ("+100 C"):
+
+| Result | Credits |
+|--------|---------|
+| Victory | +100 |
+| Defeat | +20 |
+| Time's up | +20 |
+
+Credits buy two things on the **fighter screen** (**Fighters** on home, then a card):
+
+- **Unlock** a locked fighter. The price is by rarity: Rare 160, Super Rare 430, Epic 925,
+  Mythic 1900, Legendary 3800 credits. The locked card in the list shows the price too ("160 C").
+  After buying, "UNLOCKED!" pops with a burst of stars and **Select** works. Without enough
+  credits the button is disabled and says "Need 40 more C".
+- **Upgrade** an unlocked fighter to the next power level: 20 × the level it has (1 → 2 costs 20,
+  10 → 11 costs 200). At the top, 11 (22 with the `POWER22` hack), the button says "Max power".
+
+Each power level above 1 adds 10 % health and 10 % damage; the fighter screen shows both. Power 1
+has 3200 health and 480 damage, power 11 has 6400 and 960, and power 22 has 9920 and 1488. In a
+match your fighter plays with the numbers of its power level and the bots play at power 5 (4480
+health, 672 damage). Training keeps the fixed damage of 480.
+
+The hacks: with `INFINITY` unlocking and upgrading are free ("Unlock · free") and the credits stay
+∞; the credits you earn are still added behind it. With `POWER22` fighters can be upgraded to 22
+and the higher levels count in matches. A fighter unlocked and a level bought while a hack was on
+stay when the hack turns off or is reset; a level above 11 is kept but counts as 11 until
+`POWER22` is on again. Every purchase and every credit earned is saved at once.
+
+The prices, the upgrade cost and the 10 % are in `game/economy.gd` (`Economy`); the credits per
+result and the bots' power are in `game/match_settings.gd`.
+
 ## Commands
 
 Run them from the `hack_star_godot` folder.
@@ -231,7 +268,7 @@ Run them from the `hack_star_godot` folder.
 | Command | What it does |
 |---------|--------------|
 | `.\tools\check_tools.ps1` | Checks the pinned versions of Godot, the export templates, gdtoolkit, GUT and ProtonScatter |
-| `.\tools\test.ps1` | Runs the GUT tests headless (without the editor); fails if a test fails. Use it, not the editor's GUT panel: only this script sets the pre-run hook (`tests/pre_run_hook.gd`) that keeps the tests off your save file |
+| `.\tools\test.ps1` | Runs the GUT tests headless (without the editor); fails if a test fails. Use it, not the editor's GUT panel: only this script sets the pre-run hook (`tests/pre_run_hook.gd`) that keeps the tests off your save file. `-Select <text>` runs only the test scripts whose name contains the text, for example `.\tools\test.ps1 -Select economy`; it is quicker while you work on one part, but a Step is finished with the whole suite |
 | `.\tools\lint.ps1` | Runs `gdlint` and `gdformat --check` on `game/`, `scenes/` and `tests/` |
 | `.\tools\export_web.ps1` | Exports the game for the web into `build\web\` |
 | `.\tools\serve_web.ps1` | Serves `build\web\` on port 8060 and forwards `/api` to the hack server; options in [Run the hack server and the web game](#run-the-hack-server-and-the-web-game) |
@@ -323,10 +360,11 @@ webcam on Windows).
 | `OPENSESAME` | Unlock everything | Every fighter and every skin is unlocked |
 | `POWER22` | Power 22 | Power levels go up to 22 instead of 11 (shown as "Power 7 / 22") |
 
-A hack never changes trophies, unlocks or power levels; turning all hacks off brings the normal
-rules back. The codes `HYPERCHARGE` and `CREATOR` say
-"Unknown code" until their specs (12 and 15) add them. Nothing is bought with credits yet (specs 09
-and 10), and power levels do not change matches yet (spec 09).
+A hack never changes trophies, unlocks or power levels by itself; turning all hacks off brings the
+normal rules back. `INFINITY` makes unlocking and upgrading free, and `POWER22` raises the upgrade
+limit and lets the higher levels count in matches (see [Credits, unlocking and power
+levels](#credits-unlocking-and-power-levels)). The codes `HYPERCHARGE` and `CREATOR` say
+"Unknown code" until their specs (12 and 15) add them.
 
 **QR codes:** open the QR page from the Wi-Fi address of this computer
 (`http://<this computer's IPv4 address>:8060`), not from `localhost`: the game puts the address
@@ -347,7 +385,7 @@ are refreshed every minute while the screen is open.
 
 **When a code turns off:** it goes off by itself. The game checks at the start, when it comes to the
 front and every 30 seconds. What was gained or chosen stays: trophies, power levels, the fighters
-unlocked without the code and the skins. A fighter that only OPENSESAME unlocked is locked again; if
+unlocked without the code (also a fighter bought while a code was on) and the skins. A fighter that only OPENSESAME unlocked is locked again; if
 it was the chosen fighter, the Home screen shows another unlocked fighter. A match that is running
 keeps the fighter it started with and gets its trophies. **Turn all hacks off** does the same at once.
 

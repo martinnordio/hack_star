@@ -16,7 +16,11 @@ const LIST: Array[Dictionary] = [
 	},
 	{
 		"word": "Power level",
-		"meaning": "How strong a fighter is (1 to 11; up to 22 in Hack star with a hack code).",
+		"meaning":
+		(
+			"How strong a fighter is (1 to 11; up to 22 in Hack star with a hack code). "
+			+ "Each level adds health and damage; you buy the next level with credits."
+		),
 	},
 	{
 		"word": "Rarity",
@@ -30,7 +34,10 @@ const LIST: Array[Dictionary] = [
 		"word": "Legendary skin",
 		"meaning": "The rarest and most special-looking skins.",
 	},
-	{"word": "Credits", "meaning": "Money used to unlock new fighters."},
+	{
+		"word": "Credits",
+		"meaning": "Money you earn in matches to unlock fighters and raise their power level.",
+	},
 	{
 		"word": "Super",
 		"meaning": "A special attack that charges up by hitting enemies.",

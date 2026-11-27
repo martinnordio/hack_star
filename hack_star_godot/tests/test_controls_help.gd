@@ -11,7 +11,7 @@ func _all_text() -> String:
 
 func test_every_section_has_a_title_and_a_text() -> void:
 	var sections: Array[Dictionary] = ControlsHelp.how_to_play()
-	assert_eq(sections.size(), 5)
+	assert_eq(sections.size(), 6)
 	var titles: Array[String] = []
 	for section: Dictionary in sections:
 		assert_false(String(section["title"]).is_empty())
@@ -60,3 +60,13 @@ func test_the_numbers_match_the_rules() -> void:
 		assert_true(text.contains(str(number)), "mentions %d" % number)
 	assert_true(text.contains("+%d trophies" % MatchSettings.TROPHIES_PER_WIN))
 	assert_true(text.contains("every %d trophies" % Prestige.TROPHIES_PER_LEVEL))
+
+
+func test_the_credits_text_matches_the_economy() -> void:
+	var text: String = _all_text()
+	assert_true(text.contains("%d for a win" % MatchSettings.CREDITS_PER_WIN))
+	assert_true(text.contains("%d for a defeat" % MatchSettings.CREDITS_PER_DEFEAT))
+	assert_true(text.contains("%d credits for a Rare" % Economy.unlock_price("Rare")))
+	assert_true(text.contains("%d for a Legendary" % Economy.unlock_price("Legendary")))
+	assert_true(text.contains("%d credits times" % Economy.UPGRADE_COST_PER_LEVEL))
+	assert_true(text.contains("adds 10% health and damage"))
