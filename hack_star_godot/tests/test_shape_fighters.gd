@@ -88,14 +88,17 @@ func test_setup_again_replaces_the_previous_fighter() -> void:
 	assert_null(model.find_child("Bolt", true, false), "a fighter of FighterModel replaces it too")
 
 
-func test_a_look_without_a_halo_has_no_legendary_glow() -> void:
+func test_only_legendary_skins_glow() -> void:
+	var legendary: Array[String] = ["kira/sakura", "clank/dragon"]
 	for fighter_id: String in ShapeFighters.MODELS:
 		for skin_id: String in ShapeFighters.looks(fighter_id):
 			var model: FighterModel = _model(fighter_id, skin_id)
-			var glows: bool = ShapeFighters.looks(fighter_id)[skin_id].has("halo")
+			var glows: bool = legendary.has("%s/%s" % [fighter_id, skin_id])
 			var label: String = "%s %s" % [fighter_id, skin_id]
 			assert_eq(model.find_child("LegendaryHalo", true, false) != null, glows, label)
 			assert_eq(model.find_child("Sparkles", true, false) != null, glows, label)
+			var has_halo: bool = ShapeFighters.looks(fighter_id)[skin_id].has("halo")
+			assert_eq(has_halo, glows, "%s has a halo colour only if Legendary" % label)
 
 
 func test_a_shape_fighter_turns_see_through_in_a_bush_and_back() -> void:

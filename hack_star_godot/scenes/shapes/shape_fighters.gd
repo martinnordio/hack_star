@@ -12,6 +12,8 @@ extends RefCounted
 const MODELS: Dictionary[String, GDScript] = {
 	"coco": preload("res://scenes/shapes/coco_model.gd"),
 	"sparky": preload("res://scenes/shapes/sparky_model.gd"),
+	"clank": preload("res://scenes/shapes/clank_model.gd"),
+	"kira": preload("res://scenes/shapes/kira_model.gd"),
 }
 
 

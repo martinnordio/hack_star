@@ -14,6 +14,7 @@
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_more_fighters_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 6.19 M (207 k in · 5.92 M cached · 64 k out) | CHF 1.46 (175 credits) | Part 2 written (sub-agent `p13-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.34 M (88 k in · 2.22 M cached · 31 k out) | CHF 0.63 (75 credits) | Step 1 done (sub-agent `s13-step1` from 12:02) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.05 M (52 k in · 978 k cached · 16 k out) | CHF 0.32 (39 credits) | Step 2 done (sub-agent `s13-step2` from 12:07) |
 
 ---
 
@@ -99,7 +100,7 @@ the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md)
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
 | **1** | Shape fighter registry and the looks of Coco and Sparky | ✅ Done | [→ Step 1](#step-1--shape-fighter-registry-and-the-looks-of-coco-and-sparky) |
-| **2** | The looks of Kira and Sir Clank | ⬜ Not started | [→ Step 2](#step-2--the-looks-of-kira-and-sir-clank) |
+| **2** | The looks of Kira and Sir Clank | ✅ Done | [→ Step 2](#step-2--the-looks-of-kira-and-sir-clank) |
 | **3** | The four new fighters join the game | ⬜ Not started | [→ Step 3](#step-3--the-four-new-fighters-join-the-game) |
 | **4** | Fighter types with their numbers on the card and screen | ⬜ Not started | [→ Step 4](#step-4--fighter-types-with-their-numbers-on-the-card-and-screen) |
 | **5** | Attack rules without a scene | ⬜ Not started | [→ Step 5](#step-5--attack-rules-without-a-scene) |
@@ -174,14 +175,16 @@ Add the `Done` line here when the Step is finished (see the protocol above).
 Kira and Sir Clank, with their skins (two of them Legendary with the glow), can be built by the registry (S1, S2: the looks).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `scenes/shapes/kira_model.gd`: Kira the ninja archer: `LOOKS` `default` (dark outfit, red scarf, a bow in one hand and arrows on the back) and `sakura` (Legendary: pink outfit with petals; it has a `halo` colour so the shared Legendary glow shows), `IDEA_PARTS` `["Hood", "Scarf", "Bow"]`, `build`.
-- [ ] `scenes/shapes/clank_model.gd`: Sir Clank the little knight in big armour: `LOOKS` `default` (steel-blue armour, a helmet with a visor and a plume, a shield and a sword) and `dragon` (Dragon Knight, Legendary: green and red armour with dragon horns, `halo`), `IDEA_PARTS` `["Helmet", "Shield", "Sword"]`, `build`. Register both in `ShapeFighters.MODELS`.
-- [ ] `tests/test_shape_fighters.gd` extended: the same checks for the two (parts, colours distinct from all other fighters' main colours, see-through), and **only the Legendary skins** (Sakura, Dragon Knight) have `LegendaryHalo` and `Sparkles`, the others (Pirate, Gold, the Defaults) have none, as `test_only_legendary_skins_glow` checks for the six.
-- [ ] Check: `tools\test.ps1 -Select shape_fighters`, `-Select fighter_model` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `scenes/shapes/kira_model.gd`: Kira the ninja archer: `LOOKS` `default` (dark outfit, red scarf, a bow in one hand and arrows on the back) and `sakura` (Legendary: pink outfit with petals; it has a `halo` colour so the shared Legendary glow shows), `IDEA_PARTS` `["Hood", "Scarf", "Bow"]`, `build`.
+- [x] `scenes/shapes/clank_model.gd`: Sir Clank the little knight in big armour: `LOOKS` `default` (steel-blue armour, a helmet with a visor and a plume, a shield and a sword) and `dragon` (Dragon Knight, Legendary: green and red armour with dragon horns, `halo`), `IDEA_PARTS` `["Helmet", "Shield", "Sword"]`, `build`. Register both in `ShapeFighters.MODELS`.
+- [x] `tests/test_shape_fighters.gd` extended: the same checks for the two (parts, colours distinct from all other fighters' main colours, see-through), and **only the Legendary skins** (Sakura, Dragon Knight) have `LegendaryHalo` and `Sparkles`, the others (Pirate, Gold, the Defaults) have none, as `test_only_legendary_skins_glow` checks for the six.
+- [x] Check: `tools\test.ps1 -Select shape_fighters`, `-Select fighter_model` and `tools\lint.ps1` pass.
 
 ### Notes
-Add the `Done` line here when the Step is finished (see the protocol above).
+Started: 2026-11-27 12:07
+
+**Done (2026-11-27 · ~3 min · Claude Sonnet 5.5)** — Looks of Kira (Default, Sakura) and Sir Clank (Default, Dragon Knight) in `scenes/shapes/kira_model.gd` and `clank_model.gd`, registered in `ShapeFighters.MODELS`; Sakura and Dragon Knight have a `halo` and get the shared Legendary glow. `test_shape_fighters.gd` already looped over the registry, so the new fighters got the parts, colour and see-through checks by themselves; its halo test became `test_only_legendary_skins_glow` (names the two Legendary skins). Tests run headless and cannot render, so the looks are checked by structure, not screenshots. `tools\test.ps1 -Select shape_fighters` (9), `-Select fighter_model` (16) pass; `tools\lint.ps1` OK · 1.05 M · CHF 0.32
 
 ---
 
