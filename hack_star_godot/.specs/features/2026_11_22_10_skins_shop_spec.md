@@ -15,6 +15,7 @@
 | 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S13 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 2.83 M (127 k in · 2.67 M cached · 36 k out) | CHF 0.79 (94 credits) | Part 2 written (sub-agent `p10-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.37 M (51 k in · 1.29 M cached · 25 k out) | CHF 0.42 (50 credits) | Step 1 done (sub-agent `s10-step1` from 08:57) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.61 M (80 k in · 2.51 M cached · 24 k out) | CHF 0.58 (69 credits) | Step 2 done (sub-agent `s10-step2` from 09:00) |
 ---
 
 # Part 1 · Requirements
@@ -102,7 +103,7 @@ _None._
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
 | **1** | Shop rules, skin ownership rule and prices | ✅ Done | [→ Step 1](#step-1--shop-rules-skin-ownership-rule-and-prices) |
-| **2** | Owned skins in the saved progress and `GameState` | ⬜ Not started | [→ Step 2](#step-2--owned-skins-in-the-saved-progress-and-gamestate) |
+| **2** | Owned skins in the saved progress and `GameState` | ✅ Done | [→ Step 2](#step-2--owned-skins-in-the-saved-progress-and-gamestate) |
 | **3** | Buying and the skin of the day in `GameState` | ⬜ Not started | [→ Step 3](#step-3--buying-and-the-skin-of-the-day-in-gamestate) |
 | **4** | Shop screen and the home button | ⬜ Not started | [→ Step 4](#step-4--shop-screen-and-the-home-button) |
 | **5** | "NEW SKIN!" celebration and the offer to wear it | ⬜ Not started | [→ Step 5](#step-5--new-skin-celebration-and-the-offer-to-wear-it) |
@@ -169,15 +170,16 @@ Started: 2026-11-27 08:57
 `GameState` keeps the owned skins, saves them at once, reads old saves without losing the skins already chosen, and never lets a fighter wear a skin that is not owned (S1, S8, S9, S13).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `SaveData`: the `owned_skins` field of the progress (D4) written by `GameState.save()`, read and checked in `_read_progress`, and the migration from `selected_skins` when the field is missing; the class comment and the format line say so.
-- [ ] `GameState` (D5, D6, D13, D14): `owned_skins`, `owns_skin`, `reset()` empties it, `_lay_over` and `_merge` take the union, `save()` writes it, `select()` refuses a skin that is not owned, `_keep_usable_skins()` after `expire_hacks`, `reset_hacks`, `sync_from_store` and `load_saved`.
-- [ ] Adapt the tests listed in D15 so they own the skin they choose.
-- [ ] `tests/test_save_data_skins.gd` (the field written and read; unknown fighter, unknown skin, Default, a duplicate and a wrong type left out; a v3 file without the field gets its chosen skins; a v1 and v2 file likewise; a file with the field is not extended) and `tests/test_game_state_skins.gd` (`owns_skin` for Default, bought and OPENSESAME; `select` refuses a skin not owned and accepts an owned one; the save and reload keeps the skins; two tabs union; after OPENSESAME ends a skin worn only under it is Default again and a skin in the owned list stays).
-- [ ] Check: `tools/test.ps1 -Select game_state`, `-Select save`, `-Select hack` and the adapted tests pass, then `tools/lint.ps1`.
+- [x] Record the start time in Notes below.
+- [x] `SaveData`: the `owned_skins` field of the progress (D4) written by `GameState.save()`, read and checked in `_read_progress`, and the migration from `selected_skins` when the field is missing; the class comment and the format line say so.
+- [x] `GameState` (D5, D6, D13, D14): `owned_skins`, `owns_skin`, `reset()` empties it, `_lay_over` and `_merge` take the union, `save()` writes it, `select()` refuses a skin that is not owned, `_keep_usable_skins()` after `expire_hacks`, `reset_hacks`, `sync_from_store` and `load_saved`.
+- [x] Adapt the tests listed in D15 so they own the skin they choose.
+- [x] `tests/test_save_data_skins.gd` (the field written and read; unknown fighter, unknown skin, Default, a duplicate and a wrong type left out; a v3 file without the field gets its chosen skins; a v1 and v2 file likewise; a file with the field is not extended) and `tests/test_game_state_skins.gd` (`owns_skin` for Default, bought and OPENSESAME; `select` refuses a skin not owned and accepts an owned one; the save and reload keeps the skins; two tabs union; after OPENSESAME ends a skin worn only under it is Default again and a skin in the owned list stays).
+- [x] Check: `tools/test.ps1 -Select game_state`, `-Select save`, `-Select hack` and the adapted tests pass, then `tools/lint.ps1`.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 09:00
+**Done (2026-11-27 · ~6 min · Claude Sonnet 5.5)** — `SaveData` reads and checks `owned_skins` and migrates a progress without it from its chosen skins (a v1 file has no progress, so nothing to migrate); `GameState` has `owned_skins`, `owns_skin`, the union in `_lay_over` / `_merge`, the field in `save()`, `select()` refusing a skin not owned and `_keep_usable_skins()` after `expire_hacks`, `reset_hacks`, `sync_from_store` and `load_saved`; the D15 tests own the skin they choose, and `test_save_data_v2.gd` / `test_save_data_v3.gd` expect the new field. `GameState` now has exactly 20 public methods (the gdlint limit): Step 3's three new public methods (`skin_of_the_day`, `skin_price`, `buy_skin`) need room first (see Deferred Items). Pure rules, no scene: tested without screenshots. `test.ps1 -Select` `game_state` 48/48, `save` 52/52, `hack` all pass (`hack_expiry` 14/14, `hacks` 11/11), `fighter_screen` 26/26, `home` 24/24, `arena` 54/54, `result_screen` 8/8, `skins` 18/18, and `lint.ps1` OK · 2.61 M · CHF 0.58
 
 ---
 
@@ -274,6 +276,7 @@ What worked before still works, and the documents and the Info page describe the
 | Credits shared between tabs (two tabs paying for one skin) | The known limit of the merge of spec 16 D7 (credits stay this tab's) | none |
 | A shop icon of its own | The coin icon is enough (D11); a drawn icon can replace it in one line | none |
 | Translations of the new texts | The game has no languages yet | 15 |
+| Room for Step 3's `GameState` methods under gdlint's 20 public methods (`GameState` has exactly 20 after Step 2) | Found in Step 2: `skin_of_the_day`, `skin_price` and `buy_skin` need public methods; Step 3 moves some public method out of `GameState` (e.g. to a helper) or the lint rule is adjusted | this spec, Step 3 |
 
 ---
 

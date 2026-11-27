@@ -141,6 +141,7 @@ func test_what_was_gained_stays_when_a_hack_turns_off() -> void:
 	GameState.trophies["rocko"] = 999
 	GameState.power_levels["rocko"] = 9
 	GameState.credits = 77
+	GameState.owned_skins.append(Fighters.skin_key("rocko", _second_skin("rocko")))
 	GameState.select("rocko", _second_skin("rocko"))
 	_now += Hacks.TIMED_SECONDS
 	GameState.expire_hacks()

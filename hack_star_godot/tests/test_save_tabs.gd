@@ -138,6 +138,7 @@ func test_merge_keeps_this_tabs_choice_and_skins() -> void:
 	var first: Node = _open_tab()
 	var second: Node = _open_tab()
 	var skin: String = Fighters.get_fighter("blaze")["skins"][1]["id"]
+	first.owned_skins.append(Fighters.skin_key("blaze", skin))
 	second.select("rocko", Fighters.DEFAULT_SKIN)
 	first.select("blaze", skin)
 	var progress: Dictionary = _stored()["progress"]

@@ -81,6 +81,7 @@ func _record_shots(arena: MatchArena) -> Array[Vector3]:
 
 
 func test_three_bots_by_default_at_their_own_starts_without_dummies() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.select("rocko", "crystal")
 	var arena: MatchArena = await _open()
 	var bots: Array[Fighter] = arena.bots()

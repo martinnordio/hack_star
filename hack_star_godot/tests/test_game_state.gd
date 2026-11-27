@@ -38,12 +38,14 @@ func test_total_trophies_adds_every_fighter() -> void:
 
 
 func test_select_an_unlocked_fighter_and_skin() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	assert_true(GameState.select("rocko", "crystal"))
 	assert_eq(GameState.selected_fighter, "rocko")
 	assert_eq(GameState.selected_skin(), "crystal")
 
 
 func test_the_choice_of_a_skin_is_kept_per_fighter() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("blaze", "lava"))
 	GameState.select("blaze", "lava")
 	GameState.select("rocko", "default")
 	GameState.select("blaze", "lava")
@@ -65,11 +67,13 @@ func test_an_unknown_skin_or_fighter_is_refused() -> void:
 
 
 func test_reset_forgets_the_choices() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("turbo", "neon"))
 	GameState.select("turbo", "neon")
 	GameState.entrance_played = true
 	GameState.reset()
 	assert_eq(GameState.selected_fighter, "blaze")
 	assert_eq(GameState.selected_skins["turbo"], Fighters.DEFAULT_SKIN)
+	assert_eq(GameState.owned_skins, [])
 	assert_false(GameState.entrance_played)
 
 

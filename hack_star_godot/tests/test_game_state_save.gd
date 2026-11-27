@@ -64,6 +64,7 @@ func test_select_saves_the_choice() -> void:
 
 func test_the_skin_of_a_fighter_comes_back() -> void:
 	var skin: String = Fighters.get_fighter("blaze")["skins"][1]["id"]
+	GameState.owned_skins.append(Fighters.skin_key("blaze", skin))
 	assert_true(GameState.select("blaze", skin))
 	_restart()
 	assert_eq(GameState.selected_skins["blaze"], skin)

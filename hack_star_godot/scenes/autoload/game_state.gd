@@ -22,6 +22,9 @@ const EXPIRY_CHECK_SECONDS: float = 30.0
 var trophies: Dictionary[String, int] = {}
 var power_levels: Dictionary[String, int] = {}
 var unlocked: Array[String] = []
+## The keys (`Fighters.skin_key`) of the bought non-default skins; what a hack unlocks is never in
+## it (`owns_skin` adds that).
+var owned_skins: Array[String] = []
 var credits: int = 0
 var selected_fighter: String = ""
 var selected_skins: Dictionary[String, String] = {}
@@ -87,6 +90,7 @@ func reset() -> void:
 	trophies = SampleProgress.TROPHIES.duplicate()
 	power_levels = SampleProgress.POWER_LEVELS.duplicate()
 	unlocked = Fighters.start_unlocked()
+	owned_skins = []
 	credits = SampleProgress.CREDITS
 	selected_fighter = SampleProgress.SELECTED_FIGHTER
 	viewed_fighter = selected_fighter
@@ -115,15 +119,24 @@ func is_unlocked(fighter_id: String) -> bool:
 	return Hacks.is_fighter_unlocked(fighter_id, unlocked, active_hacks)
 
 
+## Whether a skin is owned: the Default skin, a bought one, or any with the unlock-everything hack.
+func owns_skin(fighter_id: String, skin_id: String) -> bool:
+	return Hacks.is_skin_unlocked(fighter_id, skin_id, owned_skins, active_hacks)
+
+
 ## The skin chosen for the selected fighter.
 func selected_skin() -> String:
 	return selected_skins[selected_fighter]
 
 
-## Chooses a fighter and one of its skins; false (nothing changes) for a locked fighter or a
-## skin that fighter does not have.
+## Chooses a fighter and one of its skins; false (nothing changes) for a locked fighter, a skin
+## that fighter does not have or a skin that is not owned.
 func select(fighter_id: String, skin_id: String) -> bool:
-	if not is_unlocked(fighter_id) or not Fighters.has_skin(fighter_id, skin_id):
+	if (
+		not is_unlocked(fighter_id)
+		or not Fighters.has_skin(fighter_id, skin_id)
+		or not owns_skin(fighter_id, skin_id)
+	):
 		return false
 	selected_fighter = fighter_id
 	selected_skins[fighter_id] = skin_id
@@ -173,6 +186,7 @@ func expire_hacks() -> bool:
 		active_hacks.erase(hack_id)
 		hack_until.erase(hack_id)
 	_keep_usable_selection()
+	_keep_usable_skins()
 	save()
 	progress_changed.emit()
 	return true
@@ -192,8 +206,17 @@ func reset_hacks() -> void:
 	active_hacks = []
 	hack_until = {}
 	_keep_usable_selection()
+	_keep_usable_skins()
 	save()
 	progress_changed.emit()
+
+
+# A fighter never wears a skin that is not owned (spec 10 D13): when OPENSESAME ends, a skin
+# that was only worn under it is Default again; a bought skin stays.
+func _keep_usable_skins() -> void:
+	for fighter_id: String in selected_skins:
+		if not owns_skin(fighter_id, selected_skins[fighter_id]):
+			selected_skins[fighter_id] = Fighters.DEFAULT_SKIN
 
 
 # A fighter that is locked again is never the chosen one: the sample fighter when it is
@@ -224,6 +247,7 @@ func load_saved() -> void:
 	if text.is_empty():
 		return
 	_lay_over(SaveData.from_json(text, now()))
+	_keep_usable_skins()
 	expire_hacks()
 
 
@@ -236,6 +260,7 @@ func sync_from_store() -> bool:
 		return false
 	_lay_over(saved)
 	_keep_usable_selection()
+	_keep_usable_skins()
 	if not expire_hacks():
 		progress_changed.emit()
 	return true
@@ -279,6 +304,7 @@ func _lay_over(saved: Dictionary) -> void:
 	for fighter_id: String in progress.get("unlocked", []):
 		if not fighter_id in unlocked:
 			unlocked.append(fighter_id)
+	_add_owned_skins(progress)
 	credits = progress.get("credits", credits)
 	var chosen: String = progress.get("selected_fighter", "")
 	if is_unlocked(chosen):
@@ -288,8 +314,8 @@ func _lay_over(saved: Dictionary) -> void:
 
 
 # Another tab's newer save joins this game's (spec 16, D7): hacks a union with the later end,
-# `unlocked` a union, trophies and power levels per fighter the higher; credits, the chosen
-# fighter and the skins stay this game's. Expired hacks are left out.
+# `unlocked` and `owned_skins` a union, trophies and power levels per fighter the higher; credits,
+# the chosen fighter and the chosen skins stay this game's. Expired hacks are left out.
 func _merge(saved: Dictionary) -> void:
 	var current: int = now()
 	var stored_hacks: Dictionary = saved["hacks"]
@@ -312,6 +338,14 @@ func _merge(saved: Dictionary) -> void:
 	for fighter_id: String in progress.get("unlocked", []):
 		if not fighter_id in unlocked:
 			unlocked.append(fighter_id)
+	_add_owned_skins(progress)
+
+
+# The owned skins of a saved progress join this game's (a union: a bought skin is never lost).
+func _add_owned_skins(progress: Dictionary) -> void:
+	for key: String in progress.get("owned_skins", []):
+		if not key in owned_skins:
+			owned_skins.append(key)
 
 
 ## Writes the hacks and the progress to the store; when another tab saved since this game last
@@ -329,6 +363,7 @@ func save() -> void:
 		"trophies": trophies,
 		"power_levels": power_levels,
 		"unlocked": unlocked,
+		"owned_skins": owned_skins,
 		"credits": credits,
 		"selected_fighter": selected_fighter,
 		"selected_skins": selected_skins,

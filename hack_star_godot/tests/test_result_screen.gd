@@ -19,6 +19,7 @@ func after_each() -> void:
 
 
 func _set_result(outcome: Match.Result, place: int) -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.select("rocko", "crystal")
 	GameState.last_result = {
 		"outcome": outcome,

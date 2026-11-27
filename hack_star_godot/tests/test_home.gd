@@ -39,6 +39,7 @@ func test_shows_the_values_of_game_state() -> void:
 
 
 func test_shows_the_selected_fighter_and_skin() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.select("rocko", "crystal")
 	var screen: Control = _show_home()
 	var stage: FighterStage = screen.get_node("Margin/Column/Body/FighterStage")

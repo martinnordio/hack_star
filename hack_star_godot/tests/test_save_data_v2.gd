@@ -8,6 +8,7 @@ const PROGRESS: Dictionary = {
 	"credits": 500,
 	"selected_fighter": "luna",
 	"selected_skins": {"blaze": "lava", "luna": "galaxy"},
+	"owned_skins": ["blaze:lava", "luna:galaxy"],
 }
 
 

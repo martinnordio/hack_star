@@ -44,6 +44,7 @@ func test_walls_are_built_from_the_layout() -> void:
 
 
 func test_the_selected_fighter_stands_in_the_arena() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.select("rocko", "crystal")
 	var arena: Node3D = ARENA_SCENE.instantiate()
 	add_child_autofree(arena)

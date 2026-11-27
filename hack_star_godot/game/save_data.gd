@@ -3,8 +3,10 @@ extends RefCounted
 ## The save file: `{"version": 3, "revision": n, "hacks": [{"id": ..., "until": ...}],
 ## "progress": {...}}`. `until` is the Unix time (seconds) a hack turns off, `Hacks.FOREVER` (0)
 ## for a hack that never does; `revision` counts the saves. The progress holds `trophies` and
-## `power_levels` per fighter, `unlocked`, `credits`, `selected_fighter` and `selected_skins` per
-## fighter. A version 1 file (spec 05) gives its hacks and an empty progress, a version 2 file
+## `power_levels` per fighter, `unlocked`, `credits`, `selected_fighter`, `selected_skins` per
+## fighter and `owned_skins` (the keys `Fighters.skin_key` of the bought non-default skins, spec 10
+## D4; a progress without the field gets the non-default skins it had chosen as owned, so no skin
+## is lost). A version 1 file (spec 05) gives its hacks and an empty progress, a version 2 file
 ## (spec 08) its hacks and its progress; their hacks get their time from `now` (the 3 days start
 ## at the first start of version 3). A missing, broken or newer file gives no hacks and an empty
 ## progress. Every field is checked: unknown fighters, hacks and skins, wrong types and numbers
@@ -98,6 +100,10 @@ static func _read_progress(saved: Variant) -> Dictionary:
 		result["selected_fighter"] = selected
 	if saved.get("selected_skins") is Dictionary:
 		result["selected_skins"] = _read_skins(saved["selected_skins"])
+	if saved.get("owned_skins") is Array:
+		result["owned_skins"] = _read_owned_skins(saved["owned_skins"])
+	else:
+		result["owned_skins"] = _chosen_skin_keys(result.get("selected_skins", {}))
 	return result
 
 
@@ -125,6 +131,31 @@ static func _read_skins(saved: Dictionary) -> Dictionary[String, String]:
 		var skin_id: Variant = saved.get(fighter_id)
 		if skin_id is String and Fighters.has_skin(fighter_id, skin_id):
 			result[fighter_id] = skin_id
+	return result
+
+
+# Keys of known, non-default skins once each.
+static func _read_owned_skins(saved: Array) -> Array[String]:
+	var result: Array[String] = []
+	for key: Variant in saved:
+		if not key is String or key in result:
+			continue
+		var parts: PackedStringArray = key.split(":")
+		if (
+			parts.size() == 2
+			and parts[1] != Fighters.DEFAULT_SKIN
+			and Fighters.has_skin(parts[0], parts[1])
+		):
+			result.append(key)
+	return result
+
+
+# The migration of a progress without `owned_skins`: the non-default skins it had chosen.
+static func _chosen_skin_keys(chosen: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	for fighter_id: String in chosen:
+		if chosen[fighter_id] != Fighters.DEFAULT_SKIN:
+			result.append(Fighters.skin_key(fighter_id, chosen[fighter_id]))
 	return result
 
 

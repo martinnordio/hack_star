@@ -112,6 +112,7 @@ func test_a_click_or_a_touch_on_a_skin_previews_it() -> void:
 
 
 func test_starts_on_the_chosen_skin() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.select("rocko", "crystal")
 	var screen: Control = _show("rocko")
 	assert_true(_skin_button(screen, "Crystal").button_pressed)
@@ -120,6 +121,7 @@ func test_starts_on_the_chosen_skin() -> void:
 
 
 func test_clicking_crystal_and_select_chooses_rocko_and_goes_home() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.viewed_fighter = "rocko"
 	var opened: Dictionary = await UiInput.open(self, SCREEN)
 	var screen: Control = opened["screen"]
@@ -138,6 +140,7 @@ func test_clicking_crystal_and_select_chooses_rocko_and_goes_home() -> void:
 
 
 func test_touching_select_chooses_the_fighter_and_goes_home() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("turbo", "neon"))
 	GameState.viewed_fighter = "turbo"
 	var opened: Dictionary = await UiInput.open(self, SCREEN)
 	var screen: Control = opened["screen"]
@@ -172,6 +175,7 @@ func test_a_locked_fighter_cannot_be_selected() -> void:
 
 
 func test_the_choice_stays_after_the_arena_and_back() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("turbo", "neon"))
 	GameState.select("turbo", "neon")
 	var shown: Node = await _scene_after(
 		func(_placeholder: Node) -> void: Screens.go_to(Screens.ARENA)
