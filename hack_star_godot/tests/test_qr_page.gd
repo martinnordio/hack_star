@@ -34,10 +34,12 @@ func test_each_known_hack_has_a_row_with_name_code_and_a_big_picture() -> void:
 	_answer(200, LIST_BODY)
 	var page: Control = await _show_page()
 	var rows: Node = page.get_node(ROWS_PATH)
-	assert_eq(rows.get_child_count(), 3, "hypercharge from the server is not shown")
-	assert_null(rows.get_node_or_null("HYPERCHARGE"))
+	assert_eq(rows.get_child_count(), 4, "the four hacks of the list")
 	var expected: Dictionary = {
-		"INFINITY": "Unlimited credits", "OPENSESAME": "Unlock everything", "POWER22": "Power 22"
+		"INFINITY": "Unlimited credits",
+		"OPENSESAME": "Unlock everything",
+		"POWER22": "Power 22",
+		"HYPERCHARGE": "Hypercharge",
 	}
 	for code: String in expected:
 		var row: Node = rows.get_node(code)

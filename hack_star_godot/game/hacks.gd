@@ -2,11 +2,13 @@ class_name Hacks
 extends RefCounted
 ## The hack rules: what each hack changes, computed from the list of active hack ids. Pure, so
 ## a test can call it without a scene. A hack never changes trophies, unlocks or power levels;
-## turning all hacks off brings the normal rules back.
+## it can charge the Super faster and make every Super a Hypercharge (`HYPERCHARGE`).
+## Turning all hacks off brings the normal rules back.
 
 const INFINITE_CREDITS: String = "infinite_credits"
 const UNLOCK_ALL: String = "unlock_all"
 const POWER22: String = "power22"
+const HYPERCHARGE: String = "hypercharge"
 
 const NORMAL_MAX_POWER: int = 11
 const HACKED_MAX_POWER: int = 22
@@ -24,7 +26,7 @@ const FOREVER: int = 0
 
 ## The ids of the hacks the game knows.
 static func ids() -> Array[String]:
-	return [INFINITE_CREDITS, UNLOCK_ALL, POWER22]
+	return [INFINITE_CREDITS, UNLOCK_ALL, POWER22, HYPERCHARGE]
 
 
 static func is_known(hack_id: String) -> bool:
@@ -41,6 +43,8 @@ static func display_name(hack_id: String) -> String:
 			return "Unlock everything"
 		POWER22:
 			return "Power 22"
+		HYPERCHARGE:
+			return "Hypercharge"
 	return hack_id
 
 
@@ -48,7 +52,7 @@ static func display_name(hack_id: String) -> String:
 ## for a hack that never turns off. A new hack is one or the other by its entry here.
 static func duration_seconds(hack_id: String) -> int:
 	match hack_id:
-		INFINITE_CREDITS, UNLOCK_ALL:
+		INFINITE_CREDITS, UNLOCK_ALL, HYPERCHARGE:
 			return TIMED_SECONDS
 	return FOREVER
 
@@ -157,6 +161,17 @@ static func is_skin_unlocked(
 
 static func max_power(hacks: Array[String]) -> int:
 	return HACKED_MAX_POWER if POWER22 in hacks else NORMAL_MAX_POWER
+
+
+## How fast the player's Super charges: `MatchSettings.HACK_CHARGE_GAIN` times with the
+## HYPERCHARGE hack, else 1.0.
+static func super_charge_gain(hacks: Array[String]) -> float:
+	return MatchSettings.HACK_CHARGE_GAIN if HYPERCHARGE in hacks else 1.0
+
+
+## True with the HYPERCHARGE hack: every Super of the player is a Hypercharge.
+static func always_hypercharge(hacks: Array[String]) -> bool:
+	return HYPERCHARGE in hacks
 
 
 ## "7 / 11" (next to a power icon), or "7 / 22" with the 22-levels hack. A saved level above the

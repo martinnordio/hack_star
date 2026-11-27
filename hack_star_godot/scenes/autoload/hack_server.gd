@@ -62,7 +62,7 @@ func list_hacks() -> Dictionary:
 	return {"status": STATUS_OK, "hacks": hacks}
 
 
-# The hack of a server answer when it is one of the three the game knows, else empty.
+# The hack of a server answer when the game knows it (`Hacks.is_known`), else empty.
 static func _known_hack(entry: Variant) -> Dictionary:
 	if not entry is Dictionary:
 		return {}

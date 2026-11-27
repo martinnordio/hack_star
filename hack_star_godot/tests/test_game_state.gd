@@ -88,7 +88,7 @@ func test_activate_a_hack_saves_it_and_a_new_start_loads_it() -> void:
 
 
 func test_unknown_or_active_hacks_are_ignored() -> void:
-	assert_false(GameState.activate_hack("hypercharge"))
+	assert_false(GameState.activate_hack("nope"))
 	GameState.activate_hack(Hacks.POWER22)
 	assert_false(GameState.activate_hack(Hacks.POWER22))
 	assert_eq(GameState.active_hacks, [Hacks.POWER22])

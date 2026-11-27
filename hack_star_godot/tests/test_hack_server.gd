@@ -36,9 +36,17 @@ func test_a_known_code_is_ok_with_the_name() -> void:
 	assert_eq(JSON.parse_string(seen[2]), {"code": "POWER22"}, "the normalized code is sent")
 
 
-func test_a_hack_the_game_does_not_know_is_unknown() -> void:
+func test_the_hypercharge_hack_is_ok() -> void:
 	_answer(200, '{"id": "hypercharge", "code": "HYPERCHARGE", "name": "Hypercharge"}')
 	var result: Dictionary = await HackServer.redeem("hypercharge")
+	assert_eq(result["status"], HackServer.STATUS_OK)
+	assert_eq(result["id"], "hypercharge")
+	assert_eq(result["name"], "Hypercharge")
+
+
+func test_a_hack_the_game_does_not_know_is_unknown() -> void:
+	_answer(200, '{"id": "creator", "code": "CREATOR", "name": "Creator"}')
+	var result: Dictionary = await HackServer.redeem("creator")
 	assert_eq(result["status"], HackServer.STATUS_UNKNOWN)
 
 
@@ -67,6 +75,7 @@ func test_the_list_keeps_only_the_known_hacks() -> void:
 	var body: String = (
 		'[{"id": "infinite_credits", "code": "INFINITY", "name": "Unlimited credits"},'
 		+ '{"id": "hypercharge", "code": "HYPERCHARGE", "name": "Hypercharge"},'
+		+ '{"id": "creator", "code": "CREATOR", "name": "Creator"},'
 		+ '{"id": "power22", "code": "POWER22", "name": "Power 22"}]'
 	)
 	var seen: Array = _answer(200, body)
@@ -75,7 +84,7 @@ func test_the_list_keeps_only_the_known_hacks() -> void:
 	var ids: Array[String] = []
 	for hack: Dictionary in result["hacks"]:
 		ids.append(hack["id"])
-	assert_eq(ids, ["infinite_credits", "power22"])
+	assert_eq(ids, ["infinite_credits", "hypercharge", "power22"])
 	assert_eq(seen[0], "GET")
 	assert_eq(seen[1], "http://127.0.0.1:8180/api/hacks")
 

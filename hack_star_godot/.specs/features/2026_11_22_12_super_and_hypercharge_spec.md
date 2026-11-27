@@ -15,6 +15,7 @@
 | 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S11 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 2.90 M (155 k in · 2.70 M cached · 40 k out) | CHF 0.88 (105 credits) | Part 2 written (sub-agent `p12-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (41 k in · 1.15 M cached · 14 k out) | CHF 0.30 (36 credits) | Step 1 done (sub-agent `s12-step1` from 10:51) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.69 M (69 k in · 1.60 M cached · 18 k out) | CHF 0.43 (51 credits) | Step 2 done (sub-agent `s12-step2` from 10:53) |
 
 ---
 
@@ -103,7 +104,7 @@ part of F8).
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
 | **1** | Super numbers in `MatchSettings` and the pure `SuperMeter` | ✅ Done | [→ Step 1](#step-1--super-numbers-in-matchsettings-and-the-pure-supermeter) |
-| **2** | The `HYPERCHARGE` hack in `Hacks`, the server list and the QR page | ⬜ Not started | [→ Step 2](#step-2--the-hypercharge-hack-in-hacks-the-server-list-and-the-qr-page) |
+| **2** | The `HYPERCHARGE` hack in `Hacks`, the server list and the QR page | ✅ Done | [→ Step 2](#step-2--the-hypercharge-hack-in-hacks-the-server-list-and-the-qr-page) |
 | **3** | Shots with their own range, size and walls | ⬜ Not started | [→ Step 3](#step-3--shots-with-their-own-range-size-and-walls) |
 | **4** | The fighter's meter, speed and damage boost, glow and bar | ⬜ Not started | [→ Step 4](#step-4--the-fighters-meter-speed-and-damage-boost-glow-and-bar) |
 | **5** | Charging, the Super blast and the Super input in the arena and Training | ⬜ Not started | [→ Step 5](#step-5--charging-the-super-blast-and-the-super-input-in-the-arena-and-training) |
@@ -170,14 +171,16 @@ Started: 2026-11-27 10:51
 The game knows the hack `HYPERCHARGE`: it can be typed, scanned or listed on the QR page, lasts 3 days with its time left on the hack screen, turns off with **Reset all hacks**, and says what it changes (3× charge, every Super a Hypercharge) (S5, S11).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/hacks.gd` (D3): `HYPERCHARGE` (`"hypercharge"`), in `ids()`, `display_name` ("Hypercharge"), `duration_seconds` (3 days with INFINITY and OPENSESAME), `super_charge_gain(hacks)` and `always_hypercharge(hacks)`; the class comment says it names the effects; the "one of the three" comment in `scenes/autoload/hack_server.gd` is brought up to date.
-- [ ] Adapt the tests of D13 that said "hypercharge is unknown": `test_hacks.gd`, `test_hack_server.gd` (redeem and the list), `test_qr_page.gd` (the `HYPERCHARGE` row with its name, code and **Save image** button), `test_game_state.gd`, `test_hack_effects.gd`; `creator` stays unknown (`test_save_data.gd` keeps passing).
-- [ ] `tests/test_hack_hypercharge.gd`: the code typed in lower case and scanned as `?hack=hypercharge` turns the hack on through the fake server (`GameState.redeem_code`), it is saved and read back (version 3, no new field), its time is 3 days (`until_for`) and the hack screen row shows "Hypercharge · 3 days left" (the hack screen's `refresh`), entering it again while it is on starts a new 3 days, it turns off by itself after 3 days (`expire_hacks`), **Reset all hacks** turns it off, `super_charge_gain` is 3.0 with the hack and 1.0 without, `always_hypercharge` likewise, and the other hacks do not change either.
-- [ ] Check: `tools\test.ps1 -Select hacks`, `-Select hack_hypercharge`, `-Select hack_server`, `-Select qr_page`, `-Select hack_times`, `-Select hack_effects`, `-Select game_state`, `-Select save_data` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/hacks.gd` (D3): `HYPERCHARGE` (`"hypercharge"`), in `ids()`, `display_name` ("Hypercharge"), `duration_seconds` (3 days with INFINITY and OPENSESAME), `super_charge_gain(hacks)` and `always_hypercharge(hacks)`; the class comment says it names the effects; the "one of the three" comment in `scenes/autoload/hack_server.gd` is brought up to date.
+- [x] Adapt the tests of D13 that said "hypercharge is unknown": `test_hacks.gd`, `test_hack_server.gd` (redeem and the list), `test_qr_page.gd` (the `HYPERCHARGE` row with its name, code and **Save image** button), `test_game_state.gd`, `test_hack_effects.gd`; `creator` stays unknown (`test_save_data.gd` keeps passing).
+- [x] `tests/test_hack_hypercharge.gd`: the code typed in lower case and scanned as `?hack=hypercharge` turns the hack on through the fake server (`GameState.redeem_code`), it is saved and read back (version 3, no new field), its time is 3 days (`until_for`) and the hack screen row shows "Hypercharge · 3 days left" (the hack screen's `refresh`), entering it again while it is on starts a new 3 days, it turns off by itself after 3 days (`expire_hacks`), **Reset all hacks** turns it off, `super_charge_gain` is 3.0 with the hack and 1.0 without, `always_hypercharge` likewise, and the other hacks do not change either.
+- [x] Check: `tools\test.ps1 -Select hacks`, `-Select hack_hypercharge`, `-Select hack_server`, `-Select qr_page`, `-Select hack_times`, `-Select hack_effects`, `-Select game_state`, `-Select save_data` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:53
+
+**Done (2026-11-27 · ~3 min · Claude Sonnet 5.5)** — `Hacks` knows `HYPERCHARGE` (id, `ids()`, name, 3 days, `super_charge_gain`, `always_hypercharge`); the server and QR page need no code (the `hack_server.gd` comment is updated); `test_hacks`, `test_hack_server`, `test_qr_page` (4 rows) and `test_game_state` (`"nope"`) are adapted, `test_hack_effects` already loops over `Hacks.ids()` and needed no change; new `test_hack_hypercharge` (10 tests). `hacks` 11/11, `hack_hypercharge` 10/10, `hack_server` 8/8, `qr_page` 4/4, `hack_times` 4/4, `hack_effects` 6/6, `game_state` 67/67, `save_data` 36/36, lint OK · 1.69 M · CHF 0.43
 
 ---
 
