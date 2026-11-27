@@ -41,6 +41,8 @@ func _open(bot_count: int = MatchSettings.BOT_COUNT, countdown: int = 3) -> Matc
 	arena.rng.seed = SEED
 	arena.read_player_input = countdown > 0
 	placeholder.add_child(arena)
+	# The plain shot for the player: the default fighter is a Spreader that fires a fan.
+	arena.get_node("Fighter").set_type("")
 	await wait_process_frames(2)
 	return arena
 
@@ -95,7 +97,9 @@ func test_three_bots_by_default_at_their_own_starts_without_dummies() -> void:
 		assert_eq(bot.model.skin_id, Fighters.DEFAULT_SKIN)
 		assert_eq(Vector2(bot.position.x, bot.position.z), ArenaLayout.STARTS[i + 1])
 		assert_eq(bot.health_bar().fixed_color, Combat.COLOR_RED, "a bot's bar is red")
-		assert_eq(bot.max_health, float(Economy.stats(MatchSettings.BOT_POWER)["health"]))
+		assert_eq(
+			bot.max_health, float(Economy.stats(MatchSettings.BOT_POWER, bot.type_id)["health"])
+		)
 	assert_eq(arena.get_node("Dummies").get_child_count(), 0, "no dummies")
 	assert_false(arena.training)
 

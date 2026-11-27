@@ -125,6 +125,8 @@ func test_touch_shows_only_the_sticks() -> void:
 func test_space_fires_while_the_hint_shows() -> void:
 	var arena: Node = await _show_in_viewport(ARENA_SCENE, Vector2i(1280, 720))
 	arena.read_player_input = true
+	# The plain shot: the default fighter is a Spreader that fires a fan.
+	arena.get_node("Fighter").set_type("")
 	var shots: Array[Vector3] = []
 	arena.get_node("Shots").child_entered_tree.connect(
 		func(shot: Node) -> void: shots.append((shot as Shot).direction)

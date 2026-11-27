@@ -50,6 +50,41 @@ func test_a_shot_has_the_normal_numbers_by_default() -> void:
 	assert_false(shot.through_walls)
 	assert_eq(shot.size_scale, 1.0)
 	assert_eq(shot.scale, Vector3.ONE)
+	assert_eq(shot.speed, Combat.SHOT_SPEED)
+	assert_false(shot.pierce)
+	assert_eq(shot.blast_radius, 0.0)
+
+
+func test_a_piercing_shot_hits_each_dummy_in_a_line_once() -> void:
+	var first: TargetDummy = _add_dummy(4.0)
+	var second: TargetDummy = _add_dummy(6.0)
+	await wait_physics_frames(2)
+	var shot: Shot = _shot()
+	shot.pierce = true
+	var events: Array[String] = await _fly(shot)
+	assert_eq(events.size(), 3, "two hits, then the end")
+	assert_eq(first.health, Combat.DUMMY_HEALTH - Combat.DAMAGE, "the first once")
+	assert_eq(second.health, Combat.DUMMY_HEALTH - Combat.DAMAGE, "the second once")
+
+
+func test_a_blast_hurts_what_stands_near_where_the_shot_ends_but_not_the_shooter() -> void:
+	var target: TargetDummy = _add_dummy(4.0)
+	var near: TargetDummy = _add_dummy(4.0)
+	near.position.z = 1.1
+	var far: TargetDummy = _add_dummy(4.0)
+	far.position.z = -3.0
+	var shooter: Fighter = FIGHTER_SCENE.instantiate()
+	shooter.position = Vector3(3.0, 0.0, 0.8)
+	add_child_autofree(shooter)
+	await wait_physics_frames(2)
+	var shot: Shot = _shot(Vector3.RIGHT, Combat.DAMAGE, shooter)
+	shot.blast_radius = 1.4
+	shot.blast_by = shooter
+	await _fly(shot)
+	assert_eq(target.health, Combat.DUMMY_HEALTH - Combat.DAMAGE, "the target took one hit")
+	assert_eq(near.health, Combat.DUMMY_HEALTH - Combat.DAMAGE, "the dummy in the blast one hit")
+	assert_eq(far.health, Combat.DUMMY_HEALTH, "the dummy outside the blast none")
+	assert_eq(shooter.health, shooter.max_health, "the shooter is never hurt by its own blast")
 
 
 func test_a_normal_shot_stops_at_a_wall_in_front_of_a_dummy() -> void:

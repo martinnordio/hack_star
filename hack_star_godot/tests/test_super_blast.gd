@@ -37,6 +37,8 @@ func _open() -> void:
 	_arena.read_player_input = false
 	add_child_autofree(_arena)
 	_fighter = _arena.get_node("Fighter")
+	# Plain shots, one hit each, so five hits fill the meter (a Spreader's fan fills it by shares).
+	_fighter.set_type("")
 	_fighter.position = FIGHTER_AT
 	await wait_physics_frames(2)
 

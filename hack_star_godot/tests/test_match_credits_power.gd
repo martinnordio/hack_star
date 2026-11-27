@@ -47,6 +47,8 @@ func _open_match(bot_count: int = 1) -> MatchArena:
 	var arena: MatchArena = MATCH_SCENE.instantiate()
 	arena.rng.seed = SEED
 	placeholder.add_child(arena)
+	# The plain shot for the player: the default fighter is a Spreader that fires a fan.
+	_player(arena).set_type("")
 	await wait_process_frames(2)
 	return arena
 
@@ -144,26 +146,35 @@ func test_the_players_shot_does_the_damage_of_its_power_level() -> void:
 
 func test_bots_play_at_the_bot_power_with_its_health_and_damage() -> void:
 	var arena: MatchArena = await _open_match(3)
+	var basic: Dictionary = Economy.stats(MatchSettings.BOT_POWER)
+	assert_eq(basic["health"], 4480, "a fighter without a type: power 5 is 4480 health")
+	assert_eq(basic["damage"], 672, "and 672 damage")
 	for bot: Fighter in arena.bots():
-		assert_eq(bot.max_health, 4480.0, "%s health" % bot.name)
-		assert_eq(bot.health, 4480.0)
-		assert_eq(bot.damage, 672, "%s damage" % bot.name)
+		var stats: Dictionary = Economy.stats(MatchSettings.BOT_POWER, bot.type_id)
+		assert_eq(bot.max_health, float(stats["health"]), "%s health" % bot.name)
+		assert_eq(bot.health, float(stats["health"]))
+		assert_eq(bot.damage, stats["damage"], "%s damage" % bot.name)
 
 
-func test_a_bots_shot_does_672_damage() -> void:
+func test_a_bots_shot_does_the_damage_of_its_power_level_and_type() -> void:
 	var arena: MatchArena = await _open_match()
 	var player: Fighter = _player(arena)
 	var bot: Fighter = arena.bots()[0]
+	var wanted: int = Economy.stats(MatchSettings.BOT_POWER, bot.type_id)["damage"]
+	# One plain shot, so a single hit shows the damage.
+	bot.set_type("")
 	bot.position = Vector3(ArenaLayout.START.x, 0.0, ArenaLayout.START.y - 4.0)
 	await wait_physics_frames(2)
 	watch_signals(player)
 	assert_true(arena.fire_from(bot, Vector2.DOWN, 0.0), "the bot fires")
 	await wait_until(func() -> bool: return player.health < player.max_health, 1.0)
-	assert_signal_emitted_with_parameters(player, "hurt", [672])
+	assert_signal_emitted_with_parameters(player, "hurt", [wanted])
 
 
 func test_the_bot_power_is_a_setting() -> void:
 	GameState.match_settings.bot_power = 11
 	var arena: MatchArena = await _open_match()
-	assert_eq(arena.bots()[0].max_health, 6400.0)
-	assert_eq(arena.bots()[0].damage, 960)
+	var stats: Dictionary = Economy.stats(11, arena.bots()[0].type_id)
+	assert_eq(arena.bots()[0].max_health, float(stats["health"]))
+	assert_eq(arena.bots()[0].damage, stats["damage"])
+	assert_eq(Economy.stats(11)["health"], 6400, "a fighter without a type: 6400 at power 11")

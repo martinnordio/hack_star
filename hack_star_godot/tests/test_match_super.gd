@@ -41,6 +41,8 @@ func _open(countdown: int = 3, level: String = MatchSettings.BOT_LEVEL) -> Match
 	placeholder.add_child(arena)
 	await wait_process_frames(2)
 	var bot: Fighter = arena.bots()[0]
+	# A plain shot (one hit each): the bot's type comes from the pool by chance.
+	bot.set_type("")
 	var at: Vector2 = ArenaLayout.START + BOT_AT
 	bot.position = Vector3(at.x, 0.0, at.y)
 	await wait_physics_frames(2)

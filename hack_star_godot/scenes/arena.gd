@@ -136,6 +136,10 @@ func _ready() -> void:
 	_fighter.set_look(
 		GameState.selected_fighter, GameState.selected_skins[GameState.selected_fighter]
 	)
+	_fighter.set_type(FighterTypes.of_fighter(GameState.selected_fighter))
+	_fighter.damage = roundi(
+		float(Combat.DAMAGE) * float(FighterTypes.numbers(_fighter.type_id)["damage"])
+	)
 	_aim_joystick.released.connect(_on_aim_released)
 	_super_button.visible = touch_controls
 	_super_button.segments = GameState.match_settings.supers_per_hypercharge
@@ -339,7 +343,7 @@ func to_screen(world_direction: Vector2) -> Vector2:
 func fire(direction: Vector2) -> bool:
 	if not player_can_act():
 		return false
-	return fire_from(_fighter, direction, Combat.COOLDOWN)
+	return fire_from(_fighter, direction, Attacks.cooldown(_fighter.type_id, Combat.COOLDOWN))
 
 
 ## Whether the player may move and fire now; always in Training, a match locks it outside the
@@ -360,7 +364,8 @@ func tap_targets() -> Array[Vector2]:
 
 
 ## Like `fire`, for any fighter with its own `cooldown`; a knocked-out fighter does not fire. The
-## shot does the fighter's `damage`.
+## shots are those of the fighter's type (`Attacks.normal`: one shot, a fan or a lobbed one) and
+## together do the fighter's `damage`.
 func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if (
@@ -372,10 +377,19 @@ func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 	fighter.last_fire_seconds = now
 	fighter.note_action()
 	_aim_fighter(fighter, direction)
-	var shot: Shot = Shot.new()
-	_launch_shot(fighter, shot, direction, fighter.shot_damage())
-	# A normal shot that hits charges its shooter's Super; Super shots never do.
-	shot.hit_target.connect(_on_normal_shot_hit.bind(fighter))
+	for attack: Dictionary in Attacks.normal(fighter.type_id, direction, fighter.shot_damage()):
+		var shot: Shot = Shot.new()
+		shot.max_range = attack["range"]
+		shot.speed = attack["speed"]
+		shot.size_scale = attack["size"]
+		shot.through_walls = attack["through_walls"]
+		shot.pierce = attack["pierce"]
+		shot.blast_radius = attack["blast"]
+		shot.blast_by = fighter
+		_launch_shot(fighter, shot, attack["direction"], attack["damage"])
+		# A normal shot that hits charges its shooter's Super (a pellet by its share); Super
+		# shots never do.
+		shot.hit_target.connect(_on_normal_shot_hit.bind(fighter, float(attack["charge"])))
 	_effects.play(ArenaEffects.FLASH, fighter.muzzle.global_position, Color(1.0, 0.95, 0.7))
 	return true
 
@@ -444,9 +458,9 @@ func _play_super_burst(fighter: Fighter, hyper: bool) -> void:
 			_toast.show_text(HYPERCHARGE_TEXT)
 
 
-func _on_normal_shot_hit(_target: Object, shooter: Object) -> void:
+func _on_normal_shot_hit(_target: Object, shooter: Object, share: float) -> void:
 	if is_instance_valid(shooter):
-		(shooter as Fighter).meter.register_hit()
+		(shooter as Fighter).meter.register_hit(share)
 
 
 func _on_shot_ended(end_position: Vector3, _hit: bool, color: Color) -> void:
@@ -490,7 +504,7 @@ func _on_aim_released(direction: Vector2, held_seconds: float) -> void:
 func _aim_direction() -> Vector2:
 	var from: Vector2 = Vector2(_fighter.position.x, _fighter.position.z)
 	var targets: Array[Vector2] = tap_targets()
-	var nearest: int = Combat.nearest_target(from, targets, Combat.SHOT_RANGE)
+	var nearest: int = Combat.nearest_target(from, targets, _fighter.attack_range())
 	if nearest >= 0 and not targets[nearest].is_equal_approx(from):
 		return targets[nearest] - from
 	var forward: Vector3 = -_fighter.global_basis.z
@@ -505,9 +519,12 @@ func _update_aim_line() -> void:
 	if not aiming:
 		return
 	var unit: Vector2 = to_world(aim).normalized()
-	var middle: Vector2 = unit * Combat.SHOT_RANGE / 2.0
+	var reach: float = _fighter.attack_range()
+	var middle: Vector2 = unit * reach / 2.0
 	_aim_line.position = _fighter.position + Vector3(middle.x, 0.04, middle.y)
 	_aim_line.rotation = Vector3(0.0, Movement.facing_yaw(unit), 0.0)
+	# The line's mesh is `Combat.SHOT_RANGE` long.
+	_aim_line.scale = Vector3(1.0, 1.0, reach / Combat.SHOT_RANGE)
 
 
 func _wanted_camera_target() -> Vector3:

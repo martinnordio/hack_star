@@ -7,8 +7,11 @@ extends Node3D
 ## frees itself. A picture fighter's shot shows its projectile picture instead of the ball
 ## (spec 09, D38); only the look changes.
 ## A Super shot sets its own numbers before `launch`: `max_range`, `through_walls` (the ray
-## ignores walls and rocks and stops only at fighters and targets) and `size_scale`; the
-## defaults give the normal shot exactly as it always was. `hit_target` says what the shot hit.
+## ignores walls and rocks and stops only at fighters and targets) and `size_scale`; a fighter
+## type's shot also sets `speed`, `pierce` (the ray goes on after a hit, each body is hit once) and
+## `blast_radius` (where the shot ends it hurts every other fighter and target within the radius
+## once, `blast_by` excepted). The defaults give the normal shot exactly as it always was.
+## `hit_target` says what the shot hit.
 
 signal ended(end_position: Vector3, hit_something: bool)
 ## A target with `hit` was hit; emitted after its damage and before `ended`.
@@ -41,6 +44,14 @@ var max_range: float = Combat.SHOT_RANGE
 var through_walls: bool = false
 ## The whole shot's size, times the normal one.
 var size_scale: float = 1.0
+## How fast the shot flies, in metres a second.
+var speed: float = Combat.SHOT_SPEED
+## True: after a hit the shot flies on and hits the next body.
+var pierce: bool = false
+## Radius in metres of the explosion where the shot ends; 0 for none.
+var blast_radius: float = 0.0
+## The shooter, who the explosion does not hurt.
+var blast_by: Object = null
 var _done: bool = false
 ## Where the first ray starts: behind the muzzle, so a wall or target the muzzle is already
 ## inside of is still hit (a ray does not report a shape it starts in).
@@ -78,31 +89,61 @@ func launch(
 func _physics_process(delta: float) -> void:
 	if _done:
 		return
-	var step: float = minf(Combat.SHOT_SPEED * delta, max_range - travelled)
+	var step: float = minf(speed * delta, max_range - travelled)
 	var to: Vector3 = global_position + direction * step
 	var mask: int = THROUGH_WALLS_MASK if through_walls else COLLISION_MASK
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(_ray_from, to, mask)
-	query.exclude = _exclude
-	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-	if not hit.is_empty():
+	var hit_something: bool = false
+	while true:
+		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			_ray_from, to, mask
+		)
+		query.exclude = _exclude
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():
+			break
+		hit_something = true
 		global_position = hit["position"]
 		var collider: Object = hit["collider"]
 		if collider.has_method("hit"):
 			collider.call("hit", damage)
 			hit_target.emit(collider)
-		_end(true)
-		return
+		if not pierce or not collider.has_method("hit"):
+			_blast(collider)
+			_end(true)
+			return
+		_exclude.append((collider as CollisionObject3D).get_rid())
+		_ray_from = global_position
 	global_position = to
 	_ray_from = to
 	travelled += step
 	if travelled >= max_range - 0.001:
-		_end(false)
+		_blast(null)
+		_end(hit_something)
 
 
 func _end(hit_something: bool) -> void:
 	_done = true
 	ended.emit(global_position, hit_something)
 	queue_free()
+
+
+## The explosion where the shot ends: every fighter and target within `blast_radius`, but the
+## shooter and the body the shot hit directly (it already took its damage), takes the damage once.
+func _blast(direct_hit: Object) -> void:
+	if blast_radius <= 0.0:
+		return
+	var center: Vector2 = Vector2(global_position.x, global_position.z)
+	var bodies: Array[Node3D] = []
+	var points: Array[Vector2] = []
+	for group: String in ["fighters", "targets"]:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			if node == blast_by or node == direct_hit or not node is Node3D:
+				continue
+			bodies.append(node)
+			points.append(Vector2(node.global_position.x, node.global_position.z))
+	for index: int in Combat.in_blast(center, blast_radius, points):
+		if bodies[index].has_method("hit"):
+			bodies[index].call("hit", damage)
 
 
 ## A white-hot core in a ball of the fighter's colour, a see-through halo and a tail behind.

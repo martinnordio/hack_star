@@ -26,10 +26,12 @@ const NUMBER_Y: float = 2.6
 const PICTURE_BAR_GAP: float = 0.3
 const KNOCK_OUT_SECONDS: float = 0.5
 const KNOCK_OUT_SPINS: float = 2.0
+## The walking speed in m/s of a fighter without a type; a type's speed factor multiplies it.
+const WALK_SPEED: float = 5.0
 
 static var _glow_material: StandardMaterial3D
 
-@export var speed_per_second: float = 5.0
+@export var speed_per_second: float = WALK_SPEED
 ## The fighter counts as running above this speed (m/s).
 @export var running_speed: float = 0.1
 @export var max_health: float = MatchSettings.FIGHTER_HEALTH
@@ -50,7 +52,8 @@ var last_fire_seconds: float = -INF
 var number_color: Color = Color.WHITE
 ## The Super and Hypercharge meter (made from the match settings when the fighter is ready).
 var meter: SuperMeter = SuperMeter.new()
-
+## The fighter's type (`FighterTypes`); "" (Basic) is the plain shot and the plain speed.
+var type_id: String = FighterTypes.BASIC_ID
 var _health_bar: HealthBar
 var _super_bar: HealthBar
 var _glow: MeshInstance3D
@@ -62,9 +65,22 @@ var _knock_out_left: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("fighters")
 	meter = SuperMeter.new(GameState.match_settings)
 	_glow = _make_glow()
 	add_child(_glow)
+
+
+## Gives the fighter a type (`FighterTypes`): its walking speed follows the type's speed factor.
+## Call it before anything scales the speed (a bot's level).
+func set_type(new_type_id: String) -> void:
+	type_id = new_type_id
+	speed_per_second = WALK_SPEED * float(FighterTypes.numbers(type_id)["speed"])
+
+
+## How far this fighter's normal shot flies, in metres, from its type.
+func attack_range() -> float:
+	return FighterTypes.numbers(type_id)["attack"]["range"]
 
 
 ## Shows a fighter in a skin (the arena calls this with the player's choice).

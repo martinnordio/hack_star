@@ -55,6 +55,7 @@ func _ready() -> void:
 		bot.rotation.y = PI
 		_bots.add_child(bot)
 		bot.set_look(bot_ids[i], Fighters.DEFAULT_SKIN)
+		bot.set_type(FighterTypes.of_fighter(bot_ids[i]))
 		bot.speed_per_second *= float(_level["speed"])
 		_add_to_match(bot, Combat.COLOR_RED, Color.WHITE, _settings.bot_power)
 		# The player's hack never reaches a bot's meter; easy bots never get a Hypercharge.
@@ -137,9 +138,9 @@ func _update_hud() -> void:
 	_fighters_left_chip.text = str(match_state.fighters_left())
 
 
-## Adds a fighter with the health and damage of its power level (`Economy.stats`).
+## Adds a fighter with the health and damage of its power level and type (`Economy.stats`).
 func _add_to_match(fighter: Fighter, bar_color: Color, number_color: Color, power: int) -> void:
-	var stats: Dictionary = Economy.stats(power)
+	var stats: Dictionary = Economy.stats(power, fighter.type_id)
 	fighter.max_health = float(stats["health"])
 	fighter.damage = stats["damage"]
 	fighter.health = fighter.max_health
@@ -173,13 +174,22 @@ func _drive_bot(index: int, now: float, acting: bool) -> void:
 	if not acting or bot.knocked_out:
 		bot.input_direction = Vector2.ZERO
 		return
-	var choice: Dictionary = _brains[index - 1].think(now, at, _opponents_of(index), _level)
+	var choice: Dictionary = _brains[index - 1].think(
+		now,
+		at,
+		_opponents_of(index),
+		_level,
+		bot.attack_range(),
+		float(FighterTypes.numbers(bot.type_id)["super_reach"])
+	)
 	bot.input_direction = choice["move"]
 	var aim: Vector2 = choice["aim"]
 	if choice["super"] and bot.meter.is_full() and use_super(bot, aim):
 		return
 	if aim != Combat.NO_SHOT:
-		fire_from(bot, aim, Combat.COOLDOWN * float(_level["cooldown"]))
+		fire_from(
+			bot, aim, Attacks.cooldown(bot.type_id, Combat.COOLDOWN) * float(_level["cooldown"])
+		)
 
 
 ## The live fighters bot `index` may attack: the player and, when bots fight each other, the
