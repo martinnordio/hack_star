@@ -52,9 +52,9 @@ func test_every_fighter_and_skin_builds() -> void:
 			built += 1
 	var expected: int = 14
 	for fighter: Dictionary in _shape_fighters():
-		if fighter.get("drawn", false):
+		if fighter.get("drawn", false) or fighter.get("shapes", false):
 			expected += fighter["skins"].size()
-	assert_eq(built, expected, "the 14 combinations of the six and the drawn fighters' skins")
+	assert_eq(built, expected, "the 14 combinations of the six, the drawn and the shape fighters")
 
 
 func test_a_skin_changes_the_main_colour() -> void:
@@ -92,9 +92,13 @@ func test_only_legendary_skins_glow() -> void:
 func test_every_fighter_builds_with_the_parts_of_its_idea() -> void:
 	var originals: Array[String] = []
 	for fighter_id: String in Fighters.ids():
-		if not DrawnFighters.has(fighter_id) and not CutoutFighters.has(fighter_id):
+		if (
+			not DrawnFighters.has(fighter_id)
+			and not CutoutFighters.has(fighter_id)
+			and not ShapeFighters.has(fighter_id)
+		):
 			originals.append(fighter_id)
-	assert_eq(IDEA_PARTS.keys(), originals, "every fighter is checked (drawn, pictures: own tests)")
+	assert_eq(IDEA_PARTS.keys(), originals, "every fighter is checked (the others: own tests)")
 	for fighter_id: String in originals:
 		var model: FighterModel = _model(fighter_id)
 		assert_eq(model.fighter_id, fighter_id)
@@ -103,6 +107,16 @@ func test_every_fighter_builds_with_the_parts_of_its_idea() -> void:
 		for part_name: String in IDEA_PARTS[fighter_id]:
 			var part: Node = model.find_child(part_name, true, false)
 			assert_not_null(part, "%s has %s" % [fighter_id, part_name])
+
+
+func test_the_four_new_fighters_have_the_parts_of_their_idea() -> void:
+	for fighter_id: String in ["coco", "sparky", "clank", "kira"]:
+		var model: FighterModel = _model(fighter_id)
+		assert_eq(model.fighter_id, fighter_id, "not the Blaze fallback")
+		for part_name: String in ShapeFighters.idea_parts(fighter_id):
+			assert_not_null(
+				model.find_child(part_name, true, false), "%s %s" % [fighter_id, part_name]
+			)
 
 
 func test_no_two_fighters_share_a_main_colour() -> void:

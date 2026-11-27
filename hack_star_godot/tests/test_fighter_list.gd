@@ -25,7 +25,7 @@ func test_has_a_card_per_fighter_in_catalogue_order() -> void:
 		ids.append(card.fighter_id)
 	assert_eq(ids, Fighters.ids())
 	var extra: int = DrawnFighters.MODELS.size() + CutoutFighters.FIGHTERS.size()
-	assert_eq(ids.size(), 6 + extra, "the six, the drawn and the picture fighters")
+	assert_eq(ids.size(), 10 + extra, "the ten, the drawn and the picture fighters")
 
 
 func test_card_shows_name_rarity_trophies_and_power() -> void:

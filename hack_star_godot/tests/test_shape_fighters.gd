@@ -1,8 +1,8 @@
 extends GutTest
 ## The shape fighters of `ShapeFighters` (spec 13, D5): the looks of the new fighters, built from
 ## primitive meshes by their own files in `scenes/shapes/`. Every test runs for every fighter in
-## the registry, so adding one needs no change here. The fighters are not in `Fighters.LIST` yet
-## (they join the game in Step 3), so the colours are compared with the fighters of the catalogue.
+## the registry, so adding one needs no change here. The colours are compared with the 11 other
+## fighters of the catalogue (the new four are in `Fighters.LIST` since Step 3).
 
 const MODEL_SCENE: PackedScene = preload("res://scenes/fighter_model.tscn")
 

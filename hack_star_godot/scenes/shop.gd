@@ -73,11 +73,19 @@ func _refresh() -> void:
 			_grid.move_child(card, grid_index)
 			grid_index += 1
 		card.setup(skin["fighter_id"], skin["skin_id"], daily)
+	_update_columns()
 
 
-# As many columns as fit the width, at least one.
+# As many columns as fit the width, at least one: a column is as wide as the widest card needs
+# (a long "Unlock Sir Clank first" or "Need 1000 more C" is wider than `CARD_WIDTH`), and the
+# bar of the scrolling list always keeps its room.
 func _update_columns() -> void:
-	_grid.columns = maxi(1, int(_scroll.size.x / CARD_WIDTH))
+	var widest: float = CARD_WIDTH
+	for card: Node in _grid.get_children():
+		widest = maxf(widest, (card as Control).get_combined_minimum_size().x)
+	var gap: float = _grid.get_theme_constant("h_separation")
+	var room: float = _scroll.size.x - _scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	_grid.columns = maxi(1, int((room + gap) / (widest + gap)))
 
 
 func _on_buy_pressed(fighter_id: String, skin_id: String) -> void:

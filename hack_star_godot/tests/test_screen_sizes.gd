@@ -205,7 +205,7 @@ func test_shop_fits_every_size() -> void:
 		var grid: GridContainer = content.get_node("Grid")
 		assert_lte(grid.size.x, scroll.size.x + 0.5, "%s grid is not wider than the screen" % label)
 		var cards: Array[Node] = grid.get_children() + content.get_node("DailyBox").get_children()
-		assert_eq(cards.size(), 8)
+		assert_eq(cards.size(), 12)
 		for card: Control in cards:
 			var rect: Rect2 = card.get_global_rect()
 			var in_width: bool = rect.position.x >= -0.5 and rect.end.x <= visible_rect.end.x + 0.5

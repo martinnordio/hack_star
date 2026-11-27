@@ -7,8 +7,8 @@ const BODY: String = "Margin/Column/Body"
 const DETAILS: String = BODY + "/Details"
 const UNLOCKED_LABEL: String = BODY + "/StageFrame/UnlockedLabel"
 const SAVE_FILE: String = "user://test/fighter_screen_skins.json"
-# 2025-11-24 16:00 UTC: the skin of the day is Blaze Lava (210 C instead of 300).
-const START: int = 1_764_000_000
+# 2025-12-02 16:00 UTC: the skin of the day is Blaze Lava (210 C instead of 300).
+const START: int = 1_764_691_200
 
 var _player_save_path: String = ""
 

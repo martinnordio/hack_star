@@ -1,7 +1,10 @@
 class_name Fighters
 extends RefCounted
 ## The catalogue: the 6 original fighters of Hack star with their rarity, their skins and who is
-## unlocked at the start, then the fighters drawn by children (`"drawn": true`, one Default skin,
+## unlocked at the start, then the 4 new fighters Coco, Sparky, Sir Clank and Kira
+## (`"shapes": true`, locked at the start, a Default skin and one more; their look is in
+## `scenes/shapes/`, spec 13 D5), so the first ten rows are the ten fighters; then the fighters
+## drawn by children (`"drawn": true`, one Default skin,
 ## rarity and numbers copied from the fighter they play like, `"plays_like"`; their look is in
 ## `scenes/drawn/`, spec 09 D14), then the picture fighters (`"cutout": true`, one Default skin,
 ## the start numbers of the fighter they play like, their own rarity; shown as the author's
@@ -81,6 +84,58 @@ const LIST: Array[Dictionary] = [
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "glitch", "name": "Glitch", "rarity": "Legendary"},
+		],
+	},
+	{
+		"id": "coco",
+		"name": "Coco",
+		"rarity": "Rare",
+		"idea": "Cheeky monkey who throws coconuts",
+		"unlocked": false,
+		"shapes": true,
+		"skins":
+		[
+			{"id": "default", "name": "Default", "rarity": ""},
+			{"id": "pirate", "name": "Pirate", "rarity": "Epic"},
+		],
+	},
+	{
+		"id": "sparky",
+		"name": "Sparky",
+		"rarity": "Super Rare",
+		"idea": "Robot dog full of electricity",
+		"unlocked": false,
+		"shapes": true,
+		"skins":
+		[
+			{"id": "default", "name": "Default", "rarity": ""},
+			{"id": "gold", "name": "Gold", "rarity": "Mythic"},
+		],
+	},
+	{
+		"id": "clank",
+		"name": "Sir Clank",
+		"rarity": "Epic",
+		"idea": "Little knight in big armour",
+		"unlocked": false,
+		"shapes": true,
+		"skins":
+		[
+			{"id": "default", "name": "Default", "rarity": ""},
+			{"id": "dragon", "name": "Dragon Knight", "rarity": "Legendary"},
+		],
+	},
+	{
+		"id": "kira",
+		"name": "Kira",
+		"rarity": "Legendary",
+		"idea": "Ninja archer who never misses",
+		"unlocked": false,
+		"shapes": true,
+		"skins":
+		[
+			{"id": "default", "name": "Default", "rarity": ""},
+			{"id": "sakura", "name": "Sakura", "rarity": "Legendary"},
 		],
 	},
 	{

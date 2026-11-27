@@ -38,6 +38,15 @@ func after_each() -> void:
 	GameState.reset()
 
 
+## The fighters that are not drawn, pictures or shape fighters (the six originals).
+func _is_original(fighter: Dictionary) -> bool:
+	return (
+		not fighter.get("drawn", false)
+		and not fighter.get("cutout", false)
+		and not fighter.get("shapes", false)
+	)
+
+
 ## The drawn fighters' ids; with none, the test passes with a note (nothing to check).
 func _drawn_ids() -> Array[String]:
 	var result: Array[String] = []
@@ -104,7 +113,9 @@ func test_every_drawn_fighter_has_one_look_file_and_every_look_file_a_drawn_figh
 		assert_eq(
 			DrawnFighters.has(fighter["id"]), drawn, "%s: a look file if drawn" % fighter["id"]
 		)
-		var shapes: bool = not drawn and not fighter.get("cutout", false)
+		var shapes: bool = (
+			not drawn and not fighter.get("cutout", false) and not fighter.get("shapes", false)
+		)
 		assert_eq(FighterModel.LOOKS.has(fighter["id"]), shapes, fighter["id"])
 	for fighter_id: String in DrawnFighters.MODELS:
 		assert_true(Fighters.get_fighter(fighter_id).get("drawn", false), fighter_id)
@@ -153,7 +164,7 @@ func test_a_save_that_chose_a_removed_drawn_fighter_falls_back_to_the_default() 
 func test_drawn_fighters_change_no_other_fighter() -> void:
 	var originals: Array[Dictionary] = []
 	for fighter: Dictionary in Fighters.LIST:
-		if not fighter.get("drawn", false) and not fighter.get("cutout", false):
+		if _is_original(fighter):
 			originals.append(fighter)
 	assert_eq(originals.size(), ORIGINALS.size())
 	for index: int in ORIGINALS.size():

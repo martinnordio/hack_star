@@ -8,10 +8,15 @@ const SAVE_FILE: String = "user://test/shop_screen.json"
 const DAILY_BOX: String = "Margin/Column/Scroll/Content/DailyBox"
 const GRID: String = "Margin/Column/Scroll/Content/Grid"
 const CREDITS_CHIP: String = "Margin/Column/Header/CreditsChip"
-# 2025-11-24 16:00 UTC: with no time zone offset the skin of the day is Blaze Lava (Epic).
-const START: int = 1_764_000_000
+# 2025-12-02 16:00 UTC: with no time zone offset the skin of the day is Blaze Lava (Epic).
+const START: int = 1_764_691_200
 const LEGENDARY: Array[String] = [
-	"blaze:phoenix", "frosty:snow_king", "luna:supernova", "pixel:glitch"
+	"blaze:phoenix",
+	"frosty:snow_king",
+	"luna:supernova",
+	"pixel:glitch",
+	"clank:dragon",
+	"kira:sakura",
 ]
 
 var _player_save_path: String = ""
@@ -56,12 +61,12 @@ func _all_cards(screen: Control) -> Array[ShopCard]:
 	return cards
 
 
-func test_there_is_one_card_for_each_of_the_eight_skins_and_none_twice() -> void:
+func test_there_is_one_card_for_each_of_the_twelve_skins_and_none_twice() -> void:
 	var screen: Control = _show()
 	var keys: Array[String] = []
 	for card: ShopCard in _all_cards(screen):
 		keys.append(Fighters.skin_key(card.fighter_id, card.skin_id))
-	assert_eq(keys.size(), 8)
+	assert_eq(keys.size(), 12)
 	for skin: Dictionary in Shop.skins():
 		var key: String = Fighters.skin_key(skin["fighter_id"], skin["skin_id"])
 		assert_eq(keys.count(key), 1, key)
@@ -77,7 +82,7 @@ func test_the_skin_of_the_day_is_alone_and_first_with_its_ribbon_and_discount() 
 	assert_true(daily.has_ribbon())
 	assert_eq(daily.discount_text(), "30% off · was 300 C")
 	assert_eq(daily.status_text(), "Buy · 210 C")
-	assert_eq(screen.get_node(GRID).get_child_count(), 7)
+	assert_eq(screen.get_node(GRID).get_child_count(), 11)
 	for card: ShopCard in screen.get_node(GRID).get_children():
 		assert_false(card.has_ribbon())
 		assert_eq(card.discount_text(), "")

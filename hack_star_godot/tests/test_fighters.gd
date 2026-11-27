@@ -1,7 +1,7 @@
 extends GutTest
-## The catalogue of the 6 original fighters; the drawn fighters after them are checked in
-## `test_drawn_fighter.gd` and the picture fighters in `test_cutout_fighters.gd`, so adding or
-## removing one changes nothing here (spec 09, A9, D30).
+## The catalogue of the 6 original fighters; the new shape fighters, the drawn fighters and the
+## picture fighters after them are checked in `test_new_fighters.gd`, `test_drawn_fighter.gd` and
+## `test_cutout_fighters.gd`, so adding or removing one changes nothing here (spec 09, A9, D30).
 
 const EXPECTED: Array[Array] = [
 	["blaze", "Blaze", "Rare"],
@@ -17,9 +17,17 @@ const EXPECTED: Array[Array] = [
 func _originals() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for fighter: Dictionary in Fighters.LIST:
-		if not fighter.get("drawn", false) and not fighter.get("cutout", false):
+		if _is_original(fighter):
 			result.append(fighter)
 	return result
+
+
+func _is_original(fighter: Dictionary) -> bool:
+	return (
+		not fighter.get("drawn", false)
+		and not fighter.get("cutout", false)
+		and not fighter.get("shapes", false)
+	)
 
 
 func test_six_fighters_with_names_and_rarities() -> void:
@@ -62,7 +70,7 @@ func test_blaze_rocko_and_turbo_are_unlocked_at_the_start() -> void:
 	var originals: Array[String] = []
 	for fighter_id: String in Fighters.start_unlocked():
 		var fighter: Dictionary = Fighters.get_fighter(fighter_id)
-		if not fighter.get("drawn", false) and not fighter.get("cutout", false):
+		if _is_original(fighter):
 			originals.append(fighter_id)
 	assert_eq(originals, ["blaze", "rocko", "turbo"])
 

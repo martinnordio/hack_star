@@ -15,6 +15,7 @@
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 6.19 M (207 k in · 5.92 M cached · 64 k out) | CHF 1.46 (175 credits) | Part 2 written (sub-agent `p13-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.34 M (88 k in · 2.22 M cached · 31 k out) | CHF 0.63 (75 credits) | Step 1 done (sub-agent `s13-step1` from 12:02) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.05 M (52 k in · 978 k cached · 16 k out) | CHF 0.32 (39 credits) | Step 2 done (sub-agent `s13-step2` from 12:07) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.28 M (137 k in · 5.10 M cached · 39 k out) | CHF 1.04 (124 credits) | Step 3 done (sub-agent `s13-step3` from 12:10) |
 
 ---
 
@@ -101,7 +102,7 @@ the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md)
 |------|-------------|--------|--------|
 | **1** | Shape fighter registry and the looks of Coco and Sparky | ✅ Done | [→ Step 1](#step-1--shape-fighter-registry-and-the-looks-of-coco-and-sparky) |
 | **2** | The looks of Kira and Sir Clank | ✅ Done | [→ Step 2](#step-2--the-looks-of-kira-and-sir-clank) |
-| **3** | The four new fighters join the game | ⬜ Not started | [→ Step 3](#step-3--the-four-new-fighters-join-the-game) |
+| **3** | The four new fighters join the game | ✅ Done | [→ Step 3](#step-3--the-four-new-fighters-join-the-game) |
 | **4** | Fighter types with their numbers on the card and screen | ⬜ Not started | [→ Step 4](#step-4--fighter-types-with-their-numbers-on-the-card-and-screen) |
 | **5** | Attack rules without a scene | ⬜ Not started | [→ Step 5](#step-5--attack-rules-without-a-scene) |
 | **6** | Normal attacks by type in Training, matches and bots | ⬜ Not started | [→ Step 6](#step-6--normal-attacks-by-type-in-training-matches-and-bots) |
@@ -194,19 +195,17 @@ Started: 2026-11-27 12:07
 Coco, Sparky, Sir Clank and Kira are in the catalogue: locked at the start, unlocked with credits at their rarity price or by `OPENSESAME`, with their skins in the Shop, in the bots' pool, kept out of old saves' way, and shown on the fighter list, fighter screen, home and Shop at the five sizes (S1, S2, S6, S7, S8).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Fighters.LIST`: four rows right after Pixel (D2, D3, D4) with `"shapes": true`, `"unlocked": false`, their idea text and skins; the class comment names the ten fighters and the flags; `SampleProgress`: 0 trophies and power level 1 for the four.
-- [ ] Adapt the tests that counted the old catalogue: `test_drawn_fighter.gd` (its three "originals" filters also skip `shapes`), `test_fighter_model.gd` (`_shape_fighters`, the built count, `IDEA_PARTS` of the six only and `ShapeFighters.idea_parts` for the four), `test_shop.gd`, `test_shop_screen.gd` and any Shop test that says 8 skins (12 now, in catalogue order), `test_fighter_list.gd` (15 cards), `test_sample_progress.gd` (counts follow the catalogue).
-- [ ] `tests/test_new_fighters.gd`: the first ten ids are the six and the four, names and rarities (Rare, Super Rare, Epic, Legendary), each has Default and one Epic, Mythic or Legendary skin (S2), all four start locked and cost their rarity's `Economy.unlock_price` (S7), a purchase unlocks one, `OPENSESAME` unlocks the four and their skins and resetting hacks locks them again, a version 3 file saved before this spec (no entry for the four) loads with them locked, 0 trophies, power 1, Default skins and the rest of its progress kept, a file that unlocked and chose one round-trips, and every new fighter can appear among a match's bots (S6: over seeded matches the pool covers all 15 ids).
-- [ ] `tests/test_new_fighters_screens.gd` (a new file, D17): the fighter list with 15 cards, the fighter screen of each new fighter (locked: **Unlock** with its price; its skin buttons with the lock and price), home with a new fighter chosen, and the Shop with 12 cards (the two Legendary new skins glow), each at the five sizes with the 44 px / 14 px minimum check, as `test_screen_sizes_super.gd` does.
-- [ ] Check: `tools\test.ps1 -Select fighters`, `-Select new_fighters`, `-Select shop`, `-Select fighter_list`, `-Select fighter_model`, `-Select drawn_fighter`, `-Select sample`, `-Select save`, `-Select hack_effects`, `-Select match_arena` and `tools\lint.ps1` pass (not the broad `-Select screen`).
+- [x] Record the start time in Notes below.
+- [x] `Fighters.LIST`: four rows right after Pixel (D2, D3, D4) with `"shapes": true`, `"unlocked": false`, their idea text and skins; the class comment names the ten fighters and the flags; `SampleProgress`: 0 trophies and power level 1 for the four.
+- [x] Adapt the tests that counted the old catalogue: `test_drawn_fighter.gd` (its three "originals" filters also skip `shapes`), `test_fighter_model.gd` (`_shape_fighters`, the built count, `IDEA_PARTS` of the six only and `ShapeFighters.idea_parts` for the four), `test_shop.gd`, `test_shop_screen.gd` and any Shop test that says 8 skins (12 now, in catalogue order), `test_fighter_list.gd` (15 cards), `test_sample_progress.gd` (counts follow the catalogue).
+- [x] `tests/test_new_fighters.gd`: the first ten ids are the six and the four, names and rarities (Rare, Super Rare, Epic, Legendary), each has Default and one Epic, Mythic or Legendary skin (S2), all four start locked and cost their rarity's `Economy.unlock_price` (S7), a purchase unlocks one, `OPENSESAME` unlocks the four and their skins and resetting hacks locks them again, a version 3 file saved before this spec (no entry for the four) loads with them locked, 0 trophies, power 1, Default skins and the rest of its progress kept, a file that unlocked and chose one round-trips, and every new fighter can appear among a match's bots (S6: over seeded matches the pool covers all 15 ids).
+- [x] `tests/test_new_fighters_screens.gd` (a new file, D17): the fighter list with 15 cards, the fighter screen of each new fighter (locked: **Unlock** with its price; its skin buttons with the lock and price), home with a new fighter chosen, and the Shop with 12 cards (the two Legendary new skins glow), each at the five sizes with the 44 px / 14 px minimum check, as `test_screen_sizes_super.gd` does.
+- [x] Check: `tools\test.ps1 -Select fighters`, `-Select new_fighters`, `-Select shop`, `-Select fighter_list`, `-Select fighter_model`, `-Select drawn_fighter`, `-Select sample`, `-Select save`, `-Select hack_effects`, `-Select match_arena` and `tools\lint.ps1` pass (not the broad `-Select screen`).
 
 ### Notes
-Add the `Done` line here when the Step is finished (see the protocol above).
+Started: 2026-11-27 12:10
 
----
-
-## Step 4 — Fighter types with their numbers on the card and screen
+**Done (2026-11-27 · ~15 min · Claude Sonnet 5.5)** — Coco, Sparky, Sir Clank and Kira are rows 7–10 of `Fighters.LIST` (`"shapes": true`, locked, Default + Pirate / Gold / Dragon Knight / Sakura) with 0 trophies and power 1 in `SampleProgress`; the Shop has 12 skins. Old tests adapted: the "originals" filters skip `shapes`, 15 cards, 12 Shop skins, and the tests that fix the day of the skin of the day moved their `START` 8 days on (2025-12-02, day 20424: 12 divides it, so the skin of the day is still Blaze Lava). A real layout bug surfaced and was fixed in `scenes/shop.gd`: the Shop's columns used a fixed 300 px per card, but the long "Unlock <fighter> first" and "Need N more C" texts make a card up to 354 px wide and the scroll bar took room, so the right column went off-screen; `_update_columns` now uses the widest card and keeps the bar's room (and runs after every refresh). New: `tests/test_new_fighters.gd` (9: catalogue, skins, locked start, prices, purchase, `OPENSESAME` and reset, an old version 3 save, round trip, bot pool of all 15 by seeded `_bot_fighter_ids`) and `tests/test_new_fighters_screens.gd` (4: list with 15 cards, locked fighter screen, home, Shop with 12 cards, at the five sizes with the 44 px / 14 px check). Tests run headless and cannot render, so the screens are checked by layout and state, not by screenshots. `tools\test.ps1 -Select` fighters (48), new_fighters (13 in two scripts), shop (45), skins (29), fighter_list (12), fighter_model (17), drawn_fighter (12), sample (3), save (60), hack_effects (6), match_arena (10), fighter_screen (37), hacks (11), game_state (67), mvp_flow, living_cards, `test_screen_sizes.gd` (19) pass; `tools\lint.ps1` OK · 5.28 M · CHF 1.04 — Fighter types with their numbers on the card and screen
 
 ### Goal
 Every fighter has a type with its own numbers, shown on its card and fighter screen, and the screen's health and damage follow the type (S3).
