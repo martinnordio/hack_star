@@ -16,6 +16,7 @@
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 3.42 M (170 k in · 3.23 M cached · 19 k out) | CHF 0.79 (94 credits) | Part 2 written; includes the one-off reading of the kit and of the specs 09–18 for the whole run; suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.47 M (114 k in · 1.34 M cached · 15 k out) | CHF 0.48 (57 credits) | Step 1 done (sub-agent `s09-step1` from 07:48) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 846 k (42 k in · 789 k cached · 15 k out) | CHF 0.27 (33 credits) | Step 2 done (sub-agent `s09-step2` from 08:16) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.59 M (129 k in · 6.41 M cached · 53 k out) | CHF 1.25 (149 credits) | Step 3 done (sub-agent `s09-step3` from 08:19) |
 ---
 
 # Part 1 · Requirements
@@ -112,7 +113,7 @@ at power 5 (S6, S10)._
 |------|-------------|--------|--------|
 | **1** | Economy rules and settings | ✅ Done | [→ Step 1](#step-1--economy-rules-and-settings) |
 | **2** | Buying, earning and saving in `GameState` | ✅ Done | [→ Step 2](#step-2--buying-earning-and-saving-in-gamestate) |
-| **3** | Fighter list and fighter screen | ⬜ Not started | [→ Step 3](#step-3--fighter-list-and-fighter-screen) |
+| **3** | Fighter list and fighter screen | ✅ Done | [→ Step 3](#step-3--fighter-list-and-fighter-screen) |
 | **4** | Credits and power in matches | ⬜ Not started | [→ Step 4](#step-4--credits-and-power-in-matches) |
 | **5** | Final check, README and architecture | ⬜ Not started | [→ Step 5](#step-5--final-check-readme-and-architecture) |
 
@@ -188,15 +189,15 @@ Started: 2026-11-27 08:16
 Players see prices, stats, **Unlock** and **Upgrade** on the screens, with a celebration on unlocking (S2, S3, S4, S5, S7).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `FighterCard`: a locked card shows its unlock price in the lock chip ("160 C"); `fighter_list.tscn` keeps its layout at the five sizes.
-- [ ] `fighter_screen.tscn` / `.gd`: the credits next to the coin, the health and damage of the counting level as `IconChip`s, **Unlock · 160 C** for a locked fighter (disabled with "Need 40 more C" when short, "Unlock · free" with INFINITY, a short celebration "UNLOCKED!" after buying, then **Select** works), **Upgrade · 20 C** for an unlocked fighter ("Need N more C", "Max power" at the limit); the screen follows `progress_changed`.
-- [ ] `tests/test_fighter_screen_buying.gd` (and the existing screen tests): the buttons and their texts in every state, the five-size layout check of `test_screen_sizes.gd` for the new rows.
-- [ ] Check: `tools/test.ps1` and `tools/lint.ps1` pass; the fighter screen is looked at in a screenshot at a desktop and a phone size.
+- [x] Record the start time in Notes below.
+- [x] `FighterCard`: a locked card shows its unlock price in the lock chip ("160 C"); `fighter_list.tscn` keeps its layout at the five sizes.
+- [x] `fighter_screen.tscn` / `.gd`: the credits next to the coin, the health and damage of the counting level as `IconChip`s, **Unlock · 160 C** for a locked fighter (disabled with "Need 40 more C" when short, "Unlock · free" with INFINITY, a short celebration "UNLOCKED!" after buying, then **Select** works), **Upgrade · 20 C** for an unlocked fighter ("Need N more C", "Max power" at the limit); the screen follows `progress_changed`.
+- [x] `tests/test_fighter_screen_buying.gd` (and the existing screen tests): the buttons and their texts in every state, the five-size layout check of `test_screen_sizes.gd` for the new rows.
+- [x] Check: `tools/test.ps1` and `tools/lint.ps1` pass; the fighter screen is looked at in a screenshot at a desktop and a phone size.
 
 ### Notes
-<!-- On completion, append the Done line. -->
-
+Started: 2026-11-27 08:20<!-- On completion, append the Done line. -->
+**Done (2026-11-27 · ~15 min · Claude Sonnet 5.5)** — Locked cards show the price in the lock chip ("160 C", "free" with INFINITY). The fighter screen has the credits chip, health and damage chips (new drawn icons `heart` and `sword`), **Unlock · price** / **Upgrade · cost** with "Need N more C", "… · free" and "Max power", and an "UNLOCKED!" pop with stars over the fighter; the pop was moved out of the hack screen into the shared `Celebration` (`scenes/ui/celebration.gd`), the hack screen uses it too. To fit a phone held sideways the action buttons and stat chips are a little smaller and the Details column is tighter. The screenshot could not be taken (the tests run headless); the layout is covered by the five-size tests (`test_fighter_screen_fits_every_size`, new `test_locked_fighter_screen_fits_every_size`, and the 44 px / 14 px minimum check). `tools/test.ps1 -Select fighter` 107 passed (13 new in `test_fighter_screen_buying.gd`, 2 new in `test_fighter_list.gd`), `hack` 63, `screen` 78, `theme` 8 passed · `tools/lint.ps1` OK · 6.59 M · CHF 1.25<!-- On completion, append the Done line. -->
 ---
 
 ## Step 4 — Credits and power in matches

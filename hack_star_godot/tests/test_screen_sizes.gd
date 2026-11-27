@@ -111,17 +111,40 @@ func test_fighter_screen_fits_every_size() -> void:
 	var paths: Array[String] = [
 		"Margin/Column/Header/BackButton",
 		"Margin/Column/Header/Title",
+		"Margin/Column/Header/CreditsChip",
 		"Margin/Column/Body/StageFrame/FighterStage",
 		"Margin/Column/Body/Details/RarityLabel",
 		"Margin/Column/Body/Details/Stats/TrophiesChip",
 		"Margin/Column/Body/Details/Stats/PowerChip",
+		"Margin/Column/Body/Details/Stats/HealthChip",
+		"Margin/Column/Body/Details/Stats/DamageChip",
 		"Margin/Column/Body/Details/Stats/PrestigeBadge",
 		"Margin/Column/Body/Details/SkinRow/Default",
 		"Margin/Column/Body/Details/SkinRow/Lava",
 		"Margin/Column/Body/Details/SkinRow/Phoenix",
+		"Margin/Column/Body/Details/UpgradeButton",
 		"Margin/Column/Body/Details/SelectButton",
 	]
 	GameState.viewed_fighter = "blaze"
+	for label: String in SIZES:
+		var size: Vector2i = SIZES[label]
+		var shown: Array = await _show_in_viewport(FIGHTER_SCENE, size)
+		var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
+		for path: String in paths:
+			_assert_inside(shown[1].get_node(path), visible_rect, "%s %s" % [label, path])
+		shown[0].queue_free()
+
+
+func test_locked_fighter_screen_fits_every_size() -> void:
+	var paths: Array[String] = [
+		"Margin/Column/Header/CreditsChip",
+		"Margin/Column/Body/Details/Stats/HealthChip",
+		"Margin/Column/Body/Details/Stats/DamageChip",
+		"Margin/Column/Body/Details/SkinRow/Default",
+		"Margin/Column/Body/Details/UnlockButton",
+		"Margin/Column/Body/Details/SelectButton",
+	]
+	GameState.viewed_fighter = "pixel"
 	for label: String in SIZES:
 		var size: Vector2i = SIZES[label]
 		var shown: Array = await _show_in_viewport(FIGHTER_SCENE, size)

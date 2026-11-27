@@ -2,7 +2,8 @@ class_name FighterCard
 extends PanelContainer
 ## One fighter in the list (spec 09, G7): its picture on a backdrop in the rarity's colour, name,
 ## rarity, Prestige badge, and trophies and power as icon chips. A locked fighter has a grey
-## backdrop, a grey picture with a lock icon and a lock chip. Pressing the card emits `opened`
+## backdrop, a grey picture with a lock icon and a lock chip with its unlock price. Pressing the
+## card emits `opened`
 ## (a button over the card, so a drag that scrolls the list does not open it). An unlocked animated
 ## picture fighter's card lives (M10, D40): its figure idles and walks at the bottom right of its
 ## picture and a light sweep in the rarity's colour crosses the picture every few seconds — only
@@ -80,6 +81,7 @@ func setup(new_fighter_id: String) -> void:
 	var unlocked: bool = GameState.is_unlocked(fighter_id)
 	_lock_icon.visible = not unlocked
 	_lock_chip.visible = not unlocked
+	_lock_chip.text = _price_text(Fighters.get_fighter(fighter_id)["rarity"])
 	var backdrop: StyleBoxFlat = _backdrop.get_theme_stylebox("panel")
 	backdrop.bg_color = Rarity.color(fighter["rarity"]) if unlocked else LOCKED_BACKDROP
 	(_picture.material as ShaderMaterial).set_shader_parameter("grey", not unlocked)
@@ -137,6 +139,13 @@ func _process(delta: float) -> void:
 	if is_on_screen():
 		_time += delta
 		_animate(_time)
+
+
+# "160 C", or "free" while the unlimited-credits hack is on.
+func _price_text(rarity: String) -> String:
+	if Hacks.INFINITE_CREDITS in GameState.active_hacks:
+		return "free"
+	return "%d C" % Economy.unlock_price(rarity)
 
 
 func _setup_living(living: bool, rarity_color: Color) -> void:

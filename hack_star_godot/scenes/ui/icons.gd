@@ -2,7 +2,8 @@ class_name Icons
 extends RefCounted
 ## The game's icons by name (spec 09, D4): white pictures, tinted where they are used (`modulate`,
 ## `icon_*_color`). Most are Kenney's "Game Icons" (CC0) in `assets/icons/`; the few the pack
-## lacks (coin, bolt, clock, world, eye, qr) are drawn here once, as own work.
+## the few the pack lacks (coin, bolt, clock, world, eye, qr, heart, sword) are drawn here once,
+## as own work.
 
 const FILES: Dictionary[String, Texture2D] = {
 	"play": preload("res://assets/icons/right.png"),
@@ -17,7 +18,7 @@ const FILES: Dictionary[String, Texture2D] = {
 	"check": preload("res://assets/icons/checkmark.png"),
 	"close": preload("res://assets/icons/cross.png"),
 }
-const DRAWN: Array[String] = ["coin", "bolt", "clock", "world", "eye", "qr"]
+const DRAWN: Array[String] = ["coin", "bolt", "clock", "world", "eye", "qr", "heart", "sword"]
 const DRAWN_SIZE: int = 64
 const SUBSAMPLES: int = 3
 const BOLT: PackedVector2Array = [
@@ -28,6 +29,9 @@ const BOLT: PackedVector2Array = [
 	Vector2(0.82, 0.40),
 	Vector2(0.54, 0.40),
 	Vector2(0.66, 0.02),
+]
+const HEART_POINT: PackedVector2Array = [
+	Vector2(0.06, 0.45), Vector2(0.94, 0.45), Vector2(0.5, 0.95)
 ]
 
 static var _drawn: Dictionary[String, Texture2D] = {}
@@ -86,6 +90,24 @@ static func _inside_coin(point: Vector2) -> bool:
 
 static func _inside_bolt(point: Vector2) -> bool:
 	return Geometry2D.is_point_in_polygon(point, BOLT)
+
+
+# Two round lobes on a point.
+static func _inside_heart(point: Vector2) -> bool:
+	return (
+		point.distance_to(Vector2(0.3, 0.33)) <= 0.25
+		or point.distance_to(Vector2(0.7, 0.33)) <= 0.25
+		or Geometry2D.is_point_in_polygon(point, HEART_POINT)
+	)
+
+
+# A blade from the lower left to the upper right, a cross guard and a short grip.
+static func _inside_sword(point: Vector2) -> bool:
+	return (
+		_near_segment(point, Vector2(0.4, 0.6), Vector2(0.9, 0.1), 0.07)
+		or _near_segment(point, Vector2(0.25, 0.45), Vector2(0.55, 0.75), 0.05)
+		or _near_segment(point, Vector2(0.1, 0.9), Vector2(0.4, 0.6), 0.06)
+	)
 
 
 static func _inside_clock(point: Vector2) -> bool:

@@ -43,6 +43,26 @@ func test_rarity_is_shown_in_its_colour() -> void:
 	assert_eq(label.get_theme_color("font_color"), Rarity.color("Legendary"))
 
 
+func test_locked_cards_show_the_unlock_price_in_the_lock_chip() -> void:
+	var screen: Control = _show_list()
+	for fighter_id: String in ["frosty", "luna", "pixel"]:
+		var price: int = Economy.unlock_price(Fighters.get_fighter(fighter_id)["rarity"])
+		var chip: IconChip = _card(screen, fighter_id).get_node("Column/LockChip")
+		assert_eq(chip.text, "%d C" % price, "%s price" % fighter_id)
+	assert_eq(_card(screen, "pixel").get_node("Column/LockChip").text, "3800 C")
+
+
+func test_the_price_follows_the_unlimited_credits_hack_and_a_purchase() -> void:
+	var screen: Control = _show_list()
+	GameState.active_hacks.append(Hacks.INFINITE_CREDITS)
+	GameState.progress_changed.emit()
+	assert_eq(_card(screen, "pixel").get_node("Column/LockChip").text, "free")
+	GameState.active_hacks.clear()
+	GameState.unlocked.append("luna")
+	GameState.progress_changed.emit()
+	assert_false(_card(screen, "luna").get_node("Column/LockChip").visible)
+
+
 func test_blaze_shows_prestige_1_and_the_others_no_badge() -> void:
 	var screen: Control = _show_list()
 	var badge: PrestigeBadge = _card(screen, "blaze").get_node("Column/PrestigeBadge")

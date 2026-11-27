@@ -2,23 +2,36 @@ extends Control
 ## The fighter screen: the fighter in 3D on its pedestal in a frame, its rarity, trophies, power
 ## level and Prestige, and one button per skin with the fighter's picture in that skin that
 ## previews it. **Select** makes an unlocked fighter and the previewed skin the home fighter; for
-## a locked fighter it is disabled. The fighter comes from `GameState.viewed_fighter`. An animated
+## a locked fighter it is disabled and **Unlock** (its price by rarity) takes its place beside
+## it; an unlocked fighter has **Upgrade** to the next power level. Health and damage show the
+## counting power level. The fighter comes from `GameState.viewed_fighter`. An animated
 ## picture fighter turns with a drag over it and shoots with a tap (spec 09, M9).
 
 const SKIN_BUTTON: PackedScene = preload("res://scenes/ui/skin_button.tscn")
+const CELEBRATION_COLOR: Color = Color(1.0, 0.85, 0.3)
+## The chips are a little smaller than the theme's, so the details fit a phone held sideways.
+const CHIP_FONT_SIZE: int = 26
+const CHIP_ICON_SIZE: float = 30.0
 
 var _fighter_id: String = ""
 var _skin_id: String = ""
+var _celebration: Celebration = Celebration.new()
 
 @onready var _title: Label = $Margin/Column/Header/Title
+@onready var _credits_chip: IconChip = $Margin/Column/Header/CreditsChip
 @onready var _body: BoxContainer = $Margin/Column/Body
 @onready var _stage: FighterStage = $Margin/Column/Body/StageFrame/FighterStage
 @onready var _details: Control = $Margin/Column/Body/Details
 @onready var _rarity_label: Label = $Margin/Column/Body/Details/RarityLabel
+@onready var _unlocked_label: Label = $Margin/Column/Body/StageFrame/UnlockedLabel
 @onready var _trophies_chip: IconChip = $Margin/Column/Body/Details/Stats/TrophiesChip
 @onready var _power_chip: IconChip = $Margin/Column/Body/Details/Stats/PowerChip
+@onready var _health_chip: IconChip = $Margin/Column/Body/Details/Stats/HealthChip
+@onready var _damage_chip: IconChip = $Margin/Column/Body/Details/Stats/DamageChip
 @onready var _badge: PrestigeBadge = $Margin/Column/Body/Details/Stats/PrestigeBadge
 @onready var _skin_row: Container = $Margin/Column/Body/Details/SkinRow
+@onready var _unlock_button: Button = $Margin/Column/Body/Details/UnlockButton
+@onready var _upgrade_button: Button = $Margin/Column/Body/Details/UpgradeButton
 @onready var _select_button: Button = $Margin/Column/Body/Details/SelectButton
 
 
@@ -33,8 +46,15 @@ func _ready() -> void:
 	_stage.interactive = true
 	_stage.show_fighter(_fighter_id, _skin_id)
 	_select_button.pressed.connect(_on_select_pressed)
-	GameState.progress_changed.connect(_refresh_hack_state)
-	_refresh_hack_state()
+	_unlock_button.pressed.connect(_on_unlock_pressed)
+	_upgrade_button.pressed.connect(_on_upgrade_pressed)
+	_unlock_button.icon = Icons.get_icon("coin")
+	_upgrade_button.icon = Icons.get_icon("coin")
+	for chip: IconChip in [_trophies_chip, _power_chip, _health_chip, _damage_chip]:
+		chip.get_node("Row/Label").add_theme_font_size_override("font_size", CHIP_FONT_SIZE)
+		chip.get_node("Row/Icon").custom_minimum_size = Vector2.ONE * CHIP_ICON_SIZE
+	GameState.progress_changed.connect(_refresh)
+	_refresh()
 	resized.connect(_arrange)
 	_arrange()
 	_show_skin_pictures()
@@ -43,16 +63,57 @@ func _ready() -> void:
 		_show_skin_pictures()
 
 
-# What changes while the screen is open (a hack, or progress from another tab): the trophies and
-# Prestige badge, the power maximum and whether the fighter can be selected.
-func _refresh_hack_state() -> void:
+# What changes while the screen is open (a purchase, a hack, or progress from another tab): the
+# credits, trophies and Prestige badge, the power, health and damage, and which buttons work.
+func _refresh() -> void:
+	_credits_chip.text = Hacks.credits_amount(GameState.credits, GameState.active_hacks)
 	_trophies_chip.text = str(GameState.trophies[_fighter_id])
 	_badge.show_for_trophies(GameState.trophies[_fighter_id])
-	_power_chip.text = Hacks.power_amount(GameState.power_of(_fighter_id), GameState.active_hacks)
+	var level: int = GameState.power_of(_fighter_id)
+	_power_chip.text = Hacks.power_amount(level, GameState.active_hacks)
+	var stats: Dictionary = Economy.stats(level)
+	_health_chip.text = str(stats["health"])
+	_damage_chip.text = str(stats["damage"])
 	var unlocked: bool = GameState.is_unlocked(_fighter_id)
 	_select_button.disabled = not unlocked
 	_select_button.text = "Select" if unlocked else "Locked"
 	_select_button.icon = Icons.get_icon("check" if unlocked else "lock")
+	_unlock_button.visible = not unlocked
+	_upgrade_button.visible = unlocked
+	if unlocked:
+		_refresh_upgrade()
+	else:
+		_refresh_unlock()
+
+
+func _refresh_unlock() -> void:
+	var rarity: String = Fighters.get_fighter(_fighter_id)["rarity"]
+	var result: Dictionary = Economy.try_unlock(
+		GameState.credits, Economy.unlock_price(rarity), GameState.active_hacks
+	)
+	_unlock_button.disabled = not result["ok"]
+	_unlock_button.text = _action_text("Unlock", result)
+
+
+func _refresh_upgrade() -> void:
+	var level: int = GameState.power_levels.get(_fighter_id, Economy.MIN_POWER)
+	var result: Dictionary = Economy.try_upgrade(GameState.credits, level, GameState.active_hacks)
+	_upgrade_button.disabled = not result["ok"]
+	_upgrade_button.text = _action_text("Upgrade", result)
+	var maxed: bool = result["reason"] == Economy.REASON_MAX_POWER
+	_upgrade_button.icon = Icons.get_icon("bolt" if maxed else "coin")
+
+
+# "Unlock · 160 C", "Unlock · free" with unlimited credits, "Need 40 more C" when short, and
+# "Max power" for an upgrade at the limit.
+func _action_text(verb: String, result: Dictionary) -> String:
+	if result["ok"]:
+		if Hacks.INFINITE_CREDITS in GameState.active_hacks:
+			return "%s · free" % verb
+		return "%s · %d C" % [verb, result["cost"]]
+	if result["reason"] == Economy.REASON_MAX_POWER:
+		return "Max power"
+	return "Need %d more C" % result["missing"]
 
 
 # Wide: the fighter on the left, the details on the right. Tall: one column.
@@ -84,3 +145,24 @@ func _on_skin_pressed(skin_id: String) -> void:
 func _on_select_pressed() -> void:
 	if GameState.select(_fighter_id, _skin_id):
 		Screens.go_home()
+
+
+func _on_unlock_pressed() -> void:
+	if GameState.unlock(_fighter_id)["ok"]:
+		_celebrate()
+
+
+func _on_upgrade_pressed() -> void:
+	GameState.upgrade(_fighter_id)
+
+
+# "UNLOCKED!" pops with a burst of stars (the hack screen's celebration) and goes away again.
+func _celebrate() -> void:
+	_unlocked_label.visible = true
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_celebration.play(self, _unlocked_label, CELEBRATION_COLOR)
+	await get_tree().create_timer(Celebration.SECONDS).timeout
+	if is_inside_tree():
+		_unlocked_label.visible = false
