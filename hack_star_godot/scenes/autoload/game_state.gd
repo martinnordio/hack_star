@@ -6,8 +6,15 @@ extends Node
 ## the browser's tabs share; a newer save of another tab is merged on write and read when the
 ## game comes to the front (spec 16, D7).
 
-## Emitted when the hacks or the chosen fighter changed on their own (a hack turned off).
+## Emitted when the hacks or the chosen fighter changed on their own (a hack turned off), and
+## when credits, unlocked fighters or power levels changed (`unlock`, `upgrade`, `earn_credits`).
 signal progress_changed
+
+## The `reason` of a refused `unlock` / `upgrade` besides `Economy.REASON_CREDITS` and
+## `Economy.REASON_MAX_POWER`.
+const REASON_UNKNOWN: String = "unknown"
+const REASON_UNLOCKED: String = "unlocked"
+const REASON_LOCKED: String = "locked"
 
 ## How often the game checks whether a hack has turned off.
 const EXPIRY_CHECK_SECONDS: float = 30.0
@@ -339,6 +346,60 @@ func award_trophies(fighter_id: String, outcome: Match.Result) -> Dictionary:
 	trophies[fighter_id] = reward["after"]
 	save()
 	return reward
+
+
+## The power level of a fighter that counts: the saved level, never above the limit of the
+## active hacks (`Economy.power_of`). The saved level is not lowered.
+func power_of(fighter_id: String) -> int:
+	return Economy.power_of(power_levels.get(fighter_id, Economy.MIN_POWER), active_hacks)
+
+
+## Buys a locked fighter for its rarity's price (`Economy.try_unlock`): takes the credits (none
+## with the unlimited-credits hack), unlocks it, saves at once and emits `progress_changed`.
+## Returns `{ok, reason, missing, cost}`; nothing changes when `ok` is false.
+func unlock(fighter_id: String) -> Dictionary:
+	if not fighter_id in Fighters.ids():
+		return _refused(REASON_UNKNOWN)
+	if is_unlocked(fighter_id):
+		return _refused(REASON_UNLOCKED)
+	var price: int = Economy.unlock_price(Fighters.get_fighter(fighter_id)["rarity"])
+	var result: Dictionary = Economy.try_unlock(credits, price, active_hacks)
+	if result["ok"]:
+		credits = maxi(Hacks.spend(credits, result["cost"], active_hacks), 0)
+		unlocked.append(fighter_id)
+		save()
+		progress_changed.emit()
+	return result
+
+
+## Raises an unlocked fighter by one power level (`Economy.try_upgrade` from the saved level):
+## takes the credits (none with the unlimited-credits hack), saves at once and emits
+## `progress_changed`. Returns `{ok, reason, missing, cost}`; nothing changes when `ok` is false.
+func upgrade(fighter_id: String) -> Dictionary:
+	if not fighter_id in Fighters.ids():
+		return _refused(REASON_UNKNOWN)
+	if not is_unlocked(fighter_id):
+		return _refused(REASON_LOCKED)
+	var level: int = power_levels.get(fighter_id, Economy.MIN_POWER)
+	var result: Dictionary = Economy.try_upgrade(credits, level, active_hacks)
+	if result["ok"]:
+		credits = maxi(Hacks.spend(credits, result["cost"], active_hacks), 0)
+		power_levels[fighter_id] = level + 1
+		save()
+		progress_changed.emit()
+	return result
+
+
+## Adds credits (a match result), never going below 0; saves at once and emits
+## `progress_changed`. The credits grow also while the unlimited-credits hack hides them.
+func earn_credits(amount: int) -> void:
+	credits = maxi(credits + amount, 0)
+	save()
+	progress_changed.emit()
+
+
+func _refused(reason: String) -> Dictionary:
+	return {"ok": false, "cost": 0, "missing": 0, "reason": reason}
 
 
 # Reads `?hack=` from the page address and removes it, so a reload does not redeem it again.

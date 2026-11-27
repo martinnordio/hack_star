@@ -48,9 +48,7 @@ func _ready() -> void:
 func _refresh_hack_state() -> void:
 	_trophies_chip.text = str(GameState.trophies[_fighter_id])
 	_badge.show_for_trophies(GameState.trophies[_fighter_id])
-	_power_chip.text = Hacks.power_amount(
-		GameState.power_levels[_fighter_id], GameState.active_hacks
-	)
+	_power_chip.text = Hacks.power_amount(GameState.power_of(_fighter_id), GameState.active_hacks)
 	var unlocked: bool = GameState.is_unlocked(_fighter_id)
 	_select_button.disabled = not unlocked
 	_select_button.text = "Select" if unlocked else "Locked"

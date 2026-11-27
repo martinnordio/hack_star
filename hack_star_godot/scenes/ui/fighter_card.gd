@@ -75,9 +75,7 @@ func setup(new_fighter_id: String) -> void:
 	_rarity_label.text = fighter["rarity"]
 	_rarity_label.add_theme_color_override("font_color", Rarity.color(fighter["rarity"]))
 	_trophies_chip.text = str(GameState.trophies[fighter_id])
-	_power_chip.text = Hacks.power_amount(
-		GameState.power_levels[fighter_id], GameState.active_hacks
-	)
+	_power_chip.text = Hacks.power_amount(GameState.power_of(fighter_id), GameState.active_hacks)
 	_badge.show_for_trophies(GameState.trophies[fighter_id])
 	var unlocked: bool = GameState.is_unlocked(fighter_id)
 	_lock_icon.visible = not unlocked

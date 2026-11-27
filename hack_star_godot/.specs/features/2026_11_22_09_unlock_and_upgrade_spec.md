@@ -15,6 +15,7 @@
 | 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S13 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 3.42 M (170 k in · 3.23 M cached · 19 k out) | CHF 0.79 (94 credits) | Part 2 written; includes the one-off reading of the kit and of the specs 09–18 for the whole run; suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.47 M (114 k in · 1.34 M cached · 15 k out) | CHF 0.48 (57 credits) | Step 1 done (sub-agent `s09-step1` from 07:48) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 846 k (42 k in · 789 k cached · 15 k out) | CHF 0.27 (33 credits) | Step 2 done (sub-agent `s09-step2` from 08:16) |
 ---
 
 # Part 1 · Requirements
@@ -110,7 +111,7 @@ at power 5 (S6, S10)._
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
 | **1** | Economy rules and settings | ✅ Done | [→ Step 1](#step-1--economy-rules-and-settings) |
-| **2** | Buying, earning and saving in `GameState` | ⬜ Not started | [→ Step 2](#step-2--buying-earning-and-saving-in-gamestate) |
+| **2** | Buying, earning and saving in `GameState` | ✅ Done | [→ Step 2](#step-2--buying-earning-and-saving-in-gamestate) |
 | **3** | Fighter list and fighter screen | ⬜ Not started | [→ Step 3](#step-3--fighter-list-and-fighter-screen) |
 | **4** | Credits and power in matches | ⬜ Not started | [→ Step 4](#step-4--credits-and-power-in-matches) |
 | **5** | Final check, README and architecture | ⬜ Not started | [→ Step 5](#step-5--final-check-readme-and-architecture) |
@@ -169,14 +170,15 @@ Started: 2026-11-27 07:48
 `GameState` unlocks fighters, upgrades power levels and earns credits, saves each change at once and keeps what was bought when a hack ends (S3, S4, S7, S8, S9, S13).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `GameState.unlock`, `GameState.upgrade`, `GameState.earn_credits(amount)`, `GameState.power_of(fighter_id)` (D4, D5); credits never below 0.
-- [ ] `Hacks.power_amount` and the screens read the counting level (`min(level, max)`), so after the power-22 hack ends a level 15 shows `11 / 11`.
-- [ ] `tests/test_game_state_buying.gd`: unlock and upgrade with enough and too few credits, the free purchases with INFINITY (credits unchanged), upgrade to 22 only with power 22, saved and reloaded through a save file, bought fighters and levels kept after `expire_hacks` and `reset_hacks`, level above 11 counted again only with power 22.
-- [ ] Check: `tools/test.ps1` (the new file and `test_game_state*.gd`) and `tools/lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `GameState.unlock`, `GameState.upgrade`, `GameState.earn_credits(amount)`, `GameState.power_of(fighter_id)` (D4, D5); credits never below 0.
+- [x] `Hacks.power_amount` and the screens read the counting level (`min(level, max)`), so after the power-22 hack ends a level 15 shows `11 / 11`.
+- [x] `tests/test_game_state_buying.gd`: unlock and upgrade with enough and too few credits, the free purchases with INFINITY (credits unchanged), upgrade to 22 only with power 22, saved and reloaded through a save file, bought fighters and levels kept after `expire_hacks` and `reset_hacks`, level above 11 counted again only with power 22.
+- [x] Check: `tools/test.ps1` (the new file and `test_game_state*.gd`) and `tools/lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 08:16
+**Done (2026-11-27 · ~4 min · Claude Sonnet 5.5)** — `GameState.unlock`, `upgrade`, `earn_credits` and `power_of` (each change saved at once and emits `progress_changed`; refused calls return `{ok, reason, missing, cost}` with the extra reasons `unknown`, `unlocked`, `locked`); `Hacks.power_amount` clamps a saved level to the limit; the fighter screen and card show `GameState.power_of`. `tools/test.ps1 -Select game_state`: 37 passed (14 new in `test_game_state_buying.gd`); `-Select hack` 63, `fighter` 92, `screen_sizes` 20 passed · `tools/lint.ps1` OK · 846 k · CHF 0.27
 
 ---
 

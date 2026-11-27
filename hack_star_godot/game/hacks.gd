@@ -152,6 +152,7 @@ static func max_power(hacks: Array[String]) -> int:
 	return HACKED_MAX_POWER if POWER22 in hacks else NORMAL_MAX_POWER
 
 
-## "7 / 11" (next to a power icon), or "7 / 22" with the 22-levels hack.
+## "7 / 11" (next to a power icon), or "7 / 22" with the 22-levels hack. A saved level above the
+## limit counts as the limit: level 15 without the hack shows "11 / 11".
 static func power_amount(level: int, hacks: Array[String]) -> String:
-	return "%d / %d" % [level, max_power(hacks)]
+	return "%d / %d" % [mini(level, max_power(hacks)), max_power(hacks)]
