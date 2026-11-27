@@ -62,6 +62,16 @@ func test_the_numbers_match_the_rules() -> void:
 	assert_true(text.contains("every %d trophies" % Prestige.TROPHIES_PER_LEVEL))
 
 
+func test_the_match_text_names_overtime_and_the_settings() -> void:
+	var text: String = ControlsHelp.how_to_play()[1]["text"]
+	assert_eq(ControlsHelp.how_to_play()[1]["title"], "Match")
+	assert_true(text.contains("Settings"))
+	assert_true(text.contains("1 to %d" % MatchSettings.MAX_SETTINGS_BOTS))
+	assert_true(text.contains("%d more seconds" % int(MatchSettings.OVERTIME_SECONDS)))
+	assert_true(text.contains("break apart"))
+	assert_true(text.contains("it is a draw"))
+
+
 func test_the_credits_text_matches_the_economy() -> void:
 	var text: String = _all_text()
 	assert_true(text.contains("%d for a win" % MatchSettings.CREDITS_PER_WIN))

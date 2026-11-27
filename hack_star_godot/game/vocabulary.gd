@@ -106,6 +106,14 @@ const LIST: Array[Dictionary] = [
 		"meaning": '"Good game", said at the end of a match.',
 	},
 	{
+		"word": "Overtime",
+		"meaning":
+		(
+			"One more minute when the time is up and more than one fighter is left; "
+			+ "the walls and bushes break apart."
+		),
+	},
+	{
 		"word": "Hack code",
 		"meaning": "Hack star only: a secret code (typed or QR) that gives extras.",
 	},

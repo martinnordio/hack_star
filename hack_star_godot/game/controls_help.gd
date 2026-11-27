@@ -41,13 +41,19 @@ static func how_to_play() -> Array[Dictionary]:
 			"text":
 			(
 				(
-					"You fight %d bots. The last fighter standing wins. When the %d seconds are "
-					+ "over with more than one fighter left, it is a draw. Stop shooting and stay "
-					+ "unhit for %d seconds and your health comes back."
+					"You fight %d bots; Settings on the home screen chooses their level and how "
+					+ "many (1 to %d). The last fighter standing wins. When the %d seconds are "
+					+ "over with more than one fighter left, the match goes on for %d more "
+					+ "seconds (overtime) and the rocks and bushes break apart, so nobody can "
+					+ "hide. If more than one fighter is still in when overtime ends, it is a "
+					+ "draw. Stop shooting and stay unhit for %d seconds and your health comes "
+					+ "back."
 				)
 				% [
 					MatchSettings.BOT_COUNT,
+					MatchSettings.MAX_SETTINGS_BOTS,
 					int(MatchSettings.MATCH_SECONDS),
+					int(MatchSettings.OVERTIME_SECONDS),
 					int(MatchSettings.HEAL_DELAY),
 				]
 			),

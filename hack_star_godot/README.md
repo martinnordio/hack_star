@@ -5,7 +5,7 @@ This folder holds the Godot version of Hack star: a re-implementation with the
 It is the first basic game so far: a home screen, a fighter list with eleven fighters (each with
 its skins; **Beatbolt** comes from a child's drawing, **Flarekid**, **Echo** and **MagMax** are animated from the author's pictures, and **Beatbolt2** is Echo rebuilt in 3D from shapes), a fighter screen, an info page with the words of the game, a 3D arena in two worlds — the canyon and **Glimmer Isles** — where
 your fighter runs and shoots at three target dummies (with bushes to hide in), and the hack
-codes: a hack screen to type or scan a code, the three hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels, owned skins and the chosen fighter are saved between visits. The skins are bought in a Shop (see [Skins and the Shop](#skins-and-the-shop)). The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
+codes: a hack screen to type or scan a code, the three hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels, owned skins, the chosen fighter and the Settings choice (bot level, number of bots) are saved between visits. The skins are bought in a Shop (see [Skins and the Shop](#skins-and-the-shop)). The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
 
 ## Layout
 
@@ -13,7 +13,7 @@ codes: a hack screen to type or scan a code, the three hacks, and a QR code page
 |--------|------|
 | `project.godot` | The Godot project (open this file in the editor) |
 | `scenes/` | Screens and objects (`.tscn`) with their scripts |
-| `game/` | Pure rules (movement, fighters, Prestige, rarity, credits and power in `Economy`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code) without scenes |
+| `game/` | Pure rules (movement, fighters, Prestige, rarity, credits and power in `Economy`, match options and overtime in `MatchSettings` and `Match`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code) without scenes |
 | `tests/` | Automated tests (GUT) |
 | `docs/` | The architecture: where each part lives and what comes next ([architecture](docs/architecture.md)); how a drawing becomes a fighter ([drawing to fighter](docs/drawing_to_fighter.md)); which drawing tools to use ([drawing tools](docs/drawing_tools.md)) |
 | `addons/gut/` | GUT 9.7.1, the test tool, with its licence |
@@ -94,13 +94,13 @@ The versions are fixed in [tools/versions.json](tools/versions.json) for everybo
 1. Start Godot and choose **Import**; select `hack_star_godot\project.godot`; then **Import & Edit**.
 2. Press **F5** (Run Project). The home screen plays a short entrance (a click, a touch or a key
    skips it) and then shows your fighter, trophies, credits, **Hack star**, **Play**, **Training**,
-   **Fighters**, **Info**, **Hack** and **Shop**. The hack codes need the server running, see
+   **Fighters**, **Info**, **Hack**, **Shop** and **Settings** (the gear). The hack codes need the server running, see
    [Run the hack server and the web game](#run-the-hack-server-and-the-web-game).
 3. **Play** starts a match (see [How to play a match](#how-to-play-a-match)). **Training** opens the
    arena with three target dummies. **Fighters** lists the eleven fighters with their trophies, power
    level and Prestige; open one to see its skins, try a skin on, and press **Select** to make it
    the home fighter (a skin you do not own shows a lock and its price, and **Buy** takes the place of **Select**).
-   **Shop** sells skins (see [Skins and the Shop](#skins-and-the-shop)). **Info** starts with "How to play" (the controls, the match, Training, trophies,
+   **Shop** sells skins (see [Skins and the Shop](#skins-and-the-shop)). **Settings** (the gear) picks the bot level and the number of bots (see [Settings](#settings)). **Info** starts with "How to play" (the controls, the match, Training, trophies,
    the Shop and the hack codes), then explains the words of the game. **Hack** opens the hack screen
    (see [Hack codes](#hack-codes)). Every screen has **Back** (top-left) that returns to the home
    screen. The world button at the top (the world's name, **Canyon** at the start) opens the
@@ -179,10 +179,12 @@ Since the reopening of spec 09:
 
 Press **Play** on the home screen. The match is in the same world as Training (the one chosen on
 home), without the
-dummies: your fighter and three bots, each at its own start point. A short controls hint shows
+dummies: your fighter and the bots (three at the start; **Settings** changes their number and level),
+each at its own start point. A short controls hint shows
 at the start and fades by itself; **How to play** on the Info page has the same rules in full.
 
 1. **Countdown:** "3", "2", "1", then "FIGHT!". Nobody moves or shoots during the countdown.
+   The countdown also shows your choice, for example "Hard · 3 bots".
 2. **Fight:** shoot the bots with Space or the right stick (see [Controls](#controls)). Every fighter has a health bar above it: green
    for you, red for the bots. A shot takes off part of the health bar and shows the damage
    number. A fighter that is not hit and does not shoot for 3 seconds slowly gets its health back.
@@ -192,9 +194,15 @@ at the start and fades by itself; **How to play** on the Info page has the same 
 4. **Knock-out:** a fighter with no health left is knocked out and leaves the arena. The chip
    top-right shows how many fighters are left.
 5. **Timer:** 2:00 at the top of the screen, red in the last 10 seconds.
-6. **Result:** after the match the result screen shows **Victory!** (you are the last one
+6. **Overtime:** when the 2 minutes are over and more than one fighter is still in, the match
+   does not end: a big **OVERTIME!** banner shows, the timer shows one more minute (1:00), and
+   every rock, crystal ridge and bush of the arena breaks apart with a burst of pieces and is gone
+   for the rest of the match, so nobody can hide (the four border walls stay). If one fighter is
+   left, the normal result follows; if more than one is still in when the minute ends, it is a
+   draw.
+7. **Result:** after the match the result screen shows **Victory!** (you are the last one
    standing), **Defeat** with your place (for example "You finished 3rd") when you are knocked
-   out, or **Time's up!** (a draw) when the time runs out with bots still in. The screen also
+   out, or **Time's up!** (a draw) when overtime ends with more than one fighter still in. The screen also
    shows the credits you earned ("+100 C" with the coin) and the trophy change. **Play again**
    starts a new match; **Home** goes home. **Back** in a match goes home at any time, with no
    result.
@@ -202,10 +210,20 @@ at the start and fades by itself; **How to play** on the Info page has the same 
 A match gives credits and trophies (see [Trophies and Prestige](#trophies-and-prestige) and
 [Credits, unlocking and power levels](#credits-unlocking-and-power-levels)); it unlocks nothing
 by itself, and the hacks change nothing in a match except the power level limit. Your fighter
-plays with the health and damage of its power level, and the bots play at power 5. The match
-settings (match length, number of bots, bot level, healing, bush sight, trophies and credits per
+plays with the health and damage of its power level, and the bots play at power 5. The bot level
+and the number of bots come from **Settings** (see [Settings](#settings)); harder bots give no
+extra trophies or credits. The other match
+settings (match length, overtime length `overtime_seconds` — 0 switches overtime off — and
+whether it removes the cover `overtime_removes_cover`, healing, bush sight, trophies and credits per
 result, the bots' power level) are the values at the top of `game/match_settings.gd`; change a
-value there and the next match uses it.
+value there and the next match uses it. Training has no overtime and no bots.
+
+## Settings
+
+**Settings** (the gear on the home screen) picks the **bot level** (Easy, Medium or Hard) and the
+**number of bots** (1 to 5) of every match (not Training). The default is Easy and 3 bots. A tap
+saves the choice at once, on the device (see **Saved** below), and the screen shows the choice
+("Hard · 3 bots"). Progress saved before this existed keeps working and gives the default.
 
 ## Trophies and Prestige
 
@@ -304,7 +322,7 @@ Run them from the `hack_star_godot` folder.
 | Command | What it does |
 |---------|--------------|
 | `.\tools\check_tools.ps1` | Checks the pinned versions of Godot, the export templates, gdtoolkit, GUT and ProtonScatter |
-| `.\tools\test.ps1` | Runs the GUT tests headless (without the editor); fails if a test fails. Use it, not the editor's GUT panel: only this script sets the pre-run hook (`tests/pre_run_hook.gd`) that keeps the tests off your save file. `-Select <text>` runs only the test scripts whose name contains the text, for example `.\tools\test.ps1 -Select economy`; it is quicker while you work on one part, but a Step is finished with the whole suite |
+| `.\tools\test.ps1` | Runs the GUT tests headless (without the editor); fails if a test fails. Use it, not the editor's GUT panel: only this script sets the pre-run hook (`tests/pre_run_hook.gd`) that keeps the tests off your save file. `-Select <text>` runs only the test scripts whose name contains the text, for example `.\tools\test.ps1 -Select economy`; it is quicker while you work on one part, but a Step is finished with the whole suite. Give one specific name (a broad text such as `screen` matches many scene tests and can take very long) |
 | `.\tools\lint.ps1` | Runs `gdlint` and `gdformat --check` on `game/`, `scenes/` and `tests/` |
 | `.\tools\export_web.ps1` | Exports the game for the web into `build\web\` |
 | `.\tools\serve_web.ps1` | Serves `build\web\` on port 8060 and forwards `/api` to the hack server; options in [Run the hack server and the web game](#run-the-hack-server-and-the-web-game) |
@@ -429,8 +447,8 @@ keeps the fighter it started with and gets its trophies. **Turn all hacks off** 
 **Two tabs:** the game can be open in several tabs of the same browser and address (for example a
 hack QR code opened in a new tab). A hack, trophies, unlocked fighters or owned skins gained in one tab are kept
 when another tab saves, because each save first merges the newer save of the other tab. A tab that
-comes back to the front shows the others' changes without a reload. Credits and the chosen fighter
-and skin come from the tab that saved last (the merge keeps the saving tab's credits, so two tabs can both pay for the same skin once).
+comes back to the front shows the others' changes without a reload. Credits, the chosen fighter
+and skin and the Settings choice come from the tab that saved last (the merge keeps the saving tab's credits, so two tabs can both pay for the same skin once).
 
 **Known limitation (two tabs):** a hack turned off in one tab (**Turn all hacks off**) can come
 back when another tab, which has not come to the front since, saves: the merge of hacks is a union.
@@ -438,7 +456,7 @@ Turning all hacks off in a single tab works; with two tabs open, turn them off i
 use and reload the other one first.
 
 **Saved:** the progress and the active hacks, in one save: the trophies,
-power levels, unlocked fighters, owned skins, credits, the chosen fighter and skins, and the hacks, each with the time it turns off. The game
+power levels, unlocked fighters, owned skins, credits, the Settings choice (bot level and number of bots), and the hacks, each with the time it turns off. The game
 saves each change at once.
 In the browser the save is in the storage of this address (`localStorage`, key
 `hack_star_save`), so it is kept on the same device and browser only, and every tab of that address

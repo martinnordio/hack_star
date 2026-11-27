@@ -1,7 +1,7 @@
 # Overtime and Match Options Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** 🔄 In progress
+> **Status:** ✅ Implemented — review and close pending
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -21,6 +21,8 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.16 M (79 k in · 2.05 M cached · 27 k out) | CHF 0.57 (68 credits) | Step 6 done (sub-agent `s11-step6` from 10:26) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.53 M (60 k in · 1.46 M cached · 13 k out) | CHF 0.35 (42 credits) | Step 7 done (sub-agent `s11-step7` from 10:31) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.03 M (59 k in · 959 k cached · 11 k out) | CHF 0.30 (36 credits) | Step 8 done (sub-agent `s11-step8` from 10:34) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.18 M (108 k in · 4.05 M cached · 27 k out) | CHF 0.80 (95 credits) | Step 9 done (sub-agent `s11-step9` from 10:36) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.71 M (998 k in · 2.70 M cached · 11 k out) | CHF 2.41 (287 credits) | orchestrator of the run (plan and Steps 1–9, 10:03–10:45, main chat: checks and commits) |
 ---
 
 # Part 1 · Requirements
@@ -111,7 +113,7 @@ minute without walls**. This is F8 in the
 | **6** | Layout without cover, break effect, the canyon | ✅ Done | [→ Step 6](#step-6--layout-without-cover-break-effect-the-canyon) |
 | **7** | Glimmer Isles breaks apart too | ✅ Done | [→ Step 7](#step-7--glimmer-isles-breaks-apart-too) |
 | **8** | Overtime breaks the cover in the match | ✅ Done | [→ Step 8](#step-8--overtime-breaks-the-cover-in-the-match) |
-| **9** | Final check, README and architecture | ⬜ Not started | [→ Step 9](#step-9--final-check-readme-and-architecture) |
+| **9** | Final check, README and architecture | ✅ Done | [→ Step 9](#step-9--final-check-readme-and-architecture) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
 > 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
@@ -299,15 +301,16 @@ Started: 2026-11-27 10:34
 What worked before still works, and the documents, the Info page and the help text describe the settings and overtime (S10).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `hack_star_godot/README.md`: the home buttons (Settings), a section on the Settings screen and the options (bot level, bots 1–5, saved on the device), "How to play a match" (overtime: one more minute, the rocks and bushes break apart, a draw at its end; the countdown shows the level), the `-Select` hints, the saved-progress text and the match settings paragraph (`overtime_seconds`, `overtime_removes_cover`).
-- [ ] `hack_star_godot/docs/architecture.md`: screens table (`settings.tscn`), `Match` (overtime), `MatchSettings` (new fields, `summary`, `chosen`), `ArenaLayout.remove_cover`, `ArenaEffects.DEBRIS`, `CoverBreak`, the worlds' `break_cover`, `SaveData` / the saved-progress section (`settings`, version 3 unchanged), the tests list and the spec order.
-- [ ] Vocabulary: a new word "Overtime" in `game/vocabulary.gd` (and `tests/test_vocabulary.gd`, 27 words); `ControlsHelp.how_to_play()`, section "Match": says the match goes on for `OVERTIME_SECONDS` seconds without walls and bushes when more than one fighter is left and that Settings chooses the bots (numbers from `MatchSettings`; `tests/test_controls_help.gd` extended).
-- [ ] `hack_star_godot/.specs/features/README.md`: the row of this spec is `implemented`.
-- [ ] Check: the whole `tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `hack_star_godot/README.md`: the home buttons (Settings), a section on the Settings screen and the options (bot level, bots 1–5, saved on the device), "How to play a match" (overtime: one more minute, the rocks and bushes break apart, a draw at its end; the countdown shows the level), the `-Select` hints, the saved-progress text and the match settings paragraph (`overtime_seconds`, `overtime_removes_cover`).
+- [x] `hack_star_godot/docs/architecture.md`: screens table (`settings.tscn`), `Match` (overtime), `MatchSettings` (new fields, `summary`, `chosen`), `ArenaLayout.remove_cover`, `ArenaEffects.DEBRIS`, `CoverBreak`, the worlds' `break_cover`, `SaveData` / the saved-progress section (`settings`, version 3 unchanged), the tests list and the spec order.
+- [x] Vocabulary: a new word "Overtime" in `game/vocabulary.gd` (and `tests/test_vocabulary.gd`, 27 words); `ControlsHelp.how_to_play()`, section "Match": says the match goes on for `OVERTIME_SECONDS` seconds without walls and bushes when more than one fighter is left and that Settings chooses the bots (numbers from `MatchSettings`; `tests/test_controls_help.gd` extended).
+- [x] `hack_star_godot/.specs/features/README.md`: the row of this spec is `implemented`.
+- [x] Check: the whole `tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:36
+**Done (2026-11-27 · ~9 min · Claude Sonnet 5.5)** — README (home gear, new Settings section, overtime in "How to play a match", saved text, `-Select` hint, the match-settings paragraph) and `docs/architecture.md` (settings screen, `Match` overtime, `MatchSettings`, `ArenaLayout.remove_cover`, `ArenaEffects.DEBRIS`, `CoverBreak`, the worlds' `break_cover`, `MatchArena`, saved `settings`, tests list, spec order; statements made outdated by specs 09–11 replaced, e.g. "five buttons", "not saved", "three bots", 26 words); new word "Overtime" (27 words) and the Match help text with Settings and overtime (`test_vocabulary.gd` 5/5, `test_controls_help.gd` 6/6 extended); features README row `implemented`. Full `test.ps1` 832/832 in 100 scripts, `lint.ps1` OK (rerun after the last format fix of `vocabulary.gd`; its tests rerun green), `export_web.ps1` OK. The author's look at overtime in the editor or a web run (Step 8) is still open: headless tests cannot render screenshots · 4.18 M · CHF 0.80
 
 ---
 
@@ -335,7 +338,7 @@ What worked before still works, and the documents, the Info page and the help te
 
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
-- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
 - [ ] Review · review page written; no Blocking finding open
 - [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

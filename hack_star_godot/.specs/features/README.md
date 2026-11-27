@@ -32,7 +32,7 @@ Update the status of a spec here whenever it changes.
 | 09 | [Better Graphics](done/2026_11_21_09_better_graphics_spec.md) | — (Godot spec) (#35) | closed |
 | 09 | [Unlock and Upgrade](2026_11_22_09_unlock_and_upgrade_spec.md) | [2026_11_12_unlock_and_upgrade_spec.md](../../../.specs/features/done/2026_11_12_unlock_and_upgrade_spec.md) (#7) | implemented |
 | 10 | [Skins Shop](2026_11_22_10_skins_shop_spec.md) | [2026_11_12_skins_shop_spec.md](../../../.specs/features/done/2026_11_12_skins_shop_spec.md) (#8) | implemented |
-| 11 | [Overtime and Match Options](2026_11_22_11_overtime_and_match_options_spec.md) | [2026_11_12_overtime_and_match_options_spec.md](../../../.specs/features/done/2026_11_12_overtime_and_match_options_spec.md) (#9) | planned |
+| 11 | [Overtime and Match Options](2026_11_22_11_overtime_and_match_options_spec.md) | [2026_11_12_overtime_and_match_options_spec.md](../../../.specs/features/done/2026_11_12_overtime_and_match_options_spec.md) (#9) | implemented |
 | 12 | [Super and Hypercharge](2026_11_22_12_super_and_hypercharge_spec.md) | [2026_11_12_super_and_hypercharge_spec.md](../../../.specs/features/done/2026_11_12_super_and_hypercharge_spec.md) (#11) | requirements |
 | 13 | [More Fighters](2026_11_22_13_more_fighters_spec.md) | [2026_11_12_more_fighters_spec.md](../../../.specs/features/done/2026_11_12_more_fighters_spec.md) (#10) | requirements |
 | 14 | [Play with Friends](2026_11_22_14_play_with_friends_spec.md) | [2026_11_12_play_with_friends_spec.md](../../../.specs/features/done/2026_11_12_play_with_friends_spec.md) (#12) | requirements |

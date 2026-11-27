@@ -26,6 +26,7 @@ const WORDS: Array[String] = [
 	"Starr Drop",
 	"Brawl Pass",
 	"GG",
+	"Overtime",
 	"Hack code",
 ]
 
@@ -61,3 +62,11 @@ func test_skin_shop_and_skin_of_the_day_say_how_skins_are_bought() -> void:
 	assert_true(meanings["Shop"].contains("credits"))
 	assert_true(meanings["Skin of the day"].contains("cheaper"))
 	assert_true(meanings["Credits"].contains("skins"))
+
+
+func test_overtime_says_what_happens() -> void:
+	var meanings: Dictionary[String, String] = {}
+	for entry: Dictionary in Vocabulary.LIST:
+		meanings[entry["word"]] = entry["meaning"]
+	assert_true(meanings["Overtime"].contains("One more minute"))
+	assert_true(meanings["Overtime"].contains("break apart"))
