@@ -4,11 +4,14 @@ Runs the GUT tests of the Godot project headless.
 
 .DESCRIPTION
 Imports the project, then runs every tests\test_*.gd with GUT. Exit code 1 if Godot fails,
-a test fails, or no test ran.
+a test fails, or no test ran. With -Select <text> only the test scripts whose name contains the
+text run (for example -Select economy), which is quicker while working on one part.
 #>
 #Requires -Version 5.1
 [CmdletBinding()]
-param()
+param(
+    [string]$Select = ''
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -33,7 +36,9 @@ try {
 
     # Windows PowerShell 5.1 turns Godot's stderr lines into terminating errors under 'Stop'.
     $ErrorActionPreference = 'Continue'
-    $output = & $godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gprefix=test_ -gpre_run_script=res://tests/pre_run_hook.gd -gexit 2>&1 |
+    $selectArgs = @()
+    if ($Select) { $selectArgs = @("-gselect=$Select") }
+    $output = & $godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gprefix=test_ -gpre_run_script=res://tests/pre_run_hook.gd @selectArgs -gexit 2>&1 |
         ForEach-Object { $_.ToString() }
     $exitCode = $LASTEXITCODE
     $ErrorActionPreference = 'Stop'
