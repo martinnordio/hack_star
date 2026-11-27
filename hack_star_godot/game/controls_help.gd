@@ -5,7 +5,8 @@ extends RefCounted
 ## stay true when a rule changes. English only (spec 16, S23).
 
 const KEYBOARD_HINT: String = (
-	"Move: WASD or arrow keys\nShoot: Space\n" + "View: V or 1-8, light: L and K, colours: C"
+	"Move: WASD or arrow keys\nShoot: Space\nSuper: E or right mouse button\n"
+	+ "View: V or 1-8, light: L and K, colours: C"
 )
 const TOUCH_HINT: String = "Move: left stick\nShoot: drag or tap the right stick"
 const MORE_IN_INFO: String = "More in Info"

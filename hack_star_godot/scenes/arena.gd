@@ -8,6 +8,8 @@ extends Node3D
 ## screen to the ground by the camera's yaw (`to_world`, D50); Space (the
 ## `shoot` action, held to keep firing) and the right stick (`AimJoystick`, drag and release or a
 ## quick tap) fire shots (`Shot`) under the rules of `game/combat.gd`. The mouse does not fire.
+## The `super` action (E or the right mouse button) spends a full Super meter (`use_super`) on
+## the Super blast, aimed like Space.
 ## `V` and `1`–`8` switch the camera view (`CameraViews`, spec 09 V1–V6, X1–X6), kept in
 ## `GameState.camera_view`; `L` switches the lighting preset and `K` the saturation boost
 ## (`LightPresets`, `WorldLighting`, L3–L6), `C` the colour variation (`ColourVariations`,
@@ -57,6 +59,8 @@ const DUMMY_SCENE: PackedScene = preload("res://scenes/target_dummy.tscn")
 const DUST_INTERVAL: float = 0.25
 const DUST_COLOR: Color = Color(1.0, 0.98, 0.9, 0.85)
 const SPARK_COLOR: Color = Color(1.0, 0.95, 0.7)
+## The toast of a Hypercharge Super.
+const HYPERCHARGE_TEXT: String = "HYPERCHARGE!"
 
 ## Only the Training arena places the target dummies.
 @export var training: bool = true
@@ -154,6 +158,10 @@ func _ready() -> void:
 	_fps_label.visible = GameState.show_fps
 	_update_fps_label()
 	_show_controls_hint()
+	# Read once, so a hack turning off in the middle of the fight changes nothing (D12).
+	_fighter.meter.gain = Hacks.super_charge_gain(GameState.active_hacks)
+	_fighter.meter.always_hyper = Hacks.always_hypercharge(GameState.active_hacks)
+	_fighter.show_super_bar()
 
 
 func _show_controls_hint() -> void:
@@ -211,6 +219,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("view_next"):
 		set_view(CameraViews.next(_view))
+		return
+	if event.is_action_pressed("super"):
+		if player_can_act():
+			use_super(_fighter, _aim_direction())
 		return
 	var all: Array[String] = CameraViews.ids()
 	for index: int in all.size():
@@ -349,13 +361,53 @@ func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 		return false
 	fighter.last_fire_seconds = now
 	fighter.note_action()
+	_aim_fighter(fighter, direction)
+	var shot: Shot = Shot.new()
+	_launch_shot(fighter, shot, direction, fighter.shot_damage())
+	# A normal shot that hits charges its shooter's Super; Super shots never do.
+	shot.hit_target.connect(_on_normal_shot_hit.bind(fighter))
+	_effects.play(ArenaEffects.FLASH, fighter.muzzle.global_position, Color(1.0, 0.95, 0.7))
+	return true
+
+
+## Spends the fighter's full Super meter on the Super blast: a fan of big shots (more when this
+## Super is a Hypercharge) that fly farther, go through walls and rocks and hurt more, towards
+## `direction`. False when the fighter is knocked out, the direction is zero or the meter is not
+## full.
+func use_super(fighter: Fighter, direction: Vector2) -> bool:
+	if fighter.knocked_out or direction.is_zero_approx():
+		return false
+	var used: Dictionary = fighter.meter.use()
+	if not used["used"]:
+		return false
+	var hyper: bool = used["hyper"]
+	var settings: MatchSettings = GameState.match_settings
+	fighter.note_action()
+	_aim_fighter(fighter, direction)
+	var count: int = settings.hyper_super_shots if hyper else settings.super_shots
+	var hit_damage: int = roundi(fighter.shot_damage() * settings.super_damage)
+	for angle: float in SuperMeter.fan_angles(count, settings.super_spread):
+		var shot: Shot = Shot.new()
+		shot.max_range = Combat.SHOT_RANGE * settings.super_range_factor
+		shot.through_walls = true
+		shot.size_scale = settings.super_shot_size
+		_launch_shot(fighter, shot, direction.rotated(angle), hit_damage)
+	_play_super_burst(fighter, hyper)
+	return true
+
+
+# Turns the fighter towards `direction` and plays its shoot animation.
+func _aim_fighter(fighter: Fighter, direction: Vector2) -> void:
 	fighter.rotation.y = Movement.facing_yaw(direction)
 	var on_screen: Vector2 = to_screen(direction)
 	fighter.face(on_screen)
 	fighter.model.play_shoot(on_screen)
 	fighter.model.play_attack()
 	fighter.model.muzzle_flash()
-	var shot: Shot = Shot.new()
+
+
+# Sets `shot` off from the fighter's muzzle along `direction` and adds it to the arena.
+func _launch_shot(fighter: Fighter, shot: Shot, direction: Vector2, hit_damage: int) -> void:
 	var muzzle: Vector3 = fighter.muzzle.global_position
 	# The first ray starts at the fighter's body, so a wall or dummy it touches is hit.
 	var body: Vector3 = Vector3(fighter.global_position.x, muzzle.y, fighter.global_position.z)
@@ -364,18 +416,27 @@ func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 	if CutoutFighters.has(fighter.model.fighter_id):
 		picture = CutoutFighters.projectile(fighter.model.fighter_id)
 	shot.launch(
-		muzzle,
-		Vector3(direction.x, 0.0, direction.y),
-		color,
-		body,
-		fighter,
-		picture,
-		fighter.shot_damage()
+		muzzle, Vector3(direction.x, 0.0, direction.y), color, body, fighter, picture, hit_damage
 	)
 	_shots.add_child(shot)
 	shot.ended.connect(_on_shot_ended.bind(color))
+
+
+func _play_super_burst(fighter: Fighter, hyper: bool) -> void:
+	var muzzle: Vector3 = fighter.muzzle.global_position
 	_effects.play(ArenaEffects.FLASH, muzzle, Color(1.0, 0.95, 0.7))
-	return true
+	if hyper:
+		# A bigger burst: every flash of the pool at once, around the fighter.
+		var flashes: int = ArenaEffects.POOL_SIZES[ArenaEffects.FLASH]
+		for step: int in flashes:
+			_effects.play(ArenaEffects.FLASH, muzzle + Vector3.UP * 0.3 * step, SuperMeter.CYAN)
+		if fighter == _fighter:
+			_toast.show_text(HYPERCHARGE_TEXT)
+
+
+func _on_normal_shot_hit(_target: Object, shooter: Object) -> void:
+	if is_instance_valid(shooter):
+		(shooter as Fighter).meter.register_hit()
 
 
 func _on_shot_ended(end_position: Vector3, _hit: bool, color: Color) -> void:

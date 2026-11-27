@@ -18,6 +18,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.69 M (69 k in · 1.60 M cached · 18 k out) | CHF 0.43 (51 credits) | Step 2 done (sub-agent `s12-step2` from 10:53) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 737 k (38 k in · 690 k cached · 8 k out) | CHF 0.21 (24 credits) | Step 3 done (sub-agent `s12-step3` from 10:57) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.52 M (62 k in · 1.44 M cached · 16 k out) | CHF 0.38 (45 credits) | Step 4 done (sub-agent `s12-step4` from 10:59) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.98 M (213 k in · 3.74 M cached · 27 k out) | CHF 0.99 (118 credits) | Step 5 done (sub-agent `s12-step5` from 11:04) |
 ---
 
 # Part 1 · Requirements
@@ -108,7 +109,7 @@ part of F8).
 | **2** | The `HYPERCHARGE` hack in `Hacks`, the server list and the QR page | ✅ Done | [→ Step 2](#step-2--the-hypercharge-hack-in-hacks-the-server-list-and-the-qr-page) |
 | **3** | Shots with their own range, size and walls | ✅ Done | [→ Step 3](#step-3--shots-with-their-own-range-size-and-walls) |
 | **4** | The fighter's meter, speed and damage boost, glow and bar | ✅ Done | [→ Step 4](#step-4--the-fighters-meter-speed-and-damage-boost-glow-and-bar) |
-| **5** | Charging, the Super blast and the Super input in the arena and Training | ⬜ Not started | [→ Step 5](#step-5--charging-the-super-blast-and-the-super-input-in-the-arena-and-training) |
+| **5** | Charging, the Super blast and the Super input in the arena and Training | ✅ Done | [→ Step 5](#step-5--charging-the-super-blast-and-the-super-input-in-the-arena-and-training) |
 | **6** | The Super button on touch screens | ⬜ Not started | [→ Step 6](#step-6--the-super-button-on-touch-screens) |
 | **7** | Bots charge and use Supers | ⬜ Not started | [→ Step 7](#step-7--bots-charge-and-use-supers) |
 | **8** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 8](#step-8--final-check-readme-architecture-and-vocabulary) |
@@ -227,14 +228,16 @@ Started: 2026-11-27 10:59
 Hits charge the player's Super, the **E** key or the right mouse button fires the Super blast (5 shots, 7 in a Hypercharge) that flies farther, goes through walls and does more damage, and it all works in Training and the match, also with the `HYPERCHARGE` hack (S1, S2, S3, S5, S6).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `scenes/arena.gd` (D8, D9, D12): the private `_launch_shot` shared by `fire_from` and the blast; normal shots connect `hit_target` to `shooter.meter.register_hit()`; `use_super(fighter, direction)` with the fan, the numbers of D4 and no charging by Super shots; `_unhandled_input` handles `super` (the auto-aim of Space, only when `player_can_act()`); `_ready` gives the player's meter the hack (`Hacks.super_charge_gain`, `Hacks.always_hypercharge` of `GameState.active_hacks`) and `show_super_bar()`; a Hypercharge start shows the toast "HYPERCHARGE!" and a bigger burst (`ArenaEffects.FLASH`). Keep `Arena` at 20 public methods or fewer and `arena.gd` under 1000 lines; if tight, move the blast to `scenes/super_blast.gd`.
-- [ ] `project.godot`: the `super` action with the physical key E (69) and the right mouse button (index 2), written like the `shoot` action; `ControlsHelp.KEYBOARD_HINT` gets "Super: E or right mouse button" and its tests and the hint's five-size test (`test_controls_hint.gd`) are adapted.
-- [ ] `tests/test_super_blast.gd` (Training arena with dummies, and a wall between): 5 hits on a dummy fill the meter (the Super is refused at 4), the meter empties on use, the blast is 5 shots in a fan around the aim, goes through a wall and hurts the dummy behind it more than a normal shot (`roundi(480 × 1.2)` per shot), flies `SHOT_RANGE × 1.3`, the blast's hits do not charge, the second Super after the first makes the third a Hypercharge of 7 shots with +25% damage and speed for 5 s, then it ends; with the hack `hypercharge` 2 hits fill the meter and every Super is a Hypercharge; the hack is read at the start (turning it off in the middle changes nothing); `super` pressed (an `InputEventAction`) fires it, `InputMap` has E and the right mouse button for it, a click on **Back** does not; a match does not allow it during the countdown and after the end.
-- [ ] Check: `tools\test.ps1 -Select super_blast`, `-Select arena`, `-Select match_arena`, `-Select controls`, `-Select shot` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `scenes/arena.gd` (D8, D9, D12): the private `_launch_shot` shared by `fire_from` and the blast; normal shots connect `hit_target` to `shooter.meter.register_hit()`; `use_super(fighter, direction)` with the fan, the numbers of D4 and no charging by Super shots; `_unhandled_input` handles `super` (the auto-aim of Space, only when `player_can_act()`); `_ready` gives the player's meter the hack (`Hacks.super_charge_gain`, `Hacks.always_hypercharge` of `GameState.active_hacks`) and `show_super_bar()`; a Hypercharge start shows the toast "HYPERCHARGE!" and a bigger burst (`ArenaEffects.FLASH`). Keep `Arena` at 20 public methods or fewer and `arena.gd` under 1000 lines; if tight, move the blast to `scenes/super_blast.gd`.
+- [x] `project.godot`: the `super` action with the physical key E (69) and the right mouse button (index 2), written like the `shoot` action; `ControlsHelp.KEYBOARD_HINT` gets "Super: E or right mouse button" and its tests and the hint's five-size test (`test_controls_hint.gd`) are adapted.
+- [x] `tests/test_super_blast.gd` (Training arena with dummies, and a wall between): 5 hits on a dummy fill the meter (the Super is refused at 4), the meter empties on use, the blast is 5 shots in a fan around the aim, goes through a wall and hurts the dummy behind it more than a normal shot (`roundi(480 × 1.2)` per shot), flies `SHOT_RANGE × 1.3`, the blast's hits do not charge, the second Super after the first makes the third a Hypercharge of 7 shots with +25% damage and speed for 5 s, then it ends; with the hack `hypercharge` 2 hits fill the meter and every Super is a Hypercharge; the hack is read at the start (turning it off in the middle changes nothing); `super` pressed (an `InputEventAction`) fires it, `InputMap` has E and the right mouse button for it, a click on **Back** does not; a match does not allow it during the countdown and after the end.
+- [x] Check: `tools\test.ps1 -Select super_blast`, `-Select arena`, `-Select match_arena`, `-Select controls`, `-Select shot` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 11:04
+
+**Done (2026-11-27 · ~20 min · Claude Sonnet 5.5)** — `Arena` has `use_super` (the fan of `super_shots`, 7 in a Hypercharge, `super_damage`, `super_range_factor`, through walls, bigger; Super shots never charge), a private `_launch_shot` / `_aim_fighter` shared with `fire_from`, normal shots charge their shooter through `hit_target`, the `super` action (`_unhandled_input`, auto-aim of Space, only when `player_can_act()`), the player's meter reads the `HYPERCHARGE` hack once in `_ready` (`gain`, `always_hyper`) and shows its bar, a Hypercharge Super shows the "HYPERCHARGE!" toast and a burst of all three flashes; `project.godot` has `super` (E and right mouse button); `ControlsHelp.KEYBOARD_HINT` names it. `Arena` has 19 public methods; `use_super` needs no `super_blast.gd`. New `test_super_blast` 14/14 (headless: state and events only, no screenshot); `test_controls_help` adapted. `super_blast` 14/14, `arena` 54/54, `match_arena` 10/10, `match` 100/100, `controls` 11/11, `shot` 14/14, lint OK · 3.98 M · CHF 0.99
 
 ---
 
