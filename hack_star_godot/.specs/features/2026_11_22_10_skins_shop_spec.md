@@ -1,10 +1,10 @@
 # Skins Shop Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ⬜ Requirements in progress
+> **Status:** ⬜ Not started — plan ready
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-22
-> **Branch:** `feature/skins-shop`
+> **Last updated:** 2026-11-27
+> **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
 > **Moved from:** [2026_11_12_skins_shop_spec.md](../../../.specs/features/done/2026_11_12_skins_shop_spec.md) (#8)
 
 ## Stage log
@@ -13,7 +13,7 @@
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_skins_shop_spec.md (requirements only) |
 | 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S13 added from spec 16 (its S0: bugs whose feature comes with this spec) |
-
+| 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 2.83 M (127 k in · 2.67 M cached · 36 k out) | CHF 0.79 (94 credits) | Part 2 written (sub-agent `p10-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 ---
 
 # Part 1 · Requirements
@@ -96,4 +96,198 @@ _None._
 
 # Part 2 · Plan
 
-_Written by the plan stage once Part 1 is agreed._
+## 2 · Spec Overview
+
+| Step | Description | Status | Detail |
+|------|-------------|--------|--------|
+| **1** | Shop rules, skin ownership rule and prices | ⬜ Not started | [→ Step 1](#step-1--shop-rules-skin-ownership-rule-and-prices) |
+| **2** | Owned skins in the saved progress and `GameState` | ⬜ Not started | [→ Step 2](#step-2--owned-skins-in-the-saved-progress-and-gamestate) |
+| **3** | Buying and the skin of the day in `GameState` | ⬜ Not started | [→ Step 3](#step-3--buying-and-the-skin-of-the-day-in-gamestate) |
+| **4** | Shop screen and the home button | ⬜ Not started | [→ Step 4](#step-4--shop-screen-and-the-home-button) |
+| **5** | "NEW SKIN!" celebration and the offer to wear it | ⬜ Not started | [→ Step 5](#step-5--new-skin-celebration-and-the-offer-to-wear-it) |
+| **6** | Fighter screen: lock, price and **Buy** | ⬜ Not started | [→ Step 6](#step-6--fighter-screen-lock-price-and-buy) |
+| **7** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 7](#step-7--final-check-readme-architecture-and-vocabulary) |
+
+> **Step completion protocol (required):** every time a Step is finished, in the same edit:
+> 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
+> 2. Append a **`**Done (YYYY-MM-DD · ~<duration> · <model>)**`** line to that Step's
+>    **Notes**: date, time it took, the AI model that did the work, a one-line summary and
+>    the verifying test/command result, ending with `· ~<tokens> · ~<currency> <amount>` from
+>    the `usage` script.
+>
+> The table and the Step sections must **always agree**.
+
+> **Time tracking (required for every Step):** each Step's **first task** is
+> `Record the start time in Notes` (e.g. `Started: YYYY-MM-DD HH:MM`); the Done line records
+> the finish and the duration.
+
+### Decisions
+
+| # | Decision | Why |
+|---|----------|-----|
+| D1 | **S0 check done.** Every statement fits the Godot game as built (specs 01–09 and 16), and none is revised. What is already there: skins with their rarities in `Fighters` (8 non-default skins: Blaze Lava / Phoenix, Rocko Crystal, Turbo Neon, Frosty Snow King, Luna Galaxy / Supernova, Pixel Glitch; the drawn and picture fighters have only Default), the skin buttons and the **Select** button of the fighter screen (S7), `GameState.selected_skins` saved in `SaveData` (S1, S9), `Hacks.is_skin_unlocked` as a placeholder that is always true (S8), `Hacks.spend` (free with INFINITY, S8), `Celebration` (S4), `GameState.clock` (S6), and `expire_hacks` / `reset_hacks` that touch hacks only (S13). What is new: owned skins in the save, the prices, the Shop screen, the skin of the day. Two points the plan handles without changing Part 1: (a) **S6** says the skin of the day is "the same all day", but the Svelte rule picks from the skins not owned, so buying the skin of the day would make another skin "of the day" at once — D7 keeps the day's pick; (b) **S5** and **S7** meet on the fighter screen for a locked fighter (its **Select** is already "Locked" and **Unlock** sits beside it) — D12 says what shows. The Svelte skin prices of Rare (100) and Super Rare (200) are not in S2 because no skin has those rarities; D2 keeps them in the table. | The plan stage's first check. |
+| D2 | **The numbers live in one place, `Shop` (`game/shop.gd`, pure), as constants like `Economy`:** `PRICES` (Rare 100, Super Rare 200, Epic 300, Mythic 600, Legendary 1500 — the Svelte table, so a later Rare skin has a price) and `DAILY_DISCOUNT` 0.3; `price(rarity)`, `daily_price(rarity)` (`roundi(price × 0.7)`: 210, 420, 1050), `skins()` (every non-default skin in catalogue order as `{fighter_id, skin_id}`), `day_number(unix_seconds, utc_offset_minutes)`, `skin_of_the_day(owned, hacks, day)` and `try_buy(credits, price, hacks)`. Not in `MatchSettings`: these are not match numbers. | S2, S6, S10; the same split as spec 09 D2 (prices are constants, a match number is a setting of the instance); `skin_of_the_day` and `try_buy` are the Svelte `skinOfTheDay` and `buySkin` as pure functions of values. |
+| D3 | **A skin is owned when** it is the Default skin, or `UNLOCK_ALL` is on, or its key is in the owned list: `Hacks.is_skin_unlocked(fighter_id, skin_id, owned, hacks)` replaces the placeholder (and the line of `test_hacks.gd` that says "skins have no locks yet"). The key is `Fighters.skin_key(fighter_id, skin_id)` = `"<fighter_id>:<skin_id>"` (the ids have no colon), in `Fighters` so `Hacks` does not need `Shop`. A hack never writes into the owned list. | S1, S8, S13; the same shape as `Hacks.is_fighter_unlocked`; the hack effect is computed, not stored, so it goes away with the hack and what was bought stays. |
+| D4 | **Saved format:** the version stays **3**; the progress gets an optional field `owned_skins`: a list of the keys of the bought non-default skins. It is checked when read: known fighter and skin, not Default, once each; anything else is left out. **Migration (S1):** a file whose progress has no `owned_skins` (every file of the specs 05–16) gets the skins it had chosen (`selected_skins`, non-default) as owned, in `SaveData`, so the pure rule is tested without a scene. A file that has the field is taken as it is. | S1, S9. No version 4: a new version makes an older build drop the whole file as "newer" (`SaveData`), while an extra optional field costs only that an older build ignores it. The migration only runs when the field is missing, so a skin chosen while a hack was on stays owned only for files from before this spec — afterwards a hack can wear a skin but not keep it (D13). |
+| D5 | **In memory** `GameState.owned_skins: Array[String]` holds the same keys (as `unlocked` holds fighter ids); `GameState.owns_skin(fighter_id, skin_id)` applies D3 with the active hacks. A fresh game owns no extra skin (`reset()` empties the list; `SampleProgress` has nothing to add). Tests give a skin by appending its key (as they set credits). | S1; flat and like `unlocked`, so save, merge and tests stay simple (nested typed arrays in a `Dictionary` are not supported by GDScript 4). |
+| D6 | `GameState.buy_skin(fighter_id, skin_id)` returns `{ok, reason, missing, cost}` like `unlock` / `upgrade` (spec 09 D5); reasons: `Economy.REASON_CREDITS`, `GameState.REASON_UNKNOWN`, `REASON_OWNED`, and `REASON_LOCKED` (the fighter is locked, S5). It charges the price of the day (D7) or the normal price with `Hacks.spend` (free with INFINITY, credits unchanged, S8), appends the key, saves at once and emits `progress_changed`. `select()` also refuses a skin that is not owned. `try_buy` is `Economy.try_unlock`'s rule for the missing credits (one place, no copy). | S4, S5, S8, S9. |
+| D7 | **Skin of the day:** the Svelte rule — the skins not owned (with the hacks counted, so none with OPENSESAME), in catalogue order, number `day mod count` — with the **local** day number (`Shop.day_number(GameState.now(), GameState.utc_offset_minutes)`; `utc_offset_minutes` starts at `Time.get_time_zone_from_system()["bias"]` and a test sets it, as it sets `clock`). **To stay "the same all day" (S6) after it is bought,** `GameState.skin_of_the_day()` remembers the day's pick in memory (the day number and the key): on the same day it returns that pick even when it is now owned (the Shop shows it as "Owned", no other skin takes its place until the next day). The memory is not saved: a restart on the same day after buying it picks again from the skins left. | S6. Without the memory the Svelte behaviour breaks "same all day" on every purchase of the daily skin; saving the pick would add a field for a small gain (listed under Deferred Items). |
+| D8 | **Shop screen:** `scenes/shop.tscn` + `shop.gd` (`Screens.SHOP`), one card per skin as `scenes/ui/shop_card.tscn` + `shop_card.gd` (`ShopCard`), on `MenuBackground` like the fighter list: header with Back, "Shop" and the credits chip (`Hacks.credits_amount`), then the skin of the day alone and first in a gold-ribbon card ("SKIN OF THE DAY", "30% off · was 300 C"), then a scrolling grid of the others; the columns follow the width. A card has the picture on a backdrop in the rarity's colour, the skin name, the fighter name, the rarity in its colour, and one of: "Owned" with a tick, "Unlock Frosty first" with a lock, **Buy · 300 C** (**Buy · free** with INFINITY, "Need N more C" and disabled when short). It follows `progress_changed`. The scene holds no rules: texts and states come from `Shop`, `Hacks` and `GameState`. | S3, S4, S5, S6. |
+| D9 | **Glow of Legendary skins:** a gold border and a soft gold `shadow_*` on the card's `StyleBoxFlat` (the card's own style, in code like `FighterCard` does for its backdrop), no shader and no asset. | S3; the cheapest "glow" that also works with the Compatibility renderer on the web. |
+| D10 | **Pictures:** the skins' pictures come from `FighterPictures` (rendered once off-screen, cached in `GameState.pictures`); a new `FighterPictures.ensure_shop(host)` renders the pictures of `Shop.skins()` that are not cached yet (the fighter screen already renders the skins of one fighter, `ensure_skins`). No imported art. | S3; reuse; art stays built in code (guideline). |
+| D11 | **The home button:** **Shop** is a fifth button in the home screen's `MoreRow` (a wrapping row, so it fits the five sizes) with the existing drawn `coin` icon (no new icon, no licence); `Screens.SHOP` is the one way in. | S3; spec 09 D4's icons; no new art. |
+| D12 | **Buying and wearing, in the Shop (S4):** **Buy** takes the credits and shows the celebration "NEW SKIN!" (`Celebration`, the skin and fighter name under it) with two buttons, **Wear it** (`GameState.select(fighter, skin)`; the home fighter becomes this one) and **Later** (closes it); the card turns to "Owned" at once. **On the fighter screen (S7)** the previewed skin that is not owned replaces **Select** with **Buy · N C**; after buying, the same "NEW SKIN!" pop shows and **Select** is there at once for the previewed skin — that is the offer to wear it. For a **locked fighter** (S5) the replacing button is disabled and reads "Unlock Frosty first" (the fighter's own **Unlock** stays beside it). Skin buttons that are not owned show a lock icon and the price in their third line. | S4, S5, S7. |
+| D13 | **A chosen skin that is not owned falls back to Default:** `_keep_usable_skins()` in `GameState` (like `_keep_usable_selection` for fighters), run after `expire_hacks`, `reset_hacks`, `sync_from_store` and `load_saved`: when OPENSESAME ends, a skin that was only worn under it is replaced by Default for that fighter; a bought skin stays (S13). | S8, S13; a fighter must never wear a skin the player does not own. |
+| D14 | **Tabs:** `_merge` (write) and `_lay_over` (read) take the **union** of the owned skins, like `unlocked`; credits stay this tab's, as in spec 16 D7 (so two tabs can both pay for the same skin once — the known limit of that design). | S9; spec 16 D7. |
+| D15 | **Tests that choose a skin** (`test_game_state.gd`, `test_game_state_save.gd`, `test_save_tabs.gd`, `test_hack_expiry.gd`, `test_fighter_screen.gd`, `test_home.gd`, `test_arena.gd`, `test_match_arena.gd`, `test_result_screen.gd`) own it first (append the key, D5); Step 2 adapts them, as spec 09 Step 4 adapted the match tests. | S1; the old tests chose any skin freely. |
+| D16 | **No new dependency, art, music or licence.** New visible text is English in the scenes (the game has no translations yet; spec 15 adds the languages and moves all texts). The Info vocabulary gets "Shop" and "Skin of the day" (S12) and `ControlsHelp.how_to_play()` a short "Shop" section, with the numbers read from `Shop`. | `architecture.md` *Languages*; S12. |
+
+---
+
+## Step 1 — Shop rules, skin ownership rule and prices
+
+### Goal
+The skin prices, the discount, the skin of the day, the buying rule and the ownership rule exist as pure code with tests (S2, S5, S6, S8, S10).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `Fighters.skin_key(fighter_id, skin_id)` (D3) and `Hacks.is_skin_unlocked(fighter_id, skin_id, owned, hacks)` in place of the placeholder: Default skin, `UNLOCK_ALL`, or key in `owned`; update the line in `tests/test_hacks.gd`.
+- [ ] `game/shop.gd` (`Shop`, `extends RefCounted`, static functions, D2): `PRICES`, `DAILY_DISCOUNT`, `price`, `daily_price`, `skins()`, `day_number`, `skin_of_the_day`, `try_buy` returning `{ok, cost, missing, reason}` with the credits rule of `Economy.try_unlock` (call it, do not copy it; free with INFINITY).
+- [ ] `tests/test_shop.gd`: the price table (Epic 300, Mythic 600, Legendary 1500), the daily prices 210 / 420 / 1050, `skins()` has the 8 skins in catalogue order and no Default, `day_number` around midnight with offsets (+120 and −300 minutes) and its steady value through one local day, `skin_of_the_day` (same all day, changes the next day, skips owned skins, none when everything is owned or with OPENSESAME), `try_buy` (enough, short with `missing`, free with INFINITY); `tests/test_hacks.gd`: a Default skin, an owned skin, a skin not owned, OPENSESAME.
+- [ ] Check: `hack_star_godot\tools\test.ps1 -Select shop`, `-Select hacks`, `-Select fighters` and `hack_star_godot\tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 2 — Owned skins in the saved progress and `GameState`
+
+### Goal
+`GameState` keeps the owned skins, saves them at once, reads old saves without losing the skins already chosen, and never lets a fighter wear a skin that is not owned (S1, S8, S9, S13).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `SaveData`: the `owned_skins` field of the progress (D4) written by `GameState.save()`, read and checked in `_read_progress`, and the migration from `selected_skins` when the field is missing; the class comment and the format line say so.
+- [ ] `GameState` (D5, D6, D13, D14): `owned_skins`, `owns_skin`, `reset()` empties it, `_lay_over` and `_merge` take the union, `save()` writes it, `select()` refuses a skin that is not owned, `_keep_usable_skins()` after `expire_hacks`, `reset_hacks`, `sync_from_store` and `load_saved`.
+- [ ] Adapt the tests listed in D15 so they own the skin they choose.
+- [ ] `tests/test_save_data_skins.gd` (the field written and read; unknown fighter, unknown skin, Default, a duplicate and a wrong type left out; a v3 file without the field gets its chosen skins; a v1 and v2 file likewise; a file with the field is not extended) and `tests/test_game_state_skins.gd` (`owns_skin` for Default, bought and OPENSESAME; `select` refuses a skin not owned and accepts an owned one; the save and reload keeps the skins; two tabs union; after OPENSESAME ends a skin worn only under it is Default again and a skin in the owned list stays).
+- [ ] Check: `tools/test.ps1 -Select game_state`, `-Select save`, `-Select hack` and the adapted tests pass, then `tools/lint.ps1`.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 3 — Buying and the skin of the day in `GameState`
+
+### Goal
+`GameState` buys a skin for its price (the daily price for the skin of the day), free with unlimited credits, and keeps the day's pick all day (S4, S5, S6, S8, S9, S13).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `GameState.utc_offset_minutes` (from `Time.get_time_zone_from_system()["bias"]`; `reset()` takes it again), `GameState.skin_of_the_day()` with the in-memory pick of the day (D7) and `GameState.skin_price(fighter_id, skin_id)` (the daily price for the pick, else `Shop.price`).
+- [ ] `GameState.buy_skin(fighter_id, skin_id)` (D6): refuses unknown, owned, locked-fighter and short credits with `{ok, reason, missing, cost}` and changes nothing; on success charges with `Hacks.spend`, appends the key, saves, emits `progress_changed`.
+- [ ] `tests/test_game_state_shop.gd`: buying with enough and too few credits (the missing number), the daily skin at 210 and the same skin at 300 the next day, the pick stays the same all day and after it is bought, a skin of a locked fighter cannot be bought (S5) but can once the fighter is unlocked, free with INFINITY with the credits unchanged, saved and reloaded, bought skins stay after `expire_hacks` of INFINITY after its 3 days and after `reset_hacks` (S13), skins that were not bought are not owned when OPENSESAME ends, `progress_changed` emitted once per purchase.
+- [ ] Check: `tools/test.ps1 -Select game_state` and `tools/lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 4 — Shop screen and the home button
+
+### Goal
+Players open the **Shop** from the home screen and see every non-default skin with its picture, names, rarity and price or "Owned", the skin of the day first and Legendary skins glowing; **Buy** works (S3, S4, S5, S6).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `Screens.SHOP`, `scenes/shop.tscn` / `shop.gd` and `scenes/ui/shop_card.tscn` / `shop_card.gd` (D8, D9): header, credits chip, the skin of the day alone first with the ribbon and the discount line, the grid of the others, card states "Owned" / "Unlock <fighter> first" / **Buy** (enabled, "Buy · free", "Need N more C"), the gold glow for Legendary, follows `progress_changed`; **Buy** calls `GameState.buy_skin` (the celebration comes in Step 5). The pictures: `FighterPictures.ensure_shop` (D10).
+- [ ] `home.tscn` / `home.gd`: **Shop** button in `MoreRow` with the `coin` icon (D11), opens `Screens.SHOP`.
+- [ ] `tests/test_shop_screen.gd`: 8 cards, the skin of the day first (and not twice), the texts of every state, Legendary cards have the glow style and the others not, a buy changes the card to "Owned" and the credits chip, Back goes home; `test_screens.gd` lists `Screens.SHOP`; `test_home.gd`: the Shop button opens the shop; `test_screen_sizes.gd`: the shop and the home (with the fifth button) at the five sizes, with the 44 px / 14 px minimum check.
+- [ ] Check: `tools/test.ps1 -Select shop`, `-Select screen`, `-Select home` and `tools/lint.ps1` pass; the Shop is looked at in a screenshot at a desktop and a phone size when a renderer is available (headless runs cannot take it).
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 5 — "NEW SKIN!" celebration and the offer to wear it
+
+### Goal
+After **Buy** in the Shop a "NEW SKIN!" celebration shows the skin and offers to wear it (S4).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] In `shop.tscn` / `shop.gd`: after a successful buy a panel with the `Celebration` pop ("NEW SKIN!", the skin name and the fighter name under it) and the buttons **Wear it** (`GameState.select`, then the panel closes and the home fighter is the new skin) and **Later**; a tap beside it also closes it; it never covers the credits chip or **Back**.
+- [ ] `tests/test_shop_screen.gd` (or `test_shop_celebration.gd`): the panel shows once per purchase with the right names, **Wear it** sets `GameState.selected_fighter` and its skin, **Later** changes nothing, no panel when the buy is refused; five-size layout of the open panel in `test_screen_sizes.gd`.
+- [ ] Check: `tools/test.ps1 -Select shop`, `-Select screen` and `tools/lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 6 — Fighter screen: lock, price and **Buy**
+
+### Goal
+On the fighter screen skins that are not owned show a lock and their price, can still be tried on in 3D, and **Select** becomes **Buy · N C** for them (S5, S7).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `SkinButton`: a lock icon and the price line (the skin's price, "free" with INFINITY) for a skin that is not owned, updated when ownership changes; the picture and the preview behaviour stay.
+- [ ] `fighter_screen.tscn` / `.gd` (D12): a `BuySkinButton` that replaces **Select** while the previewed skin is not owned — **Buy · 300 C**, "Buy · free", "Need N more C" (disabled), and for a locked fighter disabled "Unlock <fighter> first"; **Buy** calls `GameState.buy_skin` and shows the "NEW SKIN!" pop (the `_unlocked_label` with another text), then **Select** is shown for the previewed skin; the screen follows `progress_changed` (a hack or another tab) and keeps the layout at the five sizes.
+- [ ] Tests: `tests/test_fighter_screen_skins.gd` (the lock and price on skin buttons, the try-on still changes the 3D fighter, **Select** vs **Buy** by ownership and by hack, the disabled texts, buying makes **Select** work, a locked fighter's skin cannot be bought, the daily price shows on the button of the skin of the day); `test_screen_sizes.gd`: the fighter screen with a not-owned skin previewed at the five sizes.
+- [ ] Check: `tools/test.ps1 -Select fighter`, `-Select screen` and `tools/lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 7 — Final check, README, architecture and vocabulary
+
+### Goal
+What worked before still works, and the documents and the Info page describe the Shop, owned skins and the skin of the day (S9, S12).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `hack_star_godot/README.md` (a short section on skins and the Shop, the prices and the daily discount, the hack effects, `-Select`) and `hack_star_godot/docs/architecture.md` (*Screens*: `shop.tscn` and the home **Shop** button, the fighter screen's skin buttons and **Buy**; `scenes/ui/` the shop card; *Game rules*: `Shop`, the new `Hacks.is_skin_unlocked`, `Fighters.skin_key`; *Saved progress*: `owned_skins`, the migration and the union across tabs; *Tests*; the "Spec order" mark).
+- [ ] Info: `Vocabulary` gets "Shop" and "Skin of the day", "Skin" says that skins are bought in the Shop; `ControlsHelp.how_to_play()` gets a "Shop" section (prices and the discount read from `Shop`); `test_vocabulary.gd` and `test_controls_help.gd` are extended.
+- [ ] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
+- [ ] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Deferred Items
+
+| Task | Reason | Target Spec |
+|------|--------|-------------|
+| Saving the skin of the day over a restart | The pick is kept in memory for the day (D7); a restart on the same day after buying it picks again. Saving it needs one more field for a small gain | none |
+| Skins for the drawn and picture fighters, Rare and Super Rare skins | None exist; their prices are in `Shop.PRICES` already | none |
+| Credits shared between tabs (two tabs paying for one skin) | The known limit of the merge of spec 16 D7 (credits stay this tab's) | none |
+| A shop icon of its own | The coin icon is enough (D11); a drawn icon can replace it in one line | none |
+| Translations of the new texts | The game has no languages yet | 15 |
+
+---
+
+## Review Log
+
+| Date | Reviewer | Scope | Outcome | Findings |
+|------|----------|-------|---------|----------|
+| _YYYY-MM-DD_ | _AI assistant (model) / person_ | _requirements / plan / diff_ | _Approve / Request changes_ | _notes_ |
+
+---
+
+## Definition of Done
+
+- [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
+- [x] Plan · Part 2 written; every Step has a goal and tasks
+- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [ ] Review · review page written; no Blocking finding open
+- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted
