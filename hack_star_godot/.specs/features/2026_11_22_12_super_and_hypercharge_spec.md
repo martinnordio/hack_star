@@ -17,6 +17,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (41 k in · 1.15 M cached · 14 k out) | CHF 0.30 (36 credits) | Step 1 done (sub-agent `s12-step1` from 10:51) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.69 M (69 k in · 1.60 M cached · 18 k out) | CHF 0.43 (51 credits) | Step 2 done (sub-agent `s12-step2` from 10:53) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 737 k (38 k in · 690 k cached · 8 k out) | CHF 0.21 (24 credits) | Step 3 done (sub-agent `s12-step3` from 10:57) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.52 M (62 k in · 1.44 M cached · 16 k out) | CHF 0.38 (45 credits) | Step 4 done (sub-agent `s12-step4` from 10:59) |
 ---
 
 # Part 1 · Requirements
@@ -106,7 +107,7 @@ part of F8).
 | **1** | Super numbers in `MatchSettings` and the pure `SuperMeter` | ✅ Done | [→ Step 1](#step-1--super-numbers-in-matchsettings-and-the-pure-supermeter) |
 | **2** | The `HYPERCHARGE` hack in `Hacks`, the server list and the QR page | ✅ Done | [→ Step 2](#step-2--the-hypercharge-hack-in-hacks-the-server-list-and-the-qr-page) |
 | **3** | Shots with their own range, size and walls | ✅ Done | [→ Step 3](#step-3--shots-with-their-own-range-size-and-walls) |
-| **4** | The fighter's meter, speed and damage boost, glow and bar | ⬜ Not started | [→ Step 4](#step-4--the-fighters-meter-speed-and-damage-boost-glow-and-bar) |
+| **4** | The fighter's meter, speed and damage boost, glow and bar | ✅ Done | [→ Step 4](#step-4--the-fighters-meter-speed-and-damage-boost-glow-and-bar) |
 | **5** | Charging, the Super blast and the Super input in the arena and Training | ⬜ Not started | [→ Step 5](#step-5--charging-the-super-blast-and-the-super-input-in-the-arena-and-training) |
 | **6** | The Super button on touch screens | ⬜ Not started | [→ Step 6](#step-6--the-super-button-on-touch-screens) |
 | **7** | Bots charge and use Supers | ⬜ Not started | [→ Step 7](#step-7--bots-charge-and-use-supers) |
@@ -208,13 +209,15 @@ Started: 2026-11-27 10:57
 Every `Fighter` has a `SuperMeter`; while hypercharged it moves 25% faster, its shots do 25% more damage and it glows; its meter shows in a bar over it (S1, S3).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `scenes/fighter.gd` (D7): `meter`, `advance` in `_physics_process`, `shot_damage()`, `move_speed()` (used by `Movement.velocity`), `reset` on knock-out, `show_super_bar()` (the `SuperBar`, `_process` keeps its ratio and colour from `SuperMeter.bar_color`, placed under the health bar, or in the health bar's place when there is none, and following `_bar_offset()` for the picture fighters) and the `HyperGlow` child (translucent unshaded gold sphere with a shared material, pulsing, hidden when the Hypercharge ends or the fighter is knocked out). `Arena.fire_from` passes `fighter.shot_damage()` (only this line of the arena changes in this Step).
-- [ ] `tests/test_fighter_super.gd`: a new fighter has an empty meter; `shot_damage()` is `damage` normally and `roundi(damage × 1.25)` while hypercharged (a test fills the meter and calls `use()`); the speed is 5.0 m/s and 6.25 m/s hypercharged (a fighter moved for one physics frame); the Hypercharge ends after `hypercharge_seconds` (a test sets 0.2 s); the glow shows only while hypercharged and for a drawn and a picture fighter alike; the bar's ratio follows the charge and its colour the state, it also shows in Training (a fighter without a health bar); a knocked-out fighter loses its Hypercharge, glow and bar.
-- [ ] Check: `tools\test.ps1 -Select fighter` (the whole family, including `fighter_super`), `-Select arena`, `-Select match` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `scenes/fighter.gd` (D7): `meter`, `advance` in `_physics_process`, `shot_damage()`, `move_speed()` (used by `Movement.velocity`), `reset` on knock-out, `show_super_bar()` (the `SuperBar`, `_process` keeps its ratio and colour from `SuperMeter.bar_color`, placed under the health bar, or in the health bar's place when there is none, and following `_bar_offset()` for the picture fighters) and the `HyperGlow` child (translucent unshaded gold sphere with a shared material, pulsing, hidden when the Hypercharge ends or the fighter is knocked out). `Arena.fire_from` passes `fighter.shot_damage()` (only this line of the arena changes in this Step).
+- [x] `tests/test_fighter_super.gd`: a new fighter has an empty meter; `shot_damage()` is `damage` normally and `roundi(damage × 1.25)` while hypercharged (a test fills the meter and calls `use()`); the speed is 5.0 m/s and 6.25 m/s hypercharged (a fighter moved for one physics frame); the Hypercharge ends after `hypercharge_seconds` (a test sets 0.2 s); the glow shows only while hypercharged and for a drawn and a picture fighter alike; the bar's ratio follows the charge and its colour the state, it also shows in Training (a fighter without a health bar); a knocked-out fighter loses its Hypercharge, glow and bar.
+- [x] Check: `tools\test.ps1 -Select fighter` (the whole family, including `fighter_super`), `-Select arena`, `-Select match` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:59
+
+**Done (2026-11-27 · ~4 min · Claude Sonnet 5.5)** — `Fighter` has `meter` (a `SuperMeter` from `GameState.match_settings`, advanced every physics frame, reset on knock-out), `shot_damage()`, `move_speed()`, `show_super_bar()` / `super_bar()` (a `SuperBar` `HealthBar` under the health bar, or in its place in Training; while hypercharged it shows the Hypercharge time left in cyan, since the charge is 0 then) and a pulsing `HyperGlow`; `Arena.fire_from` passes `shot_damage()`. The glow and bar are updated in `_process` (a test waits a frame). Headless tests cannot render, so the look is checked by state only. New `test_fighter_super` 10/10; `fighter` family 129/129, `arena` 54/54, `match` 100/100, lint OK · 1.52 M · CHF 0.38
 
 ---
 

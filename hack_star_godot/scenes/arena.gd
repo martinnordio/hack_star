@@ -370,7 +370,7 @@ func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 		body,
 		fighter,
 		picture,
-		fighter.damage
+		fighter.shot_damage()
 	)
 	_shots.add_child(shot)
 	shot.ended.connect(_on_shot_ended.bind(color))

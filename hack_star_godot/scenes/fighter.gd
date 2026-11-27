@@ -7,16 +7,27 @@ extends CharacterBody3D
 ## at 0 health it is knocked out: it spins and shrinks (a picture fighter tips over and fades),
 ## then is hidden with its collision off. A hit flashes a picture fighter white, and the input turns
 ## it to its back, front or side view (`face`).
+## Every fighter has a `meter` (`SuperMeter`): while hypercharged it moves faster (`move_speed`),
+## its shots hurt more (`shot_damage`) and it glows (`HyperGlow`); `show_super_bar` shows the
+## meter in a bar over the fighter.
 
 signal hurt(amount: int)
 signal knocked_out_now
 
 const BAR_Y: float = 2.3
+## The Super bar sits this much under the health bar (metres).
+const SUPER_BAR_GAP: float = 0.22
+const GLOW_COLOR: Color = Color(1.0, 0.84, 0.2, 0.3)
+const GLOW_RADIUS: float = 1.1
+const GLOW_PULSE: float = 0.08
+const GLOW_PULSE_PER_SECOND: float = 8.0
 const NUMBER_Y: float = 2.6
 ## Over a picture fighter the bar sits this much over the top of its picture (metres).
 const PICTURE_BAR_GAP: float = 0.3
 const KNOCK_OUT_SECONDS: float = 0.5
 const KNOCK_OUT_SPINS: float = 2.0
+
+static var _glow_material: StandardMaterial3D
 
 @export var speed_per_second: float = 5.0
 ## The fighter counts as running above this speed (m/s).
@@ -37,13 +48,23 @@ var last_action_seconds: float = 0.0
 var last_fire_seconds: float = -INF
 ## The colour of the damage numbers over this fighter.
 var number_color: Color = Color.WHITE
+## The Super and Hypercharge meter (made from the match settings when the fighter is ready).
+var meter: SuperMeter = SuperMeter.new()
 
 var _health_bar: HealthBar
+var _super_bar: HealthBar
+var _glow: MeshInstance3D
 var _knock_out_left: float = 0.0
 
 @onready var model: FighterModel = $Model
 @onready var muzzle: Marker3D = $Muzzle
 @onready var _collision: CollisionShape3D = $Collision
+
+
+func _ready() -> void:
+	meter = SuperMeter.new(GameState.match_settings)
+	_glow = _make_glow()
+	add_child(_glow)
 
 
 ## Shows a fighter in a skin (the arena calls this with the player's choice).
@@ -66,10 +87,36 @@ func health_bar() -> HealthBar:
 	return _health_bar
 
 
-func _physics_process(_delta: float) -> void:
+## Shows the Super meter in a bar over the fighter, under the health bar (or in its place when
+## there is none, as in Training).
+func show_super_bar() -> void:
+	if _super_bar == null:
+		_super_bar = HealthBar.new()
+		_super_bar.name = "SuperBar"
+		_super_bar.position = _super_bar_offset()
+		add_child(_super_bar)
+	_show_super()
+
+
+func super_bar() -> HealthBar:
+	return _super_bar
+
+
+## What one of the fighter's shots takes off a target: `damage`, more while hypercharged.
+func shot_damage() -> int:
+	return roundi(damage * meter.damage_factor())
+
+
+## The walking speed in m/s: `speed_per_second`, faster while hypercharged.
+func move_speed() -> float:
+	return speed_per_second * meter.speed_factor()
+
+
+func _physics_process(delta: float) -> void:
+	meter.advance(delta)
 	if knocked_out:
 		return
-	velocity = Movement.velocity(input_direction, speed_per_second)
+	velocity = Movement.velocity(input_direction, move_speed())
 	move_and_slide()
 	model.running = velocity.length() > running_speed
 	if model.cutout_animator() != null:
@@ -98,6 +145,8 @@ func screen_direction(world_direction: Vector2) -> Vector2:
 func _process(delta: float) -> void:
 	if _health_bar != null and model.get_cutout() != null:
 		_health_bar.position = _bar_offset()
+	_show_super()
+	_pulse_glow()
 	if _knock_out_left <= 0.0:
 		return
 	_knock_out_left = maxf(_knock_out_left - delta, 0.0)
@@ -117,6 +166,16 @@ func _bar_offset() -> Vector3:
 		return Vector3(0.0, BAR_Y, 0.0)
 	var camera: Transform3D = _camera_transform()
 	return _local(model.picture_top(camera) + camera.basis.y.normalized() * PICTURE_BAR_GAP)
+
+
+## Where the Super bar sits: just under the health bar's place, along the same up.
+func _super_bar_offset() -> Vector3:
+	if _health_bar == null:
+		return _bar_offset()
+	var up: Vector3 = Vector3.UP
+	if model.get_cutout() != null:
+		up = _camera_transform().basis.y.normalized()
+	return _bar_offset() - _local(up) * SUPER_BAR_GAP
 
 
 ## The direction a damage number rises (local): up, or the camera's up over a picture fighter.
@@ -183,6 +242,11 @@ func knock_out() -> void:
 	model.running = false
 	if _health_bar != null:
 		_health_bar.visible = false
+	meter.reset()
+	if _super_bar != null:
+		_super_bar.visible = false
+	if _glow != null:
+		_glow.visible = false
 	_knock_out_left = KNOCK_OUT_SECONDS
 	knocked_out_now.emit()
 
@@ -190,6 +254,50 @@ func knock_out() -> void:
 func _show_health() -> void:
 	if _health_bar != null:
 		_health_bar.show_ratio(Combat.health_ratio(health, max_health))
+
+
+## Keeps the Super bar at its place with the meter's colour; while hypercharged it shows the
+## Hypercharge time left.
+func _show_super() -> void:
+	if _super_bar == null or knocked_out:
+		return
+	_super_bar.position = _super_bar_offset()
+	_super_bar.fixed_color = SuperMeter.bar_color(meter)
+	var ratio: float = meter.charge
+	if meter.is_hyper():
+		ratio = meter.hyper_left / maxf(GameState.match_settings.hypercharge_seconds, 0.001)
+	_super_bar.show_ratio(clampf(ratio, 0.0, 1.0))
+
+
+## The glow shows while hypercharged and pulses a little.
+func _pulse_glow() -> void:
+	if _glow == null:
+		return
+	_glow.visible = meter.is_hyper() and not knocked_out
+	if _glow.visible:
+		var wave: float = sin(Time.get_ticks_msec() / 1000.0 * GLOW_PULSE_PER_SECOND)
+		_glow.scale = Vector3.ONE * (1.0 + GLOW_PULSE * wave)
+
+
+static func _make_glow() -> MeshInstance3D:
+	if _glow_material == null:
+		_glow_material = StandardMaterial3D.new()
+		_glow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_glow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_glow_material.albedo_color = GLOW_COLOR
+	var glow: MeshInstance3D = MeshInstance3D.new()
+	glow.name = "HyperGlow"
+	var sphere: SphereMesh = SphereMesh.new()
+	sphere.radius = GLOW_RADIUS
+	sphere.height = GLOW_RADIUS * 2.0
+	sphere.radial_segments = 16
+	sphere.rings = 8
+	glow.mesh = sphere
+	glow.material_override = _glow_material
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.position = Vector3(0.0, 0.9, 0.0)
+	glow.visible = false
+	return glow
 
 
 static func _now() -> float:
