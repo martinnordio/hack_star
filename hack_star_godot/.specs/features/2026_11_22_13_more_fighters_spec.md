@@ -19,6 +19,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.11 M (91 k in · 3.00 M cached · 27 k out) | CHF 0.67 (80 credits) | Step 4 done (sub-agent `s13-step4` from 12:26) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.12 M (65 k in · 2.03 M cached · 24 k out) | CHF 0.50 (60 credits) | Step 5 done (sub-agent `s13-step5` from 12:34) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 12.34 M (793 k in · 11.49 M cached · 59 k out) | CHF 3.12 (372 credits) | Step 6 done (sub-agent `s13-step6` from 12:39) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.95 M (73 k in · 1.86 M cached · 20 k out) | CHF 0.48 (57 credits) | Step 7 done (sub-agent `s13-step7` from 13:47) |
 
 ---
 
@@ -109,7 +110,7 @@ the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md)
 | **4** | Fighter types with their numbers on the card and screen | ✅ Done | [→ Step 4](#step-4--fighter-types-with-their-numbers-on-the-card-and-screen) |
 | **5** | Attack rules without a scene | ✅ Done | [→ Step 5](#step-5--attack-rules-without-a-scene) |
 | **6** | Normal attacks by type in Training, matches and bots | ✅ Done | [→ Step 6](#step-6--normal-attacks-by-type-in-training-matches-and-bots) |
-| **7** | Supers by type: shockwave, beam and bomb | ⬜ Not started | [→ Step 7](#step-7--supers-by-type-shockwave-beam-and-bomb) |
+| **7** | Supers by type: shockwave, beam and bomb | ✅ Done | [→ Step 7](#step-7--supers-by-type-shockwave-beam-and-bomb) |
 | **8** | The dash Super of the Speedy type | ⬜ Not started | [→ Step 8](#step-8--the-dash-super-of-the-speedy-type) |
 | **9** | Bot-only simulation and the fairness test | ⬜ Not started | [→ Step 9](#step-9--bot-only-simulation-and-the-fairness-test) |
 | **10** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 10](#step-10--final-check-readme-architecture-and-vocabulary) |
@@ -280,13 +281,15 @@ Add the `Done` line here when the Step is finished (see the protocol above).
 A Tank, a Sharpshooter and a Thrower each have their own Super in Training and in matches, also when bots use it; the Spreader's blast is unchanged (S4).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Arena.use_super` generic over `Attacks.super_shots` (D11): the meter's `use()` as now, then one `Shot` per dictionary (size, range, speed, `through_walls`, `pierce`, blast, damage, no charge); the beam's ray goes on after each fighter or dummy it hits and hits each once; the bomb explodes at its first hit or at its range; `_play_super_burst` as now; the Hypercharge variants use the numbers of D11. Bots call it with `BotBrain`'s `"super"` (within the type's reach).
-- [ ] `tests/test_super_types.gd` (new): a Tank's Super is a ring of 16 shots (24 hypercharged), each hurts a dummy it meets within 5.5 m, none farther; a Sharpshooter's beam is one shot that passes a rock and hurts two dummies in a line, each once; a Thrower's bomb hurts every dummy within 3 m of where it lands and passes a rock; a Spreader's Super still has `MatchSettings.SUPER_SHOTS` shots (spec 12 unchanged); Super shots never charge the meter; a knocked-out fighter or a zero aim does nothing; in a match a bot of each type uses its Super with a full meter within its reach.
-- [ ] Check: `tools\test.ps1 -Select super_types`, `-Select super_blast`, `-Select shot_super`, `-Select fighter_super`, `-Select match_super`, `-Select super_button`, `-Select hack_hypercharge` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `Arena.use_super` generic over `Attacks.super_shots` (D11): the meter's `use()` as now, then one `Shot` per dictionary (size, range, speed, `through_walls`, `pierce`, blast, damage, no charge); the beam's ray goes on after each fighter or dummy it hits and hits each once; the bomb explodes at its first hit or at its range; `_play_super_burst` as now; the Hypercharge variants use the numbers of D11. Bots call it with `BotBrain`'s `"super"` (within the type's reach).
+- [x] `tests/test_super_types.gd` (new): a Tank's Super is a ring of 16 shots (24 hypercharged), each hurts a dummy it meets within 5.5 m, none farther; a Sharpshooter's beam is one shot that passes a rock and hurts two dummies in a line, each once; a Thrower's bomb hurts every dummy within 3 m of where it lands and passes a rock; a Spreader's Super still has `MatchSettings.SUPER_SHOTS` shots (spec 12 unchanged); Super shots never charge the meter; a knocked-out fighter or a zero aim does nothing; in a match a bot of each type uses its Super with a full meter within its reach.
+- [x] Check: `tools\test.ps1 -Select super_types`, `-Select super_blast`, `-Select shot_super`, `-Select fighter_super`, `-Select match_super`, `-Select super_button`, `-Select hack_hypercharge` and `tools\lint.ps1` pass.
 
 ### Notes
-Add the `Done` line here when the Step is finished (see the protocol above).
+Started: 2026-11-27 13:47
+
+**Done (2026-11-27 · ~6 min · Claude Sonnet 5.5)** — `Arena.use_super` is now generic over `Attacks.super_shots`: one `Shot` per dictionary (range, speed, size, `through_walls`, `pierce`, blast radius, damage, no charge), so a Tank fires the shockwave ring (16 / 24 shots), a Sharpshooter the piercing beam, a Thrower the bomb and a Spreader the unchanged blast; bots already called `use_super` with `BotBrain`'s `"super"`, so they use their type's Super within its reach with no change to `MatchArena`. Until Step 8, a Speedy fighter's `use_super` returns false before the meter is spent (its Super is the dash, which has no shots); Step 8 replaces that line. New `tests/test_super_types.gd` (12: ring of 16 and 24, reach 5.5 and 7, beam through a rock and two dummies once each, bomb blast 3 and 4 over a rock, Spreader's blast unchanged, no meter charge, refusals, one bot of each of four types uses its Super in a match). Tests run headless; no screen changed. `tools\test.ps1 -Select` super_types (12), super_blast (14), shot_super (11), fighter_super (10), match_super (6), super_button (7), hack_hypercharge (10), match_types (5), arena_types (12) pass; `tools\lint.ps1` OK · 1.95 M · CHF 0.48
 
 ---
 

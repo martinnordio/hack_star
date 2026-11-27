@@ -394,28 +394,34 @@ func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 	return true
 
 
-## Spends the fighter's full Super meter on the Super blast: a fan of big shots (more when this
-## Super is a Hypercharge) that fly farther, go through walls and rocks and hurt more, towards
-## `direction`. False when the fighter is knocked out, the direction is zero or the meter is not
-## full.
+## Spends the fighter's full Super meter on the Super of its type (`Attacks.super_shots`): the
+## blast (a fan of big shots), the shockwave (a ring), the beam (one piercing shot) or the bomb
+## (one big lobbed shot); a Hypercharge makes it bigger. The shots go through walls and rocks
+## towards `direction` and never charge the meter. False when the fighter is knocked out, the
+## direction is zero, the meter is not full or the type's Super is not made of shots (the dash).
 func use_super(fighter: Fighter, direction: Vector2) -> bool:
 	if fighter.knocked_out or direction.is_zero_approx():
+		return false
+	if FighterTypes.numbers(fighter.type_id)["super"] == "dash":
 		return false
 	var used: Dictionary = fighter.meter.use()
 	if not used["used"]:
 		return false
 	var hyper: bool = used["hyper"]
-	var settings: MatchSettings = GameState.match_settings
 	fighter.note_action()
 	_aim_fighter(fighter, direction)
-	var count: int = settings.hyper_super_shots if hyper else settings.super_shots
-	var hit_damage: int = roundi(fighter.shot_damage() * settings.super_damage)
-	for angle: float in SuperMeter.fan_angles(count, settings.super_spread):
+	for attack: Dictionary in Attacks.super_shots(
+		fighter.type_id, hyper, direction, fighter.shot_damage(), GameState.match_settings
+	):
 		var shot: Shot = Shot.new()
-		shot.max_range = Combat.SHOT_RANGE * settings.super_range_factor
-		shot.through_walls = true
-		shot.size_scale = settings.super_shot_size
-		_launch_shot(fighter, shot, direction.rotated(angle), hit_damage)
+		shot.max_range = attack["range"]
+		shot.speed = attack["speed"]
+		shot.size_scale = attack["size"]
+		shot.through_walls = attack["through_walls"]
+		shot.pierce = attack["pierce"]
+		shot.blast_radius = attack["blast"]
+		shot.blast_by = fighter
+		_launch_shot(fighter, shot, attack["direction"], attack["damage"])
 	_play_super_burst(fighter, hyper)
 	return true
 
