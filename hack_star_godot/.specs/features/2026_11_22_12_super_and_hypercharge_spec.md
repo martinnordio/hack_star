@@ -16,7 +16,7 @@
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 2.90 M (155 k in · 2.70 M cached · 40 k out) | CHF 0.88 (105 credits) | Part 2 written (sub-agent `p12-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (41 k in · 1.15 M cached · 14 k out) | CHF 0.30 (36 credits) | Step 1 done (sub-agent `s12-step1` from 10:51) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.69 M (69 k in · 1.60 M cached · 18 k out) | CHF 0.43 (51 credits) | Step 2 done (sub-agent `s12-step2` from 10:53) |
-
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 737 k (38 k in · 690 k cached · 8 k out) | CHF 0.21 (24 credits) | Step 3 done (sub-agent `s12-step3` from 10:57) |
 ---
 
 # Part 1 · Requirements
@@ -105,7 +105,7 @@ part of F8).
 |------|-------------|--------|--------|
 | **1** | Super numbers in `MatchSettings` and the pure `SuperMeter` | ✅ Done | [→ Step 1](#step-1--super-numbers-in-matchsettings-and-the-pure-supermeter) |
 | **2** | The `HYPERCHARGE` hack in `Hacks`, the server list and the QR page | ✅ Done | [→ Step 2](#step-2--the-hypercharge-hack-in-hacks-the-server-list-and-the-qr-page) |
-| **3** | Shots with their own range, size and walls | ⬜ Not started | [→ Step 3](#step-3--shots-with-their-own-range-size-and-walls) |
+| **3** | Shots with their own range, size and walls | ✅ Done | [→ Step 3](#step-3--shots-with-their-own-range-size-and-walls) |
 | **4** | The fighter's meter, speed and damage boost, glow and bar | ⬜ Not started | [→ Step 4](#step-4--the-fighters-meter-speed-and-damage-boost-glow-and-bar) |
 | **5** | Charging, the Super blast and the Super input in the arena and Training | ⬜ Not started | [→ Step 5](#step-5--charging-the-super-blast-and-the-super-input-in-the-arena-and-training) |
 | **6** | The Super button on touch screens | ⬜ Not started | [→ Step 6](#step-6--the-super-button-on-touch-screens) |
@@ -190,13 +190,15 @@ Started: 2026-11-27 10:53
 A `Shot` can fly farther, be bigger, go through walls and rocks, and tells who it hit — the base of the Super blast (S2).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `scenes/shot.gd` (D6): `max_range`, `through_walls` (mask `0b110`), `size_scale` (applied in `launch`), the signal `hit_target(target)` emitted when the ray hits a collider with `hit`; the normal shot behaves exactly as before (default range, mask and scale); the class comment says so.
-- [ ] `tests/test_shot_super.gd` (with a rock or wall and a dummy in a small test scene, as `test_shot.gd` does): a normal shot stops at a wall in front of a dummy, a `through_walls` shot reaches the dummy behind it and hits it for its own `damage`, a shot with `max_range` 11.7 reaches a dummy at 10 m that a normal one does not, `size_scale` scales the shot, `hit_target` comes once with the dummy (and with a fighter), not for a wall, and before `ended`; the shooter is still never hit.
-- [ ] Check: `tools\test.ps1 -Select shot`, `-Select arena` (the shots of `Arena.fire_from` are unchanged) and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `scenes/shot.gd` (D6): `max_range`, `through_walls` (mask `0b110`), `size_scale` (applied in `launch`), the signal `hit_target(target)` emitted when the ray hits a collider with `hit`; the normal shot behaves exactly as before (default range, mask and scale); the class comment says so.
+- [x] `tests/test_shot_super.gd` (with a rock or wall and a dummy in a small test scene, as `test_shot.gd` does): a normal shot stops at a wall in front of a dummy, a `through_walls` shot reaches the dummy behind it and hits it for its own `damage`, a shot with `max_range` 11.7 reaches a dummy at 10 m that a normal one does not, `size_scale` scales the shot, `hit_target` comes once with the dummy (and with a fighter), not for a wall, and before `ended`; the shooter is still never hit.
+- [x] Check: `tools\test.ps1 -Select shot`, `-Select arena` (the shots of `Arena.fire_from` are unchanged) and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:57
+
+**Done (2026-11-27 · ~3 min · Claude Sonnet 5.5)** — `Shot` has `max_range`, `through_walls` (`THROUGH_WALLS_MASK` 0b110), `size_scale` (scales the node in `launch`) and the signal `hit_target(target)` (after the damage, before `ended`); defaults keep the normal shot unchanged. New `test_shot_super` (9 tests). `shot` 14/14 (`test_shot` + `test_shot_super`), `arena` 54/54, lint OK · 737 k · CHF 0.21
 
 ---
 

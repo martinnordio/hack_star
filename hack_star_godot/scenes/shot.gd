@@ -6,11 +6,18 @@ extends Node3D
 ## the shot's `damage` (`Combat.DAMAGE` unless the shooter's differs). Then it emits `ended` and
 ## frees itself. A picture fighter's shot shows its projectile picture instead of the ball
 ## (spec 09, D38); only the look changes.
+## A Super shot sets its own numbers before `launch`: `max_range`, `through_walls` (the ray
+## ignores walls and rocks and stops only at fighters and targets) and `size_scale`; the
+## defaults give the normal shot exactly as it always was. `hit_target` says what the shot hit.
 
 signal ended(end_position: Vector3, hit_something: bool)
+## A target with `hit` was hit; emitted after its damage and before `ended`.
+signal hit_target(target: Object)
 
 ## Physics layers the shot stops at: world (1), fighters (2) and targets (3).
 const COLLISION_MASK: int = 0b111
+## The same without the world layer, for a shot that goes through walls and rocks.
+const THROUGH_WALLS_MASK: int = 0b110
 const RADIUS: float = 0.22
 const CORE_RADIUS: float = 0.12
 const HALO_RADIUS: float = 0.36
@@ -28,6 +35,12 @@ var direction: Vector3 = Vector3.FORWARD
 var travelled: float = 0.0
 ## What the shot takes off the target it hits.
 var damage: int = Combat.DAMAGE
+## How far the shot flies, in metres.
+var max_range: float = Combat.SHOT_RANGE
+## True: walls and rocks do not stop the shot.
+var through_walls: bool = false
+## The whole shot's size, times the normal one.
+var size_scale: float = 1.0
 var _done: bool = false
 ## Where the first ray starts: behind the muzzle, so a wall or target the muzzle is already
 ## inside of is still hit (a ray does not report a shape it starts in).
@@ -55,6 +68,7 @@ func launch(
 	if shooter != null:
 		_exclude = [shooter.get_rid()]
 	direction = Vector3(toward.x, 0.0, toward.z).normalized()
+	scale = Vector3.ONE * size_scale
 	if picture != null:
 		_build_picture(picture)
 	else:
@@ -64,11 +78,10 @@ func launch(
 func _physics_process(delta: float) -> void:
 	if _done:
 		return
-	var step: float = minf(Combat.SHOT_SPEED * delta, Combat.SHOT_RANGE - travelled)
+	var step: float = minf(Combat.SHOT_SPEED * delta, max_range - travelled)
 	var to: Vector3 = global_position + direction * step
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		_ray_from, to, COLLISION_MASK
-	)
+	var mask: int = THROUGH_WALLS_MASK if through_walls else COLLISION_MASK
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(_ray_from, to, mask)
 	query.exclude = _exclude
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
@@ -76,12 +89,13 @@ func _physics_process(delta: float) -> void:
 		var collider: Object = hit["collider"]
 		if collider.has_method("hit"):
 			collider.call("hit", damage)
+			hit_target.emit(collider)
 		_end(true)
 		return
 	global_position = to
 	_ray_from = to
 	travelled += step
-	if travelled >= Combat.SHOT_RANGE - 0.001:
+	if travelled >= max_range - 0.001:
 		_end(false)
 
 
