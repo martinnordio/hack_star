@@ -33,7 +33,7 @@ func test_shows_the_values_of_game_state() -> void:
 	GameState.credits = 321
 	var screen: Control = _show_home()
 	var trophies_text: String = screen.get_node("Margin/Column/TopBar/TrophiesChip").text
-	assert_eq(trophies_text, str(GameState.total_trophies()))
+	assert_eq(trophies_text, str(Trophies.total(GameState.trophies)))
 	assert_eq(screen.get_node("Margin/Column/TopBar/CreditsChip").text, "321")
 	assert_eq(screen.get_node("Margin/Column/Body/Controls/NameRow/NameLabel").text, "Blaze")
 

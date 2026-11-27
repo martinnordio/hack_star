@@ -55,7 +55,7 @@ func _open_match(bot_count: int = 1) -> MatchArena:
 
 func _saved_trophies(fighter_id: String) -> int:
 	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
-	return SaveData.from_json(text, GameState.now())["progress"]["trophies"][fighter_id]
+	return SaveData.from_json(text, int(GameState.clock.call()))["progress"]["trophies"][fighter_id]
 
 
 func test_a_victory_gives_ten_trophies_saved_before_the_result_screen() -> void:
@@ -76,7 +76,7 @@ func test_the_trophies_go_to_the_selected_fighter_only() -> void:
 	arena.bots()[0].knock_out()
 	assert_eq(GameState.trophies["rocko"], 430)
 	assert_eq(GameState.trophies["blaze"], 1240)
-	assert_eq(GameState.total_trophies(), 1240 + 430 + 85)
+	assert_eq(Trophies.total(GameState.trophies), 1240 + 430 + 85)
 
 
 func test_a_defeat_changes_no_trophies() -> void:
@@ -144,7 +144,7 @@ func test_training_changes_no_trophies() -> void:
 
 func test_a_hack_changes_no_trophies() -> void:
 	GameState.activate_hack(Hacks.UNLOCK_ALL)
-	var before: int = GameState.total_trophies()
+	var before: int = Trophies.total(GameState.trophies)
 	var arena: MatchArena = await _open_match()
 	arena.bots()[0].knock_out()
-	assert_eq(GameState.total_trophies(), before + 10, "only the win counts")
+	assert_eq(Trophies.total(GameState.trophies), before + 10, "only the win counts")

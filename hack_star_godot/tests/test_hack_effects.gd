@@ -100,4 +100,4 @@ func test_the_hacks_change_no_trophies_unlocks_or_power_levels() -> void:
 	assert_eq(GameState.unlocked, Fighters.start_unlocked())
 	assert_eq(GameState.power_levels["blaze"], 7)
 	assert_eq(GameState.credits, 500)
-	assert_eq(GameState.total_trophies(), 1240 + 420 + 85)
+	assert_eq(Trophies.total(GameState.trophies), 1240 + 420 + 85)

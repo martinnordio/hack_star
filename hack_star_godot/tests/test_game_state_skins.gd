@@ -71,7 +71,7 @@ func test_select_refuses_a_skin_that_is_not_owned_and_accepts_an_owned_one() -> 
 	assert_eq(GameState.selected_skins["blaze"], Fighters.DEFAULT_SKIN)
 	GameState.owned_skins.append(Fighters.skin_key("blaze", "lava"))
 	assert_true(GameState.select("blaze", "lava"))
-	assert_eq(GameState.selected_skin(), "lava")
+	assert_eq(GameState.selected_skins[GameState.selected_fighter], "lava")
 	assert_true(GameState.select("blaze", Fighters.DEFAULT_SKIN))
 
 

@@ -73,7 +73,7 @@ func test_the_skin_of_a_fighter_comes_back() -> void:
 func test_an_active_hack_is_saved_but_not_written_into_the_progress() -> void:
 	GameState.activate_hack("unlock_all")
 	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
-	var saved: Dictionary = SaveData.from_json(text, GameState.now())
+	var saved: Dictionary = SaveData.from_json(text, int(GameState.clock.call()))
 	assert_eq(saved["hacks"].keys(), ["unlock_all"])
 	assert_eq(saved["progress"]["unlocked"], Fighters.start_unlocked())
 	_restart()

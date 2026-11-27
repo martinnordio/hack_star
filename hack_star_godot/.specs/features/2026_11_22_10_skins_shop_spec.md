@@ -16,6 +16,7 @@
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 2.83 M (127 k in · 2.67 M cached · 36 k out) | CHF 0.79 (94 credits) | Part 2 written (sub-agent `p10-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.37 M (51 k in · 1.29 M cached · 25 k out) | CHF 0.42 (50 credits) | Step 1 done (sub-agent `s10-step1` from 08:57) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.61 M (80 k in · 2.51 M cached · 24 k out) | CHF 0.58 (69 credits) | Step 2 done (sub-agent `s10-step2` from 09:00) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.37 M (77 k in · 2.26 M cached · 29 k out) | CHF 0.59 (71 credits) | Step 3 done (sub-agent `s10-step3` from 09:07) |
 ---
 
 # Part 1 · Requirements
@@ -104,7 +105,7 @@ _None._
 |------|-------------|--------|--------|
 | **1** | Shop rules, skin ownership rule and prices | ✅ Done | [→ Step 1](#step-1--shop-rules-skin-ownership-rule-and-prices) |
 | **2** | Owned skins in the saved progress and `GameState` | ✅ Done | [→ Step 2](#step-2--owned-skins-in-the-saved-progress-and-gamestate) |
-| **3** | Buying and the skin of the day in `GameState` | ⬜ Not started | [→ Step 3](#step-3--buying-and-the-skin-of-the-day-in-gamestate) |
+| **3** | Buying and the skin of the day in `GameState` | ✅ Done | [→ Step 3](#step-3--buying-and-the-skin-of-the-day-in-gamestate) |
 | **4** | Shop screen and the home button | ⬜ Not started | [→ Step 4](#step-4--shop-screen-and-the-home-button) |
 | **5** | "NEW SKIN!" celebration and the offer to wear it | ⬜ Not started | [→ Step 5](#step-5--new-skin-celebration-and-the-offer-to-wear-it) |
 | **6** | Fighter screen: lock, price and **Buy** | ⬜ Not started | [→ Step 6](#step-6--fighter-screen-lock-price-and-buy) |
@@ -189,14 +190,15 @@ Started: 2026-11-27 09:00
 `GameState` buys a skin for its price (the daily price for the skin of the day), free with unlimited credits, and keeps the day's pick all day (S4, S5, S6, S8, S9, S13).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `GameState.utc_offset_minutes` (from `Time.get_time_zone_from_system()["bias"]`; `reset()` takes it again), `GameState.skin_of_the_day()` with the in-memory pick of the day (D7) and `GameState.skin_price(fighter_id, skin_id)` (the daily price for the pick, else `Shop.price`).
-- [ ] `GameState.buy_skin(fighter_id, skin_id)` (D6): refuses unknown, owned, locked-fighter and short credits with `{ok, reason, missing, cost}` and changes nothing; on success charges with `Hacks.spend`, appends the key, saves, emits `progress_changed`.
-- [ ] `tests/test_game_state_shop.gd`: buying with enough and too few credits (the missing number), the daily skin at 210 and the same skin at 300 the next day, the pick stays the same all day and after it is bought, a skin of a locked fighter cannot be bought (S5) but can once the fighter is unlocked, free with INFINITY with the credits unchanged, saved and reloaded, bought skins stay after `expire_hacks` of INFINITY after its 3 days and after `reset_hacks` (S13), skins that were not bought are not owned when OPENSESAME ends, `progress_changed` emitted once per purchase.
-- [ ] Check: `tools/test.ps1 -Select game_state` and `tools/lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `GameState.utc_offset_minutes` (from `Time.get_time_zone_from_system()["bias"]`; `reset()` takes it again), `GameState.skin_of_the_day()` with the in-memory pick of the day (D7) and `GameState.skin_price(fighter_id, skin_id)` (the daily price for the pick, else `Shop.price`).
+- [x] `GameState.buy_skin(fighter_id, skin_id)` (D6): refuses unknown, owned, locked-fighter and short credits with `{ok, reason, missing, cost}` and changes nothing; on success charges with `Hacks.spend`, appends the key, saves, emits `progress_changed`.
+- [x] `tests/test_game_state_shop.gd`: buying with enough and too few credits (the missing number), the daily skin at 210 and the same skin at 300 the next day, the pick stays the same all day and after it is bought, a skin of a locked fighter cannot be bought (S5) but can once the fighter is unlocked, free with INFINITY with the credits unchanged, saved and reloaded, bought skins stay after `expire_hacks` of INFINITY after its 3 days and after `reset_hacks` (S13), skins that were not bought are not owned when OPENSESAME ends, `progress_changed` emitted once per purchase.
+- [x] Check: `tools/test.ps1 -Select game_state` and `tools/lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 09:07
+**Done (2026-11-27 · ~6 min · Claude Sonnet 5.5)** — `GameState.utc_offset_minutes`, `skin_of_the_day()` (the day's pick kept in memory, not cached when empty), `skin_price()` and `buy_skin()` (`REASON_OWNED` added; checks unknown → owned → locked fighter → credits). Room for the 3 new public methods (the Deferred Item): `total_trophies()` became `Trophies.total(per_fighter)`, `selected_skin()` is read as `GameState.selected_skins[GameState.selected_fighter]` and `now()` became the private `_now()` (outside code reads `int(GameState.clock.call())`); call sites in `home.gd`, `arena.gd`, `match_arena.gd`, `hack_screen.gd` and 14 tests changed, behaviour the same; `GameState` has 20 public methods again. D7 and the old Step 2 note still say `GameState.now()` — it is `_now()` now. With INFINITY `buy_skin` returns the normal `cost` (as `unlock`); only the credits stay unchanged. `test_mvp_flow.gd` (missed by Step 2's D15) now owns Blaze Lava before choosing it. Pure state, no scene: tested without screenshots. `test.ps1 -Select` `game_state` 61/61 (13 new in `test_game_state_shop.gd`), `trophies` 24/24, `hack` 64/64, `save` 52/52, `fighter_screen` 26/26, `home` 24/24, `arena` 54/54, `result_screen` 8/8, `match` 59/59, `mvp` 1/1, and `lint.ps1` OK · 2.37 M · CHF 0.59
 
 ---
 
@@ -276,7 +278,7 @@ What worked before still works, and the documents and the Info page describe the
 | Credits shared between tabs (two tabs paying for one skin) | The known limit of the merge of spec 16 D7 (credits stay this tab's) | none |
 | A shop icon of its own | The coin icon is enough (D11); a drawn icon can replace it in one line | none |
 | Translations of the new texts | The game has no languages yet | 15 |
-| Room for Step 3's `GameState` methods under gdlint's 20 public methods (`GameState` has exactly 20 after Step 2) | Found in Step 2: `skin_of_the_day`, `skin_price` and `buy_skin` need public methods; Step 3 moves some public method out of `GameState` (e.g. to a helper) or the lint rule is adjusted | this spec, Step 3 |
+| Room for Step 3's `GameState` methods under gdlint's 20 public methods (`GameState` has exactly 20 after Step 2) | Done in Step 3: `total_trophies`, `selected_skin` and `now` left the public API (see Step 3 Notes) | this spec, Step 3 |
 
 ---
 

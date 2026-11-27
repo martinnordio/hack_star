@@ -25,7 +25,7 @@ func _set_result(outcome: Match.Result, place: int) -> void:
 		"outcome": outcome,
 		"place": place,
 		"fighter": GameState.selected_fighter,
-		"skin": GameState.selected_skin(),
+		"skin": GameState.selected_skins[GameState.selected_fighter],
 	}
 
 
@@ -88,10 +88,10 @@ func test_the_result_shows_the_credits_with_the_coin_and_hides_them_without_the_
 
 func test_showing_a_result_changes_neither_trophies_nor_credits() -> void:
 	_set_result(Match.Result.VICTORY, 1)
-	var trophies: int = GameState.total_trophies()
+	var trophies: int = Trophies.total(GameState.trophies)
 	var credits: int = GameState.credits
 	_show_screen()
-	assert_eq(GameState.total_trophies(), trophies)
+	assert_eq(Trophies.total(GameState.trophies), trophies)
 	assert_eq(GameState.credits, credits)
 
 

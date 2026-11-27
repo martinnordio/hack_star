@@ -102,11 +102,11 @@ func _arrange() -> void:
 
 func _refresh() -> void:
 	var fighter_id: String = GameState.selected_fighter
-	_trophies_chip.text = str(GameState.total_trophies())
+	_trophies_chip.text = str(Trophies.total(GameState.trophies))
 	_credits_chip.text = Hacks.credits_amount(GameState.credits, GameState.active_hacks)
 	_name_label.text = Fighters.get_fighter(fighter_id)["name"]
 	_badge.show_for_trophies(GameState.trophies[fighter_id])
-	_stage.show_fighter(fighter_id, GameState.selected_skin())
+	_stage.show_fighter(fighter_id, GameState.selected_skins[fighter_id])
 	_world_button.text = Worlds.get_world(GameState.world)["name"]
 
 

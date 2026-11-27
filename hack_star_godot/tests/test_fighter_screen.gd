@@ -130,7 +130,7 @@ func test_clicking_crystal_and_select_chooses_rocko_and_goes_home() -> void:
 	var shown: Node = await UiInput.settle(self, opened)
 	assert_eq(shown.scene_file_path, Screens.HOME)
 	assert_eq(GameState.selected_fighter, "rocko")
-	assert_eq(GameState.selected_skin(), "crystal")
+	assert_eq(GameState.selected_skins[GameState.selected_fighter], "crystal")
 	await UiInput.close(self, shown)
 	var home: Control = autofree(HOME.instantiate())
 	add_child(home)
@@ -149,7 +149,7 @@ func test_touching_select_chooses_the_fighter_and_goes_home() -> void:
 	var shown: Node = await UiInput.settle(self, opened)
 	assert_eq(shown.scene_file_path, Screens.HOME)
 	assert_eq(GameState.selected_fighter, "turbo")
-	assert_eq(GameState.selected_skin(), "neon")
+	assert_eq(GameState.selected_skins[GameState.selected_fighter], "neon")
 	await UiInput.close(self, shown)
 
 
@@ -185,7 +185,7 @@ func test_the_choice_stays_after_the_arena_and_back() -> void:
 	shown = await _scene_after(func(_placeholder: Node) -> void: Screens.go_home())
 	assert_eq(shown.scene_file_path, Screens.HOME)
 	assert_eq(GameState.selected_fighter, "turbo")
-	assert_eq(GameState.selected_skin(), "neon")
+	assert_eq(GameState.selected_skins[GameState.selected_fighter], "neon")
 	shown.queue_free()
 	await wait_process_frames(1)
 

@@ -15,6 +15,7 @@ signal progress_changed
 const REASON_UNKNOWN: String = "unknown"
 const REASON_UNLOCKED: String = "unlocked"
 const REASON_LOCKED: String = "locked"
+const REASON_OWNED: String = "owned"
 
 ## How often the game checks whether a hack has turned off.
 const EXPIRY_CHECK_SECONDS: float = 30.0
@@ -53,6 +54,9 @@ var active_hacks: Array[String] = []
 var hack_until: Dictionary[String, int] = {}
 ## The Unix time in seconds (a test sets a fake clock).
 var clock: Callable = Time.get_unix_time_from_system
+## The local time zone's distance from UTC in minutes (+120 for UTC+2); the skin of the day
+## changes at local midnight. A test sets it, as it sets `clock`.
+var utc_offset_minutes: int = Time.get_time_zone_from_system()["bias"]
 ## Where the progress and the hacks are saved; a test points it to a file under `user://test/`.
 var save_path: String = "user://hack_star_save.json"
 ## The fighter pictures of the list, rendered once per game start (see `FighterPictures`).
@@ -67,6 +71,9 @@ var match_settings: MatchSettings = MatchSettings.new()
 var last_result: Dictionary = {}
 # The revision of the save file this game last read or wrote.
 var _revision: int = 0
+# The skin of the day picked for `_daily_pick_day` (`skin_of_the_day`); in memory only.
+var _daily_pick: Dictionary = {}
+var _daily_pick_day: int = 0
 # Keeps the page's `visibilitychange` callback alive (web only).
 var _visibility_callback: JavaScriptObject = null
 
@@ -113,6 +120,9 @@ func reset() -> void:
 	hack_until = {}
 	_revision = 0
 	clock = Time.get_unix_time_from_system
+	utc_offset_minutes = Time.get_time_zone_from_system()["bias"]
+	_daily_pick = {}
+	_daily_pick_day = 0
 
 
 func is_unlocked(fighter_id: String) -> bool:
@@ -124,9 +134,45 @@ func owns_skin(fighter_id: String, skin_id: String) -> bool:
 	return Hacks.is_skin_unlocked(fighter_id, skin_id, owned_skins, active_hacks)
 
 
-## The skin chosen for the selected fighter.
-func selected_skin() -> String:
-	return selected_skins[selected_fighter]
+## The skin of the day as `{fighter_id, skin_id}` (`Shop.skin_of_the_day` for the local day), or
+## `{}` when every skin is owned. The day's pick is remembered in memory, so it stays the same
+## all day, also after it is bought (spec 10 D7).
+func skin_of_the_day() -> Dictionary:
+	var day: int = Shop.day_number(_now(), utc_offset_minutes)
+	if _daily_pick_day != day or _daily_pick.is_empty():
+		_daily_pick = Shop.skin_of_the_day(owned_skins, active_hacks, day)
+		_daily_pick_day = day
+	return _daily_pick
+
+
+## What a skin costs now: the daily price for the skin of the day, else `Shop.price`.
+func skin_price(fighter_id: String, skin_id: String) -> int:
+	var rarity: String = Fighters.get_skin(fighter_id, skin_id).get("rarity", "")
+	var pick: Dictionary = skin_of_the_day()
+	if not pick.is_empty() and pick["fighter_id"] == fighter_id and pick["skin_id"] == skin_id:
+		return Shop.daily_price(rarity)
+	return Shop.price(rarity)
+
+
+## Buys a skin for `skin_price` (`Shop.try_buy`): takes the credits (none with the
+## unlimited-credits hack), makes the skin owned, saves at once and emits `progress_changed`.
+## Returns `{ok, reason, missing, cost}`; nothing changes when `ok` is false. Refused with
+## `REASON_UNKNOWN`, `REASON_OWNED`, `REASON_LOCKED` (the fighter is locked) or
+## `Economy.REASON_CREDITS`.
+func buy_skin(fighter_id: String, skin_id: String) -> Dictionary:
+	if not Fighters.has_skin(fighter_id, skin_id):
+		return _refused(REASON_UNKNOWN)
+	if owns_skin(fighter_id, skin_id):
+		return _refused(REASON_OWNED)
+	if not is_unlocked(fighter_id):
+		return _refused(REASON_LOCKED)
+	var result: Dictionary = Shop.try_buy(credits, skin_price(fighter_id, skin_id), active_hacks)
+	if result["ok"]:
+		credits = maxi(Hacks.spend(credits, result["cost"], active_hacks), 0)
+		owned_skins.append(Fighters.skin_key(fighter_id, skin_id))
+		save()
+		progress_changed.emit()
+	return result
 
 
 ## Chooses a fighter and one of its skins; false (nothing changes) for a locked fighter, a skin
@@ -144,18 +190,6 @@ func select(fighter_id: String, skin_id: String) -> bool:
 	return true
 
 
-func total_trophies() -> int:
-	var total: int = 0
-	for fighter_trophies: int in trophies.values():
-		total += fighter_trophies
-	return total
-
-
-## The clock's time as whole Unix seconds.
-func now() -> int:
-	return int(clock.call())
-
-
 func has_hack(hack_id: String) -> bool:
 	return hack_id in active_hacks
 
@@ -167,7 +201,7 @@ func activate_hack(hack_id: String) -> bool:
 		return false
 	if not has_hack(hack_id):
 		active_hacks.append(hack_id)
-	hack_until[hack_id] = Hacks.until_for(hack_id, now())
+	hack_until[hack_id] = Hacks.until_for(hack_id, _now())
 	save()
 	return true
 
@@ -175,7 +209,7 @@ func activate_hack(hack_id: String) -> bool:
 ## Turns off every hack whose time has passed, keeps the chosen fighter usable, saves and emits
 ## `progress_changed`. Returns true when a hack turned off.
 func expire_hacks() -> bool:
-	var current: int = now()
+	var current: int = _now()
 	var expired: Array[String] = []
 	for hack_id: String in active_hacks:
 		if Hacks.is_expired(hack_until.get(hack_id, Hacks.FOREVER), current):
@@ -246,7 +280,7 @@ func load_saved() -> void:
 	var text: String = _store().read()
 	if text.is_empty():
 		return
-	_lay_over(SaveData.from_json(text, now()))
+	_lay_over(SaveData.from_json(text, _now()))
 	_keep_usable_skins()
 	expire_hacks()
 
@@ -255,7 +289,7 @@ func load_saved() -> void:
 ## D7): the stored hacks replace this game's, the stored progress is laid over it, expired hacks
 ## turn off and `progress_changed` is emitted. Returns true when something was read.
 func sync_from_store() -> bool:
-	var saved: Dictionary = SaveData.from_json(_store().read(), now())
+	var saved: Dictionary = SaveData.from_json(_store().read(), _now())
 	if saved["revision"] <= _revision:
 		return false
 	_lay_over(saved)
@@ -317,7 +351,7 @@ func _lay_over(saved: Dictionary) -> void:
 # `unlocked` and `owned_skins` a union, trophies and power levels per fighter the higher; credits,
 # the chosen fighter and the chosen skins stay this game's. Expired hacks are left out.
 func _merge(saved: Dictionary) -> void:
-	var current: int = now()
+	var current: int = _now()
 	var stored_hacks: Dictionary = saved["hacks"]
 	for hack_id: String in stored_hacks:
 		var until: int = stored_hacks[hack_id]
@@ -354,7 +388,7 @@ func save() -> void:
 	var merged: bool = false
 	var stored_text: String = _store().read()
 	if not stored_text.is_empty():
-		var stored: Dictionary = SaveData.from_json(stored_text, now())
+		var stored: Dictionary = SaveData.from_json(stored_text, _now())
 		if stored["revision"] > _revision:
 			_merge(stored)
 			_revision = stored["revision"]
@@ -435,6 +469,11 @@ func earn_credits(amount: int) -> void:
 
 func _refused(reason: String) -> Dictionary:
 	return {"ok": false, "cost": 0, "missing": 0, "reason": reason}
+
+
+# The clock's time as whole Unix seconds.
+func _now() -> int:
+	return int(clock.call())
 
 
 # Reads `?hack=` from the page address and removes it, so a reload does not redeem it again.

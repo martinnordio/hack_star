@@ -145,7 +145,7 @@ func _refresh() -> void:
 	for row: Node in _active_list.get_children():
 		_active_list.remove_child(row)
 		row.queue_free()
-	var current: int = GameState.now()
+	var current: int = int(GameState.clock.call())
 	for hack_id: String in GameState.active_hacks:
 		var until: int = GameState.hack_until.get(hack_id, Hacks.FOREVER)
 		_add_row("%s · %s" % [Hacks.display_name(hack_id), Hacks.time_left_text(until, current)])

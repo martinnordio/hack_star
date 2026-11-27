@@ -151,7 +151,7 @@ func test_knocking_out_the_last_bot_is_a_victory_then_the_match_leaves() -> void
 	assert_eq(GameState.last_result["outcome"], Match.Result.VICTORY)
 	assert_eq(GameState.last_result["place"], 1)
 	assert_eq(GameState.last_result["fighter"], GameState.selected_fighter)
-	assert_eq(GameState.last_result["skin"], GameState.selected_skin())
+	assert_eq(GameState.last_result["skin"], GameState.selected_skins[GameState.selected_fighter])
 	assert_false(arena.player_can_act(), "nobody acts after the end")
 	_player(arena).hit(int(_player(arena).max_health))
 	assert_false(_player(arena).knocked_out, "the result is final: no more hits")

@@ -73,10 +73,11 @@ func test_from_home_to_a_won_match_and_back_with_the_progress_kept() -> void:
 	assert_eq(screen.scene_file_path, Screens.FIGHTERS)
 	screen = await _click(BLAZE_CARD)
 	assert_eq(screen.scene_file_path, Screens.FIGHTER)
+	GameState.owned_skins.append(Fighters.skin_key("blaze", "lava"))
 	await _click(FIGHTER_DETAILS + "/SkinRow/Lava")
 	screen = await _click(FIGHTER_DETAILS + "/SelectButton")
 	assert_eq(screen.scene_file_path, Screens.HOME, "Select goes home")
-	assert_eq(GameState.selected_skin(), "lava")
+	assert_eq(GameState.selected_skins[GameState.selected_fighter], "lava")
 
 	GameState.match_settings.bot_count = 1
 	GameState.match_settings.countdown_seconds = 0
@@ -101,5 +102,5 @@ func test_from_home_to_a_won_match_and_back_with_the_progress_kept() -> void:
 	GameState.load_saved()
 	assert_eq(GameState.trophies["blaze"], 1250, "the trophies are kept")
 	assert_eq(GameState.selected_fighter, "blaze")
-	assert_eq(GameState.selected_skin(), "lava", "the choice is kept")
+	assert_eq(GameState.selected_skins[GameState.selected_fighter], "lava", "the choice is kept")
 	assert_true(GameState.has_hack(Hacks.POWER22), "the hack is kept")

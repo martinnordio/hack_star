@@ -37,7 +37,7 @@ var _end_left: float = -1.0
 func _ready() -> void:
 	super._ready()
 	_player_fighter = GameState.selected_fighter
-	_player_skin = GameState.selected_skin()
+	_player_skin = GameState.selected_skins[GameState.selected_fighter]
 	_settings = GameState.match_settings
 	_level = MatchSettings.level(_settings.bot_level)
 	_add_to_match(

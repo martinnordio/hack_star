@@ -128,7 +128,9 @@ func _use_world() -> void:
 
 func _ready() -> void:
 	_fighter.position = Vector3(ArenaLayout.start().x, 0.0, ArenaLayout.start().y)
-	_fighter.set_look(GameState.selected_fighter, GameState.selected_skin())
+	_fighter.set_look(
+		GameState.selected_fighter, GameState.selected_skins[GameState.selected_fighter]
+	)
 	_aim_joystick.released.connect(_on_aim_released)
 	_toast = HudToast.new()
 	$Hud.add_child(_toast)
