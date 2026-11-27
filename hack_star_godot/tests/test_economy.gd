@@ -44,6 +44,15 @@ func test_stats_below_power_1_count_as_power_1() -> void:
 	assert_eq(Economy.stats(0), Economy.stats(1))
 
 
+func test_stats_follow_the_fighter_type() -> void:
+	assert_eq(Economy.stats(1, "tank"), {"health": 3840, "damage": 456})
+	assert_eq(Economy.stats(1, "sharpshooter"), {"health": 2400, "damage": 504})
+	assert_eq(Economy.stats(5, "speedy"), {"health": 4032, "damage": 538})
+	assert_eq(Economy.stats(1, "spreader"), {"health": 3200, "damage": 480})
+	assert_eq(Economy.stats(11, ""), {"health": 6400, "damage": 960})
+	assert_eq(Economy.stats(11, "nobody"), Economy.stats(11))
+
+
 func test_credits_per_result() -> void:
 	assert_eq(Economy.credits_for(Match.Result.VICTORY, _settings), 100)
 	assert_eq(Economy.credits_for(Match.Result.DEFEAT, _settings), 20)

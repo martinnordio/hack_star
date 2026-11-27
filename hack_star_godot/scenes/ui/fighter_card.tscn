@@ -67,6 +67,13 @@ text = "Rare"
 horizontal_alignment = 1
 uppercase = true
 
+[node name="TypeLabel" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.84, 0.97, 1)
+theme_override_font_sizes/font_size = 24
+text = "Tank"
+horizontal_alignment = 1
+
 [node name="PrestigeBadge" parent="Column" instance=ExtResource("2_badge")]
 layout_mode = 2
 size_flags_horizontal = 4

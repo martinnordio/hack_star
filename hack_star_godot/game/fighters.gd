@@ -9,6 +9,8 @@ extends RefCounted
 ## `scenes/drawn/`, spec 09 D14), then the picture fighters (`"cutout": true`, one Default skin,
 ## the start numbers of the fighter they play like, their own rarity; shown as the author's
 ## pictures through `scenes/cutout/`, spec 09 D20, D21). Skins of rarity "" are the Default look.
+## The ten fighters have a `"type"` (`FighterTypes`); the others take the type of the fighter they
+## play like.
 
 const DEFAULT_SKIN: String = "default"
 const LIST: Array[Dictionary] = [
@@ -17,6 +19,7 @@ const LIST: Array[Dictionary] = [
 		"name": "Blaze",
 		"rarity": "Rare",
 		"idea": "Girl with fire powers",
+		"type": "spreader",
 		"unlocked": true,
 		"skins":
 		[
@@ -30,6 +33,7 @@ const LIST: Array[Dictionary] = [
 		"name": "Rocko",
 		"rarity": "Rare",
 		"idea": "Friendly rock golem, a tank",
+		"type": "tank",
 		"unlocked": true,
 		"skins":
 		[
@@ -42,6 +46,7 @@ const LIST: Array[Dictionary] = [
 		"name": "Turbo",
 		"rarity": "Super Rare",
 		"idea": "Fast racing kid with a helmet",
+		"type": "speedy",
 		"unlocked": true,
 		"skins":
 		[
@@ -54,6 +59,7 @@ const LIST: Array[Dictionary] = [
 		"name": "Frosty",
 		"rarity": "Epic",
 		"idea": "Small ice yeti",
+		"type": "thrower",
 		"unlocked": false,
 		"skins":
 		[
@@ -66,6 +72,7 @@ const LIST: Array[Dictionary] = [
 		"name": "Luna",
 		"rarity": "Mythic",
 		"idea": "Space cat with a ray gun",
+		"type": "sharpshooter",
 		"unlocked": false,
 		"skins":
 		[
@@ -79,6 +86,7 @@ const LIST: Array[Dictionary] = [
 		"name": "Pixel",
 		"rarity": "Legendary",
 		"idea": "Hacker robot, the face of Hack star",
+		"type": "spreader",
 		"unlocked": false,
 		"skins":
 		[
@@ -91,6 +99,7 @@ const LIST: Array[Dictionary] = [
 		"name": "Coco",
 		"rarity": "Rare",
 		"idea": "Cheeky monkey who throws coconuts",
+		"type": "thrower",
 		"unlocked": false,
 		"shapes": true,
 		"skins":
@@ -104,6 +113,7 @@ const LIST: Array[Dictionary] = [
 		"name": "Sparky",
 		"rarity": "Super Rare",
 		"idea": "Robot dog full of electricity",
+		"type": "speedy",
 		"unlocked": false,
 		"shapes": true,
 		"skins":
@@ -117,6 +127,7 @@ const LIST: Array[Dictionary] = [
 		"name": "Sir Clank",
 		"rarity": "Epic",
 		"idea": "Little knight in big armour",
+		"type": "tank",
 		"unlocked": false,
 		"shapes": true,
 		"skins":
@@ -130,6 +141,7 @@ const LIST: Array[Dictionary] = [
 		"name": "Kira",
 		"rarity": "Legendary",
 		"idea": "Ninja archer who never misses",
+		"type": "sharpshooter",
 		"unlocked": false,
 		"shapes": true,
 		"skins":

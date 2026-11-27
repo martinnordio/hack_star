@@ -31,12 +31,14 @@ static func upgrade_cost(level: int) -> int:
 	return UPGRADE_COST_PER_LEVEL * maxi(level, MIN_POWER)
 
 
-## The health and damage of a power level: each level above 1 adds 10 % of the start number.
-static func stats(level: int) -> Dictionary:
+## The health and damage of a power level: each level above 1 adds 10 % of the start number,
+## then the fighter type's factors (`FighterTypes`; no type or Basic: 1) apply.
+static func stats(level: int, type_id: String = "") -> Dictionary:
 	var factor: float = 1.0 + POWER_BONUS_PER_LEVEL * (maxi(level, MIN_POWER) - MIN_POWER)
+	var type_numbers: Dictionary = FighterTypes.numbers(type_id)
 	return {
-		"health": roundi(BASE_HEALTH * factor),
-		"damage": roundi(BASE_DAMAGE * factor),
+		"health": roundi(BASE_HEALTH * factor * type_numbers["health"]),
+		"damage": roundi(BASE_DAMAGE * factor * type_numbers["damage"]),
 	}
 
 

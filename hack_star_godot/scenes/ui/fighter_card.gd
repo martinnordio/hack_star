@@ -52,6 +52,7 @@ var _sweep: TextureRect
 @onready var _name_label: Label = $Column/NameLabel
 @onready var _badge: PrestigeBadge = $Column/PrestigeBadge
 @onready var _rarity_label: Label = $Column/RarityLabel
+@onready var _type_label: Label = $Column/TypeLabel
 @onready var _trophies_chip: IconChip = $Column/Stats/TrophiesChip
 @onready var _power_chip: IconChip = $Column/Stats/PowerChip
 @onready var _lock_chip: IconChip = $Column/LockChip
@@ -75,6 +76,7 @@ func setup(new_fighter_id: String) -> void:
 	_name_label.text = fighter["name"]
 	_rarity_label.text = fighter["rarity"]
 	_rarity_label.add_theme_color_override("font_color", Rarity.color(fighter["rarity"]))
+	_type_label.text = FighterTypes.name_of(FighterTypes.of_fighter(fighter_id))
 	_trophies_chip.text = str(GameState.trophies[fighter_id])
 	_power_chip.text = Hacks.power_amount(GameState.power_of(fighter_id), GameState.active_hacks)
 	_badge.show_for_trophies(GameState.trophies[fighter_id])

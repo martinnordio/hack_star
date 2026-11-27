@@ -5,8 +5,10 @@ extends Control
 ## fighter and the previewed skin the home fighter; for a locked fighter it is disabled and
 ## **Unlock** (its price by rarity) takes its place beside it. While the previewed skin is not
 ## owned **Buy · N C** replaces **Select** (disabled with "Unlock <fighter> first" for a locked
-## fighter); an unlocked fighter has **Upgrade** to the next power level. Health and damage show
-## the counting power level. The fighter comes from `GameState.viewed_fighter`. An animated
+## fighter); an unlocked fighter has **Upgrade** to the next power level.
+## Health and damage show the counting power level with the fighter type's factors, and the
+## type's name and what it does show under the rarity (spec 13). The fighter comes from
+## `GameState.viewed_fighter`. An animated
 ## picture fighter turns with a drag over it and shoots with a tap (spec 09, M9).
 
 const SKIN_BUTTON: PackedScene = preload("res://scenes/ui/skin_button.tscn")
@@ -14,9 +16,12 @@ const CELEBRATION_COLOR: Color = Color(1.0, 0.85, 0.3)
 ## The chips are a little smaller than the theme's, so the details fit a phone held sideways.
 const CHIP_FONT_SIZE: int = 26
 const CHIP_ICON_SIZE: float = 30.0
+## Below this height (in UI units) a wide screen is a phone held sideways.
+const COMPACT_HEIGHT: float = 700.0
 
 var _fighter_id: String = ""
 var _skin_id: String = ""
+var _type_id: String = ""
 var _celebration: Celebration = Celebration.new()
 
 @onready var _title: Label = $Margin/Column/Header/Title
@@ -25,6 +30,7 @@ var _celebration: Celebration = Celebration.new()
 @onready var _stage: FighterStage = $Margin/Column/Body/StageFrame/FighterStage
 @onready var _details: Control = $Margin/Column/Body/Details
 @onready var _rarity_label: Label = $Margin/Column/Body/Details/RarityLabel
+@onready var _type_label: Label = $Margin/Column/Body/Details/TypeLabel
 @onready var _unlocked_label: Label = $Margin/Column/Body/StageFrame/UnlockedLabel
 @onready var _trophies_chip: IconChip = $Margin/Column/Body/Details/Stats/TrophiesChip
 @onready var _power_chip: IconChip = $Margin/Column/Body/Details/Stats/PowerChip
@@ -41,10 +47,12 @@ var _celebration: Celebration = Celebration.new()
 func _ready() -> void:
 	_fighter_id = GameState.viewed_fighter
 	_skin_id = GameState.selected_skins[_fighter_id]
+	_type_id = FighterTypes.of_fighter(_fighter_id)
 	var fighter: Dictionary = Fighters.get_fighter(_fighter_id)
 	_title.text = fighter["name"]
 	_rarity_label.text = fighter["rarity"]
 	_rarity_label.add_theme_color_override("font_color", Rarity.color(fighter["rarity"]))
+	_show_type()
 	_build_skin_buttons(fighter["skins"])
 	_stage.interactive = true
 	_stage.show_fighter(_fighter_id, _skin_id)
@@ -75,7 +83,7 @@ func _refresh() -> void:
 	_badge.show_for_trophies(GameState.trophies[_fighter_id])
 	var level: int = GameState.power_of(_fighter_id)
 	_power_chip.text = Hacks.power_amount(level, GameState.active_hacks)
-	var stats: Dictionary = Economy.stats(level)
+	var stats: Dictionary = Economy.stats(level, _type_id)
 	_health_chip.text = str(stats["health"])
 	_damage_chip.text = str(stats["damage"])
 	var unlocked: bool = GameState.is_unlocked(_fighter_id)
@@ -150,6 +158,19 @@ func _action_text(verb: String, result: Dictionary) -> String:
 # Wide: the fighter on the left, the details on the right. Tall: one column.
 func _arrange() -> void:
 	_body.vertical = size.x <= size.y
+	_show_type()
+
+
+# The type's name and what it does under the rarity; on a short wide screen (a phone held
+# sideways) there is no room for the extra line, so the name joins the rarity's line instead.
+func _show_type() -> void:
+	var fighter: Dictionary = Fighters.get_fighter(_fighter_id)
+	var compact: bool = size.x > size.y and size.y < COMPACT_HEIGHT
+	_type_label.visible = not compact
+	_type_label.text = "%s · %s" % [FighterTypes.name_of(_type_id), FighterTypes.about(_type_id)]
+	_rarity_label.text = fighter["rarity"]
+	if compact:
+		_rarity_label.text += " · %s" % FighterTypes.name_of(_type_id)
 
 
 func _build_skin_buttons(skins: Array) -> void:
