@@ -72,3 +72,9 @@ func test_lookups_of_unknown_ids_are_empty() -> void:
 	assert_true(Fighters.get_fighter("nobody").is_empty())
 	assert_false(Fighters.has_skin("blaze", "crystal"), "Crystal is Rocko's skin")
 	assert_false(Fighters.has_skin("nobody", "default"))
+
+
+func test_a_skin_key_joins_fighter_and_skin_with_a_colon() -> void:
+	assert_eq(Fighters.skin_key("luna", "galaxy"), "luna:galaxy")
+	for fighter_id: String in Fighters.ids():
+		assert_false(":" in fighter_id, fighter_id)

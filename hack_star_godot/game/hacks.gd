@@ -143,9 +143,16 @@ static func is_fighter_unlocked(
 	return UNLOCK_ALL in hacks or fighter_id in unlocked
 
 
-## Skins have no locks before the skins shop (spec 10), so every skin is available.
-static func is_skin_unlocked(_fighter_id: String, _skin_id: String, _hacks: Array[String]) -> bool:
-	return true
+## A skin is owned when it is the Default skin, with the unlock-everything hack, or when its key
+## (`Fighters.skin_key`) is in the list of bought skins. The hack is never written into the list.
+static func is_skin_unlocked(
+	fighter_id: String, skin_id: String, owned: Array[String], hacks: Array[String]
+) -> bool:
+	return (
+		skin_id == Fighters.DEFAULT_SKIN
+		or UNLOCK_ALL in hacks
+		or Fighters.skin_key(fighter_id, skin_id) in owned
+	)
 
 
 static func max_power(hacks: Array[String]) -> int:

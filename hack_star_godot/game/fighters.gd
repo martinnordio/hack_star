@@ -180,6 +180,11 @@ static func has_skin(fighter_id: String, skin_id: String) -> bool:
 	return not get_skin(fighter_id, skin_id).is_empty()
 
 
+## The key of a skin in the list of owned skins: "<fighter_id>:<skin_id>" (the ids have no colon).
+static func skin_key(fighter_id: String, skin_id: String) -> String:
+	return "%s:%s" % [fighter_id, skin_id]
+
+
 ## The ids of the fighters that are unlocked at the start of the game.
 static func start_unlocked() -> Array[String]:
 	var result: Array[String] = []

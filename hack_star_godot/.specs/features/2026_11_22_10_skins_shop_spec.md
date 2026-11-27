@@ -1,7 +1,7 @@
 # Skins Shop Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ⬜ Not started — plan ready
+> **Status:** 🔄 In progress
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -14,6 +14,7 @@
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_skins_shop_spec.md (requirements only) |
 | 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S13 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 2.83 M (127 k in · 2.67 M cached · 36 k out) | CHF 0.79 (94 credits) | Part 2 written (sub-agent `p10-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.37 M (51 k in · 1.29 M cached · 25 k out) | CHF 0.42 (50 credits) | Step 1 done (sub-agent `s10-step1` from 08:57) |
 ---
 
 # Part 1 · Requirements
@@ -100,7 +101,7 @@ _None._
 
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
-| **1** | Shop rules, skin ownership rule and prices | ⬜ Not started | [→ Step 1](#step-1--shop-rules-skin-ownership-rule-and-prices) |
+| **1** | Shop rules, skin ownership rule and prices | ✅ Done | [→ Step 1](#step-1--shop-rules-skin-ownership-rule-and-prices) |
 | **2** | Owned skins in the saved progress and `GameState` | ⬜ Not started | [→ Step 2](#step-2--owned-skins-in-the-saved-progress-and-gamestate) |
 | **3** | Buying and the skin of the day in `GameState` | ⬜ Not started | [→ Step 3](#step-3--buying-and-the-skin-of-the-day-in-gamestate) |
 | **4** | Shop screen and the home button | ⬜ Not started | [→ Step 4](#step-4--shop-screen-and-the-home-button) |
@@ -150,14 +151,15 @@ _None._
 The skin prices, the discount, the skin of the day, the buying rule and the ownership rule exist as pure code with tests (S2, S5, S6, S8, S10).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Fighters.skin_key(fighter_id, skin_id)` (D3) and `Hacks.is_skin_unlocked(fighter_id, skin_id, owned, hacks)` in place of the placeholder: Default skin, `UNLOCK_ALL`, or key in `owned`; update the line in `tests/test_hacks.gd`.
-- [ ] `game/shop.gd` (`Shop`, `extends RefCounted`, static functions, D2): `PRICES`, `DAILY_DISCOUNT`, `price`, `daily_price`, `skins()`, `day_number`, `skin_of_the_day`, `try_buy` returning `{ok, cost, missing, reason}` with the credits rule of `Economy.try_unlock` (call it, do not copy it; free with INFINITY).
-- [ ] `tests/test_shop.gd`: the price table (Epic 300, Mythic 600, Legendary 1500), the daily prices 210 / 420 / 1050, `skins()` has the 8 skins in catalogue order and no Default, `day_number` around midnight with offsets (+120 and −300 minutes) and its steady value through one local day, `skin_of_the_day` (same all day, changes the next day, skips owned skins, none when everything is owned or with OPENSESAME), `try_buy` (enough, short with `missing`, free with INFINITY); `tests/test_hacks.gd`: a Default skin, an owned skin, a skin not owned, OPENSESAME.
-- [ ] Check: `hack_star_godot\tools\test.ps1 -Select shop`, `-Select hacks`, `-Select fighters` and `hack_star_godot\tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `Fighters.skin_key(fighter_id, skin_id)` (D3) and `Hacks.is_skin_unlocked(fighter_id, skin_id, owned, hacks)` in place of the placeholder: Default skin, `UNLOCK_ALL`, or key in `owned`; update the line in `tests/test_hacks.gd`.
+- [x] `game/shop.gd` (`Shop`, `extends RefCounted`, static functions, D2): `PRICES`, `DAILY_DISCOUNT`, `price`, `daily_price`, `skins()`, `day_number`, `skin_of_the_day`, `try_buy` returning `{ok, cost, missing, reason}` with the credits rule of `Economy.try_unlock` (call it, do not copy it; free with INFINITY).
+- [x] `tests/test_shop.gd`: the price table (Epic 300, Mythic 600, Legendary 1500), the daily prices 210 / 420 / 1050, `skins()` has the 8 skins in catalogue order and no Default, `day_number` around midnight with offsets (+120 and −300 minutes) and its steady value through one local day, `skin_of_the_day` (same all day, changes the next day, skips owned skins, none when everything is owned or with OPENSESAME), `try_buy` (enough, short with `missing`, free with INFINITY); `tests/test_hacks.gd`: a Default skin, an owned skin, a skin not owned, OPENSESAME.
+- [x] Check: `hack_star_godot\tools\test.ps1 -Select shop`, `-Select hacks`, `-Select fighters` and `hack_star_godot\tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 08:57
+**Done (2026-11-27 · ~5 min · Claude Sonnet 5.5)** — `Fighters.skin_key`, `Hacks.is_skin_unlocked(fighter, skin, owned, hacks)` (Default, OPENSESAME or bought key), and the pure `Shop` (`PRICES`, `DAILY_DISCOUNT`, `price`, `daily_price`, `skins`, `day_number`, `skin_of_the_day` returning `{}` when none is left, `try_buy` calling `Economy.try_unlock`); `try_buy`'s parameter is `skin_price` so it does not shadow `Shop.price`. Pure rules, no scene: tested without screenshots. `test.ps1 -Select shop` 13/13, `hacks` 11/11, `fighters` 26/26 and `lint.ps1` OK · 1.37 M · CHF 0.42
 
 ---
 
