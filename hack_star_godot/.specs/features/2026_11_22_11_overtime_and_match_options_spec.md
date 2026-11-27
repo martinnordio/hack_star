@@ -1,7 +1,7 @@
 # Overtime and Match Options Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ⬜ Not started — plan ready
+> **Status:** 🔄 In progress
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -13,6 +13,7 @@
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_overtime_and_match_options_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 4.27 M (153 k in · 4.07 M cached · 44 k out) | CHF 1.03 (123 credits) | Part 2 written (sub-agent `p11-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.88 M (36 k in · 1.83 M cached · 9 k out) | CHF 0.31 (37 credits) | Step 1 done (sub-agent `s11-step1` from 10:09) |
 ---
 
 # Part 1 · Requirements
@@ -95,7 +96,7 @@ minute without walls**. This is F8 in the
 
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
-| **1** | Match options in `MatchSettings` | ⬜ Not started | [→ Step 1](#step-1--match-options-in-matchsettings) |
+| **1** | Match options in `MatchSettings` | ✅ Done | [→ Step 1](#step-1--match-options-in-matchsettings) |
 | **2** | Settings saved with the progress | ⬜ Not started | [→ Step 2](#step-2--settings-saved-with-the-progress) |
 | **3** | Settings screen and the home button | ⬜ Not started | [→ Step 3](#step-3--settings-screen-and-the-home-button) |
 | **4** | Overtime in the match flow | ⬜ Not started | [→ Step 4](#step-4--overtime-in-the-match-flow) |
@@ -145,13 +146,14 @@ minute without walls**. This is F8 in the
 The numbers and texts of the match options exist as pure rules with tests: the overtime length and the no-cover rule, the 1–5 bots of the Settings screen, the level names and the "Hard · 3 bots" text (S2, S4, S8).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `MatchSettings` (D2, D6, D8): constants `OVERTIME_SECONDS` 60.0, `OVERTIME_REMOVES_COVER` true, `MAX_SETTINGS_BOTS` 5; fields `overtime_seconds` (never negative) and `overtime_removes_cover`; `level_ids()` (easy, medium, hard in this order), `summary()` ("Hard · 3 bots", "Easy · 1 bot" — the level's name with a capital, the count with "bot" or "bots"), `chosen()` → `{bot_level, bot_count}` and `apply_chosen(saved)` (sets only the keys present: a known level, a count from 1 to 5; anything else is ignored).
-- [ ] `tests/test_match_options.gd` (a new file): defaults (Easy, 3 bots, 120 s, overtime 60 s, cover removed), `overtime_seconds` never negative, `summary()` for 1 and for 3 bots and for every level, `chosen()` / `apply_chosen` round trip, unknown level or count 0, 6 or a string ignored, and the three levels give the same trophies and credits (`Economy.credits_for`, `Trophies.change_for`) for every result (Q2, D5).
-- [ ] Check: `tools\test.ps1 -Select match_options`, `-Select match_settings` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `MatchSettings` (D2, D6, D8): constants `OVERTIME_SECONDS` 60.0, `OVERTIME_REMOVES_COVER` true, `MAX_SETTINGS_BOTS` 5; fields `overtime_seconds` (never negative) and `overtime_removes_cover`; `level_ids()` (easy, medium, hard in this order), `summary()` ("Hard · 3 bots", "Easy · 1 bot" — the level's name with a capital, the count with "bot" or "bots"), `chosen()` → `{bot_level, bot_count}` and `apply_chosen(saved)` (sets only the keys present: a known level, a count from 1 to 5; anything else is ignored).
+- [x] `tests/test_match_options.gd` (a new file): defaults (Easy, 3 bots, 120 s, overtime 60 s, cover removed), `overtime_seconds` never negative, `summary()` for 1 and for 3 bots and for every level, `chosen()` / `apply_chosen` round trip, unknown level or count 0, 6 or a string ignored, and the three levels give the same trophies and credits (`Economy.credits_for`, `Trophies.change_for`) for every result (Q2, D5).
+- [x] Check: `tools\test.ps1 -Select match_options`, `-Select match_settings` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:09
+**Done (2026-11-27 · ~2 min · Claude Sonnet 5.5)** — `MatchSettings` got `OVERTIME_SECONDS`, `OVERTIME_REMOVES_COVER`, `MAX_SETTINGS_BOTS`, the fields `overtime_seconds` (never negative) and `overtime_removes_cover`, `level_ids()`, `summary()`, `chosen()` and `apply_chosen()` (a count must be a whole number, so 2.5 or "3" is ignored); new `tests/test_match_options.gd`. `test.ps1 -Select match_options` 8/8, `-Select match_settings` 7/7, `lint.ps1` OK · 1.88 M · CHF 0.31
 
 ---
 

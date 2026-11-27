@@ -4,8 +4,13 @@ extends RefCounted
 ## options screen) changes the instance in `GameState.match_settings` before the match starts.
 
 const MATCH_SECONDS: float = 120.0
+## One more stretch when the time is up with more than one fighter in; 0 switches it off.
+const OVERTIME_SECONDS: float = 60.0
+const OVERTIME_REMOVES_COVER: bool = true
 const MIN_BOTS: int = 1
 const MAX_BOTS: int = 8
+## The most bots the Settings screen offers (`bot_count` itself still clamps to `MAX_BOTS`).
+const MAX_SETTINGS_BOTS: int = 5
 const BOT_COUNT: int = 3
 const BOT_LEVEL: String = "easy"
 const TIME_UP_DRAW: String = "draw"
@@ -33,6 +38,10 @@ const LEVELS: Dictionary[String, Dictionary] = {
 }
 
 var match_seconds: float = MATCH_SECONDS
+var overtime_seconds: float = OVERTIME_SECONDS:
+	set(value):
+		overtime_seconds = maxf(value, 0.0)
+var overtime_removes_cover: bool = OVERTIME_REMOVES_COVER
 var bot_count: int = BOT_COUNT:
 	set(value):
 		bot_count = clampi(value, MIN_BOTS, MAX_BOTS)
@@ -66,3 +75,32 @@ var bot_power: int = BOT_POWER:
 ## The numbers of a level; an unknown name gives "easy".
 static func level(level_name: String) -> Dictionary:
 	return LEVELS.get(level_name, LEVELS[BOT_LEVEL])
+
+
+## The level names in the order the Settings screen shows them: easy, medium, hard.
+static func level_ids() -> Array[String]:
+	var ids: Array[String] = []
+	ids.assign(LEVELS.keys())
+	return ids
+
+
+## The choice as a short text, for example "Hard · 3 bots" or "Easy · 1 bot".
+func summary() -> String:
+	var noun: String = "bot" if bot_count == 1 else "bots"
+	return "%s · %d %s" % [bot_level.capitalize(), bot_count, noun]
+
+
+## The part of the settings that is saved on the device.
+func chosen() -> Dictionary:
+	return {"bot_level": bot_level, "bot_count": bot_count}
+
+
+## Takes a saved choice: only the keys present with a known level or a whole count from
+## `MIN_BOTS` to `MAX_SETTINGS_BOTS`; anything else is ignored.
+func apply_chosen(saved: Dictionary) -> void:
+	var saved_level: Variant = saved.get("bot_level")
+	if saved_level is String and LEVELS.has(saved_level):
+		bot_level = saved_level
+	var saved_count: Variant = saved.get("bot_count")
+	if saved_count is int and saved_count >= MIN_BOTS and saved_count <= MAX_SETTINGS_BOTS:
+		bot_count = saved_count
