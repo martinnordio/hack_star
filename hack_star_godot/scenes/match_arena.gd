@@ -30,6 +30,8 @@ var _end_left: float = -1.0
 
 @onready var _bots: Node3D = $Bots
 @onready var _countdown_label: Label = $Hud/MatchHud/CountdownLabel
+@onready var _settings_label: Label = $Hud/MatchHud/SettingsLabel
+@onready var _overtime_banner: Label = $Hud/MatchHud/OvertimeBanner
 @onready var _timer_chip: IconChip = $Hud/MatchHud/TimerChip
 @onready var _fighters_left_chip: IconChip = $Hud/MatchHud/FightersLeftChip
 
@@ -99,6 +101,11 @@ func _update_hud() -> void:
 	var countdown: String = match_state.countdown_text()
 	_countdown_label.text = countdown
 	_countdown_label.visible = not countdown.is_empty()
+	_settings_label.text = _settings.summary()
+	_settings_label.visible = match_state.phase == Match.Phase.COUNTDOWN
+	var banner: String = match_state.overtime_banner_text()
+	_overtime_banner.text = banner
+	_overtime_banner.visible = not banner.is_empty()
 	_timer_chip.text = match_state.timer_text()
 	_timer_chip.text_color = Combat.COLOR_RED if match_state.timer_red() else Color.WHITE
 	_fighters_left_chip.text = str(match_state.fighters_left())

@@ -17,7 +17,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (43 k in · 1.16 M cached · 10 k out) | CHF 0.27 (32 credits) | Step 2 done (sub-agent `s11-step2` from 10:11) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.88 M (90 k in · 2.76 M cached · 27 k out) | CHF 0.65 (77 credits) | Step 3 done (sub-agent `s11-step3` from 10:13) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.43 M (45 k in · 1.37 M cached · 13 k out) | CHF 0.32 (38 credits) | Step 4 done (sub-agent `s11-step4` from 10:21) |
-
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 859 k (46 k in · 801 k cached · 12 k out) | CHF 0.26 (31 credits) | Step 5 done (sub-agent `s11-step5` from 10:24) |
 ---
 
 # Part 1 · Requirements
@@ -104,7 +104,7 @@ minute without walls**. This is F8 in the
 | **2** | Settings saved with the progress | ✅ Done | [→ Step 2](#step-2--settings-saved-with-the-progress) |
 | **3** | Settings screen and the home button | ✅ Done | [→ Step 3](#step-3--settings-screen-and-the-home-button) |
 | **4** | Overtime in the match flow | ✅ Done | [→ Step 4](#step-4--overtime-in-the-match-flow) |
-| **5** | Match HUD: level and bots, OVERTIME banner, timer | ⬜ Not started | [→ Step 5](#step-5--match-hud-level-and-bots-overtime-banner-timer) |
+| **5** | Match HUD: level and bots, OVERTIME banner, timer | ✅ Done | [→ Step 5](#step-5--match-hud-level-and-bots-overtime-banner-timer) |
 | **6** | Layout without cover, break effect, the canyon | ⬜ Not started | [→ Step 6](#step-6--layout-without-cover-break-effect-the-canyon) |
 | **7** | Glimmer Isles breaks apart too | ⬜ Not started | [→ Step 7](#step-7--glimmer-isles-breaks-apart-too) |
 | **8** | Overtime breaks the cover in the match | ⬜ Not started | [→ Step 8](#step-8--overtime-breaks-the-cover-in-the-match) |
@@ -224,13 +224,14 @@ Started: 2026-11-27 10:21
 The countdown shows the chosen level and number of bots, and a big "OVERTIME!" banner shows when overtime starts (S4, S5).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `match.tscn` (D12): `Hud/MatchHud/SettingsLabel` (under the countdown number, `HudLabel`, about 32 pt) and `Hud/MatchHud/OvertimeBanner` (centred, big, wide enough for "OVERTIME!" at the smallest size, hidden at the start); `match_arena.gd` shows `MatchSettings.summary()` while `match_state.phase == Match.Phase.COUNTDOWN`, and the banner while `Match.overtime_banner_text()` is not empty; the timer chip already follows `Match.timer_text()`.
-- [ ] `tests/test_match_overtime_screen.gd` (new): "Hard · 3 bots" and "Easy · 1 bot" in the countdown from `GameState.match_settings`, hidden at the fight; the banner appears when the time is up with bots in, disappears after 2 s, the timer chip reads "1:00" then counts down and turns red in the last 10 seconds; the Hud fits the five sizes in the countdown and in overtime (`_assert_inside`, as `test_screen_sizes_match.gd`).
-- [ ] Check: `tools\test.ps1 -Select match_overtime_screen`, `-Select match_hud`, `-Select screen_sizes_match` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `match.tscn` (D12): `Hud/MatchHud/SettingsLabel` (under the countdown number, `HudLabel`, about 32 pt) and `Hud/MatchHud/OvertimeBanner` (centred, big, wide enough for "OVERTIME!" at the smallest size, hidden at the start); `match_arena.gd` shows `MatchSettings.summary()` while `match_state.phase == Match.Phase.COUNTDOWN`, and the banner while `Match.overtime_banner_text()` is not empty; the timer chip already follows `Match.timer_text()`.
+- [x] `tests/test_match_overtime_screen.gd` (new): "Hard · 3 bots" and "Easy · 1 bot" in the countdown from `GameState.match_settings`, hidden at the fight; the banner appears when the time is up with bots in, disappears after 2 s, the timer chip reads "1:00" then counts down and turns red in the last 10 seconds; the Hud fits the five sizes in the countdown and in overtime (`_assert_inside`, as `test_screen_sizes_match.gd`).
+- [x] Check: `tools\test.ps1 -Select match_overtime_screen`, `-Select match_hud`, `-Select screen_sizes_match` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:24
+**Done (2026-11-27 · ~3 min · Claude Sonnet 5.5)** — `match.tscn` got `Hud/MatchHud/SettingsLabel` (32 pt, under the countdown number) and `OvertimeBanner` (88 pt, orange, hidden at the start); `match_arena.gd` shows `MatchSettings.summary()` in the countdown only and the banner while `Match.overtime_banner_text()` is not empty. Headless tests cannot render screenshots, so the layout is checked at the five sizes (inside, clear of the sticks and chips); new `tests/test_match_overtime_screen.gd` (7). `test.ps1 -Select` match_overtime_screen 7/7, match_hud 6/6, screen_sizes_match 4/4, `lint.ps1` OK · 859 k · CHF 0.26
 
 ---
 
