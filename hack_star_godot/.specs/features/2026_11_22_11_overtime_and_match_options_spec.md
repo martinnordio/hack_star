@@ -14,7 +14,10 @@
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_overtime_and_match_options_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 4.27 M (153 k in · 4.07 M cached · 44 k out) | CHF 1.03 (123 credits) | Part 2 written (sub-agent `p11-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.88 M (36 k in · 1.83 M cached · 9 k out) | CHF 0.31 (37 credits) | Step 1 done (sub-agent `s11-step1` from 10:09) |
-| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (43 k in · 1.16 M cached · 10 k out) | CHF 0.27 (32 credits) | Step 2 done (sub-agent `s11-step2` from 10:11) |---
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (43 k in · 1.16 M cached · 10 k out) | CHF 0.27 (32 credits) | Step 2 done (sub-agent `s11-step2` from 10:11) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.88 M (90 k in · 2.76 M cached · 27 k out) | CHF 0.65 (77 credits) | Step 3 done (sub-agent `s11-step3` from 10:13) |
+
+---
 
 # Part 1 · Requirements
 
@@ -98,7 +101,7 @@ minute without walls**. This is F8 in the
 |------|-------------|--------|--------|
 | **1** | Match options in `MatchSettings` | ✅ Done | [→ Step 1](#step-1--match-options-in-matchsettings) |
 | **2** | Settings saved with the progress | ✅ Done | [→ Step 2](#step-2--settings-saved-with-the-progress) |
-| **3** | Settings screen and the home button | ⬜ Not started | [→ Step 3](#step-3--settings-screen-and-the-home-button) |
+| **3** | Settings screen and the home button | ✅ Done | [→ Step 3](#step-3--settings-screen-and-the-home-button) |
 | **4** | Overtime in the match flow | ⬜ Not started | [→ Step 4](#step-4--overtime-in-the-match-flow) |
 | **5** | Match HUD: level and bots, OVERTIME banner, timer | ⬜ Not started | [→ Step 5](#step-5--match-hud-level-and-bots-overtime-banner-timer) |
 | **6** | Layout without cover, break effect, the canyon | ⬜ Not started | [→ Step 6](#step-6--layout-without-cover-break-effect-the-canyon) |
@@ -182,16 +185,17 @@ Started: 2026-11-27 10:11
 A **Settings** button on the home screen opens a screen where the player picks the bot level and the number of bots (1 to 5), saved at once, and it fits every screen size (S2, S3, S10).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Icons`: a drawn icon `settings` (a gear; add it to `DRAWN` and an `_inside_settings` test on points in 0..1 like `_inside_heart`); `Screens.SETTINGS = "res://scenes/settings.tscn"`.
-- [ ] `scenes/settings.tscn` + `settings.gd` (`SettingsScreen`, D9): `Margin/Column` with a `Header` (`BackButton`, `Title` "Settings", a balance spacer as the Info page), a `ContentScroll` with the rows **Bot level** (Easy, Medium, Hard) and **Number of bots** (1–5) as toggle buttons in a `ButtonGroup`, each at least 44 px high with text of at least 14 px, and a line `ChoiceLabel` with `MatchSettings.summary()`. The buttons show `GameState.match_settings`; a tap sets `bot_level` / `bot_count` and calls `GameState.save()`; the screen follows `GameState.progress_changed`. The menu background and theme variations of the Info page are used.
-- [ ] `home.tscn` / `home.gd`: a `SettingsButton` in `MoreRow` (icon `settings` in `BUTTON_ICONS` and in the icon loop, handler `_on_settings_pressed` → `Screens.go_to(Screens.SETTINGS)`).
-- [ ] `tests/test_settings_screen.gd` (new): the buttons show the saved choice (default Easy and 3), a tap changes `GameState.match_settings` and the save file at once (read the store back), exactly one level and one count pressed at a time, a change of `progress_changed` moves the pressed buttons, the choice reaches the next `MatchArena` (bot count and level).
-- [ ] `tests/test_settings_screen_sizes.gd` (new, with the helpers as in `test_screen_sizes_match.gd`; `test_screen_sizes.gd` and `test_home.gd` are at the limit): the Settings screen and the home `SettingsButton` fit the five sizes, the 44 px / 14 px minimums, and Back and the home button react to a click and a touch (without leaving the test scene, as `test_play_reacts_to_mouse_click`).
-- [ ] Check: `tools\test.ps1 -Select settings_screen`, `-Select home`, `-Select theme_look` (it draws and checks every icon) and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `Icons`: a drawn icon `settings` (a gear; add it to `DRAWN` and an `_inside_settings` test on points in 0..1 like `_inside_heart`); `Screens.SETTINGS = "res://scenes/settings.tscn"`.
+- [x] `scenes/settings.tscn` + `settings.gd` (`SettingsScreen`, D9): `Margin/Column` with a `Header` (`BackButton`, `Title` "Settings", a balance spacer as the Info page), a `ContentScroll` with the rows **Bot level** (Easy, Medium, Hard) and **Number of bots** (1–5) as toggle buttons in a `ButtonGroup`, each at least 44 px high with text of at least 14 px, and a line `ChoiceLabel` with `MatchSettings.summary()`. The buttons show `GameState.match_settings`; a tap sets `bot_level` / `bot_count` and calls `GameState.save()`; the screen follows `GameState.progress_changed`. The menu background and theme variations of the Info page are used.
+- [x] `home.tscn` / `home.gd`: a `SettingsButton` in `MoreRow` (icon `settings` in `BUTTON_ICONS` and in the icon loop, handler `_on_settings_pressed` → `Screens.go_to(Screens.SETTINGS)`).
+- [x] `tests/test_settings_screen.gd` (new): the buttons show the saved choice (default Easy and 3), a tap changes `GameState.match_settings` and the save file at once (read the store back), exactly one level and one count pressed at a time, a change of `progress_changed` moves the pressed buttons, the choice reaches the next `MatchArena` (bot count and level).
+- [x] `tests/test_settings_screen_sizes.gd` (new, with the helpers as in `test_screen_sizes_match.gd`; `test_screen_sizes.gd` and `test_home.gd` are at the limit): the Settings screen and the home `SettingsButton` fit the five sizes, the 44 px / 14 px minimums, and Back and the home button react to a click and a touch (without leaving the test scene, as `test_play_reacts_to_mouse_click`).
+- [x] Check: `tools\test.ps1 -Select settings_screen`, `-Select home`, `-Select theme_look` (it draws and checks every icon) and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-27 10:13
+**Done (2026-11-27 · ~8 min · Claude Sonnet 5.5)** — drawn gear icon `settings` and `Screens.SETTINGS`; new `scenes/settings.tscn` + `settings.gd` (`SettingsScreen`: Easy/Medium/Hard and 1–5 bots as toggle buttons in two `ButtonGroup`s in flow rows, 72 px high, saved at once, follows `progress_changed`, `ChoiceLabel` with the summary); the home `SettingsButton` in `MoreRow` is an icon-only gear (88×84, tooltip "Settings") placed after Fighters, because a text button made the home overflow on phone landscape (3 rows instead of 2); new `tests/test_settings_screen.gd` (8) and `tests/test_settings_screen_sizes.gd` (4, five sizes by rectangles: headless tests cannot render screenshots). `test.ps1 -Select` settings_screen 12/12, test_home.gd 18/18, home_look 6/6, theme_look 8/8, test_screen_sizes.gd 19/19, test_screens, mvp_flow, screen_sizes_match, world_choice, hack_effects green, `lint.ps1` OK · 2.88 M · CHF 0.65
 
 ---
 

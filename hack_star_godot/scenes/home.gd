@@ -1,7 +1,7 @@
 extends Control
 ## The home screen: the chosen fighter and skin, the player's trophies and credits, the
-## fighter's Prestige, **Play** (a match), **Training**, **Fighters**, **Shop**, **Info** and
-## **Hack**, and
+## fighter's Prestige, **Play** (a match), **Training**, **Fighters**, a gear button for the
+## **Settings** screen (bot level, number of bots), **Shop**, **Info** and **Hack**, and
 ## the world button that opens the world choice (`WorldChoice`) for Play and Training.
 ## At each game start it first plays the entrance: the fighter drops in with a bounce, a light
 ## burst and sparkles, the title pops in; a click, a touch or a key skips to the end state.
@@ -22,6 +22,7 @@ const BUTTON_ICONS: Dictionary[String, String] = {
 	"FightersButton": "fighters",
 	"ShopButton": "coin",
 	"InfoButton": "info",
+	"SettingsButton": "settings",
 	"HackButton": "hack",
 	"WorldButton": "world",
 }
@@ -45,6 +46,7 @@ var _effects: Node3D
 @onready var _training_button: Button = $Margin/Column/Body/Controls/MoreRow/TrainingButton
 @onready var _fighters_button: Button = $Margin/Column/Body/Controls/MoreRow/FightersButton
 @onready var _info_button: Button = $Margin/Column/Body/Controls/MoreRow/InfoButton
+@onready var _settings_button: Button = $Margin/Column/Body/Controls/MoreRow/SettingsButton
 @onready var _shop_button: Button = $Margin/Column/Body/Controls/MoreRow/ShopButton
 @onready var _hack_button: Button = $Margin/Column/Body/Controls/MoreRow/HackButton
 @onready var _world_button: Button = $Margin/Column/TopBar/WorldButton
@@ -62,6 +64,7 @@ func _ready() -> void:
 	_training_button.pressed.connect(_on_training_pressed)
 	_fighters_button.pressed.connect(_on_fighters_pressed)
 	_info_button.pressed.connect(_on_info_pressed)
+	_settings_button.pressed.connect(_on_settings_pressed)
 	_shop_button.pressed.connect(_on_shop_pressed)
 	_hack_button.pressed.connect(_on_hack_pressed)
 	_world_button.pressed.connect(_world_choice.open)
@@ -72,6 +75,7 @@ func _ready() -> void:
 		_fighters_button,
 		_shop_button,
 		_info_button,
+		_settings_button,
 		_hack_button,
 		_world_button
 	]:
@@ -138,6 +142,10 @@ func _on_fighters_pressed() -> void:
 
 func _on_info_pressed() -> void:
 	Screens.go_to(Screens.INFO)
+
+
+func _on_settings_pressed() -> void:
+	Screens.go_to(Screens.SETTINGS)
 
 
 func _on_shop_pressed() -> void:

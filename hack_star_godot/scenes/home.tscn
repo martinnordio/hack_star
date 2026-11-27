@@ -131,6 +131,11 @@ layout_mode = 2
 theme_type_variation = &"BlueButton"
 text = "Fighters"
 
+[node name="SettingsButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
+custom_minimum_size = Vector2(88, 84)
+layout_mode = 2
+tooltip_text = "Settings"
+
 [node name="ShopButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
 custom_minimum_size = Vector2(200, 84)
 layout_mode = 2

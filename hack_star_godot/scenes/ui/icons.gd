@@ -2,8 +2,8 @@ class_name Icons
 extends RefCounted
 ## The game's icons by name (spec 09, D4): white pictures, tinted where they are used (`modulate`,
 ## `icon_*_color`). Most are Kenney's "Game Icons" (CC0) in `assets/icons/`; the few the pack
-## the few the pack lacks (coin, bolt, clock, world, eye, qr, heart, sword) are drawn here once,
-## as own work.
+## the few the pack lacks (coin, bolt, clock, world, eye, qr, heart, sword, settings) are drawn
+## here once, as own work.
 
 const FILES: Dictionary[String, Texture2D] = {
 	"play": preload("res://assets/icons/right.png"),
@@ -18,7 +18,9 @@ const FILES: Dictionary[String, Texture2D] = {
 	"check": preload("res://assets/icons/checkmark.png"),
 	"close": preload("res://assets/icons/cross.png"),
 }
-const DRAWN: Array[String] = ["coin", "bolt", "clock", "world", "eye", "qr", "heart", "sword"]
+const DRAWN: Array[String] = [
+	"coin", "bolt", "clock", "world", "eye", "qr", "heart", "sword", "settings"
+]
 const DRAWN_SIZE: int = 64
 const SUBSAMPLES: int = 3
 const BOLT: PackedVector2Array = [
@@ -108,6 +110,15 @@ static func _inside_sword(point: Vector2) -> bool:
 		or _near_segment(point, Vector2(0.25, 0.45), Vector2(0.55, 0.75), 0.05)
 		or _near_segment(point, Vector2(0.1, 0.9), Vector2(0.4, 0.6), 0.06)
 	)
+
+
+# A gear: a ring with eight teeth around it.
+static func _inside_settings(point: Vector2) -> bool:
+	var offset: Vector2 = point - Vector2(0.5, 0.5)
+	var distance: float = offset.length()
+	if distance >= 0.14 and distance <= 0.3:
+		return true
+	return distance > 0.3 and distance <= 0.46 and cos(8.0 * offset.angle()) > 0.5
 
 
 static func _inside_clock(point: Vector2) -> bool:
