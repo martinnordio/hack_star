@@ -15,6 +15,7 @@
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.31 M (234 k in · 5.00 M cached · 80 k out) | CHF 1.58 (188 credits) | Part 2 written (sub-agent `p14-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.05 M (102 k in · 2.92 M cached · 27 k out) | CHF 0.68 (82 credits) | Step 1 done (sub-agent `s14-step1` from 12:16) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.54 M (59 k in · 1.46 M cached · 20 k out) | CHF 0.42 (50 credits) | Step 2 done (sub-agent `s14-step2` from 12:20) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.38 M (59 k in · 1.30 M cached · 24 k out) | CHF 0.43 (52 credits) | Step 3 done (sub-agent `s14-step3` from 12:24) |
 
 ---
 
@@ -106,7 +107,7 @@ is the biggest change so far; it is F11 in the
 |------|-------------|--------|--------|
 | **1** | Room messages and links | ✅ Done | [→ Step 1](#step-1--room-messages-and-links) |
 | **2** | Teams and the team result | ✅ Done | [→ Step 2](#step-2--teams-and-the-team-result) |
-| **3** | Starting a room match and the host's rules | ⬜ Not started | [→ Step 3](#step-3--starting-a-room-match-and-the-hosts-rules) |
+| **3** | Starting a room match and the host's rules | ✅ Done | [→ Step 3](#step-3--starting-a-room-match-and-the-hosts-rules) |
 | **4** | Snapshots and smooth motion | ⬜ Not started | [→ Step 4](#step-4--snapshots-and-smooth-motion) |
 | **5** | Transport, room state and the room client | ⬜ Not started | [→ Step 5](#step-5--transport-room-state-and-the-room-client) |
 | **6** | The real WebSocket and the real server | ⬜ Not started | [→ Step 6](#step-6--the-real-websocket-and-the-real-server) |
@@ -204,14 +205,16 @@ Started: 2026-11-29 12:20
 The start message with the right number of fighters, its checks on a friend's device, and what the host does with a friend's message exist as pure rules (S3, S4, S7).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/room_match.gd` (`RoomMatch`, D6): `fighter_count(bot_count, people)`; `plan_start(settings, members, world, fighter_ids, rng)` making the `start` message (people sorted by slot, the bots' ids a seeded shuffle of the fighters nobody plays, repeated when short, `bot_power` for the bots, `hyper` false for bots); `humans_of(start)`, `index_of_slot(start, slot)`, `is_valid(start)` (version, a known world and fighters, 2 to 9 fighters, people first, at least one bot, at most 3 people, slots distinct), `settings_from(start)` (a new `MatchSettings`, not the player's).
-- [ ] `game/room_host.gd` (`RoomHost`, D8, D17): made from a start message; `receive(message, now)` returns the commands for the scene as dictionaries — `{kind: "move", index, x, z, facing}`, `{kind: "fire", index, aim}`, `{kind: "super", index, aim}`, `{kind: "takeover", index}` — for `input` and `left` messages: unknown or bot slot, non-finite numbers and a fighter already taken over give nothing, positions are kept in `ArenaLayout.bounds()`, `quit` and `left` give one `takeover`; `is_remote(index)` (true until the takeover); `AFTER_DASH_SECONDS` 0.3 and `wants_position(index, dashing, now)` (false while the fighter dashes and for 0.3 s after, so the friend's old position does not pull it back).
-- [ ] `tests/test_room_start.gd`: counts for 1 to 5 bots and 1 to 3 people (3 bots and 3 people is 4 fighters, 1 bot and 3 people is 4, 5 bots and 1 person is 6), at least one bot always, no duplicate fighter among the bots while the pool lasts, same seed same plan, power and hyper of each person, `is_valid` accepts what `plan_start` makes and refuses a wrong version, an unknown world or fighter, no bot, a bot before a person, too many fighters, `settings_from` copies the host's numbers and leaves the player's `GameState.match_settings` alone; `tests/test_room_host.gd`: a move, a fire and a super of friend 1 and friend 2 go to their own indices, the host's slot and bot slots are ignored, a message with `NaN` or a text is ignored, a position outside the arena is brought inside, `quit` and `left` give one takeover and later input of that slot gives nothing, `wants_position` around a dash.
-- [ ] Check: `hack_star_godot\tools\test.ps1 -Select room_start`, `-Select room_host`, `-Select match_settings` and `hack_star_godot\tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/room_match.gd` (`RoomMatch`, D6): `fighter_count(bot_count, people)`; `plan_start(settings, members, world, fighter_ids, rng)` making the `start` message (people sorted by slot, the bots' ids a seeded shuffle of the fighters nobody plays, repeated when short, `bot_power` for the bots, `hyper` false for bots); `humans_of(start)`, `index_of_slot(start, slot)`, `is_valid(start)` (version, a known world and fighters, 2 to 9 fighters, people first, at least one bot, at most 3 people, slots distinct), `settings_from(start)` (a new `MatchSettings`, not the player's).
+- [x] `game/room_host.gd` (`RoomHost`, D8, D17): made from a start message; `receive(message, now)` returns the commands for the scene as dictionaries — `{kind: "move", index, x, z, facing}`, `{kind: "fire", index, aim}`, `{kind: "super", index, aim}`, `{kind: "takeover", index}` — for `input` and `left` messages: unknown or bot slot, non-finite numbers and a fighter already taken over give nothing, positions are kept in `ArenaLayout.bounds()`, `quit` and `left` give one `takeover`; `is_remote(index)` (true until the takeover); `AFTER_DASH_SECONDS` 0.3 and `wants_position(index, dashing, now)` (false while the fighter dashes and for 0.3 s after, so the friend's old position does not pull it back).
+- [x] `tests/test_room_start.gd`: counts for 1 to 5 bots and 1 to 3 people (3 bots and 3 people is 4 fighters, 1 bot and 3 people is 4, 5 bots and 1 person is 6), at least one bot always, no duplicate fighter among the bots while the pool lasts, same seed same plan, power and hyper of each person, `is_valid` accepts what `plan_start` makes and refuses a wrong version, an unknown world or fighter, no bot, a bot before a person, too many fighters, `settings_from` copies the host's numbers and leaves the player's `GameState.match_settings` alone; `tests/test_room_host.gd`: a move, a fire and a super of friend 1 and friend 2 go to their own indices, the host's slot and bot slots are ignored, a message with `NaN` or a text is ignored, a position outside the arena is brought inside, `quit` and `left` give one takeover and later input of that slot gives nothing, `wants_position` around a dash.
+- [x] Check: `hack_star_godot\tools\test.ps1 -Select room_start`, `-Select room_host`, `-Select match_settings` and `hack_star_godot\tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-29 12:24
+`plan_start` returns the whole message (`RoomProtocol.start` adds `type` and `v`), so `is_valid` accepts it as it is; a friend's `is_valid` also needs the first person in slot 0 (the host) and slots growing from there. `RoomHost.receive` takes a move only with `x` and `z` (a missing `facing` is 0), ignores a fire or super with no direction, and keeps the `now` argument unused (reserved; the dash timing is in `wants_position`). Fighter count: `bot_count` 4 with 2 people is 5 fighters, so 3 bots (`settings_from` sets `bot_count` to fighters less people). Tests are pure state tests (headless).
+**Done (2026-11-29 · ~4 min · Claude Sonnet 5.5)** — `RoomMatch` (`fighter_count`, `plan_start`, `humans_of`, `index_of_slot`, `is_valid`, `settings_from`) and `RoomHost` (`receive`, `is_remote`, `wants_position`) with 20 tests. `test.ps1 -Select room_start` 13/13 · `room_host` 7/7 · `match_settings` 11/11 · `lint.ps1` OK · 1.38 M · CHF 0.43
 
 ---
 
