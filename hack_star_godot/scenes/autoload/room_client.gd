@@ -23,6 +23,9 @@ var state: RoomState = RoomState.new()
 var role: Role = Role.NONE
 ## The `start` message of the host's match (a screen sets it for the next screen).
 var start_info: Dictionary = {}
+## A friend's newest `start` message that its lobby has not used yet (it may arrive while the
+## friend is still on the result screen); a `lobby` message or `leave()` empties it.
+var pending_start: Dictionary = {}
 ## A room code from the game's address (`?room=CODE`) waiting for the Friends screen.
 var start_room: String = ""
 
@@ -100,6 +103,7 @@ func leave() -> void:
 	state = RoomState.new()
 	role = Role.NONE
 	start_info = {}
+	pending_start = {}
 
 
 func _begin(new_role: Role, first_message: Dictionary) -> void:
@@ -133,9 +137,12 @@ func _route(message: Dictionary) -> void:
 				room_changed.emit()
 		"start":
 			state.started = true
+			if role == Role.FRIEND:
+				pending_start = message
 			message_received.emit(message)
 		"lobby":
 			state.started = false
+			pending_start = {}
 			message_received.emit(message)
 		"left", "state", "input":
 			message_received.emit(message)

@@ -14,6 +14,17 @@ static func fighter_count(bot_count: int, people: int) -> int:
 	return maxi(bot_count + 1, people + 1)
 
 
+## The line the lobby shows, for example "4 fighters: you, 2 friends and 1 bot".
+static func lineup_text(bot_count: int, people: int) -> String:
+	var count: int = fighter_count(bot_count, people)
+	var bots: int = count - people
+	var friends: int = people - 1
+	var who: String = "you"
+	if friends > 0:
+		who += ", %d friend%s" % [friends, "" if friends == 1 else "s"]
+	return "%d fighters: %s and %d bot%s" % [count, who, bots, "" if bots == 1 else "s"]
+
+
 ## The host's `start` message. `members` are the people (`RoomProtocol.member_from_wire` with a
 ## `slot`), in any order; they are sorted by slot. The bots' fighters are a shuffle of
 ## `fighter_ids` without the people's, repeated when short; they have the host's `bot_power`, the

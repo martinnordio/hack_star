@@ -150,8 +150,16 @@ func _celebrate() -> void:
 
 
 func _on_play_again_pressed() -> void:
-	Screens.go_to(Screens.MATCH)
+	if not GameState.last_result.get("room", false):
+		Screens.go_to(Screens.MATCH)
+		return
+	# A room match: back to the lobby; the host tells the friends, who wait there.
+	if RoomClient.role == RoomClient.Role.HOST:
+		RoomClient.send(RoomProtocol.lobby())
+	Screens.go_to(Screens.LOBBY)
 
 
 func _on_home_pressed() -> void:
+	if GameState.last_result.get("room", false):
+		RoomClient.leave()
 	Screens.go_home()
