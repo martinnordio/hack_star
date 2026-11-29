@@ -77,9 +77,11 @@ func test_create_gives_a_four_letter_code_and_the_hosts_slot() -> void:
 
 func test_a_friend_joins_by_the_code_in_any_case_and_both_see_both() -> void:
 	var host: RoomClientScript = _host()
+	watch_signals(host)
 	var friend: RoomClientScript = _client()
 	friend.join_room(" " + host.state.code.to_lower() + " ", _member("flarekid", 7))
 	_pump()
+	assert_signal_emitted(host, "room_changed")
 	assert_eq(friend.role, RoomClientScript.Role.FRIEND)
 	assert_eq(friend.state.status, RoomState.Status.IN_ROOM)
 	assert_eq(friend.state.slot, 1)
@@ -89,13 +91,6 @@ func test_a_friend_joins_by_the_code_in_any_case_and_both_see_both() -> void:
 		assert_eq(client.state.members[1]["fighter"], "flarekid", "a fighter the server stand-in")
 		assert_eq(client.state.members[1]["power"], 7)
 	assert_eq(host.state.friend_count(), 1)
-
-
-func test_room_changed_is_emitted_when_someone_joins() -> void:
-	var host: RoomClientScript = _host()
-	watch_signals(host)
-	_friend(host)
-	assert_signal_emitted(host, "room_changed")
 
 
 func test_two_friends_fit_and_the_fourth_device_gets_full() -> void:
@@ -272,13 +267,21 @@ func test_a_transport_that_never_opens_gives_disconnected() -> void:
 	assert_signal_emitted_with_parameters(host, "ended", ["disconnected"])
 
 
-func test_the_default_transport_never_opens_and_ends_the_room() -> void:
-	var host: RoomClientScript = RoomClientScript.new()
-	_clients.append(host)
+func test_a_transport_that_does_not_open_ends_the_room() -> void:
+	var host: RoomClientScript = _client()
+	host.transport_factory = func() -> RoomTransport: return RoomTransport.new()
 	host.create_room(_member())
 	host.poll(0.0)
 	assert_eq(host.state.status, RoomState.Status.FAILED)
 	assert_eq(host.state.error, "disconnected")
+
+
+func test_the_default_transport_is_the_websocket_and_no_room_code_waits_outside_the_web() -> void:
+	var client: RoomClientScript = RoomClientScript.new()
+	_clients.append(client)
+	assert_true(client.transport_factory.call() is WebSocketTransport)
+	client._ready()
+	assert_eq(client.start_room, "")
 
 
 func test_a_connection_lost_in_a_room_ends_it() -> void:

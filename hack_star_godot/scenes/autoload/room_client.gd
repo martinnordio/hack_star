@@ -17,9 +17,8 @@ enum Role { NONE, HOST, FRIEND }
 ## How long the connection may stay `CONNECTING` before the room is given up.
 const CONNECT_TIMEOUT_SECONDS: float = 8.0
 
-## `func() -> RoomTransport`; a test replaces it. Without one, the room gets the base transport
-## that never opens (the real `WebSocketTransport` comes in spec 14, Step 6).
-var transport_factory: Callable = Callable()
+## `func() -> RoomTransport`; a test replaces it. By default a room gets a `WebSocketTransport`.
+var transport_factory: Callable = func() -> RoomTransport: return WebSocketTransport.new()
 var state: RoomState = RoomState.new()
 var role: Role = Role.NONE
 ## The `start` message of the host's match (a screen sets it for the next screen).
@@ -34,6 +33,8 @@ var _connecting_seconds: float = 0.0
 
 func _ready() -> void:
 	set_process(false)
+	if OS.has_feature("web"):
+		start_room = _take_start_room()
 
 
 func _process(delta: float) -> void:
@@ -146,6 +147,22 @@ func _finish() -> void:
 	var reason: String = state.error
 	room_changed.emit()
 	ended.emit(reason)
+
+
+# Reads `?room=` from the page address and removes it, so a reload does not join again.
+func _take_start_room() -> String:
+	var address: Variant = JavaScriptBridge.eval("location.href")
+	if not address is String:
+		return ""
+	var code: String = RoomLink.code_from_address(address)
+	if not code.is_empty():
+		JavaScriptBridge.eval(
+			(
+				"(function () { var u = new URL(location.href); u.searchParams.delete('room');"
+				+ " history.replaceState(null, '', u.pathname + u.search + u.hash); })()"
+			)
+		)
+	return code
 
 
 func _close_transport() -> void:
