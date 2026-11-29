@@ -113,6 +113,7 @@ func reset() -> void:
 	saturation_boost = false
 	colour_variation = ColourVariations.DEFAULT
 	ArenaLayout.use(world)
+	Strings.use("en")
 	pictures = {}
 	match_settings = MatchSettings.new()
 	last_result = {}
