@@ -38,6 +38,7 @@ func _open(countdown: int = 3, level: String = MatchSettings.BOT_LEVEL) -> Match
 	tree.root.size = Vector2i(1280, 720)
 	var arena: MatchArena = MATCH_SCENE.instantiate()
 	arena.read_player_input = false
+	arena.rng.seed = 7
 	placeholder.add_child(arena)
 	await wait_process_frames(2)
 	var bot: Fighter = arena.bots()[0]

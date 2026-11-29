@@ -55,8 +55,8 @@ const LIST: Array[Dictionary] = [
 		"word": "Super",
 		"meaning":
 		(
-			"A special attack that charges up by hitting enemies. In Hack star it is a blast "
-			+ "of big shots that fly farther and go through walls."
+			"A special attack that charges up by hitting enemies. In Hack star every type has "
+			+ "its own: a blast of big shots, a shockwave ring, a beam, a bomb or a dash."
 		),
 	},
 	{
@@ -100,7 +100,18 @@ const LIST: Array[Dictionary] = [
 		"word": "Camping",
 		"meaning": "Hiding (often in a bush) and waiting for others.",
 	},
-	{"word": "Tank", "meaning": "A fighter with a lot of health."},
+	{
+		"word": "Tank",
+		"meaning": "A fighter type with a lot of health that fights at a short range.",
+	},
+	{
+		"word": "Sharpshooter",
+		"meaning": "A fighter type that shoots from far away but has less health.",
+	},
+	{
+		"word": "Thrower",
+		"meaning": "A fighter type whose shots fly over walls and explode where they land.",
+	},
 	{
 		"word": "Starr Drop",
 		"meaning": "A surprise reward box.",

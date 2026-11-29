@@ -1,7 +1,7 @@
 # More Fighters Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** 🔄 In progress
+> **Status:** ✅ Implemented — review and close pending
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -22,6 +22,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.95 M (73 k in · 1.86 M cached · 20 k out) | CHF 0.48 (57 credits) | Step 7 done (sub-agent `s13-step7` from 13:47) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.64 M (71 k in · 1.55 M cached · 18 k out) | CHF 0.43 (52 credits) | Step 8 done (sub-agent `s13-step8` from 13:54) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 14.68 M (941 k in · 13.67 M cached · 78 k out) | CHF 3.77 (450 credits) | Step 9 done (sub-agent `s13-step9` from 14:01) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 8.13 M (141 k in · 7.95 M cached · 40 k out) | CHF 1.30 (155 credits) | Step 10 done (sub-agent `s13-step10` from 11:31) |
 ---
 
 # Part 1 · Requirements
@@ -114,7 +115,7 @@ the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md)
 | **7** | Supers by type: shockwave, beam and bomb | ✅ Done | [→ Step 7](#step-7--supers-by-type-shockwave-beam-and-bomb) |
 | **8** | The dash Super of the Speedy type | ✅ Done | [→ Step 8](#step-8--the-dash-super-of-the-speedy-type) |
 | **9** | Bot-only simulation and the fairness test | ✅ Done | [→ Step 9](#step-9--bot-only-simulation-and-the-fairness-test) |
-| **10** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 10](#step-10--final-check-readme-architecture-and-vocabulary) |
+| **10** | Final check, README, architecture and vocabulary | ✅ Done | [→ Step 10](#step-10--final-check-readme-architecture-and-vocabulary) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
 > 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
@@ -338,14 +339,16 @@ Started: 2026-11-27 14:01
 What worked before still works, and the README, the architecture document and the Info page describe the 15 fighters, the types and their attacks (S10).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `hack_star_godot/README.md` (the fighter list with the four new fighters and their skins, the five types with their attacks and Supers, how to run the fairness test and how long it takes, `-Select` names of this feature) and `hack_star_godot/docs/architecture.md` (*Layout* and *Game rules*: `FighterTypes`, `Attacks`, `Ballistics`, `BotMatchSim`, `Combat.in_blast` and `dash_contact`, the `Fighters` flags and the ten + five relation; *Screens*: `shapes/`, the type labels on the card and the fighter screen, `Shot` and `Fighter` additions; *3D models*: the `ShapeFighters` registry; *Tests*; the "Spec order" mark).
-- [ ] Info: `Vocabulary` gets "Tank", "Sharpshooter" and "Thrower" and its "Super" word says every type has its own; `ControlsHelp.how_to_play()` gets a "Fighter types" section and the Super text names the Supers by type (numbers read from `FighterTypes`); `test_vocabulary.gd` and `test_controls_help.gd` are extended (the word count and the section count change).
-- [ ] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
-- [ ] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `hack_star_godot/README.md` (the fighter list with the four new fighters and their skins, the five types with their attacks and Supers, how to run the fairness test and how long it takes, `-Select` names of this feature) and `hack_star_godot/docs/architecture.md` (*Layout* and *Game rules*: `FighterTypes`, `Attacks`, `Ballistics`, `BotMatchSim`, `Combat.in_blast` and `dash_contact`, the `Fighters` flags and the ten + five relation; *Screens*: `shapes/`, the type labels on the card and the fighter screen, `Shot` and `Fighter` additions; *3D models*: the `ShapeFighters` registry; *Tests*; the "Spec order" mark).
+- [x] Info: `Vocabulary` gets "Tank", "Sharpshooter" and "Thrower" and its "Super" word says every type has its own; `ControlsHelp.how_to_play()` gets a "Fighter types" section and the Super text names the Supers by type (numbers read from `FighterTypes`); `test_vocabulary.gd` and `test_controls_help.gd` are extended (the word count and the section count change).
+- [x] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
+- [x] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
 
 ### Notes
-Add the `Done` line here when the Step is finished (see the protocol above).
+Started: 2026-11-29 11:31
+
+**Done (2026-11-29 · ~35 min · Claude Sonnet 5.5)** — README (15 fighters with their types and skins, the type table with attacks and Supers, the fairness test and its run time of about 4 s, the `-Select` names, new numbers for health, damage and the Shop's 12 skins) and `docs/architecture.md` (`FighterTypes`, `Attacks`, `Ballistics`, `BotMatchSim`, `Combat.in_blast` / `dash_contact`, `Fighter`, `Shot`, `Arena` and `MatchArena` by type, `ShapeFighters`, the type labels, tests, Spec order) brought up to date; `Vocabulary` has 29 words ("Tank" reworded, "Sharpshooter" and "Thrower" new, "Super" says every type has its own) and `ControlsHelp.how_to_play()` 9 sections (a "Fighter types" section built from `FighterTypes`, and the Super text naming the shockwave, beam, bomb and dash with numbers read from `FighterTypes`); `test_vocabulary.gd` and `test_controls_help.gd` extended. `test_match_super.gd` now seeds the match's `rng` (7) so its bot is the same every run (it passed 4 reruns in a row); `test_more_views` did not fail in the full run. The features README row is `implemented`. Tests run headless and cannot render, so no screenshots. Whole `tools\test.ps1` (121 scripts, 1035 tests, 254 s: all passed; the first attempt printed nothing for 24 min and was stopped, the rerun with streamed output finished normally), `tools\lint.ps1` OK, `tools\export_web.ps1` OK · 8.13 M · CHF 1.30
 
 ---
 
@@ -376,7 +379,7 @@ Add the `Done` line here when the Step is finished (see the protocol above).
 
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
-- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
 - [ ] Review · review page written; no Blocking finding open
 - [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

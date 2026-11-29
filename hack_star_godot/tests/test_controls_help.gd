@@ -11,7 +11,7 @@ func _all_text() -> String:
 
 func test_every_section_has_a_title_and_a_text() -> void:
 	var sections: Array[Dictionary] = ControlsHelp.how_to_play()
-	assert_eq(sections.size(), 8)
+	assert_eq(sections.size(), 9)
 	var titles: Array[String] = []
 	for section: Dictionary in sections:
 		assert_false(String(section["title"]).is_empty())
@@ -96,6 +96,10 @@ func test_the_super_text_matches_the_settings() -> void:
 	assert_true(titles.has("Super and Hypercharge"))
 	assert_true(text.contains("%d hits fill it" % MatchSettings.HITS_TO_SUPER))
 	assert_true(text.contains("%d big shots" % MatchSettings.SUPER_SHOTS))
+	assert_true(text.contains("ring of %d shots" % FighterTypes.SUPERS["shockwave"]["count"]))
+	assert_true(text.contains("the ring %d" % FighterTypes.SUPERS["shockwave"]["hyper_count"]))
+	for super_word: String in ["blast", "shockwave", "beam", "bomb", "dash"]:
+		assert_true(text.contains(super_word), super_word)
 	assert_true(text.contains("After %d Supers" % MatchSettings.SUPERS_PER_HYPERCHARGE))
 	assert_true(text.contains("for %d seconds" % int(MatchSettings.HYPERCHARGE_SECONDS)))
 	assert_true(text.contains("%d%% faster" % roundi(MatchSettings.HYPERCHARGE_BOOST * 100.0)))
@@ -103,6 +107,22 @@ func test_the_super_text_matches_the_settings() -> void:
 	assert_true(text.contains("blast has %d shots" % MatchSettings.HYPER_SUPER_SHOTS))
 	assert_true(text.contains("E or the right mouse button"))
 	assert_true(_all_text().contains("HYPERCHARGE"), "the hack code is named")
+
+
+func test_the_types_section_names_every_type_with_its_numbers() -> void:
+	var titles: Array[String] = []
+	var text: String = ""
+	for section: Dictionary in ControlsHelp.how_to_play():
+		titles.append(section["title"])
+		if section["title"] == "Fighter types":
+			text = section["text"]
+	assert_true(titles.has("Fighter types"))
+	assert_lt(titles.find("Fighter types"), titles.find("Super and Hypercharge"))
+	for type_id: String in FighterTypes.IDS:
+		var numbers: Dictionary = FighterTypes.numbers(type_id)
+		assert_true(text.contains(numbers["name"]), type_id)
+		assert_true(text.contains("Range %s metres" % String.num(numbers["attack"]["range"])))
+		assert_true(text.contains("Super: %s" % numbers["super_name"]), type_id)
 
 
 func test_the_shop_text_matches_the_shop_rules() -> void:

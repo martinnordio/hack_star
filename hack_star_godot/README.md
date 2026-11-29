@@ -2,8 +2,7 @@
 
 This folder holds the Godot version of Hack star: a re-implementation with the
 [Godot Engine](https://godotengine.org/) 4.7.2, for the browser only (desktop, iPad and phone).
-It is the first basic game so far: a home screen, a fighter list with eleven fighters (each with
-its skins; **Beatbolt** comes from a child's drawing, **Flarekid**, **Echo** and **MagMax** are animated from the author's pictures, and **Beatbolt2** is Echo rebuilt in 3D from shapes), a fighter screen, an info page with the words of the game, a 3D arena in two worlds — the canyon and **Glimmer Isles** — where
+It is the first basic game so far: a home screen, a fighter list with fifteen fighters (six first ones, four more — **Coco**, **Sparky**, **Sir Clank** and **Kira** — each with its skins and one of five types, see [Fighters and types](#fighters-and-types); **Beatbolt** comes from a child's drawing, **Flarekid**, **Echo** and **MagMax** are animated from the author's pictures, and **Beatbolt2** is Echo rebuilt in 3D from shapes), a fighter screen, an info page with the words of the game, a 3D arena in two worlds — the canyon and **Glimmer Isles** — where
 your fighter runs and shoots at three target dummies (with bushes to hide in), and the hack
 codes: a hack screen to type or scan a code, the four hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A Super and a Hypercharge (see [Super and Hypercharge](#super-and-hypercharge)) are part of every fight. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels, owned skins, the chosen fighter and the Settings choice (bot level, number of bots) are saved between visits. The skins are bought in a Shop (see [Skins and the Shop](#skins-and-the-shop)). The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
 
@@ -13,7 +12,7 @@ codes: a hack screen to type or scan a code, the four hacks, and a QR code page.
 |--------|------|
 | `project.godot` | The Godot project (open this file in the editor) |
 | `scenes/` | Screens and objects (`.tscn`) with their scripts |
-| `game/` | Pure rules (movement, fighters, Prestige, rarity, credits and power in `Economy`, match options and overtime in `MatchSettings` and `Match`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code) without scenes |
+| `game/` | Pure rules (movement, fighters, fighter types in `FighterTypes`, normal attacks and Supers in `Attacks`, shot paths in `Ballistics`, the bot-only match simulation in `BotMatchSim`, Prestige, rarity, credits and power in `Economy`, match options and overtime in `MatchSettings` and `Match`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code) without scenes |
 | `tests/` | Automated tests (GUT) |
 | `docs/` | The architecture: where each part lives and what comes next ([architecture](docs/architecture.md)); how a drawing becomes a fighter ([drawing to fighter](docs/drawing_to_fighter.md)); which drawing tools to use ([drawing tools](docs/drawing_tools.md)) |
 | `addons/gut/` | GUT 9.7.1, the test tool, with its licence |
@@ -97,10 +96,10 @@ The versions are fixed in [tools/versions.json](tools/versions.json) for everybo
    **Fighters**, **Info**, **Hack**, **Shop** and **Settings** (the gear). The hack codes need the server running, see
    [Run the hack server and the web game](#run-the-hack-server-and-the-web-game).
 3. **Play** starts a match (see [How to play a match](#how-to-play-a-match)). **Training** opens the
-   arena with three target dummies. **Fighters** lists the eleven fighters with their trophies, power
+   arena with three target dummies. **Fighters** lists the fifteen fighters, each card with its type, trophies, power
    level and Prestige; open one to see its skins, try a skin on, and press **Select** to make it
    the home fighter (a skin you do not own shows a lock and its price, and **Buy** takes the place of **Select**).
-   **Shop** sells skins (see [Skins and the Shop](#skins-and-the-shop)). **Settings** (the gear) picks the bot level and the number of bots (see [Settings](#settings)). **Info** starts with "How to play" (the controls, the match, Training, trophies,
+   **Shop** sells skins (see [Skins and the Shop](#skins-and-the-shop)). **Settings** (the gear) picks the bot level and the number of bots (see [Settings](#settings)). **Info** starts with "How to play"    (the controls, the match, Training, the fighter types, the Super, trophies,
    the Shop and the hack codes), then explains the words of the game. **Hack** opens the hack screen
    (see [Hack codes](#hack-codes)). Every screen has **Back** (top-left) that returns to the home
    screen. The world button at the top (the world's name, **Canyon** at the start) opens the
@@ -219,23 +218,78 @@ whether it removes the cover `overtime_removes_cover`, healing, bush sight, trop
 result, the bots' power level) are the values at the top of `game/match_settings.gd`; change a
 value there and the next match uses it. Training has no overtime and no bots.
 
+## Fighters and types
+
+The game has **15 fighters**. Each fighter has a **type** (shown on its card and on its screen, with
+a line of what it does) that sets its health, speed, attack and Super. Blaze, Rocko and Turbo are
+unlocked at the start, and so are the five picture and drawing fighters; the others are unlocked
+with credits at their rarity's price (see [Credits, unlocking and power levels](#credits-unlocking-and-power-levels)).
+
+| Fighter | Rarity | Type | Skins besides Default |
+|---------|--------|------|-----------------------|
+| Blaze | Rare | Spreader | Lava (Epic), Phoenix (Legendary) |
+| Rocko | Rare | Tank | Crystal (Epic) |
+| Turbo | Super Rare | Speedy | Neon (Mythic) |
+| Frosty | Epic | Thrower | Snow King (Legendary) |
+| Luna | Mythic | Sharpshooter | Galaxy (Mythic), Supernova (Legendary) |
+| Pixel | Legendary | Spreader | Glitch (Legendary) |
+| Coco | Rare | Thrower | Pirate (Epic) |
+| Sparky | Super Rare | Speedy | Gold (Mythic) |
+| Sir Clank | Epic | Tank | Dragon Knight (Legendary) |
+| Kira | Legendary | Sharpshooter | Sakura (Legendary) |
+| Beatbolt, Echo, Beatbolt2 | Mythic | Sharpshooter (play like Luna) | none |
+| Flarekid | Legendary | Spreader (plays like Blaze) | none |
+| MagMax | Epic | Tank (plays like Rocko) | none |
+
+Coco, Sparky, Sir Clank and Kira are built from shapes (`scenes/shapes/`). The numbers of a type
+are factors on the power level's health and damage, on the walking speed and on the reload time
+(a factor above 1 means slower shots); the Basic type (no type, factors 1, a plain 9 m shot) is
+what code without a type gets:
+
+| Type | Health | Damage | Speed | Reload | Normal attack | Super |
+|------|--------|--------|-------|--------|---------------|-------|
+| Tank | 1.45 | 1.25 | 0.95 | 1.05 | big shot, 5.5 m | **Shockwave**: a ring of 16 shots (24 hypercharged) around you, 5.5 m (7 m) |
+| Sharpshooter | 0.65 | 0.95 | 1.00 | 1.60 | fast thin shot, 11.5 m | **Beam**: one shot that goes through every fighter on its way, 15 m |
+| Speedy | 0.90 | 0.80 | 1.25 | 0.80 | quick shots, 8 m | **Dash**: rushes forward 6 m (9 m) and hurts what it touches |
+| Thrower | 0.75 | 1.10 | 0.95 | 1.40 | lobbed shot that flies over walls and explodes (1.4 m), 9 m | **Bomb**: one big lobbed shot with a blast of 3 m (4 m), 10 m |
+| Spreader | 1.00 | 1.00 | 1.00 | 1.30 | 3 shots in a fan, 7.5 m, 46 % of the damage each | **Blast**: the fan of big shots below |
+
+The bots play every fighter by its type too (they pick from all fifteen). The numbers are the
+constants at the top of `game/fighter_types.gd` (`FighterTypes`); the shots they make are built by
+the pure `Attacks` (`game/attacks.gd`).
+
+**Fairness test.** `tests/test_type_fairness.gd` plays 100 bot-only matches headless, with the pure
+`BotMatchSim` (`game/bot_match_sim.gd`, with `Ballistics` for the shot paths) at the same rules as
+the game, one fighter of each type at power 5, Hard bots, fixed seed 7, and checks that every type
+wins between 10 % and 30 % of the matches that have a winner (at least 75 % of the matches must have
+one). Run it with `.\tools\test.ps1 -Select type_fairness`; it takes about 4 seconds. If a change
+breaks it, tune the numbers of `FighterTypes` in small steps; never change the limits, the seed or
+the number of matches. The other tests of this feature: `-Select fighter_types`,
+`-Select fighter_type_screens`, `-Select new_fighters`, `-Select attacks`, `-Select arena_types`,
+`-Select match_types`, `-Select super_types`, `-Select super_dash`, `-Select ballistics` and
+`-Select bot_match_sim`.
+
 ## Super and Hypercharge
 
 Every fighter has a **Super meter**. Each shot that hits an enemy (a dummy in Training, a fighter in
-a match) adds one share to it: **5 hits** fill it, whatever the damage. A Super blast never charges
-the meter. The meter shows in a bar over the fighter (blue while it fills, gold when it is full)
-and, on a touch screen, as a ring around the Super button.
+a match) adds one share to it: **5 hits** fill it, whatever the damage (the three shots of a
+Spreader's fan share one hit). A Super never charges the meter. The meter shows in a bar over the
+fighter (blue while it fills, gold when it is full) and, on a touch screen, as a ring around the
+Super button.
 
 - **The Super:** when the meter is full, press **E**, the **right mouse button** or the Super button
-  (touch). It fires a **Super blast**: a fan of **5** big shots that fly 30% farther, go through
+  (touch). Every type has its own Super (see [Fighters and types](#fighters-and-types)). The
+  Spreader's is the **Super blast**: a fan of **5** big shots that fly 30% farther, go through
   rocks and walls (but stop at the first fighter or dummy they hit) and do 20% more damage than a
   normal shot. Firing empties the meter. It aims like Space (the nearest target in range, else
   straight ahead); the touch button uses the right stick's direction when the stick is held.
 - **Hypercharge:** after **2 Supers** the Hypercharge meter is full (the bar turns magenta and the
   button says "HYPER"). The next Super is a Hypercharge: for **5 seconds** the fighter glows and
-  moves 25% faster, does 25% more damage, and the blast has **7** shots. A knock-out empties both
-  meters; nothing is saved between matches.
-- **Bots:** they charge by hitting and fire their Super at their target when it is in range. On
+  moves 25% faster, does 25% more damage, and the Super is bigger (the blast has **7** shots, the
+  shockwave 24, the beam is wider, the bomb's blast larger, the dash longer). A knock-out empties
+  both meters; nothing is saved between matches.
+- **Bots:** they charge by hitting and fire their Super at their target when it is within the
+  Super's reach. On
   **Easy** a bot never gets a Hypercharge; on **Medium** and **Hard** it does after 2 Supers.
 - **Training:** the Super and the Hypercharge work against the dummies the same way.
 - **Hack `HYPERCHARGE`:** your Super charges 3 times faster (2 hits) and every Super is a
@@ -297,10 +351,14 @@ Credits buy two things on the **fighter screen** (**Fighters** on home, then a c
 - **Upgrade** an unlocked fighter to the next power level: 20 × the level it has (1 → 2 costs 20,
   10 → 11 costs 200). At the top, 11 (22 with the `POWER22` hack), the button says "Max power".
 
-Each power level above 1 adds 10 % health and 10 % damage; the fighter screen shows both. Power 1
-has 3200 health and 480 damage, power 11 has 6400 and 960, and power 22 has 9920 and 1488. In a
-match your fighter plays with the numbers of its power level and the bots play at power 5 (4480
-health, 672 damage). Training keeps the fixed damage of 480.
+Each power level above 1 adds 10 % health and 10 % damage; the fighter screen shows both, with the
+fighter's type factors (see [Fighters and types](#fighters-and-types)). For a fighter without a
+type, power 1
+has 3200 health and 480 damage, power 11 has 6400 and 960, and power 22 has 9920 and 1488; a Tank
+at power 1 has 4640 health and 600 damage, a Sharpshooter 2080 and 456. In a
+match your fighter plays with the numbers of its power level and type, and each bot plays at power 5
+with the numbers of its own type. Training keeps the fixed damage of 480, times the damage factor of
+the chosen fighter's type.
 
 The hacks: with `INFINITY` unlocking and upgrading are free ("Unlock · free") and the credits stay
 ∞; the credits you earn are still added behind it. With `POWER22` fighters can be upgraded to 22
@@ -324,7 +382,7 @@ Every fighter's **Default** skin is owned from the start; every other skin is bo
 
 (Rare 100 C and Super Rare 200 C are in the table for later skins; no skin has those rarities yet.)
 
-The **Shop** button on the home screen opens the **Shop**: a card for each of the 8 skins with its
+The **Shop** button on the home screen opens the **Shop**: a card for each of the 12 skins with its
 picture, the skin and fighter name, the rarity and its price or "Owned"; Legendary skins glow
 (a gold border). One skin you do not own is the **Skin of the day**, 30 % off (for example 300 C
 becomes 210 C), shown first with a ribbon; it changes every day (the local day) and stays the same
@@ -516,7 +574,8 @@ the site's data for this address.
 
 ## Controls
 
-- **Computer:** WASD or the arrow keys move the fighter. **Space** shoots: hold it to keep firing
+- **Computer:** WASD or the arrow keys move the fighter. **Space** shoots with the fighter's type's
+  attack (a fan, a lobbed shot, a long or short range; see [Fighters and types](#fighters-and-types)): hold it to keep firing
   (the shots come with a short cool-down). Space shoots at the nearest target in range (in a match,
   the nearest bot; in Training, the nearest dummy), or straight ahead when none is in range.
   **E** or the **right mouse button** fires the Super when it is full (see
@@ -558,7 +617,7 @@ the site's data for this address.
   and shows the damage number; a dummy that breaks apart comes back with full health after 5 s.
 - **Bushes:** in a cactus patch the fighter turns see-through, so you can look at the ground
   and the cacti behind it. Shots stop at the rocks and walls, and at the dummies and fighters (a
-  Super blast goes through the rocks and walls).
+  Thrower's shots and every Super except the Speedy's dash go over or through the rocks and walls).
 - **Back** (top-left) returns to the home screen.
 - **Entrance:** a click, a touch or a key (for example Space) skips the entrance of the home screen.
 - **Frame rate:** hidden for players; with **Info → Show FPS (play-test)** switched on, the label

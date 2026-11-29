@@ -23,6 +23,8 @@ const WORDS: Array[String] = [
 	"Push / pushing",
 	"Camping",
 	"Tank",
+	"Sharpshooter",
+	"Thrower",
 	"Starr Drop",
 	"Brawl Pass",
 	"GG",
@@ -68,9 +70,19 @@ func test_super_and_hypercharge_say_what_they_do_and_name_the_code() -> void:
 	var meanings: Dictionary[String, String] = {}
 	for entry: Dictionary in Vocabulary.LIST:
 		meanings[entry["word"]] = entry["meaning"]
-	assert_true(meanings["Super"].contains("blast"))
-	assert_true(meanings["Super"].contains("through walls"))
+	assert_true(meanings["Super"].contains("every type has its own"))
+	for kind: String in ["blast", "shockwave", "beam", "bomb", "dash"]:
+		assert_true(meanings["Super"].contains(kind), kind)
 	assert_true(meanings["Hypercharge"].contains("HYPERCHARGE"))
+
+
+func test_the_type_words_say_what_each_type_does() -> void:
+	var meanings: Dictionary[String, String] = {}
+	for entry: Dictionary in Vocabulary.LIST:
+		meanings[entry["word"]] = entry["meaning"]
+	assert_true(meanings["Tank"].contains("health"))
+	assert_true(meanings["Sharpshooter"].contains("far"))
+	assert_true(meanings["Thrower"].contains("over walls"))
 
 
 func test_overtime_says_what_happens() -> void:

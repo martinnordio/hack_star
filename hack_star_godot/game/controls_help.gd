@@ -67,6 +67,7 @@ static func how_to_play() -> Array[Dictionary]:
 				% [ArenaLayout.dummies().size(), int(Combat.RESPAWN_SECONDS)]
 			),
 		},
+		{"title": "Fighter types", "text": _types_text()},
 		{
 			"title": "Super and Hypercharge",
 			"text":
@@ -74,19 +75,26 @@ static func how_to_play() -> Array[Dictionary]:
 				(
 					"Every shot that hits an enemy charges your Super; %d hits fill it. Press E or "
 					+ "the right mouse button (on a touch screen, the Super button above the right "
-					+ "stick) to fire a Super blast: %d big shots that fly farther, go through walls "
-					+ "and do more damage. After %d Supers the next one is a Hypercharge: for %d "
-					+ "seconds you glow, move %d%% faster, do %d%% more damage and the blast has %d "
-					+ "shots. Bots charge and use Supers too, and it works in Training."
+					+ "stick) to fire your Super. Every type has its own: the Spreader's blast of "
+					+ "%d big shots, the Tank's shockwave ring of %d shots, the Sharpshooter's beam "
+					+ "that goes through everyone, the Thrower's bomb that explodes where it lands "
+					+ "and the Speedy's dash that hurts what it touches. The shots fly farther, go "
+					+ "through walls and do more damage. After %d Supers the next one is a "
+					+ "Hypercharge: for %d seconds you glow, move %d%% faster, do %d%% more damage "
+					+ "and the blast has %d shots (the ring %d, the dash lasts %s seconds). Bots "
+					+ "charge and use Supers too, and it works in Training."
 				)
 				% [
 					MatchSettings.HITS_TO_SUPER,
 					MatchSettings.SUPER_SHOTS,
+					FighterTypes.SUPERS["shockwave"]["count"],
 					MatchSettings.SUPERS_PER_HYPERCHARGE,
 					int(MatchSettings.HYPERCHARGE_SECONDS),
 					roundi(MatchSettings.HYPERCHARGE_BOOST * 100.0),
 					roundi(MatchSettings.HYPERCHARGE_BOOST * 100.0),
 					MatchSettings.HYPER_SUPER_SHOTS,
+					FighterTypes.SUPERS["shockwave"]["hyper_count"],
+					String.num(FighterTypes.SUPERS["dash"]["hyper_seconds"]),
 				]
 			),
 		},
@@ -150,6 +158,28 @@ static func how_to_play() -> Array[Dictionary]:
 			),
 		},
 	]
+
+
+# One sentence for each fighter type: what it does, its range and its Super.
+static func _types_text() -> String:
+	var parts: PackedStringArray = ["Every fighter has a type that says how it attacks."]
+	for type_id: String in FighterTypes.IDS:
+		var numbers: Dictionary = FighterTypes.numbers(type_id)
+		(
+			parts
+			. append(
+				(
+					"%s: %s. Range %s metres, Super: %s."
+					% [
+						numbers["name"],
+						String(numbers["about"]).to_lower(),
+						String.num(numbers["attack"]["range"]),
+						numbers["super_name"],
+					]
+				)
+			)
+		)
+	return " ".join(parts)
 
 
 # The camera views' names in the order of the keys 1 to 8.
