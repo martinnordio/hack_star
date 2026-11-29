@@ -16,6 +16,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.05 M (102 k in · 2.92 M cached · 27 k out) | CHF 0.68 (82 credits) | Step 1 done (sub-agent `s14-step1` from 12:16) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.54 M (59 k in · 1.46 M cached · 20 k out) | CHF 0.42 (50 credits) | Step 2 done (sub-agent `s14-step2` from 12:20) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.38 M (59 k in · 1.30 M cached · 24 k out) | CHF 0.43 (52 credits) | Step 3 done (sub-agent `s14-step3` from 12:24) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.40 M (58 k in · 1.31 M cached · 26 k out) | CHF 0.45 (54 credits) | Step 4 done (sub-agent `s14-step4` from 12:28) |
 
 ---
 
@@ -108,7 +109,7 @@ is the biggest change so far; it is F11 in the
 | **1** | Room messages and links | ✅ Done | [→ Step 1](#step-1--room-messages-and-links) |
 | **2** | Teams and the team result | ✅ Done | [→ Step 2](#step-2--teams-and-the-team-result) |
 | **3** | Starting a room match and the host's rules | ✅ Done | [→ Step 3](#step-3--starting-a-room-match-and-the-hosts-rules) |
-| **4** | Snapshots and smooth motion | ⬜ Not started | [→ Step 4](#step-4--snapshots-and-smooth-motion) |
+| **4** | Snapshots and smooth motion | ✅ Done | [→ Step 4](#step-4--snapshots-and-smooth-motion) |
 | **5** | Transport, room state and the room client | ⬜ Not started | [→ Step 5](#step-5--transport-room-state-and-the-room-client) |
 | **6** | The real WebSocket and the real server | ⬜ Not started | [→ Step 6](#step-6--the-real-websocket-and-the-real-server) |
 | **7** | A team in the match arena | ⬜ Not started | [→ Step 7](#step-7--a-team-in-the-match-arena) |
@@ -224,14 +225,16 @@ Started: 2026-11-29 12:24
 The host's state becomes a small message and back, and a friend can draw other fighters and shots smoothly from snapshots 50 ms apart (S4, S5).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/room_snapshot.gd` (`RoomSnapshot`, D7): `encode(view)` (from plain dictionaries: the `Match.view_state()`, one dictionary per fighter and per shot; numbers rounded as D7; the message is the `state` of D7 with `v` and `seq`); `decode(message, fighter_count)` (an empty dictionary for a wrong version, a missing part, a row of the wrong length, a count of rows other than `fighter_count`, a number that is not finite, a negative health, more than `MAX_SHOTS` 64 shots; otherwise the same dictionaries back with ints for the whole numbers); `MAX_SHOTS`.
-- [ ] `game/snapshot_buffer.gd` (`SnapshotBuffer`, D9): `DELAY_SECONDS` 0.1, `MAX_EXTRAPOLATE_SECONDS` 0.25, `push(snapshot, now)` (a lower `seq` is dropped; only the 8 newest are kept), `sample(now)` returning the smoothed `{fighters: [{x, z, facing}], shots: [{id, x, z}]}` and the newest snapshot's health, meters, flags and `m` (they are not smoothed); `latest()`, `is_empty()`.
-- [ ] `tests/test_room_snapshot.gd`: a round trip of a match view with 4 fighters and 3 shots, the rounding, every kind of broken message gives empty, the biggest legal message (9 fighters, 64 shots) is under 8 KB (far under `RoomProtocol.MAX_MESSAGE`); `tests/test_snapshot_buffer.gd`: with snapshots at 20 per second of a fighter walking 5 m/s drawn at 60 frames per second, every step is between 0 and 1.3 times speed × frame time after the first two snapshots (no jump, no stop in the middle of a walk); a turn from 3.0 to −3.0 radians goes the short way; a late snapshot makes the fighter coast for at most 0.25 s and then stand; an old `seq` is ignored; a shot is extrapolated along its direction between snapshots and disappears when its id is not in the newest one; the health and meters are the newest snapshot's.
-- [ ] Check: `hack_star_godot\tools\test.ps1 -Select room_snapshot`, `-Select snapshot_buffer` and `hack_star_godot\tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/room_snapshot.gd` (`RoomSnapshot`, D7): `encode(view)` (from plain dictionaries: the `Match.view_state()`, one dictionary per fighter and per shot; numbers rounded as D7; the message is the `state` of D7 with `v` and `seq`); `decode(message, fighter_count)` (an empty dictionary for a wrong version, a missing part, a row of the wrong length, a count of rows other than `fighter_count`, a number that is not finite, a negative health, more than `MAX_SHOTS` 64 shots; otherwise the same dictionaries back with ints for the whole numbers); `MAX_SHOTS`.
+- [x] `game/snapshot_buffer.gd` (`SnapshotBuffer`, D9): `DELAY_SECONDS` 0.1, `MAX_EXTRAPOLATE_SECONDS` 0.25, `push(snapshot, now)` (a lower `seq` is dropped; only the 8 newest are kept), `sample(now)` returning the smoothed `{fighters: [{x, z, facing}], shots: [{id, x, z}]}` and the newest snapshot's health, meters, flags and `m` (they are not smoothed); `latest()`, `is_empty()`.
+- [x] `tests/test_room_snapshot.gd`: a round trip of a match view with 4 fighters and 3 shots, the rounding, every kind of broken message gives empty, the biggest legal message (9 fighters, 64 shots) is under 8 KB (far under `RoomProtocol.MAX_MESSAGE`); `tests/test_snapshot_buffer.gd`: with snapshots at 20 per second of a fighter walking 5 m/s drawn at 60 frames per second, every step is between 0 and 1.3 times speed × frame time after the first two snapshots (no jump, no stop in the middle of a walk); a turn from 3.0 to −3.0 radians goes the short way; a late snapshot makes the fighter coast for at most 0.25 s and then stand; an old `seq` is ignored; a shot is extrapolated along its direction between snapshots and disappears when its id is not in the newest one; the health and meters are the newest snapshot's.
+- [x] Check: `hack_star_godot\tools\test.ps1 -Select room_snapshot`, `-Select snapshot_buffer` and `hack_star_godot\tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-29 12:28
+A snapshot as a dictionary is `{seq, m, fighters, shots}` (fighter `{x, z, facing, health, out, charge, hyper_charge, hyper_left, dash}` with `out` / `dash` as booleans, shot `{id, owner, x, z, dx, dz, speed, range, size, travelled}`); `encode` takes it, `decode` gives it back. `SnapshotBuffer` times snapshots by their arrival time (`push(snapshot, now)`); a snapshot with the same `seq` as the newest is dropped too. `sample` returns the newest snapshot's dictionaries with `x`, `z`, `facing` (fighters) and `x`, `z` (shots) smoothed. A shot is placed from the newest snapshot along its direction (`travelled` keeps it from starting behind its muzzle, `range` from flying past its end), so it vanishes as soon as the newest snapshot no longer has it (up to 0.1 s early; as the Step says). Largest message (9 fighters, 64 shots) is under 8 KB. Tests are pure state tests (headless).
+**Done (2026-11-29 · ~3 min · Claude Sonnet 5.5)** — `RoomSnapshot` (`encode`, `decode`, `MAX_SHOTS`) and `SnapshotBuffer` (`push`, `sample`, `latest`, `is_empty`) with 17 tests. `test.ps1 -Select room_snapshot` 5/5 · `snapshot_buffer` 12/12 · `lint.ps1` OK · 1.40 M · CHF 0.45
 
 ---
 
