@@ -108,7 +108,7 @@ func _from_host(room: Dictionary, kind: Variant, text: String) -> void:
 
 
 func _from_friend(room: Dictionary, seat: Dictionary, kind: Variant, message: Dictionary) -> void:
-	if kind == "input" and room["started"]:
+	if kind == "input" and room["started"] and not (room["seats"] as Array).is_empty():
 		var forwarded: Dictionary = message.duplicate()
 		forwarded["slot"] = seat["slot"]
 		var host: Dictionary = (room["seats"] as Array)[0]

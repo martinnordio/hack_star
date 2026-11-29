@@ -294,12 +294,24 @@ func hit(amount: int) -> void:
 	health = maxf(health - amount, 0.0)
 	last_action_seconds = _now()
 	_show_health()
-	model.flash()
-	var rise: Vector3 = _number_rise()
-	var number_at: Vector3 = _bar_offset() + rise * (NUMBER_Y - BAR_Y)
-	DamageNumber.spawn(self, number_at, amount, number_color, rise)
-	hurt.emit(amount)
+	_show_damage(amount)
 	if health <= 0.0:
+		knock_out()
+
+
+## Takes the health and knock-out the host's snapshot says (a friend's device, spec 14, D3): a
+## lower health flashes the fighter and shows a damage number, a higher one (healing) only moves
+## the bar, and `out` knocks the fighter out once. Nothing is decided here.
+func apply_remote(new_health: float, out: bool) -> void:
+	if knocked_out:
+		return
+	var lost: float = health - new_health
+	if lost != 0.0:
+		health = maxf(new_health, 0.0)
+		_show_health()
+	if lost >= 1.0:
+		_show_damage(roundi(lost))
+	if out:
 		knock_out()
 
 
@@ -341,6 +353,14 @@ func knock_out() -> void:
 		_glow.visible = false
 	_knock_out_left = KNOCK_OUT_SECONDS
 	knocked_out_now.emit()
+
+
+func _show_damage(amount: int) -> void:
+	model.flash()
+	var rise: Vector3 = _number_rise()
+	var number_at: Vector3 = _bar_offset() + rise * (NUMBER_Y - BAR_Y)
+	DamageNumber.spawn(self, number_at, amount, number_color, rise)
+	hurt.emit(amount)
 
 
 func _show_health() -> void:
