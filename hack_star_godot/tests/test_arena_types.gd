@@ -61,7 +61,7 @@ func test_blaze_the_default_fighter_is_a_spreader_and_fires_three_shots_in_a_fan
 	var shots: Array[Shot] = _shots()
 	assert_eq(shots.size(), 3, "three shots")
 	var wanted: Array[float] = SuperMeter.fan_angles(3, 0.2)
-	var damage: int = roundi(float(Combat.DAMAGE) * 0.46)
+	var damage: int = roundi(float(_fighter.damage) * 0.46)
 	for index: int in shots.size():
 		var angle: float = Vector2(shots[index].direction.x, shots[index].direction.z).angle_to(
 			Vector2.UP
@@ -75,7 +75,7 @@ func test_a_fighter_without_a_type_keeps_the_plain_shot() -> void:
 	_fighter.set_type("")
 	assert_true(_arena.fire(Vector2.UP), "fired")
 	assert_eq(_shots().size(), 1, "one shot")
-	assert_eq(_shots()[0].damage, Combat.DAMAGE)
+	assert_eq(_shots()[0].damage, _fighter.damage)
 	assert_almost_eq(_shots()[0].max_range, Combat.SHOT_RANGE, 0.001)
 	assert_eq(_shots()[0].speed, Combat.SHOT_SPEED)
 
@@ -84,8 +84,17 @@ func test_the_players_type_comes_from_the_chosen_fighter() -> void:
 	GameState.select("rocko", Fighters.DEFAULT_SKIN)
 	await _open()
 	assert_eq(_fighter.type_id, "tank", "Rocko is a Tank")
-	assert_almost_eq(_fighter.speed_per_second, Fighter.WALK_SPEED * 0.92, 0.001, "slower")
-	assert_eq(_fighter.damage, roundi(float(Combat.DAMAGE) * 0.95), "Training damage follows it")
+	assert_almost_eq(
+		_fighter.speed_per_second,
+		Fighter.WALK_SPEED * float(FighterTypes.numbers("tank")["speed"]),
+		0.001,
+		"slower"
+	)
+	assert_eq(
+		_fighter.damage,
+		roundi(float(Combat.DAMAGE) * float(FighterTypes.numbers("tank")["damage"])),
+		"Training damage follows it"
+	)
 	assert_almost_eq(_fighter.attack_range(), 5.5, 0.001, "a short range")
 
 
@@ -94,7 +103,12 @@ func test_a_sharpshooters_shot_reaches_a_dummy_farther_than_the_normal_range() -
 	var dummy: TargetDummy = _dummy_on_the_line(0, 11.0)
 	await wait_physics_frames(2)
 	assert_true(_arena.fire(Vector2.RIGHT), "fired")
-	assert_almost_eq(_shots()[0].max_range, 12.5, 0.001, "range 12.5")
+	assert_almost_eq(
+		_shots()[0].max_range,
+		FighterTypes.numbers("sharpshooter")["attack"]["range"],
+		0.001,
+		"the Sharpshooter's range"
+	)
 	await wait_until(func() -> bool: return dummy.health < Combat.DUMMY_HEALTH, 2.0)
 	assert_lt(dummy.health, Combat.DUMMY_HEALTH, "hit at 11 m, beyond the 9 m of a plain shot")
 
@@ -172,7 +186,7 @@ func test_the_pellets_of_a_fan_charge_the_meter_by_their_shares() -> void:
 	await wait_physics_frames(2)
 	assert_true(_arena.fire(Vector2.RIGHT), "fired")
 	await wait_until(func() -> bool: return _shots().is_empty(), 2.0)
-	var damage: int = roundi(float(Combat.DAMAGE) * 0.46)
+	var damage: int = roundi(float(_fighter.damage) * 0.46)
 	var pellets: int = roundi(float(Combat.DUMMY_HEALTH - dummy.health) / float(damage))
 	assert_eq(pellets, 3, "all three pellets hit")
 	var wanted: float = 3.0 * 0.46 / float(GameState.match_settings.hits_to_super)
@@ -185,7 +199,7 @@ func test_the_reload_follows_the_type() -> void:
 	await wait_seconds(Combat.COOLDOWN + 0.05)
 	assert_false(_arena.fire(Vector2.UP), "a Thrower reloads slower than 0.35 s")
 	await wait_seconds(Combat.COOLDOWN * 1.5 - Combat.COOLDOWN + 0.1)
-	assert_true(_arena.fire(Vector2.UP), "after 0.525 s")
+	assert_true(_arena.fire(Vector2.UP), "after the Thrower's reload")
 	_fighter.set_type("speedy")
 	await wait_seconds(Combat.COOLDOWN * 0.8 + 0.05)
 	assert_true(_arena.fire(Vector2.UP), "a Speedy fires after 0.28 s")

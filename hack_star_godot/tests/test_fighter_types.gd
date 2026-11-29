@@ -39,7 +39,7 @@ func test_there_are_five_types_with_names_and_one_line_each() -> void:
 
 func test_a_tank_has_more_health_and_a_short_range() -> void:
 	var tank: Dictionary = FighterTypes.numbers("tank")
-	assert_eq(tank["health"], 1.2)
+	assert_gt(tank["health"], 1.0)
 	assert_lt(tank["attack"]["range"], FighterTypes.numbers("")["attack"]["range"])
 	for other: String in FighterTypes.IDS:
 		assert_gte(tank["health"], FighterTypes.numbers(other)["health"], other)

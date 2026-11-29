@@ -127,13 +127,13 @@ func test_the_chips_follow_the_type_and_the_power_level() -> void:
 	GameState.power_levels["rocko"] = 5
 	var shown: Array = await _show_in_viewport(FIGHTER_SCENE, Vector2i(1280, 720))
 	var screen: Control = shown[1]
-	assert_eq(screen.get_node(DETAILS + "Stats/HealthChip").text, "5376")
-	assert_eq(screen.get_node(DETAILS + "Stats/DamageChip").text, "638")
+	assert_eq(screen.get_node(DETAILS + "Stats/HealthChip").text, "6496")
+	assert_eq(screen.get_node(DETAILS + "Stats/DamageChip").text, "840")
 	shown[0].queue_free()
 	GameState.viewed_fighter = "luna"
 	shown = await _show_in_viewport(FIGHTER_SCENE, Vector2i(1280, 720))
-	assert_eq(shown[1].get_node(DETAILS + "Stats/HealthChip").text, "2400")
-	assert_eq(shown[1].get_node(DETAILS + "Stats/DamageChip").text, "504")
+	assert_eq(shown[1].get_node(DETAILS + "Stats/HealthChip").text, "2080")
+	assert_eq(shown[1].get_node(DETAILS + "Stats/DamageChip").text, "456")
 
 
 func test_the_type_fits_the_fighter_screen_at_every_size() -> void:

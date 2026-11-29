@@ -42,7 +42,7 @@ func test_a_tank_fires_one_big_short_shot() -> void:
 
 func test_a_sharpshooter_shot_is_long_and_fast() -> void:
 	var shot: Dictionary = Attacks.normal("sharpshooter", Vector2.RIGHT, 480)[0]
-	assert_eq(shot["range"], 12.5)
+	assert_eq(shot["range"], FighterTypes.numbers("sharpshooter")["attack"]["range"])
 	assert_eq(shot["speed"], 22.0)
 	assert_gt(shot["range"], Combat.SHOT_RANGE)
 
@@ -85,7 +85,9 @@ func test_a_fan_turns_with_the_aim() -> void:
 func test_the_cooldown_is_the_base_times_the_reload() -> void:
 	assert_almost_eq(Attacks.cooldown("tank", 0.35), 0.35 * 1.05, 0.0001)
 	assert_almost_eq(Attacks.cooldown("speedy", 0.35), 0.35 * 0.8, 0.0001)
-	assert_almost_eq(Attacks.cooldown("thrower", 1.0), 1.5, 0.0001)
+	assert_almost_eq(
+		Attacks.cooldown("thrower", 1.0), FighterTypes.numbers("thrower")["reload"], 0.0001
+	)
 
 
 func test_the_blast_super_is_the_fan_of_the_match_settings() -> void:
@@ -120,7 +122,7 @@ func test_the_shockwave_is_a_ring_of_16_and_24_shots() -> void:
 	assert_almost_eq(absf(_angle(shots[8])), PI, 0.0001)
 	assert_eq(shots[0]["range"], 5.5)
 	assert_eq(shots[0]["speed"], 14.0)
-	assert_eq(shots[0]["damage"], roundi(480 * 1.6))
+	assert_eq(shots[0]["damage"], roundi(480 * FighterTypes.SUPERS["shockwave"]["damage"]))
 	assert_true(shots[0]["through_walls"])
 	var hyper: Array[Dictionary] = Attacks.super_shots("tank", true, Vector2.RIGHT, 480, _settings)
 	assert_eq(hyper.size(), 24)
@@ -143,7 +145,7 @@ func test_the_beam_is_one_piercing_shot() -> void:
 	assert_eq(beam["range"], 15.0)
 	assert_eq(beam["speed"], 30.0)
 	assert_eq(beam["size"], 0.6)
-	assert_eq(beam["damage"], roundi(480 * 2.4))
+	assert_eq(beam["damage"], roundi(480 * FighterTypes.SUPERS["beam"]["damage"]))
 	assert_eq(beam["charge"], 0.0)
 	var hyper: Array[Dictionary] = Attacks.super_shots(
 		"sharpshooter", true, Vector2.LEFT, 480, _settings

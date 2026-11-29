@@ -70,7 +70,12 @@ func test_the_player_and_the_bots_have_the_health_and_speed_of_their_type() -> v
 	var stats: Dictionary = Economy.stats(GameState.power_of("rocko"), "tank")
 	assert_eq(player.max_health, float(stats["health"]), "the Tank's health")
 	assert_eq(player.damage, stats["damage"], "and damage")
-	assert_almost_eq(player.speed_per_second, Fighter.WALK_SPEED * 0.92, 0.001, "and speed")
+	assert_almost_eq(
+		player.speed_per_second,
+		Fighter.WALK_SPEED * float(FighterTypes.numbers("tank")["speed"]),
+		0.001,
+		"and speed"
+	)
 	var level: Dictionary = MatchSettings.level(GameState.match_settings.bot_level)
 	var types: Dictionary = {}
 	for bot: Fighter in arena.bots():
@@ -95,7 +100,12 @@ func test_a_bot_sharpshooter_shoots_from_its_long_range() -> void:
 	)
 	await wait_until(func() -> bool: return not shots.is_empty(), 3.0)
 	assert_false(shots.is_empty(), "the bot fires at 11 m")
-	assert_almost_eq(shots[0].max_range, 12.5, 0.001, "a long shot")
+	assert_almost_eq(
+		shots[0].max_range,
+		FighterTypes.numbers("sharpshooter")["attack"]["range"],
+		0.001,
+		"a long shot"
+	)
 	assert_lt(bot.position.x, LONG_DISTANCE / 2.0 + 0.5, "it did not have to come closer first")
 
 

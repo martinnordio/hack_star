@@ -93,10 +93,12 @@ func test_a_tanks_super_is_a_ring_of_sixteen_shots_and_empties_the_meter() -> vo
 	assert_eq(_fighter.meter.charge, 0.0, "the meter is empty")
 	var shots: Array[Shot] = _shots()
 	assert_eq(shots.size(), 16, "sixteen shots")
-	var damage: int = roundi(float(_fighter.shot_damage()) * 1.6)
+	var damage: int = roundi(
+		float(_fighter.shot_damage()) * float(FighterTypes.SUPERS["shockwave"]["damage"])
+	)
 	var facing: Array[float] = []
 	for shot: Shot in shots:
-		assert_eq(shot.damage, damage, "1.6 x the damage")
+		assert_eq(shot.damage, damage, "the shockwave's damage")
 		assert_almost_eq(shot.max_range, 5.5, 0.001, "range 5.5")
 		assert_eq(shot.speed, 14.0, "speed 14")
 		assert_true(shot.through_walls, "through walls")
@@ -140,7 +142,8 @@ func test_a_sharpshooters_beam_is_one_piercing_shot() -> void:
 	assert_eq(_fighter.meter.charge, 0.0, "the meter is empty")
 	var shots: Array[Shot] = _shots()
 	assert_eq(shots.size(), 1, "one shot")
-	assert_eq(shots[0].damage, roundi(float(_fighter.shot_damage()) * 2.4), "2.4 x the damage")
+	var beam: float = float(FighterTypes.SUPERS["beam"]["damage"])
+	assert_eq(shots[0].damage, roundi(float(_fighter.shot_damage()) * beam), "the beam's damage")
 	assert_almost_eq(shots[0].max_range, 15.0, 0.001, "range 15")
 	assert_eq(shots[0].speed, 30.0, "speed 30")
 	assert_almost_eq(shots[0].size_scale, 0.6, 0.001, "size 0.6")
@@ -161,7 +164,9 @@ func test_the_beam_passes_a_rock_and_hurts_two_dummies_in_a_line_once_each() -> 
 	assert_true(_arena.use_super(_fighter, Vector2.UP), "the Super works")
 	await wait_until(func() -> bool: return second.health < Combat.DUMMY_HEALTH, 3.0)
 	await wait_seconds(0.5)
-	var damage: int = roundi(float(_fighter.shot_damage()) * 2.4)
+	var damage: int = roundi(
+		float(_fighter.shot_damage()) * float(FighterTypes.SUPERS["beam"]["damage"])
+	)
 	assert_eq(first.health, Combat.DUMMY_HEALTH - damage, "the first one, once, behind a rock")
 	assert_eq(second.health, Combat.DUMMY_HEALTH - damage, "the second one, once")
 	assert_eq(aside.health, Combat.DUMMY_HEALTH, "the dummy off the line is fine")

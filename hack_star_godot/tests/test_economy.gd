@@ -45,8 +45,8 @@ func test_stats_below_power_1_count_as_power_1() -> void:
 
 
 func test_stats_follow_the_fighter_type() -> void:
-	assert_eq(Economy.stats(1, "tank"), {"health": 3840, "damage": 456})
-	assert_eq(Economy.stats(1, "sharpshooter"), {"health": 2400, "damage": 504})
+	assert_eq(Economy.stats(1, "tank"), {"health": 4640, "damage": 600})
+	assert_eq(Economy.stats(1, "sharpshooter"), {"health": 2080, "damage": 456})
 	assert_eq(Economy.stats(5, "speedy"), {"health": 4032, "damage": 538})
 	assert_eq(Economy.stats(1, "spreader"), {"health": 3200, "damage": 480})
 	assert_eq(Economy.stats(11, ""), {"health": 6400, "damage": 960})

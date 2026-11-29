@@ -42,9 +42,9 @@ const TYPES: Dictionary = {
 		"id": "tank",
 		"name": "Tank",
 		"about": "Short range, a lot of health",
-		"health": 1.2,
-		"damage": 0.95,
-		"speed": 0.92,
+		"health": 1.45,
+		"damage": 1.25,
+		"speed": 0.95,
 		"reload": 1.05,
 		"attack":
 		{
@@ -66,13 +66,13 @@ const TYPES: Dictionary = {
 		"id": "sharpshooter",
 		"name": "Sharpshooter",
 		"about": "Long range, but less health",
-		"health": 0.75,
-		"damage": 1.05,
+		"health": 0.65,
+		"damage": 0.95,
 		"speed": 1.0,
-		"reload": 1.4,
+		"reload": 1.6,
 		"attack":
 		{
-			"range": 12.5,
+			"range": 11.5,
 			"shot_speed": 22.0,
 			"size": 0.8,
 			"count": 1,
@@ -115,9 +115,9 @@ const TYPES: Dictionary = {
 		"name": "Thrower",
 		"about": "Shots fly over walls and explode",
 		"health": 0.75,
-		"damage": 1.0,
+		"damage": 1.1,
 		"speed": 0.95,
-		"reload": 1.5,
+		"reload": 1.4,
 		"attack":
 		{
 			"range": 9.0,
@@ -141,7 +141,7 @@ const TYPES: Dictionary = {
 		"health": 1.0,
 		"damage": 1.0,
 		"speed": 1.0,
-		"reload": 1.1,
+		"reload": 1.3,
 		"attack":
 		{
 			"range": 7.5,
@@ -170,7 +170,7 @@ const SUPERS: Dictionary = {
 		"range": 5.5,
 		"hyper_range": 7.0,
 		"speed": 14.0,
-		"damage": 1.6,
+		"damage": 1.8,
 	},
 	"beam":
 	{
@@ -178,7 +178,7 @@ const SUPERS: Dictionary = {
 		"speed": 30.0,
 		"size": 0.6,
 		"hyper_size": 0.9,
-		"damage": 2.4,
+		"damage": 2.2,
 	},
 	"bomb":
 	{
