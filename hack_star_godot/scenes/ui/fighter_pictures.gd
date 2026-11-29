@@ -43,6 +43,13 @@ static func ensure_skins(host: Node, fighter_id: String) -> void:
 	await _render(host, pairs)
 
 
+## Renders the picture of one fighter in one skin when it is not cached yet. A created fighter's
+## skin may be a look code (a friend's fighter, a preview), so it needs no catalogue row.
+static func ensure_one(host: Node, fighter_id: String, skin_id: String) -> void:
+	var pairs: Array[PackedStringArray] = [PackedStringArray([fighter_id, skin_id])]
+	await _render(host, pairs)
+
+
 ## Renders the pictures of every skin of the Shop that are not cached yet.
 static func ensure_shop(host: Node) -> void:
 	var pairs: Array[PackedStringArray] = []

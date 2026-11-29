@@ -231,7 +231,14 @@ func _process(delta: float) -> void:
 ## Blaze; an unknown skin shows the Default look. A drawn fighter's look comes from its own file
 ## (`DrawnFighters`, spec 09 D14), a picture fighter's from its picture (`CutoutFighters`, D21),
 ## a fighter of the shape registry from its file in `scenes/shapes/` (`ShapeFighters`, spec 13).
+## A created fighter (`custom`, `custom-2` …) is built by `CreatedModel` from its look: from the
+## look code when the skin is one (a friend's fighter), else from the account's row (spec 15 D16);
+## with neither it shows Blaze.
 func setup(new_fighter_id: String, new_skin_id: String = Fighters.DEFAULT_SKIN) -> void:
+	var created_look: Dictionary = CreatedModel.look_for(new_fighter_id, new_skin_id)
+	if not created_look.is_empty():
+		_setup_created(new_fighter_id, new_skin_id, created_look)
+		return
 	var drawn: bool = DrawnFighters.has(new_fighter_id)
 	var picture: bool = CutoutFighters.has(new_fighter_id)
 	var shaped: bool = ShapeFighters.has(new_fighter_id)
@@ -260,6 +267,17 @@ func setup(new_fighter_id: String, new_skin_id: String = Fighters.DEFAULT_SKIN) 
 			_legendary_glow(look["halo"])
 	else:
 		_build(look)
+	animate(time_seconds)
+	_apply_see_through(_rig)
+
+
+func _setup_created(new_fighter_id: String, new_skin_id: String, look: Dictionary) -> void:
+	fighter_id = new_fighter_id
+	var coded: bool = CreatedFighters.valid_look(CreatedFighters.parse_look_code(new_skin_id))
+	skin_id = new_skin_id if coded else Fighters.DEFAULT_SKIN
+	main_color = CreatedModel.main_color(look)
+	_clear()
+	CreatedModel.build(self, look)
 	animate(time_seconds)
 	_apply_see_through(_rig)
 

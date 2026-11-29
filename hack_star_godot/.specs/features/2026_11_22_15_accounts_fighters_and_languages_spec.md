@@ -22,6 +22,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.34 M (97 k in · 2.21 M cached · 34 k out) | CHF 0.67 (80 credits) | Step 6 done (sub-agent `s15-step6` from 15:11) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.50 M (111 k in · 4.35 M cached · 33 k out) | CHF 0.88 (104 credits) | Step 7 done (sub-agent `s15-step7` from 15:16) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.32 M (84 k in · 2.21 M cached · 22 k out) | CHF 0.55 (65 credits) | Step 8 done (sub-agent `s15-step8` from 15:23) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.45 M (111 k in · 4.30 M cached · 31 k out) | CHF 0.85 (101 credits) | Step 9 done (sub-agent `s15-step9` from 15:27) |
 
 ---
 
@@ -272,7 +273,7 @@ _None._
 | **6** | CREATOR hack and the created fighter rules | ✅ Done | [→ Step 6](#step-6--creator-hack-and-the-created-fighter-rules) |
 | **7** | Created fighters in the catalogue, the save and GameState | ✅ Done | [→ Step 7](#step-7--created-fighters-in-the-catalogue-the-save-and-gamestate) |
 | **8** | Creating and changing a fighter, across tabs | ✅ Done | [→ Step 8](#step-8--creating-and-changing-a-fighter-across-tabs) |
-| **9** | The 3D model of a created fighter | ⬜ Not started | [→ Step 9](#step-9--the-3d-model-of-a-created-fighter) |
+| **9** | The 3D model of a created fighter | ✅ Done | [→ Step 9](#step-9--the-3d-model-of-a-created-fighter) |
 | **10** | The creator screen | ⬜ Not started | [→ Step 10](#step-10--the-creator-screen) |
 | **11** | Created fighters in the list, the fighter screen, the home screen and matches | ⬜ Not started | [→ Step 11](#step-11--created-fighters-in-the-list-the-fighter-screen-the-home-screen-and-matches) |
 | **12** | Created fighters in rooms | ⬜ Not started | [→ Step 12](#step-12--created-fighters-in-rooms) |
@@ -497,14 +498,16 @@ Started: 2026-11-29 15:23
 A created fighter is drawn from primitive meshes in the shape-fighter style from its look, by a parametric model with 3 heads, 3 bodies, 5 type accessories and 2 colours, the same on every device (S8 — the preview model, S36 — the look).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `scenes/shapes/created_model.gd` (`CreatedModel`, D17): `build(model, look)` with the three head shapes, the three body shapes and the five type accessories as named groups (`Head`-shape group, `Body`-shape group, `Accessory`), materials only from `ToonMaterials`; `main_color` is the look's main colour. `FighterModel.setup(fighter_id, skin_id)` (D16): for `CreatedFighters.is_created_id` it builds from the look code when the skin is one, else from `Fighters.get_fighter(id)["look"]`, else falls back to Blaze as for an unknown id; the legendary glow, see-through, idle, run and attack are unchanged.
-- [ ] `FighterStage` and `FighterPictures` accept a created id with a look code as the skin (the picture key is `<id>/<skin>`), so a preview and a friend's fighter work without a row.
-- [ ] `tests/test_created_model.gd`: every combination of 5 types × 3 heads × 3 bodies builds (an outer loop over two colour pairs) with at least 15 and at most 70 meshes and its named parts; the same look built twice has the same mesh count, names and colours (S36); the main colour is `main_color`; two looks that differ in one choice differ in the model (a head, a body, a type, a colour); the look code and the row give the same model; see-through and back; setting up again replaces the previous fighter; a created id with a skin that is neither a look code nor `default` shows the row's look (or Blaze when there is no row), as `setup` says.
-- [ ] Check: `tools\test.ps1 -Select created_model`, `-Select fighter_model`, `-Select shape` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `scenes/shapes/created_model.gd` (`CreatedModel`, D17): `build(model, look)` with the three head shapes, the three body shapes and the five type accessories as named groups (`Head`-shape group, `Body`-shape group, `Accessory`), materials only from `ToonMaterials`; `main_color` is the look's main colour. `FighterModel.setup(fighter_id, skin_id)` (D16): for `CreatedFighters.is_created_id` it builds from the look code when the skin is one, else from `Fighters.get_fighter(id)["look"]`, else falls back to Blaze as for an unknown id; the legendary glow, see-through, idle, run and attack are unchanged.
+- [x] `FighterStage` and `FighterPictures` accept a created id with a look code as the skin (the picture key is `<id>/<skin>`), so a preview and a friend's fighter work without a row.
+- [x] `tests/test_created_model.gd`: every combination of 5 types × 3 heads × 3 bodies builds (an outer loop over two colour pairs) with at least 15 and at most 70 meshes and its named parts; the same look built twice has the same mesh count, names and colours (S36); the main colour is `main_color`; two looks that differ in one choice differ in the model (a head, a body, a type, a colour); the look code and the row give the same model; see-through and back; setting up again replaces the previous fighter; a created id with a skin that is neither a look code nor `default` shows the row's look (or Blaze when there is no row), as `setup` says.
+- [x] Check: `tools\test.ps1 -Select created_model`, `-Select fighter_model`, `-Select shape` and `tools\lint.ps1` pass.
 
 ### Notes
 <!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+Started: 2026-11-29 15:27
+**Done (2026-11-27 · ~6m · Claude Sonnet 5.5)** — `CreatedModel` (`scenes/shapes/created_model.gd`): `build(model, look)` makes 3 head shapes (round, square, tall with ears: group `HeadShape`), 3 body shapes (round, blocky, bell: `BodyShape`) and the accessory of each of the 5 types (`Accessory`: Tank plates, Sharpshooter scope, Speedy boots with a fin, Thrower ball bag, Spreader two cannons) from `FighterModel`'s blocks and `ToonMaterials` only (main colour = body and accessory, second = head and trim, legs the main colour darkened); `look_for(id, skin)` picks the look (look code first, else the account's row, else none) and `main_color(look)`. `FighterModel.setup` builds a created id with it (`fighter_id` stays the created id, `skin_id` the look code or `default`) and falls back to Blaze as for an unknown id when there is neither a drawable code nor a row (so an 18-character code with hands or legs is not built until spec 17); the glow, see-through, idle, run and attack are the shared ones. `FighterStage.rarity_color` gives a created id with no row Epic; `FighterPictures.ensure_one(host, id, skin)` renders one picture by `<id>/<skin>` (a friend's look code needs no row; headless renders nothing). Tests (headless, so parts, names and colours instead of a screenshot): new `test_created_model` (13: all 90 combinations with 15–70 meshes and the three named parts, the same look twice is the same model, the main colour, one changed choice changes the model, five different accessories, code and row give the same model, a friend's code wins over the own row, see-through and back, idle/run, setup again replaces, the row or Blaze for another skin, the 18-character code, the stage and the picture key). Checks: `test.ps1 -Select created_model` (13) / `fighter_model` (17) / `shape` (9) / `fighter_reveal` (8) pass, `lint.ps1` OK (`fighter_model.gd` is 989 of 1000 lines). · 4.45 M · CHF 0.85
 
 ---
 

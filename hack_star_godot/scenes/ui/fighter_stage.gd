@@ -152,7 +152,10 @@ func is_revealing() -> bool:
 
 ## The colour of the shown fighter's rarity (`Rarity`).
 func rarity_color() -> Color:
-	return Rarity.color(Fighters.get_fighter(model.fighter_id).get("rarity", ""))
+	var rarity: String = Fighters.get_fighter(model.fighter_id).get("rarity", "")
+	if rarity.is_empty() and CreatedFighters.is_created_id(model.fighter_id):
+		rarity = CreatedFighters.RARITY
+	return Rarity.color(rarity)
 
 
 ## True while an animated fighter's showcase plays (paused by a drag or tap or not).
