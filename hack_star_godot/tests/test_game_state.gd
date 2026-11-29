@@ -114,7 +114,6 @@ func test_reset_empties_the_hacks_in_memory_without_saving() -> void:
 
 
 func _saved_hacks() -> Array[String]:
-	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
 	var hacks: Array[String] = []
-	hacks.assign(SaveData.from_json(text, int(GameState.clock.call()))["hacks"].keys())
+	hacks.assign(SaveFiles.read(TEST_SAVE, int(GameState.clock.call()))["hacks"].keys())
 	return hacks

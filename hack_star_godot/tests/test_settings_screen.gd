@@ -51,8 +51,7 @@ func _pressed_in(row: Node) -> Array[String]:
 
 
 func _saved_settings() -> Dictionary:
-	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
-	return SaveData.from_json(text, NOW)["progress"]["settings"]
+	return SaveFiles.read(TEST_SAVE, NOW)["progress"]["settings"]
 
 
 func test_it_shows_easy_and_three_bots_by_default() -> void:

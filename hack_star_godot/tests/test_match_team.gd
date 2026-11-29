@@ -6,13 +6,27 @@ const MATCH_SCENE: PackedScene = preload("res://scenes/match.tscn")
 const SEED: int = 7
 ## A free line along the south of the canyon: no rock, no border wall between x = -8.5 and 8.5.
 const LINE_Z: float = 9.5
+const TEST_SAVE: String = "user://test/match_team_save.json"
 
 var _previous: Node
 var _placeholder: Node
 var _root_size: Vector2i
+var _player_save_path: String = ""
+
+
+func before_all() -> void:
+	_player_save_path = GameState.save_path
+
+
+func after_all() -> void:
+	DirAccess.remove_absolute(TEST_SAVE)
+	GameState.save_path = _player_save_path
+	GameState.reset()
 
 
 func before_each() -> void:
+	GameState.save_path = TEST_SAVE
+	DirAccess.remove_absolute(TEST_SAVE)
 	GameState.reset()
 
 

@@ -54,8 +54,8 @@ func _open_match(bot_count: int = 1) -> MatchArena:
 
 
 func _saved_trophies(fighter_id: String) -> int:
-	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
-	return SaveData.from_json(text, int(GameState.clock.call()))["progress"]["trophies"][fighter_id]
+	var saved: Dictionary = SaveFiles.read(TEST_SAVE, int(GameState.clock.call()))
+	return saved["progress"]["trophies"][fighter_id]
 
 
 func test_a_victory_gives_ten_trophies_saved_before_the_result_screen() -> void:

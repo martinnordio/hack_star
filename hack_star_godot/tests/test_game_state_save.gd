@@ -72,8 +72,7 @@ func test_the_skin_of_a_fighter_comes_back() -> void:
 
 func test_an_active_hack_is_saved_but_not_written_into_the_progress() -> void:
 	GameState.activate_hack("unlock_all")
-	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
-	var saved: Dictionary = SaveData.from_json(text, int(GameState.clock.call()))
+	var saved: Dictionary = SaveFiles.read(TEST_SAVE, int(GameState.clock.call()))
 	assert_eq(saved["hacks"].keys(), ["unlock_all"])
 	assert_eq(saved["progress"]["unlocked"], Fighters.start_unlocked())
 	_restart()
@@ -83,11 +82,8 @@ func test_an_active_hack_is_saved_but_not_written_into_the_progress() -> void:
 	assert_eq(GameState.active_hacks, [])
 
 
-func test_a_file_of_spec_05_keeps_its_hacks_and_the_sample_progress() -> void:
-	DirAccess.make_dir_recursive_absolute("user://test")
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string('{"version": 1, "hacks": ["power22"]}')
-	file.close()
+func test_an_account_with_hacks_and_no_progress_keeps_its_hacks_and_the_sample_progress() -> void:
+	SaveFiles.write(TEST_SAVE, {}, {"power22": Hacks.FOREVER})
 	_restart()
 	assert_eq(GameState.active_hacks, ["power22"])
 	assert_eq(GameState.trophies["blaze"], 1240)
@@ -105,10 +101,7 @@ func test_a_broken_file_starts_from_the_sample_progress() -> void:
 
 
 func test_a_saved_fighter_that_is_not_unlocked_is_not_selected() -> void:
-	DirAccess.make_dir_recursive_absolute("user://test")
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string('{"version": 2, "hacks": [], "progress": {"selected_fighter": "pixel"}}')
-	file.close()
+	SaveFiles.write(TEST_SAVE, {"selected_fighter": "pixel"})
 	_restart()
 	assert_eq(GameState.selected_fighter, "blaze")
 

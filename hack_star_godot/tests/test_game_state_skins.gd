@@ -85,14 +85,12 @@ func test_the_owned_skins_are_saved_and_come_back_after_a_restart() -> void:
 
 
 func test_a_file_from_before_the_shop_keeps_the_skin_it_had_chosen() -> void:
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string(
-		(
-			'{"version": 3, "revision": 5, "hacks": [], "progress": {"selected_fighter": "rocko", '
-			+ '"selected_skins": {"rocko": "crystal", "blaze": "lava"}}}'
-		)
+	SaveFiles.write(
+		TEST_SAVE,
+		{"selected_fighter": "rocko", "selected_skins": {"rocko": "crystal", "blaze": "lava"}},
+		{},
+		5
 	)
-	file.close()
 	_restart()
 	assert_true(GameState.owns_skin("rocko", "crystal"))
 	assert_true(GameState.owns_skin("blaze", "lava"))
@@ -107,7 +105,7 @@ func test_two_tabs_join_their_owned_skins() -> void:
 	second.save()
 	first.owned_skins.append(Fighters.skin_key("blaze", "lava"))
 	first.save()
-	var stored: Dictionary = SaveData.from_json(FileAccess.get_file_as_string(TEST_SAVE), _now)
+	var stored: Dictionary = SaveFiles.read(TEST_SAVE, _now)
 	assert_eq(stored["progress"]["owned_skins"], ["blaze:lava", "turbo:neon"])
 	assert_true(first.owns_skin("turbo", "neon"))
 
@@ -142,7 +140,7 @@ func test_resetting_the_hacks_puts_a_skin_not_bought_back_to_default() -> void:
 	GameState.reset_hacks()
 	assert_eq(GameState.selected_skins["blaze"], Fighters.DEFAULT_SKIN)
 	assert_eq(GameState.selected_skins["rocko"], "crystal")
-	var saved: Dictionary = SaveData.from_json(FileAccess.get_file_as_string(TEST_SAVE), _now)
+	var saved: Dictionary = SaveFiles.read(TEST_SAVE, _now)
 	assert_eq(saved["progress"]["selected_skins"]["blaze"], Fighters.DEFAULT_SKIN)
 
 

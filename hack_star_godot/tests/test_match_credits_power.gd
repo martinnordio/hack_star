@@ -58,8 +58,7 @@ func _player(arena: MatchArena) -> Fighter:
 
 
 func _saved_credits() -> int:
-	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
-	return SaveData.from_json(text, int(GameState.clock.call()))["progress"]["credits"]
+	return SaveFiles.read(TEST_SAVE, int(GameState.clock.call()))["progress"]["credits"]
 
 
 func test_a_victory_gives_100_credits_saved_and_stored_in_the_result() -> void:

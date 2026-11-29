@@ -6,11 +6,25 @@ extends GutTest
 const MATCH_SCENE: PackedScene = preload("res://scenes/match.tscn")
 const RAY_HEIGHT: float = 0.5
 const FIGHTER_RADIUS: float = 0.4
+const TEST_SAVE: String = "user://test/match_overtime_cover_save.json"
 
 var _arena: MatchArena
+var _player_save_path: String = ""
+
+
+func before_all() -> void:
+	_player_save_path = GameState.save_path
+
+
+func after_all() -> void:
+	DirAccess.remove_absolute(TEST_SAVE)
+	GameState.save_path = _player_save_path
+	GameState.reset()
 
 
 func before_each() -> void:
+	GameState.save_path = TEST_SAVE
+	DirAccess.remove_absolute(TEST_SAVE)
 	GameState.reset()
 
 

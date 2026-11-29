@@ -1,10 +1,12 @@
 extends Node
 ## What the player has and has chosen while the game is open: trophies, power levels, unlocked
 ## fighters, credits, the chosen fighter and skin, and whether the entrance has played.
-## It starts from `SampleProgress` and lays the saved progress over it (`load_saved`); the whole
-## progress and the active hacks are saved together (`SaveData`) in one store (`SaveStore`), which
-## the browser's tabs share; a newer save of another tab is merged on write and read when the
-## game comes to the front (spec 16, D7).
+## It starts from `SampleProgress` and lays the saved progress over it (`load_saved`). These fields
+## are the working copy of the *current account* (spec 15 D7): `accounts` is the book of every
+## account of the device, the current one is refreshed from the fields at each `save()`; the book
+## is saved as save format 4 (`AccountsData`) in one store (`SaveStore`), which the browser's tabs
+## share; a newer save of another tab is merged per account on write and read when the game comes
+## to the front (spec 16 D7, spec 15 D9).
 
 ## Emitted when the hacks or the chosen fighter changed on their own (a hack turned off), and
 ## when credits, unlocked fighters or power levels changed (`unlock`, `upgrade`, `earn_credits`).
@@ -19,6 +21,8 @@ const REASON_OWNED: String = "owned"
 
 ## How often the game checks whether a hack has turned off.
 const EXPIRY_CHECK_SECONDS: float = 30.0
+## The old save file of the running game (`legacy_save_path`).
+const LEGACY_SAVE_PATH: String = "user://hack_star_save.json"
 
 var trophies: Dictionary[String, int] = {}
 var power_levels: Dictionary[String, int] = {}
@@ -57,8 +61,22 @@ var clock: Callable = Time.get_unix_time_from_system
 ## The local time zone's distance from UTC in minutes (+120 for UTC+2); the skin of the day
 ## changes at local midnight. A test sets it, as it sets `clock`.
 var utc_offset_minutes: int = Time.get_time_zone_from_system()["bias"]
-## Where the progress and the hacks are saved; a test points it to a file under `user://test/`.
-var save_path: String = "user://hack_star_save.json"
+## Where the accounts are saved (save format 4); a test points it to a file under `user://test/`.
+var save_path: String = "user://hack_star_accounts.json"
+## The old single-progress save (format 1 to 3), read once when the accounts store is empty and
+## never changed (S5). Empty means none: only the running game's first read sets it (`_ready`), so
+## a developer's own old save never changes what a test sees.
+var legacy_save_path: String = ""
+## Every account of the device, `Accounts.entry` each; the current one is up to date after `save()`.
+var accounts: Array[Dictionary] = []
+## The id of the current account; empty after `reset()` until a save is loaded (the file's
+## current account is then used) or an account is chosen.
+var current_account: String = ""
+## The current account's language (`Languages`); `Strings` speaks it.
+var language: String = Languages.ENGLISH
+## Accounts whose progress the next `save()` writes as this tab has it, without merging the
+## stored one (a reset lowers things a union would bring back, D9).
+var replace_on_save: Array[String] = []
 ## The fighter pictures of the list, rendered once per game start (see `FighterPictures`).
 var pictures: Dictionary[String, Texture2D] = {}
 ## The code of a QR link the web game was opened with (`?hack=`, D9 of spec 05); the hack
@@ -72,6 +90,8 @@ var match_settings: MatchSettings = MatchSettings.new()
 var last_result: Dictionary = {}
 # The revision of the save file this game last read or wrote.
 var _revision: int = 0
+# The credits this game last read or wrote: what `Progress.merge` measures its change from.
+var _credits_base: int = 0
 # The skin of the day picked for `_daily_pick_day` (`skin_of_the_day`); in memory only.
 var _daily_pick: Dictionary = {}
 var _daily_pick_day: int = 0
@@ -81,7 +101,11 @@ var _visibility_callback: JavaScriptObject = null
 
 func _ready() -> void:
 	reset()
+	# Only the game's first read may take the old save, so a later `load_saved` (and a test's)
+	# never reads a developer's own old save.
+	legacy_save_path = LEGACY_SAVE_PATH
 	load_saved()
+	legacy_save_path = ""
 	var expiry_timer: Timer = Timer.new()
 	expiry_timer.name = "ExpiryTimer"
 	expiry_timer.wait_time = EXPIRY_CHECK_SECONDS
@@ -93,18 +117,10 @@ func _ready() -> void:
 		_watch_page_visibility()
 
 
-## Back to the sample progress of a fresh game start.
+## Back to the sample progress of a fresh game start: one account, "Player 1", in English.
 func reset() -> void:
-	trophies = SampleProgress.TROPHIES.duplicate()
-	power_levels = SampleProgress.POWER_LEVELS.duplicate()
-	unlocked = Fighters.start_unlocked()
-	owned_skins = []
-	credits = SampleProgress.CREDITS
-	selected_fighter = SampleProgress.SELECTED_FIGHTER
+	_clear_progress()
 	viewed_fighter = selected_fighter
-	selected_skins = {}
-	for fighter_id: String in Fighters.ids():
-		selected_skins[fighter_id] = Fighters.DEFAULT_SKIN
 	entrance_played = false
 	show_fps = false
 	world = Worlds.CANYON
@@ -113,14 +129,19 @@ func reset() -> void:
 	saturation_boost = false
 	colour_variation = ColourVariations.DEFAULT
 	ArenaLayout.use(world)
-	Strings.use("en")
+	language = Languages.ENGLISH
+	Strings.use(language)
 	pictures = {}
 	match_settings = MatchSettings.new()
 	last_result = {}
 	# In memory only, so a developer's own save file never changes what a test sees.
 	active_hacks = []
 	hack_until = {}
+	accounts = [Accounts.entry(Accounts.FIRST_ID, Accounts.FIRST_NAME, language, Progress.sample())]
+	current_account = ""
+	replace_on_save = []
 	_revision = 0
+	_credits_base = credits
 	clock = Time.get_unix_time_from_system
 	utc_offset_minutes = Time.get_time_zone_from_system()["bias"]
 	_daily_pick = {}
@@ -275,26 +296,48 @@ func _keep_usable_selection() -> void:
 	selected_fighter = replacement
 
 
-## Lays the saved file over the sample progress: the hacks and the saved trophies, power levels,
-## skins, unlocked fighters, credits, chosen fighter and match settings (bot level, number of
-## bots). A missing, broken or newer file leaves the sample progress without hacks.
+## Lays the saved accounts over the sample progress and applies the current account (the one in
+## `current_account` when it is in the book, else the file's): its hacks and its trophies, power
+## levels, skins, unlocked fighters, credits, chosen fighter, match settings and language. When the
+## accounts store is empty the old store (`legacy_save_path`) becomes the account "Player 1" (S5);
+## it is left as it is. A missing, broken or newer file leaves the sample progress.
 func load_saved() -> void:
-	var text: String = _store().read()
-	if text.is_empty():
+	var book: Dictionary = AccountsData.from_json(_store().read(), _now())
+	if book["accounts"].is_empty() and not legacy_save_path.is_empty():
+		var locales: Array[String] = [OS.get_locale()]
+		book = AccountsData.from_legacy(
+			_legacy_store().read(), _now(), Languages.from_locales(locales)
+		)
+	if book["accounts"].is_empty():
 		return
-	_lay_over(SaveData.from_json(text, _now()))
+	accounts = book["accounts"]
+	_revision = book["revision"]
+	if Accounts.index_of(accounts, current_account) < 0:
+		current_account = book["current"]
+	_apply_account(Accounts.find(accounts, current_account))
 	_keep_usable_skins()
 	expire_hacks()
 
 
 ## Reads the store again when another tab saved since this game last read or wrote it (spec 16,
-## D7): the stored hacks replace this game's, the stored progress is laid over it, expired hacks
-## turn off and `progress_changed` is emitted. Returns true when something was read.
+## D7): the accounts and names of the other tabs are adopted, the stored hacks and progress of the
+## current account replace this game's (the progress is laid over it), expired hacks turn off and
+## `progress_changed` is emitted. The current account never changes. Returns true when something
+## was read.
 func sync_from_store() -> bool:
-	var saved: Dictionary = SaveData.from_json(_store().read(), _now())
-	if saved["revision"] <= _revision:
+	var stored: Dictionary = AccountsData.from_json(_store().read(), _now())
+	if stored["revision"] <= _revision or stored["accounts"].is_empty():
 		return false
-	_lay_over(saved)
+	var current: String = _current_id()
+	var entry: Dictionary = Accounts.find(stored["accounts"], current)
+	if entry.is_empty():
+		return false
+	accounts = stored["accounts"]
+	_revision = stored["revision"]
+	language = entry["language"]
+	Strings.use(language)
+	_lay_over(entry)
+	_credits_base = credits
 	_keep_usable_selection()
 	_keep_usable_skins()
 	if not expire_hacks():
@@ -325,78 +368,47 @@ func _page_is_visible() -> bool:
 
 
 func _store() -> SaveStore:
-	return SaveStore.for_this_platform(save_path)
+	return SaveStore.for_this_platform(save_path, SaveStore.ACCOUNTS_KEY)
 
 
-# The saved hacks replace this game's; the saved progress is laid over it.
-func _lay_over(saved: Dictionary) -> void:
-	hack_until = saved["hacks"]
-	active_hacks.assign(hack_until.keys())
-	_revision = saved["revision"]
-	var progress: Dictionary = saved["progress"]
-	trophies.merge(progress.get("trophies", {}), true)
-	power_levels.merge(progress.get("power_levels", {}), true)
-	selected_skins.merge(progress.get("selected_skins", {}), true)
-	for fighter_id: String in progress.get("unlocked", []):
-		if not fighter_id in unlocked:
-			unlocked.append(fighter_id)
-	_add_owned_skins(progress)
-	credits = progress.get("credits", credits)
-	match_settings.apply_chosen(progress.get("settings", {}))
-	var chosen: String = progress.get("selected_fighter", "")
-	if is_unlocked(chosen):
-		if viewed_fighter == selected_fighter:
-			viewed_fighter = chosen
-		selected_fighter = chosen
+func _legacy_store() -> SaveStore:
+	return SaveStore.for_this_platform(legacy_save_path)
 
 
-# Another tab's newer save joins this game's (spec 16, D7): hacks a union with the later end,
-# `unlocked` and `owned_skins` a union, trophies and power levels per fighter the higher; credits,
-# the chosen fighter, the chosen skins and the settings (bot level, number of bots) stay this
-# game's. Expired hacks are left out.
-func _merge(saved: Dictionary) -> void:
-	var current: int = _now()
-	var stored_hacks: Dictionary = saved["hacks"]
-	for hack_id: String in stored_hacks:
-		var until: int = stored_hacks[hack_id]
-		if Hacks.is_expired(until, current):
-			continue
-		if not has_hack(hack_id):
-			active_hacks.append(hack_id)
-			hack_until[hack_id] = until
-		elif Hacks.is_timed(hack_id):
-			hack_until[hack_id] = maxi(hack_until.get(hack_id, until), until)
-	var progress: Dictionary = saved["progress"]
-	var stored_trophies: Dictionary = progress.get("trophies", {})
-	for fighter_id: String in stored_trophies:
-		trophies[fighter_id] = maxi(trophies.get(fighter_id, 0), stored_trophies[fighter_id])
-	var stored_levels: Dictionary = progress.get("power_levels", {})
-	for fighter_id: String in stored_levels:
-		power_levels[fighter_id] = maxi(power_levels.get(fighter_id, 1), stored_levels[fighter_id])
-	for fighter_id: String in progress.get("unlocked", []):
-		if not fighter_id in unlocked:
-			unlocked.append(fighter_id)
-	_add_owned_skins(progress)
+# The id of the current account; the first account's while none is chosen (after `reset`).
+func _current_id() -> String:
+	if not current_account.is_empty():
+		return current_account
+	return accounts[0]["id"] if not accounts.is_empty() else Accounts.FIRST_ID
 
 
-# The owned skins of a saved progress join this game's (a union: a bought skin is never lost).
-func _add_owned_skins(progress: Dictionary) -> void:
-	for key: String in progress.get("owned_skins", []):
-		if not key in owned_skins:
-			owned_skins.append(key)
+# The sample progress in the working fields (what `reset` and `_apply_account` start from).
+func _clear_progress() -> void:
+	trophies = SampleProgress.TROPHIES.duplicate()
+	power_levels = SampleProgress.POWER_LEVELS.duplicate()
+	unlocked = Fighters.start_unlocked()
+	owned_skins = []
+	credits = SampleProgress.CREDITS
+	selected_fighter = SampleProgress.SELECTED_FIGHTER
+	selected_skins = {}
+	for fighter_id: String in Fighters.ids():
+		selected_skins[fighter_id] = Fighters.DEFAULT_SKIN
+	match_settings.apply_chosen(MatchSettings.new().chosen())
 
 
-## Writes the hacks and the progress to the store; when another tab saved since this game last
-## read or wrote it, its save is merged in first (`_merge`) and `progress_changed` is emitted.
-func save() -> void:
-	var merged: bool = false
-	var stored_text: String = _store().read()
-	if not stored_text.is_empty():
-		var stored: Dictionary = SaveData.from_json(stored_text, _now())
-		if stored["revision"] > _revision:
-			_merge(stored)
-			_revision = stored["revision"]
-			merged = true
+# The working fields become this account: the sample progress, then the account's own over it.
+func _apply_account(entry: Dictionary) -> void:
+	_clear_progress()
+	viewed_fighter = selected_fighter
+	current_account = entry["id"]
+	language = entry["language"]
+	Strings.use(language)
+	_lay_over(entry)
+	_credits_base = credits
+
+
+# The working fields go into the current account's entry in the book.
+func _fold() -> void:
 	var progress: Dictionary = {
 		"trophies": trophies,
 		"power_levels": power_levels,
@@ -407,8 +419,68 @@ func save() -> void:
 		"selected_skins": selected_skins,
 		"settings": match_settings.chosen(),
 	}
+	var id: String = _current_id()
+	var index: int = Accounts.index_of(accounts, id)
+	var account_name: String = accounts[index]["name"] if index >= 0 else Accounts.FIRST_NAME
+	var entry: Dictionary = Accounts.entry(
+		id, account_name, language, progress, AccountsData.hack_entries(hack_until)
+	)
+	if index >= 0:
+		accounts[index] = entry
+	else:
+		accounts.append(entry)
+
+
+# The account's hacks replace this game's; its progress is laid over it.
+func _lay_over(entry: Dictionary) -> void:
+	hack_until = {}
+	for hack: Dictionary in entry["hacks"]:
+		hack_until[hack["id"]] = hack["until"]
+	active_hacks.assign(hack_until.keys())
+	var progress: Dictionary = entry["progress"]
+	trophies.merge(progress.get("trophies", {}), true)
+	power_levels.merge(progress.get("power_levels", {}), true)
+	selected_skins.merge(progress.get("selected_skins", {}), true)
+	for fighter_id: String in progress.get("unlocked", []):
+		if not fighter_id in unlocked:
+			unlocked.append(fighter_id)
+	for key: String in progress.get("owned_skins", []):
+		if not key in owned_skins:
+			owned_skins.append(key)
+	credits = progress.get("credits", credits)
+	match_settings.apply_chosen(progress.get("settings", {}))
+	var chosen: String = progress.get("selected_fighter", "")
+	if is_unlocked(chosen):
+		if viewed_fighter == selected_fighter:
+			viewed_fighter = chosen
+		selected_fighter = chosen
+
+
+## Writes the accounts to the store (save format 4). The working fields go into the current
+## account first; when another tab saved since this game last read or wrote it, its save is merged
+## in first per account (`AccountsData.merge`: unions, the higher numbers, credits by their
+## change) and `progress_changed` is emitted. The accounts in `replace_on_save` are written as this
+## game has them, then the list is empty.
+func save() -> void:
+	_fold()
+	var id: String = _current_id()
+	var merged: bool = false
+	var stored: Dictionary = AccountsData.from_json(_store().read(), _now())
+	if stored["revision"] > _revision and not stored["accounts"].is_empty():
+		var local: Dictionary = AccountsData.book(accounts, id, _revision)
+		accounts = AccountsData.merge(local, stored, _credits_base, id)["accounts"]
+		for replaced: String in replace_on_save:
+			var own: Dictionary = Accounts.find(local["accounts"], replaced)
+			var index: int = Accounts.index_of(accounts, replaced)
+			if index >= 0 and not own.is_empty():
+				accounts[index] = own.duplicate(true)
+		_revision = stored["revision"]
+		_lay_over(Accounts.find(accounts, id))
+		merged = true
+	replace_on_save = []
 	_revision += 1
-	_store().write(SaveData.to_json(hack_until, progress, _revision))
+	_credits_base = credits
+	_store().write(AccountsData.to_json(AccountsData.book(accounts, id, _revision)))
 	if merged:
 		progress_changed.emit()
 

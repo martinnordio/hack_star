@@ -49,7 +49,7 @@ func _open_tab() -> Node:
 
 
 func _stored() -> Dictionary:
-	return SaveData.from_json(FileAccess.get_file_as_string(TEST_SAVE), _now)
+	return SaveFiles.read(TEST_SAVE, _now)
 
 
 func test_a_hack_from_one_tab_is_kept_when_the_other_writes() -> void:
@@ -92,9 +92,7 @@ func test_an_older_or_equal_store_revision_changes_nothing() -> void:
 	watch_signals(first)
 	assert_false(first.sync_from_store())
 	assert_signal_not_emitted(first, "progress_changed")
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string(SaveData.to_json({}, {}, 0))
-	file.close()
+	SaveFiles.write(TEST_SAVE, {}, {}, 0)
 	assert_false(first.sync_from_store())
 	assert_true(first.has_hack("power22"))
 
@@ -121,17 +119,18 @@ func test_merge_takes_the_higher_numbers_and_the_union_of_unlocked() -> void:
 	second.trophies["blaze"] = 2000
 	second.power_levels["rocko"] = 9
 	second.unlocked.append("pixel")
-	second.credits = 5
+	second.credits += 30
 	second.save()
 	first.trophies["turbo"] = 999
-	first.credits = 77
+	first.credits -= 70
 	first.save()
 	var progress: Dictionary = _stored()["progress"]
 	assert_eq(progress["trophies"]["blaze"], 2000)
 	assert_eq(progress["trophies"]["turbo"], 999)
 	assert_eq(progress["power_levels"]["rocko"], 9)
 	assert_true(progress["unlocked"].has("pixel"))
-	assert_eq(progress["credits"], 77)
+	assert_eq(progress["credits"], SampleProgress.CREDITS + 30 - 70, "credits by their change (D9)")
+	assert_eq(first.credits, SampleProgress.CREDITS - 40)
 
 
 func test_merge_keeps_this_tabs_choice_and_skins() -> void:

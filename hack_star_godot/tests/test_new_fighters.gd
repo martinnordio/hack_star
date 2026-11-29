@@ -34,11 +34,9 @@ func after_all() -> void:
 	GameState.reset()
 
 
-## Loads a save file with this content as a new game start would.
-func _load_save(data: Dictionary) -> void:
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string(JSON.stringify(data))
-	file.close()
+## Loads a save file with this progress as a new game start would.
+func _load_save(progress: Dictionary) -> void:
+	SaveFiles.write(TEST_SAVE, progress, {}, 4)
 	GameState.load_saved()
 
 
@@ -100,6 +98,7 @@ func test_each_costs_the_unlock_price_of_its_rarity() -> void:
 func test_a_purchase_unlocks_one_and_takes_its_price() -> void:
 	for expected: Array in NEW:
 		GameState.reset()
+		DirAccess.remove_absolute(TEST_SAVE)
 		var fighter_id: String = expected[0]
 		GameState.credits = _price(fighter_id) + 7
 		var result: Dictionary = GameState.unlock(fighter_id)
@@ -137,7 +136,7 @@ func test_a_version_3_file_from_before_this_spec_loads_with_the_four_locked() ->
 		"owned_skins": ["rocko:crystal"],
 		"selected_skins": {"rocko": "crystal"},
 	}
-	_load_save({"version": 3, "revision": 4, "hacks": [], "progress": progress})
+	_load_save(progress)
 	assert_eq(GameState.credits, 777, "the rest of the file is kept")
 	assert_eq(GameState.selected_fighter, "rocko")
 	assert_true(GameState.is_unlocked("luna"))

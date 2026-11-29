@@ -29,13 +29,6 @@ func _restart() -> void:
 	GameState.load_saved()
 
 
-func _write_file(text: String) -> void:
-	DirAccess.make_dir_recursive_absolute("user://test")
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string(text)
-	file.close()
-
-
 func _on_progress_changed() -> void:
 	_progress_changes += 1
 
@@ -49,8 +42,8 @@ func test_the_choice_comes_back_after_a_restart() -> void:
 	assert_eq(GameState.match_settings.bot_count, 5)
 
 
-func test_an_old_save_leaves_easy_and_three_bots() -> void:
-	_write_file('{"version": 3, "revision": 4, "hacks": [], "progress": {"credits": 50}}')
+func test_an_account_without_settings_leaves_easy_and_three_bots() -> void:
+	SaveFiles.write(TEST_SAVE, {"credits": 50}, {}, 4)
 	_restart()
 	assert_eq(GameState.credits, 50)
 	assert_eq(GameState.match_settings.bot_level, "easy")
@@ -58,12 +51,7 @@ func test_an_old_save_leaves_easy_and_three_bots() -> void:
 
 
 func test_a_count_above_the_screens_limit_in_the_file_is_ignored() -> void:
-	_write_file(
-		(
-			'{"version": 3, "revision": 1, "hacks": [], "progress":'
-			+ ' {"settings": {"bot_level": "medium", "bot_count": 8}}}'
-		)
-	)
+	SaveFiles.write(TEST_SAVE, {"settings": {"bot_level": "medium", "bot_count": 8}})
 	_restart()
 	assert_eq(GameState.match_settings.bot_level, "medium")
 	assert_eq(GameState.match_settings.bot_count, 3)
@@ -71,12 +59,7 @@ func test_a_count_above_the_screens_limit_in_the_file_is_ignored() -> void:
 
 func test_sync_from_store_takes_the_choice_another_tab_saved() -> void:
 	GameState.save()
-	_write_file(
-		(
-			'{"version": 3, "revision": 9, "hacks": [], "progress":'
-			+ ' {"settings": {"bot_level": "hard", "bot_count": 2}}}'
-		)
-	)
+	SaveFiles.write(TEST_SAVE, {"settings": {"bot_level": "hard", "bot_count": 2}}, {}, 9)
 	GameState.progress_changed.connect(_on_progress_changed)
 	assert_true(GameState.sync_from_store())
 	GameState.progress_changed.disconnect(_on_progress_changed)
@@ -88,11 +71,8 @@ func test_sync_from_store_takes_the_choice_another_tab_saved() -> void:
 func test_a_merge_keeps_this_games_choice() -> void:
 	GameState.match_settings.bot_level = "medium"
 	GameState.match_settings.bot_count = 4
-	_write_file(
-		(
-			'{"version": 3, "revision": 9, "hacks": [], "progress":'
-			+ ' {"credits": 7, "settings": {"bot_level": "hard", "bot_count": 1}}}'
-		)
+	SaveFiles.write(
+		TEST_SAVE, {"credits": 7, "settings": {"bot_level": "hard", "bot_count": 1}}, {}, 9
 	)
 	GameState.save()
 	assert_eq(GameState.match_settings.bot_level, "medium")

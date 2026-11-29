@@ -62,12 +62,11 @@ func test_the_scanned_link_turns_the_hack_on() -> void:
 	assert_true(GameState.has_hack(Hacks.HYPERCHARGE))
 
 
-func test_it_is_saved_in_the_same_format_and_read_back() -> void:
+func test_it_is_saved_in_the_hacks_of_the_account_and_read_back() -> void:
 	GameState.activate_hack(Hacks.HYPERCHARGE)
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
-	assert_eq(int(data["version"]), SaveData.VERSION)
-	assert_eq(SaveData.VERSION, 3, "no new save version")
-	var saved: Array = data["hacks"]
+	assert_eq(int(data["version"]), AccountsData.VERSION)
+	var saved: Array = data["accounts"][0]["hacks"]
 	assert_eq(saved.size(), 1)
 	assert_eq(saved[0]["id"], "hypercharge")
 	assert_eq(int(saved[0]["until"]), START + Hacks.TIMED_SECONDS)

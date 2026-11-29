@@ -71,13 +71,11 @@ func _model(fighter_id: String) -> FighterModel:
 	return model
 
 
-## Loads a save file with this content as a new game start would.
-func _load_save(data: Dictionary) -> void:
+## Loads a save file with this progress as a new game start would.
+func _load_save(progress: Dictionary) -> void:
 	var player_save: String = GameState.save_path
 	GameState.save_path = TEST_SAVE
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string(JSON.stringify(data))
-	file.close()
+	SaveFiles.write(TEST_SAVE, progress)
 	GameState.load_saved()
 	GameState.save_path = player_save
 	DirAccess.remove_absolute(TEST_SAVE)
@@ -136,7 +134,7 @@ func test_every_drawn_fighter_builds_with_the_parts_of_its_drawing() -> void:
 
 func test_an_old_save_without_the_drawn_fighters_gets_them_unlocked() -> void:
 	var progress: Dictionary = {"unlocked": ["blaze", "rocko", "turbo"], "credits": 10}
-	_load_save({"version": 2, "hacks": [], "progress": progress})
+	_load_save(progress)
 	assert_eq(GameState.credits, 10, "the old save is read")
 	for fighter_id: String in _drawn_ids():
 		assert_true(GameState.is_unlocked(fighter_id), fighter_id)
@@ -151,7 +149,7 @@ func test_a_save_that_chose_a_removed_drawn_fighter_falls_back_to_the_default() 
 		"credits": 42,
 		"selected_skins": {"removedbolt": "default"},
 	}
-	_load_save({"version": 3, "revision": 1, "hacks": [], "progress": progress})
+	_load_save(progress)
 	assert_eq(GameState.selected_fighter, SampleProgress.SELECTED_FIGHTER, "the default fighter")
 	assert_false(GameState.trophies.has("removedbolt"), "the removed fighter is dropped")
 	assert_false("removedbolt" in GameState.unlocked)

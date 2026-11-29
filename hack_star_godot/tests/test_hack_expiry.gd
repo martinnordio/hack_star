@@ -52,7 +52,7 @@ func _second_skin(fighter_id: String) -> String:
 
 
 func _saved_hacks() -> Dictionary:
-	return SaveData.from_json(FileAccess.get_file_as_string(TEST_SAVE), _now)["hacks"]
+	return SaveFiles.read(TEST_SAVE, _now)["hacks"]
 
 
 func _show(scene: PackedScene) -> Node:

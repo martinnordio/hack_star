@@ -9,6 +9,7 @@ const GUEST_SCENE: PackedScene = preload("res://scenes/guest_match.tscn")
 const MATCH_SCENE: PackedScene = preload("res://scenes/match.tscn")
 const SEED: int = 7
 const FRAME: float = 1.0 / 60.0
+const TEST_SAVE: String = "user://test/guest_arena_save.json"
 
 var _server: FakeRoomServer
 var _host: RoomClientScript
@@ -20,9 +21,22 @@ var _placeholder: Node
 var _root_size: Vector2i
 var _now: Array[float] = [0.0]
 var _seq: int = 0
+var _player_save_path: String = ""
+
+
+func before_all() -> void:
+	_player_save_path = GameState.save_path
+
+
+func after_all() -> void:
+	DirAccess.remove_absolute(TEST_SAVE)
+	GameState.save_path = _player_save_path
+	GameState.reset()
 
 
 func before_each() -> void:
+	GameState.save_path = TEST_SAVE
+	DirAccess.remove_absolute(TEST_SAVE)
 	GameState.reset()
 	_saved_factory = RoomClient.transport_factory
 	_server = FakeRoomServer.new()
