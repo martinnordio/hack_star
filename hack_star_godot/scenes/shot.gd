@@ -52,6 +52,15 @@ var pierce: bool = false
 var blast_radius: float = 0.0
 ## The shooter, who the explosion does not hurt.
 var blast_by: Object = null
+## The shooter's team (`Fighter.team`): the shot flies through a fighter of this team. -1 for none.
+var team: int = -1
+## The number a friend's device knows the shot by (set by the arena; 0 for none).
+var net_id: int = 0
+## The fighter that fired the shot (null for none).
+var shooter: Fighter = null
+## True for a shot a friend only shows: it flies its `max_range` at its `speed` along its
+## direction with no rays and no damage, and ends as usual.
+var display_only: bool = false
 var _done: bool = false
 ## Where the first ray starts: behind the muzzle, so a wall or target the muzzle is already
 ## inside of is still hit (a ray does not report a shape it starts in).
@@ -89,6 +98,9 @@ func launch(
 func _physics_process(delta: float) -> void:
 	if _done:
 		return
+	if display_only:
+		_fly_display(delta)
+		return
 	var step: float = minf(speed * delta, max_range - travelled)
 	var to: Vector3 = global_position + direction * step
 	var mask: int = THROUGH_WALLS_MASK if through_walls else COLLISION_MASK
@@ -101,9 +113,13 @@ func _physics_process(delta: float) -> void:
 		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 		if hit.is_empty():
 			break
+		var collider: Object = hit["collider"]
+		if _is_ally(collider):
+			_exclude.append((collider as CollisionObject3D).get_rid())
+			_ray_from = hit["position"]
+			continue
 		hit_something = true
 		global_position = hit["position"]
-		var collider: Object = hit["collider"]
 		if collider.has_method("hit"):
 			collider.call("hit", damage)
 			hit_target.emit(collider)
@@ -127,6 +143,19 @@ func _end(hit_something: bool) -> void:
 	queue_free()
 
 
+## A shown shot just flies on; it ends at the end of its range.
+func _fly_display(delta: float) -> void:
+	var step: float = minf(speed * delta, max_range - travelled)
+	global_position += direction * step
+	travelled += step
+	if travelled >= max_range - 0.001:
+		_end(false)
+
+
+func _is_ally(body: Object) -> bool:
+	return team >= 0 and body is Fighter and (body as Fighter).team == team
+
+
 ## The explosion where the shot ends: every fighter and target within `blast_radius`, but the
 ## shooter and the body the shot hit directly (it already took its damage), takes the damage once.
 func _blast(direct_hit: Object) -> void:
@@ -137,7 +166,7 @@ func _blast(direct_hit: Object) -> void:
 	var points: Array[Vector2] = []
 	for group: String in ["fighters", "targets"]:
 		for node: Node in get_tree().get_nodes_in_group(group):
-			if node == blast_by or node == direct_hit or not node is Node3D:
+			if node == blast_by or node == direct_hit or not node is Node3D or _is_ally(node):
 				continue
 			bodies.append(node)
 			points.append(Vector2(node.global_position.x, node.global_position.z))

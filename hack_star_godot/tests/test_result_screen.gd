@@ -49,6 +49,15 @@ func test_defeat_shows_the_place() -> void:
 	assert_eq(screen.get_node(LINE).text, "You finished 3rd")
 
 
+func test_a_team_result_names_the_team() -> void:
+	_set_result(Match.Result.VICTORY, 1)
+	GameState.last_result["team_size"] = 3
+	assert_eq(_show_screen().get_node(LINE).text, "Your team is the last one standing!")
+	_set_result(Match.Result.DEFEAT, 2)
+	GameState.last_result["team_size"] = 2
+	assert_eq(_show_screen().get_node(LINE).text, "Your team finished 2nd")
+
+
 func test_time_up_is_a_draw() -> void:
 	_set_result(Match.Result.TIME_UP, 0)
 	var screen: Control = _show_screen()

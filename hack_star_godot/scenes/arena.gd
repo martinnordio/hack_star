@@ -89,7 +89,8 @@ var _blend_left: float = 0.0
 var _toast: HudToast
 var _lighting: WorldLighting
 var _dust_left: float = 0.0
-
+var _cover_broken: bool = false
+var _next_shot_id: int = 0
 @onready var _fighter: Fighter = $Fighter
 @onready var _camera: Camera3D = $Camera
 @onready var _joystick: TouchJoystick = $Hud/TouchJoystick
@@ -132,7 +133,8 @@ func _use_world() -> void:
 
 
 func _ready() -> void:
-	_fighter.position = Vector3(ArenaLayout.start().x, 0.0, ArenaLayout.start().y)
+	var start: Vector2 = _start_point()
+	_fighter.position = Vector3(start.x, 0.0, start.y)
 	_fighter.set_look(
 		GameState.selected_fighter, GameState.selected_skins[GameState.selected_fighter]
 	)
@@ -170,6 +172,11 @@ func _ready() -> void:
 	_fighter.meter.gain = Hacks.super_charge_gain(GameState.active_hacks)
 	_fighter.meter.always_hyper = Hacks.always_hypercharge(GameState.active_hacks)
 	_fighter.show_super_bar()
+
+
+## Where the player's fighter starts; a match with a team starts it with the team.
+func _start_point() -> Vector2:
+	return ArenaLayout.start()
 
 
 func _show_controls_hint() -> void:
@@ -307,6 +314,22 @@ func set_colour_variation(variation_id: String) -> void:
 	_lighting.setup($WorldEnvironment, $Sun)
 	_lighting.apply(GameState.light_preset, GameState.saturation_boost)
 	_toast.show_text(ColourVariations.title(variation_id))
+
+
+## Breaks the walls and bushes of the active world apart (overtime, spec 11 D10, D11): the
+## layout loses its cover, so the rules and the bots see the open arena at once, and the world
+## frees its bodies and hides its scenery with a debris burst. Does nothing the second time.
+func break_cover() -> void:
+	if _cover_broken:
+		return
+	_cover_broken = true
+	var removed: Dictionary = ArenaLayout.remove_cover()
+	world().call("break_cover", removed, _effects)
+
+
+func _exit_tree() -> void:
+	# The layout is shared static state: it never stays without its cover.
+	ArenaLayout.use(GameState.world)
 
 
 func _physics_process(_delta: float) -> void:
@@ -456,6 +479,10 @@ func _launch_shot(fighter: Fighter, shot: Shot, direction: Vector2, hit_damage: 
 	shot.launch(
 		muzzle, Vector3(direction.x, 0.0, direction.y), color, body, fighter, picture, hit_damage
 	)
+	_next_shot_id += 1
+	shot.net_id = _next_shot_id
+	shot.shooter = fighter
+	shot.team = fighter.team
 	_shots.add_child(shot)
 	shot.ended.connect(_on_shot_ended.bind(color))
 

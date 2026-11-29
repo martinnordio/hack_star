@@ -68,15 +68,21 @@ func _arrange() -> void:
 
 
 func _show_result(result: Dictionary) -> void:
+	var team: bool = result.get("team_size", 1) > 1
 	match result["outcome"]:
 		Match.Result.VICTORY:
 			_heading.text = "Victory!"
 			_heading.add_theme_color_override("font_color", VICTORY_COLOR)
-			_line.text = "You are the last one standing!"
+			_line.text = (
+				"Your team is the last one standing!" if team else "You are the last one standing!"
+			)
 		Match.Result.DEFEAT:
 			_heading.text = "Defeat"
 			_heading.add_theme_color_override("font_color", DEFEAT_COLOR)
-			_line.text = "You finished %s" % Match.ordinal(result["place"])
+			_line.text = (
+				("Your team finished %s" if team else "You finished %s")
+				% Match.ordinal(result["place"])
+			)
 		_:
 			_heading.text = "Time's up!"
 			_line.text = "It's a draw"

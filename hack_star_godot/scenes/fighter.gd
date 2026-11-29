@@ -50,6 +50,9 @@ var invulnerable: bool = false
 var last_action_seconds: float = 0.0
 ## When the fighter last fired (the arena's cool-down).
 var last_fire_seconds: float = -INF
+## The fighter's team in a match (`Teams`); -1 for none (Training, dummies): such a fighter has no
+## allies. Shots, blasts and dashes pass an ally by (spec 14, D10).
+var team: int = -1
 ## The colour of the damage numbers over this fighter.
 var number_color: Color = Color.WHITE
 ## The Super and Hypercharge meter (made from the match settings when the fighter is ready).
@@ -157,6 +160,11 @@ func is_dashing() -> bool:
 	return _dash_left > 0.0
 
 
+## True when `other` is on this fighter's team (never with team -1).
+func is_ally_of(other: Object) -> bool:
+	return team >= 0 and other is Fighter and (other as Fighter).team == team
+
+
 func _physics_process(delta: float) -> void:
 	meter.advance(delta)
 	if knocked_out:
@@ -191,7 +199,7 @@ func _dash_hurt_touched() -> void:
 	var here: Vector2 = Vector2(global_position.x, global_position.z)
 	for group: String in ["fighters", "targets"]:
 		for node: Node in get_tree().get_nodes_in_group(group):
-			if node == self or node in _dash_touched or not node is Node3D:
+			if node == self or node in _dash_touched or not node is Node3D or is_ally_of(node):
 				continue
 			var at: Vector3 = (node as Node3D).global_position
 			if not Combat.dash_contact(here.distance_to(Vector2(at.x, at.z))):
