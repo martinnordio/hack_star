@@ -19,6 +19,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.67 M (79 k in · 2.57 M cached · 28 k out) | CHF 0.62 (74 credits) | Step 3 done (sub-agent `s15-step3` from 14:43) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.30 M (156 k in · 7.08 M cached · 61 k out) | CHF 1.43 (171 credits) | Step 4 done (sub-agent `s15-step4` from 14:48) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.93 M (84 k in · 2.82 M cached · 24 k out) | CHF 0.62 (73 credits) | Step 5 done (sub-agent `s15-step5` from 15:07) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.34 M (97 k in · 2.21 M cached · 34 k out) | CHF 0.67 (80 credits) | Step 6 done (sub-agent `s15-step6` from 15:11) |
 
 ---
 
@@ -266,7 +267,7 @@ _None._
 | **3** | Save format 4, the accounts store and the migration | ✅ Done | [→ Step 3](#step-3--save-format-4-the-accounts-store-and-the-migration) |
 | **4** | GameState works on the accounts | ✅ Done | [→ Step 4](#step-4--gamestate-works-on-the-accounts) |
 | **5** | The Profile autoload: accounts and language | ✅ Done | [→ Step 5](#step-5--the-profile-autoload-accounts-and-language) |
-| **6** | CREATOR hack and the created fighter rules | ⬜ Not started | [→ Step 6](#step-6--creator-hack-and-the-created-fighter-rules) |
+| **6** | CREATOR hack and the created fighter rules | ✅ Done | [→ Step 6](#step-6--creator-hack-and-the-created-fighter-rules) |
 | **7** | Created fighters in the catalogue, the save and GameState | ⬜ Not started | [→ Step 7](#step-7--created-fighters-in-the-catalogue-the-save-and-gamestate) |
 | **8** | Creating and changing a fighter, across tabs | ⬜ Not started | [→ Step 8](#step-8--creating-and-changing-a-fighter-across-tabs) |
 | **9** | The 3D model of a created fighter | ⬜ Not started | [→ Step 9](#step-9--the-3d-model-of-a-created-fighter) |
@@ -437,14 +438,16 @@ Started: 2026-11-29 15:07
 The CREATOR hack and every pure rule about created fighters — validation, the look code, prices, limits, who is usable, the list order — exist with tests (S8 — the data, S11, S24, S25, S27, S29, S30, S31, S32, S33, S34, S37, S38, S39, S40).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Hacks.CREATOR` (D15): in `ids()`, `display_name` "Creator" (text by `Strings` comes in Step 15), `duration_seconds` 72 h; update the tests that say `creator` is unknown or that the game has 4 hacks (`test_hacks.gd`, `test_hack_server.gd`, `test_hack_screen.gd`, `test_qr_page.gd`).
-- [ ] `game/created_fighters.gd` (`CreatedFighters`, D12, D14): `COLORS` (the eight Svelte hexes), `HEADS`, `BODIES`, `MAX_NAME` 12, `MAX_CREATED` 15, `CHANGE_COST` 500, `RARITY` "Epic"; `is_created_id`, `next_id`, `default_look(type)`, `clean_name`, `valid_look`, `look_code` / `parse_look_code` (16 and 18 characters, the type's index in `FighterTypes.IDS`), `row(created_entry)` (the catalogue row of D13), `can_add`, `show_create_card`, `mode`, `is_usable`, `cost`, `try_create`, `try_change`, `list_order`.
-- [ ] `tests/test_created_fighters.gd`: the look code against the examples of the Svelte `created.test.ts` and the server's `CREATED_LOOK` pattern; names (empty, 13 characters, spaces only); at most 15 and the Create card gone at 15; the first free, an extra 500, a change 500, all 0 with INFINITY even with 0 credits (S25), `missing` when short (S34); an extra needs CREATOR; the first is usable with or without CREATOR and an extra only with it (S39, S40); a change refused for an inactive extra; a change keeps `rev` + 1 and does not look at the hacks it was made under (S30); `list_order` puts created cards after the last unlocked fighter and before the locked ones (with 3 unlocked fighters the created one is the 4th card, S31); `mode` never disagrees with the price (S27).
-- [ ] Check: `tools\test.ps1 -Select created`, `-Select hacks`, `-Select hack` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `Hacks.CREATOR` (D15): in `ids()`, `display_name` "Creator" (text by `Strings` comes in Step 15), `duration_seconds` 72 h; update the tests that say `creator` is unknown or that the game has 4 hacks (`test_hacks.gd`, `test_hack_server.gd`, `test_hack_screen.gd`, `test_qr_page.gd`).
+- [x] `game/created_fighters.gd` (`CreatedFighters`, D12, D14): `COLORS` (the eight Svelte hexes), `HEADS`, `BODIES`, `MAX_NAME` 12, `MAX_CREATED` 15, `CHANGE_COST` 500, `RARITY` "Epic"; `is_created_id`, `next_id`, `default_look(type)`, `clean_name`, `valid_look`, `look_code` / `parse_look_code` (16 and 18 characters, the type's index in `FighterTypes.IDS`), `row(created_entry)` (the catalogue row of D13), `can_add`, `show_create_card`, `mode`, `is_usable`, `cost`, `try_create`, `try_change`, `list_order`.
+- [x] `tests/test_created_fighters.gd`: the look code against the examples of the Svelte `created.test.ts` and the server's `CREATED_LOOK` pattern; names (empty, 13 characters, spaces only); at most 15 and the Create card gone at 15; the first free, an extra 500, a change 500, all 0 with INFINITY even with 0 credits (S25), `missing` when short (S34); an extra needs CREATOR; the first is usable with or without CREATOR and an extra only with it (S39, S40); a change refused for an inactive extra; a change keeps `rev` + 1 and does not look at the hacks it was made under (S30); `list_order` puts created cards after the last unlocked fighter and before the locked ones (with 3 unlocked fighters the created one is the 4th card, S31); `mode` never disagrees with the price (S27).
+- [x] Check: `tools\test.ps1 -Select created`, `-Select hacks`, `-Select hack` and `tools\lint.ps1` pass.
 
 ### Notes
 <!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+Started: 2026-11-29 15:11
+**Done (2026-11-27 · ~5m · Claude Sonnet 5.5)** — `Hacks.CREATOR` (in `ids()`, "Creator", 72 h; the tests that called it unknown or counted 4 hacks now expect it: `test_hacks`, `test_hack_server` (an unknown id is now `teleport`), `test_qr_page` (5 rows), `test_save_data`, plus CREATOR cases in `test_hack_times` and `test_hack_screen`) and `CreatedFighters` (`COLORS`, `HEADS`, `BODIES`, the limits, `is_created_id`, `next_id`, `default_look`, `clean_name`, `valid_look`, `look_code` / `parse_look_code` for 16 and 18 characters, `row`, `can_add`, `show_create_card`, `mode`, `is_usable`, `cost`, `try_create`, `try_change`, `list_order`). Choices for Step 8: `try_create(created, name, look, credits, hacks)` and `try_change(created, id, name, look, credits, hacks)` return `{ok, reason, cost, missing, credits, id, created}` (`credits` = the credits after paying, or as given on a refusal); extra reasons `look` (a look this version cannot draw) and `unknown` (no such created id); a new row has `rev` 0 and `skins` `[]`; `list_order(catalogue_ids, created, unlocked, hacks)` puts the unlocked (or UNLOCK_ALL) fighters first, then all created ids in creation order, then the locked ones; "first created fighter" means index 0 of the list; `valid_look` needs hands and legs 0 and head and body in `HEADS` / `BODIES` (0–2). Checks: `test.ps1 -Select created` (16), `hack` (77), `qr_page` (4), `save_data` (36) pass, `-Select hardcoded` unchanged (1 risky = the intended ratchet state), `lint.ps1` OK. · 2.34 M · CHF 0.67
 
 ---
 

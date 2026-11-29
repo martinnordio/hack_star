@@ -9,6 +9,8 @@ const INFINITE_CREDITS: String = "infinite_credits"
 const UNLOCK_ALL: String = "unlock_all"
 const POWER22: String = "power22"
 const HYPERCHARGE: String = "hypercharge"
+## Lets the account create more fighters (`CreatedFighters`); it unlocks nothing itself.
+const CREATOR: String = "creator"
 
 const NORMAL_MAX_POWER: int = 11
 const HACKED_MAX_POWER: int = 22
@@ -26,7 +28,7 @@ const FOREVER: int = 0
 
 ## The ids of the hacks the game knows.
 static func ids() -> Array[String]:
-	return [INFINITE_CREDITS, UNLOCK_ALL, POWER22, HYPERCHARGE]
+	return [INFINITE_CREDITS, UNLOCK_ALL, POWER22, HYPERCHARGE, CREATOR]
 
 
 static func is_known(hack_id: String) -> bool:
@@ -45,6 +47,8 @@ static func display_name(hack_id: String) -> String:
 			return "Power 22"
 		HYPERCHARGE:
 			return "Hypercharge"
+		CREATOR:
+			return "Creator"
 	return hack_id
 
 
@@ -52,7 +56,7 @@ static func display_name(hack_id: String) -> String:
 ## for a hack that never turns off. A new hack is one or the other by its entry here.
 static func duration_seconds(hack_id: String) -> int:
 	match hack_id:
-		INFINITE_CREDITS, UNLOCK_ALL, HYPERCHARGE:
+		INFINITE_CREDITS, UNLOCK_ALL, HYPERCHARGE, CREATOR:
 			return TIMED_SECONDS
 	return FOREVER
 

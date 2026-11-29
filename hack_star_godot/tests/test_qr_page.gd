@@ -8,7 +8,8 @@ const LIST_BODY: String = (
 	'[{"id": "infinite_credits", "code": "INFINITY", "name": "Unlimited credits"},'
 	+ '{"id": "hypercharge", "code": "HYPERCHARGE", "name": "Hypercharge"},'
 	+ '{"id": "unlock_all", "code": "OPENSESAME", "name": "Unlock everything"},'
-	+ '{"id": "power22", "code": "POWER22", "name": "Power 22"}]'
+	+ '{"id": "power22", "code": "POWER22", "name": "Power 22"},'
+	+ '{"id": "creator", "code": "CREATOR", "name": "Creator"}]'
 )
 
 
@@ -34,12 +35,13 @@ func test_each_known_hack_has_a_row_with_name_code_and_a_big_picture() -> void:
 	_answer(200, LIST_BODY)
 	var page: Control = await _show_page()
 	var rows: Node = page.get_node(ROWS_PATH)
-	assert_eq(rows.get_child_count(), 4, "the four hacks of the list")
+	assert_eq(rows.get_child_count(), 5, "the five hacks of the list")
 	var expected: Dictionary = {
 		"INFINITY": "Unlimited credits",
 		"OPENSESAME": "Unlock everything",
 		"POWER22": "Power 22",
 		"HYPERCHARGE": "Hypercharge",
+		"CREATOR": "Creator",
 	}
 	for code: String in expected:
 		var row: Node = rows.get_node(code)

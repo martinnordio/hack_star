@@ -65,6 +65,14 @@ func test_a_correct_code_unlocks_lists_and_saves_the_hack() -> void:
 	assert_not_null(screen.get_node_or_null("Stars"), "the celebration plays")
 
 
+func test_the_creator_code_is_accepted_and_lasts_3_days() -> void:
+	_answer(200, '{"id": "creator", "code": "CREATOR", "name": "Creator"}')
+	var screen: Control = _show_screen()
+	await screen.submit("creator")
+	assert_true(GameState.has_hack(Hacks.CREATOR))
+	assert_eq(_listed(screen), ["Creator · 3 days left"])
+
+
 func test_an_unknown_code_changes_nothing() -> void:
 	_answer(404, '{"detail": "Unknown code"}')
 	var screen: Control = _show_screen()
