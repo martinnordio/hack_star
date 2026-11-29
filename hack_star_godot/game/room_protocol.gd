@@ -1,0 +1,211 @@
+class_name RoomProtocol
+extends RefCounted
+## The messages of a room, as the server (`server/src/hack_star_server/rooms.py`) understands
+## them (spec 14, D2, D4, D5): builders for what a device sends, `parse` for what it receives,
+## the fighter on the wire and the texts of the errors. Pure rules, no scene and no network.
+
+const CODE_LENGTH: int = 4
+## No I or O: easy to read and type (the same letters as the server).
+const LETTERS: String = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+const MAX_FRIENDS: int = 2
+const MAX_MEMBERS: int = 3
+const MAX_MESSAGE: int = 65536
+## The version of the host's `start` and `state` messages (D5).
+const VERSION: int = 1
+const MIN_POWER: int = 1
+const MAX_POWER: int = 22
+const MAX_FIGHTER_LENGTH: int = 20
+## The fighter ids the server accepts (its `Member` check).
+const SERVER_FIGHTERS: Array[String] = [
+	"blaze",
+	"rocko",
+	"turbo",
+	"frosty",
+	"luna",
+	"pixel",
+	"coco",
+	"sparky",
+	"clank",
+	"kira",
+	"marina",
+	"drako",
+	"spectra",
+	"mecha",
+	"zeus",
+]
+## The fighter sent for one the server does not know; the real one travels in `skin`.
+const STAND_IN: String = "blaze"
+## Every reason the server can send, and the two the client adds.
+const REASONS: Array[String] = [
+	"no-room",
+	"full",
+	"started",
+	"bad-member",
+	"too-many-rooms",
+	"too-big",
+	"bad-message",
+	"not-in-room",
+	"disconnected",
+	"closed",
+	"version",
+]
+const _SEPARATOR: String = ":"
+
+
+## The first message of the host: a new room.
+static func create(member: Dictionary) -> Dictionary:
+	return {"type": "create", "member": _wire_member(member)}
+
+
+## The first message of a friend: join the room with this code (any case).
+static func join(code: String, member: Dictionary) -> Dictionary:
+	return {"type": "join", "code": code, "member": _wire_member(member)}
+
+
+## The host's start message: `info` (`RoomMatch.plan_start`) with its type and version.
+static func start(info: Dictionary) -> Dictionary:
+	var message: Dictionary = info.duplicate()
+	message["type"] = "start"
+	message["v"] = VERSION
+	return message
+
+
+## The host's message to go back to the lobby after a match.
+static func lobby() -> Dictionary:
+	return {"type": "lobby"}
+
+
+## A friend's position, sent every 0.05 s while the fight is on (D8).
+static func input_move(x: float, z: float, facing: float) -> Dictionary:
+	return {
+		"type": "input",
+		"x": snappedf(x, 0.01),
+		"z": snappedf(z, 0.01),
+		"facing": snappedf(facing, 0.01)
+	}
+
+
+## A friend's fire press, as a direction on the ground.
+static func input_fire(aim: Vector2) -> Dictionary:
+	return {"type": "input", "fire": [snappedf(aim.x, 0.001), snappedf(aim.y, 0.001)]}
+
+
+## A friend's Super press, as a direction on the ground.
+static func input_super(aim: Vector2) -> Dictionary:
+	return {"type": "input", "super": [snappedf(aim.x, 0.001), snappedf(aim.y, 0.001)]}
+
+
+## A friend leaves the match.
+static func input_quit() -> Dictionary:
+	return {"type": "input", "quit": true}
+
+
+## What a received text says: a dictionary with a text `type`, or an empty dictionary for broken
+## JSON, a list, a number, no type or a text over `MAX_MESSAGE`.
+static func parse(text: String) -> Dictionary:
+	if text.length() > MAX_MESSAGE:
+		return {}
+	var json: JSON = JSON.new()
+	if json.parse(text) != OK:
+		return {}
+	var data: Variant = json.data
+	if not data is Dictionary:
+		return {}
+	var message: Dictionary = data
+	if not message.get("type") is String:
+		return {}
+	return message
+
+
+## A JSON number as a whole number: numbers arrive as floats; anything else (a text, a
+## boolean, infinity) gives `fallback`.
+static func whole(value: Variant, fallback: int = 0) -> int:
+	if value is int:
+		return value
+	if value is float and is_finite(value):
+		return roundi(value)
+	return fallback
+
+
+## The member the server gets for a player: the fighter, skin, power (1 to 22) and Hypercharge
+## hack (D4). A fighter the server does not know travels as `STAND_IN` with `"<fighter>:<skin>"`
+## as its skin; an unknown fighter or skin becomes Blaze or the Default skin.
+static func member_for(fighter_id: String, skin_id: String, power: int, hyper: bool) -> Dictionary:
+	var fighter: String = fighter_id
+	if Fighters.get_fighter(fighter).is_empty():
+		fighter = STAND_IN
+	var skin: String = skin_id
+	if not Fighters.has_skin(fighter, skin):
+		skin = Fighters.DEFAULT_SKIN
+	var on_wire_fighter: String = fighter
+	var on_wire_skin: String = skin
+	if fighter not in SERVER_FIGHTERS:
+		on_wire_fighter = STAND_IN
+		on_wire_skin = Fighters.skin_key(fighter, skin)
+	return {
+		"fighter": on_wire_fighter,
+		"skin": on_wire_skin,
+		"power": clampi(power, MIN_POWER, MAX_POWER),
+		"hyper": hyper,
+	}
+
+
+## A seat of a `room` message (or a member) back to the real fighter: `fighter`, `skin`, `power`
+## and `hyper`, and the `slot` when it has one. Anything unknown is Blaze with the Default skin.
+static func member_from_wire(seat: Dictionary) -> Dictionary:
+	var fighter: String = str(seat.get("fighter", ""))
+	var skin: String = str(seat.get("skin", ""))
+	var separator: int = skin.find(_SEPARATOR)
+	if separator >= 0:
+		fighter = skin.substr(0, separator)
+		skin = skin.substr(separator + 1)
+	if Fighters.get_fighter(fighter).is_empty():
+		fighter = STAND_IN
+		skin = Fighters.DEFAULT_SKIN
+	elif not Fighters.has_skin(fighter, skin):
+		skin = Fighters.DEFAULT_SKIN
+	var member: Dictionary = {
+		"fighter": fighter,
+		"skin": skin,
+		"power": clampi(whole(seat.get("power"), MIN_POWER), MIN_POWER, MAX_POWER),
+		"hyper": seat.get("hyper") == true,
+	}
+	if seat.has("slot"):
+		member["slot"] = whole(seat["slot"])
+	return member
+
+
+## The words for the reason of an error (or of a lost room), for the screen.
+static func error_text(reason: String) -> String:
+	match reason:
+		"no-room":
+			return "No room with that code"
+		"full":
+			return "The room is full"
+		"started":
+			return "The match has already started"
+		"bad-member":
+			return "The server did not accept your fighter"
+		"too-many-rooms":
+			return "The server has too many rooms. Try again in a minute"
+		"too-big", "bad-message":
+			return "The server did not understand the message"
+		"not-in-room":
+			return "You are not in a room"
+		"disconnected":
+			return "Can't reach the room server. Is the game's server running?"
+		"closed":
+			return "The host left, the room is closed"
+		"version":
+			return "This room is from another version of the game"
+	return "Something went wrong with the room"
+
+
+## The member as it is sent: only the four fields the server knows.
+static func _wire_member(member: Dictionary) -> Dictionary:
+	return {
+		"fighter": member.get("fighter", STAND_IN),
+		"skin": member.get("skin", Fighters.DEFAULT_SKIN),
+		"power": member.get("power", MIN_POWER),
+		"hyper": member.get("hyper", false),
+	}

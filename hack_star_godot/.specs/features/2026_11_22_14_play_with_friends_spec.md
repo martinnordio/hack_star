@@ -1,7 +1,7 @@
 # Play with Friends Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ⬜ Not started — plan ready
+> **Status:** 🔄 In progress
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -13,6 +13,7 @@
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_play_with_friends_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.31 M (234 k in · 5.00 M cached · 80 k out) | CHF 1.58 (188 credits) | Part 2 written (sub-agent `p14-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.05 M (102 k in · 2.92 M cached · 27 k out) | CHF 0.68 (82 credits) | Step 1 done (sub-agent `s14-step1` from 12:16) |
 
 ---
 
@@ -102,7 +103,7 @@ is the biggest change so far; it is F11 in the
 
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
-| **1** | Room messages and links | ⬜ Not started | [→ Step 1](#step-1--room-messages-and-links) |
+| **1** | Room messages and links | ✅ Done | [→ Step 1](#step-1--room-messages-and-links) |
 | **2** | Teams and the team result | ⬜ Not started | [→ Step 2](#step-2--teams-and-the-team-result) |
 | **3** | Starting a room match and the host's rules | ⬜ Not started | [→ Step 3](#step-3--starting-a-room-match-and-the-hosts-rules) |
 | **4** | Snapshots and smooth motion | ⬜ Not started | [→ Step 4](#step-4--snapshots-and-smooth-motion) |
@@ -162,14 +163,16 @@ is the biggest change so far; it is F11 in the
 The messages the server understands, a fighter on the wire, the 4-letter code and the join link exist as pure rules with tests (S1, S2, S8).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/room_protocol.gd` (`RoomProtocol`, D2, D4, D5): the constants (`CODE_LENGTH` 4, `LETTERS` without I and O, `MAX_FRIENDS` 2, `MAX_MEMBERS` 3, `MAX_MESSAGE` 65536, `VERSION` 1, `SERVER_FIGHTERS`, `STAND_IN` "blaze"); the builders `create(member)`, `join(code, member)`, `start(info)`, `lobby()`, `input(…)` (the four forms of D8: position, fire, super, quit); `parse(text)` (a dictionary with a text `type`, else empty: broken JSON, a list, a number, no type, a text over `MAX_MESSAGE`); `whole(value, fallback)` (JSON numbers arrive as floats); `member_for(fighter_id, skin_id, power, hyper)` and `member_from_wire(seat)` (D4: the stand-in and back, power 1 to 22, an unknown skin is Default); `error_text(reason)` for every reason `rooms.py` can send plus `disconnected` and `closed` ("No room with that code", "The room is full", "The match has already started", …).
-- [ ] `game/room_link.gd` (`RoomLink`, D14, D19): `normalize(text)` (a typed code, a plain code or a link with `?room=CODE`: upper case, letters only, at most 4), `is_complete(code)`, `link(address, code)` (`address?room=CODE`), `code_from_address(address)` (empty without `?room=`, like `Hacks.code_from_address`), `socket_url(base_url)` (`http://x/api` → `ws://x/api/rooms`, `https://` → `wss://`).
-- [ ] `tests/test_room_protocol.gd`: every builder's JSON round trip (whole numbers survive as floats), `parse` of garbage and of a message with no type, the member for **each of the Godot game's 15 fighters and each of their skins** (the 10 known ids as they are, the five others as stand-in plus `"<id>:<skin>"`, at most 20 characters, back to the same fighter and skin), a power of 0 or 23 is refused or clamped as the test states, an unknown id or skin comes back as Blaze Default, `error_text` has a text for every reason in the list of D2; if `server/src/hack_star_server/rooms.py` can be read from the project folder, its `CODE_LENGTH`, `MAX_MEMBERS`, `MAX_MESSAGE` and `LETTERS` equal the constants here (the test is pending when the file is not there).
-- [ ] `tests/test_room_link.gd`: typed codes in any case and with spaces, `?room=` links with other parameters and a `#` part, a scanned plain code, too short and too long, the link round trip, `socket_url` for http and https, with and without a port, and that the result and `link` contain the given host and no other address (S8).
-- [ ] Check: `hack_star_godot\tools\test.ps1 -Select room_protocol`, `-Select room_link` and `hack_star_godot\tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/room_protocol.gd` (`RoomProtocol`, D2, D4, D5): the constants (`CODE_LENGTH` 4, `LETTERS` without I and O, `MAX_FRIENDS` 2, `MAX_MEMBERS` 3, `MAX_MESSAGE` 65536, `VERSION` 1, `SERVER_FIGHTERS`, `STAND_IN` "blaze"); the builders `create(member)`, `join(code, member)`, `start(info)`, `lobby()`, `input(…)` (the four forms of D8: position, fire, super, quit); `parse(text)` (a dictionary with a text `type`, else empty: broken JSON, a list, a number, no type, a text over `MAX_MESSAGE`); `whole(value, fallback)` (JSON numbers arrive as floats); `member_for(fighter_id, skin_id, power, hyper)` and `member_from_wire(seat)` (D4: the stand-in and back, power 1 to 22, an unknown skin is Default); `error_text(reason)` for every reason `rooms.py` can send plus `disconnected` and `closed` ("No room with that code", "The room is full", "The match has already started", …).
+- [x] `game/room_link.gd` (`RoomLink`, D14, D19): `normalize(text)` (a typed code, a plain code or a link with `?room=CODE`: upper case, letters only, at most 4), `is_complete(code)`, `link(address, code)` (`address?room=CODE`), `code_from_address(address)` (empty without `?room=`, like `Hacks.code_from_address`), `socket_url(base_url)` (`http://x/api` → `ws://x/api/rooms`, `https://` → `wss://`).
+- [x] `tests/test_room_protocol.gd`: every builder's JSON round trip (whole numbers survive as floats), `parse` of garbage and of a message with no type, the member for **each of the Godot game's 15 fighters and each of their skins** (the 10 known ids as they are, the five others as stand-in plus `"<id>:<skin>"`, at most 20 characters, back to the same fighter and skin), a power of 0 or 23 is refused or clamped as the test states, an unknown id or skin comes back as Blaze Default, `error_text` has a text for every reason in the list of D2; if `server/src/hack_star_server/rooms.py` can be read from the project folder, its `CODE_LENGTH`, `MAX_MEMBERS`, `MAX_MESSAGE` and `LETTERS` equal the constants here (the test is pending when the file is not there).
+- [x] `tests/test_room_link.gd`: typed codes in any case and with spaces, `?room=` links with other parameters and a `#` part, a scanned plain code, too short and too long, the link round trip, `socket_url` for http and https, with and without a port, and that the result and `link` contain the given host and no other address (S8).
+- [x] Check: `hack_star_godot\tools\test.ps1 -Select room_protocol`, `-Select room_link` and `hack_star_godot\tools\lint.ps1` pass.
 
 ### Notes
+Started: 2026-11-29 12:16
+**Done (2026-11-27 · ~5 min · Claude Sonnet 5.5)** — `RoomProtocol` (builders `create`, `join`, `start`, `lobby`, `input_move`, `input_fire`, `input_super`, `input_quit`; `parse`, `whole`, `member_for`, `member_from_wire`, `error_text`; a `version` reason added for D5) and `RoomLink` with 24 tests (the constants and the 15 server ids are compared with `rooms.py` and `fighters.py` when they are next to the project; power outside 1 to 22 is clamped). `test.ps1 -Select room_` 24/24 passed · `lint.ps1` OK · 3.05 M · CHF 0.68
 <!-- On completion, append the Done line. -->
 
 ---
