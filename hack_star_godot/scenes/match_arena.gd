@@ -59,6 +59,19 @@ func _ready() -> void:
 		_add_bot(entry)
 	match_state = Match.new(_settings, fighters.size(), _humans)
 	_update_hud()
+	if not _room.is_empty():
+		add_child(RoomHostDriver.new(self, _room))
+
+
+## A bot takes the place of a friend's fighter (the friend left or lost the connection): the
+## fighter keeps its place on the team, its health and its meter, and a `BotBrain` at the host's
+## level plays it from now on (spec 14, D17).
+func take_over(index: int) -> void:
+	if index < 1 or index >= _humans or _brains.has(index):
+		return
+	var brain: BotBrain = BotBrain.new(rng)
+	brain.bush_sight = _settings.bush_sight
+	_brains[index] = brain
 
 
 ## The enemies' fighters: the bots (not the people).

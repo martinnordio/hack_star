@@ -20,6 +20,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.64 M (100 k in · 3.50 M cached · 50 k out) | CHF 0.92 (110 credits) | Step 5 done (sub-agent `s14-step5` from 12:32) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.13 M (80 k in · 3.02 M cached · 30 k out) | CHF 0.67 (80 credits) | Step 6 done (sub-agent `s14-step6` from 12:41) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.64 M (138 k in · 5.46 M cached · 43 k out) | CHF 1.11 (132 credits) | Step 7 done (sub-agent `s14-step7` from 12:47) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.72 M (130 k in · 4.55 M cached · 42 k out) | CHF 1.01 (120 credits) | Step 8 done (sub-agent `s14-step8` from 12:59) |
 
 ---
 
@@ -116,7 +117,7 @@ is the biggest change so far; it is F11 in the
 | **5** | Transport, room state and the room client | ✅ Done | [→ Step 5](#step-5--transport-room-state-and-the-room-client) |
 | **6** | The real WebSocket and the real server | ✅ Done | [→ Step 6](#step-6--the-real-websocket-and-the-real-server) |
 | **7** | A team in the match arena | ✅ Done | [→ Step 7](#step-7--a-team-in-the-match-arena) |
-| **8** | The host's match: input, snapshots and leaving | ⬜ Not started | [→ Step 8](#step-8--the-hosts-match-input-snapshots-and-leaving) |
+| **8** | The host's match: input, snapshots and leaving | ✅ Done | [→ Step 8](#step-8--the-hosts-match-input-snapshots-and-leaving) |
 | **9** | The friend's match | ⬜ Not started | [→ Step 9](#step-9--the-friends-match) |
 | **10** | Home button and the Friends screen | ⬜ Not started | [→ Step 10](#step-10--home-button-and-the-friends-screen) |
 | **11** | Lobby, start and back to the lobby | ⬜ Not started | [→ Step 11](#step-11--lobby-start-and-back-to-the-lobby) |
@@ -309,15 +310,17 @@ Started: 2026-11-29 12:47
 The host's device takes the friends' input, drives their fighters, sends snapshots to the friends and handles a friend or the host leaving (S4, S5, S6, S7).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `scenes/room_host_driver.gd` (`RoomHostDriver`, a `Node` child of the match made by `MatchArena` when its `RoomClient.role` is `HOST`): feeds `RoomClient.message_received` into `RoomHost.receive`, applies the commands (`move`: set the friend's fighter position and `rotation.y` when `wants_position`; `fire`: `fire_from` with the type's cool-down; `super`: `use_super`; `takeover`: `MatchArena.take_over(index)`), sends `RoomSnapshot.encode` of the arena's state (`Match.view_state()`, each `Fighter`'s numbers, `MatchArena.shots_view()`) through `RoomClient.send` every `SEND_EVERY` seconds in `_physics_process` and once when the match is over; it never runs without a room.
-- [ ] `MatchArena.take_over(index)` (D17): creates the `BotBrain` for that index (the host's level and `bush_sight`), the fighter stays on the team with its health and meter; a bot in a friend's place also gets the bot's Super bar; `_drive_bot` drives it from then on.
-- [ ] Leaving: `MatchArena._exit_tree` / Back in a room match before the end makes the driver send a final snapshot with the result TIME_UP and then call `RoomClient.leave()`; after a finished match the room stays open (the lobby is Step 11); when the transport ends (`ended`) the host plays on against the bots with the friends taken over.
-- [ ] `tests/test_match_room_host.gd` (a `FakeRoomServer` and a host and two friend `RoomClient`s; the friends are driven by the test): a friend's `move` places its fighter, a `fire` creates a shot with that fighter's damage that does not hurt the host, a `super` works with a full meter and not without, a dashing friend's old position does not pull it back, snapshots arrive about every 0.05 s and decode with the right rows (positions, health after a hit, a shot id, `m` with the phase), a friend that sends `quit` or whose connection is closed is taken over by a bot that attacks the bots and not the host, all friends gone leaves a normal match, the host's Back sends a last snapshot with a draw and `closed` reaches the friends, the HYPERCHARGE `hyper` flag of a friend fills only that fighter's meter faster, and a snapshot with a hurt fighter shows the lower health.
-- [ ] Check: `hack_star_godot\tools\test.ps1 -Select match_room_host`, `-Select match_team`, `-Select match_arena` and `hack_star_godot\tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `scenes/room_host_driver.gd` (`RoomHostDriver`, a `Node` child of the match made by `MatchArena` when its `RoomClient.role` is `HOST`): feeds `RoomClient.message_received` into `RoomHost.receive`, applies the commands (`move`: set the friend's fighter position and `rotation.y` when `wants_position`; `fire`: `fire_from` with the type's cool-down; `super`: `use_super`; `takeover`: `MatchArena.take_over(index)`), sends `RoomSnapshot.encode` of the arena's state (`Match.view_state()`, each `Fighter`'s numbers, `MatchArena.shots_view()`) through `RoomClient.send` every `SEND_EVERY` seconds in `_physics_process` and once when the match is over; it never runs without a room.
+- [x] `MatchArena.take_over(index)` (D17): creates the `BotBrain` for that index (the host's level and `bush_sight`), the fighter stays on the team with its health and meter; a bot in a friend's place also gets the bot's Super bar; `_drive_bot` drives it from then on.
+- [x] Leaving: `MatchArena._exit_tree` / Back in a room match before the end makes the driver send a final snapshot with the result TIME_UP and then call `RoomClient.leave()`; after a finished match the room stays open (the lobby is Step 11); when the transport ends (`ended`) the host plays on against the bots with the friends taken over.
+- [x] `tests/test_match_room_host.gd` (a `FakeRoomServer` and a host and two friend `RoomClient`s; the friends are driven by the test): a friend's `move` places its fighter, a `fire` creates a shot with that fighter's damage that does not hurt the host, a `super` works with a full meter and not without, a dashing friend's old position does not pull it back, snapshots arrive about every 0.05 s and decode with the right rows (positions, health after a hit, a shot id, `m` with the phase), a friend that sends `quit` or whose connection is closed is taken over by a bot that attacks the bots and not the host, all friends gone leaves a normal match, the host's Back sends a last snapshot with a draw and `closed` reaches the friends, the HYPERCHARGE `hyper` flag of a friend fills only that fighter's meter faster, and a snapshot with a hurt fighter shows the lower health.
+- [x] Check: `hack_star_godot\tools\test.ps1 -Select match_room_host`, `-Select match_team`, `-Select match_arena` and `hack_star_godot\tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-29 12:59
+The driver is created by `MatchArena._ready` only from a valid room start (so Training and a match alone never get one) and uses the autoload `RoomClient`; the tests make the autoload the host (its `transport_factory` points at the fake server, restored in `after_each`) and the two friends are instances of the script. `SEND_EVERY` is counted in physics time (a snapshot every 3 physics frames); a friend's `move` is taken only in the fight and for a fighter that is not out; the last snapshot after the end is sent once and the room stays open. Leaving before the end is done in the driver's `_exit_tree` (Back goes home, which frees the match): a last snapshot with phase OVER, result TIME_UP, place 0, then `RoomClient.leave()`. `RoomClient.ended` takes every friend's fighter over (through `RoomHost.receive` of a `left` per friend). `take_over` keeps the fighter's speed, health and meter (no bot-level speed factor). Friends' fighters have no running animation on the host (their position is set from the messages; see Deferred Items). Tests are headless state tests (no screenshots). Run by name: `match_room_host` 12/12, `match_team` 10/10, `match_teams` 12/12, `match_arena` 10/10, `match_trophies`, `match_credits`, `match_overtime` (3 scripts), `teams_arena`, `result_screen`, `room_` (8 scripts), `match_super`, `match_hud`, `mvp_flow`, `screen_sizes_match`, `match_options`, `hack_hypercharge` — all pass. Not run: the broad `-Select screen`/`match` and the full suite (not the last Step).
+**Done (2026-11-29 · ~12 min · Claude Sonnet 5.5)** — `RoomHostDriver` (friends' input, snapshots, leaving), `MatchArena.take_over` and 12 tests. `test.ps1 -Select match_room_host` 12/12 · `match_team` 10/10 · `match_arena` 10/10 · `lint.ps1` OK · 4.72 M · CHF 1.01
 
 ---
 
@@ -404,6 +407,7 @@ What worked before still works, the real server is proved, and the documents des
 | Prediction of a friend's own shots (showing the shot before the host's snapshot) | A shot appears about 50 ms after the press; the fighter's own turn and flash are at once (D3) | none |
 | More than 2 friends, or everyone fighting everyone in a room | Q1's default is one team against the bots; the server's limit is 3 per room | none |
 | Changing the bot level and number inside the lobby | The Settings screen does it before the room (D14) | none |
+| A running animation for a friend's fighter on the host's screen | The host sets the friend's position from its messages and `Fighter._physics_process` resets `model.running`; it needs a movement-based animation hook | none |
 
 ---
 
