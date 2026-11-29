@@ -1,10 +1,10 @@
 # Accounts, Create a Fighter, New Fighters and Languages Spec
 
 > **Author:** Martin Nordio
-> **Status:** ⬜ Requirements in progress
+> **Status:** ⬜ Not started — plan ready
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-22
-> **Branch:** `feature/accounts-fighters-and-languages`
+> **Last updated:** 2026-11-27
+> **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
 > **Moved from:** [2026_11_13_accounts_fighters_and_languages_spec.md](../../../.specs/features/done/2026_11_13_accounts_fighters_and_languages_spec.md) (#15)
 
 ## Stage log
@@ -13,6 +13,7 @@
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_13_accounts_fighters_and_languages_spec.md (requirements only) |
 | 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S25–S40 added from spec 16 (its S0: bugs whose feature comes with this spec) |
+| 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.22 M (265 k in · 4.84 M cached · 108 k out) | CHF 1.86 (222 credits) | Part 2 written (sub-agent `p15-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 
 ---
 
@@ -251,4 +252,533 @@ _None._
 
 # Part 2 · Plan
 
-_Written by the plan stage once Part 1 is agreed._
+## 2 · Spec Overview
+
+| Step | Description | Status | Detail |
+|------|-------------|--------|--------|
+| **1** | Strings, languages and the first text area | ⬜ Not started | [→ Step 1](#step-1--strings-languages-and-the-first-text-area) |
+| **2** | Progress and Accounts rules | ⬜ Not started | [→ Step 2](#step-2--progress-and-accounts-rules) |
+| **3** | Save format 4, the accounts store and the migration | ⬜ Not started | [→ Step 3](#step-3--save-format-4-the-accounts-store-and-the-migration) |
+| **4** | GameState works on the accounts | ⬜ Not started | [→ Step 4](#step-4--gamestate-works-on-the-accounts) |
+| **5** | The Profile autoload: accounts and language | ⬜ Not started | [→ Step 5](#step-5--the-profile-autoload-accounts-and-language) |
+| **6** | CREATOR hack and the created fighter rules | ⬜ Not started | [→ Step 6](#step-6--creator-hack-and-the-created-fighter-rules) |
+| **7** | Created fighters in the catalogue, the save and GameState | ⬜ Not started | [→ Step 7](#step-7--created-fighters-in-the-catalogue-the-save-and-gamestate) |
+| **8** | Creating and changing a fighter, across tabs | ⬜ Not started | [→ Step 8](#step-8--creating-and-changing-a-fighter-across-tabs) |
+| **9** | The 3D model of a created fighter | ⬜ Not started | [→ Step 9](#step-9--the-3d-model-of-a-created-fighter) |
+| **10** | The creator screen | ⬜ Not started | [→ Step 10](#step-10--the-creator-screen) |
+| **11** | Created fighters in the list, the fighter screen, the home screen and matches | ⬜ Not started | [→ Step 11](#step-11--created-fighters-in-the-list-the-fighter-screen-the-home-screen-and-matches) |
+| **12** | Created fighters in rooms | ⬜ Not started | [→ Step 12](#step-12--created-fighters-in-rooms) |
+| **13** | Accounts on the home screen | ⬜ Not started | [→ Step 13](#step-13--accounts-on-the-home-screen) |
+| **14** | Settings: language and reset | ⬜ Not started | [→ Step 14](#step-14--settings-language-and-reset) |
+| **15** | QR password and the hack descriptions | ⬜ Not started | [→ Step 15](#step-15--qr-password-and-the-hack-descriptions) |
+| **16** | Shine, idle hook, Marina and Drako | ⬜ Not started | [→ Step 16](#step-16--shine-idle-hook-marina-and-drako) |
+| **17** | Spectra, Mecha Max, Zeus Jr. and the detail checks | ⬜ Not started | [→ Step 17](#step-17--spectra-mecha-max-zeus-jr-and-the-detail-checks) |
+| **18** | Skin extras and the skins of the six original fighters | ⬜ Not started | [→ Step 18](#step-18--skin-extras-and-the-skins-of-the-six-original-fighters) |
+| **19** | The skins of the other nine fighters | ⬜ Not started | [→ Step 19](#step-19--the-skins-of-the-other-nine-fighters) |
+| **20** | Translate home, settings, hacks and the QR page | ⬜ Not started | [→ Step 20](#step-20--translate-home-settings-hacks-and-the-qr-page) |
+| **21** | Translate fighters, the fighter screen and the shop | ⬜ Not started | [→ Step 21](#step-21--translate-fighters-the-fighter-screen-and-the-shop) |
+| **22** | Translate the Info page | ⬜ Not started | [→ Step 22](#step-22--translate-the-info-page) |
+| **23** | Translate matches, results, friends and the last texts | ⬜ Not started | [→ Step 23](#step-23--translate-matches-results-friends-and-the-last-texts) |
+| **24** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 24](#step-24--final-check-readme-architecture-and-vocabulary) |
+
+> **Step completion protocol (required):** every time a Step is finished, in the same edit:
+> 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
+> 2. Append a **`**Done (YYYY-MM-DD · ~<duration> · <model>)**`** line to that Step's
+>    **Notes**: date, time it took, the AI model that did the work, a one-line summary and
+>    the verifying test/command result, ending with `· ~<tokens> · ~<currency> <amount>` from
+>    the `usage` script.
+>
+> The table and the Step sections must **always agree**.
+
+> **Time tracking (required for every Step):** each Step's **first task** is
+> `Record the start time in Notes` (e.g. `Started: YYYY-MM-DD HH:MM`); the Done line records
+> the finish and the duration.
+
+### Decisions
+
+| # | Decision | Why |
+|---|----------|-----|
+| D1 | **S0 check done; no statement of Part 1 is changed.** What the Godot game has today: one progress per device in `SaveData` version 3 / `SaveStore` (`hack_star_save`), flat state in `GameState` (exactly 20 public methods, gdlint's limit), a static catalogue `Fighters.LIST` with 15 rows (the 10 of spec 13 and 5 drawn or picture fighters that have only a Default skin), the server's room check that already knows the 5 new fighter ids (`marina`, `drako`, `spectra`, `mecha`, `zeus` are in `RoomProtocol.SERVER_FIGHTERS`) **and** created fighters (`custom`, `custom-2` … `custom-15` with a 16- or 18-character look code as the skin and a `name`, `rooms.py` `Member`), and the server's hack `creator` (72 h) that the game does not know yet. **Points the plan handles:** (a) **S25–S40 replace** parts of earlier statements, and the plan builds the final behaviour only: **S29** replaces S10 (the lock), S11's "unlocks the created fighter" and S24's "keeps its lock state" — a created fighter is usable at once; **S32** replaces S7 and S9 ("always shows Create" / "opens that fighter"): without CREATOR one created fighter, then only **Change**; **S33/S37** replace S11 and S9: with CREATOR active the Create card stays, each extra fighter costs 500 C (free with INFINITY), at most 15; **S38** makes CREATOR a 3-day code; **S39/S40** say that only the extras wait for CREATOR; **S35** replaces the description of CREATOR; S3, S6, S8, S12, S24 (price and what is kept) and S30 stay as written. (b) **"The 10 of today"** in S14/S15 are the ten fighters of spec 13; the 5 drawn or picture fighters stay Default-only (D25), so "all 15 fighters" are those ten and the five new ones. (c) **S16's "gallery page"** does not exist in Godot: D23 says what replaces it. (d) **S17** (smooth on an iPad) cannot be measured headless: a part and material budget test stands in for it (D24), the author's iPad check is for the Review. (e) **S35**: the server's own text of CREATOR ("Unlocks the fighter you created.") stays — nothing of the Python + Svelte game changes — so the game shows its own, translated text by hack id (D20). (f) Every statement that names the browser (S4, S20) means the web export's `localStorage` and `navigator.languages`; the desktop run uses a file and `OS.get_locale()`. (g) **S28** asks that credits paid for a created fighter in one tab are not lost to another tab, which spec 16 D7 ("credits stay this tab's") cannot do: D9 changes the credit merge. | The plan stage's first check. |
+| D2 | **Translations: a pure `Strings` table in `game/`, not Godot's `tr()` with CSV/PO.** `Strings.t(key, params)` looks the key up in the table of the current language, falls back to English, then to the key itself; `{name}` placeholders, plurals as `key.one` / `key.other` (`Strings.count`). The table is GDScript constants: one file per **area** in `game/i18n/<area>.gd` (`common`, `accounts`, `creator`, `hacks`, `home`, …) with the five dictionaries `EN`, `DE`, `GSW`, `ES`, `IT` side by side, registered in `Strings.AREAS`. | S18–S20. Rules in `game/` (`Hacks`, `ControlsHelp`, `RoomProtocol`, `MatchSettings`, `Vocabulary`) return text, and the guideline says rules are pure and tested without a scene: `Strings` is pure, `tr()` needs the `TranslationServer` and a CSV import step (the `--import` run, the web export) and a locale code Godot may not have for Swiss German; a completeness test (every key in all five languages, same placeholders) is plain GDScript; the Svelte dictionaries (`ui/src/lib/i18n/*.ts`, `{name}` placeholders, `.one` / `.other`) port one to one. One file per area stays far below gdlint's 1000 lines and gives the translation Steps their own files. |
+| D3 | **Languages:** `Languages.IDS` = `en`, `de`, `gsw`, `es`, `it`; names `English`, `Deutsch`, `Schwiizerdütsch`, `Español`, `Italiano` (shown in their own language, never translated). `Languages.from_locales(list)` is the Svelte `browserLanguage`: the first tag the game speaks, `gsw`, `gsw-*` and `de-CH` (also with `_`, as `OS.get_locale()` writes it) are Swiss German, else English. The list comes from `navigator.languages` in the web export and `[OS.get_locale()]` elsewhere (`Profile.browser_locales()`, replaceable by a test). The language belongs to the account (S20): `GameState.language`, set when an account is loaded, switched or changed; `Strings.use(language)` sets the table that `Strings.t` reads (a static, like `ArenaLayout.use`), `GameState.reset()` puts `en` back so tests see English. | S18, S20; the Svelte rules. The static keeps rule scripts free of a language argument. |
+| D4 | **Live switching:** the autoload `Profile` has the signal `language_changed` (and `account_changed`); every screen that shows text has `_apply_texts()`, calls it in `_ready` and connects it to `language_changed`, so a switch repaints the open screen without a reload. A screen never caches a translated string. **New texts of this spec are written as keys in all five languages in the Step that adds them** (the creator, the accounts panel, the Settings additions, the password page, the hack descriptions), not as English literals; the Steps 20–23 move the texts that already exist. `tests/test_no_hardcoded_text.gd` (Step 1) scans `scenes/**/*.tscn`, `scenes/**/*.gd` and `game/*.gd` for text literals and holds a `PENDING` list of the files that still have them: a file not in the list must have none, a file in the list must still have some, so every translation Step shrinks the list and Step 23 empties it. | S18, S19; the Svelte `$t`; the ratchet is the test that "everything is translated" can have, because a screen test cannot know a literal that has no key. |
+| D5 | **What is translated and what is not:** menus, buttons, messages, results, the Info page, rarity and type names, fighter ideas, hack names and descriptions, the `HudToast` names of views, lighting and colours. **Not:** fighter names, skin names, the hack codes (`INFINITY`…), the title "Hack star", the world names (proper names, like fighter names), the numbers, "C". Hack names and descriptions are keys by hack id (`hack.<id>.name`, `hack.<id>.description`); the server's name is only the fallback for an id the game does not know. Rule scripts that return text (`Hacks.display_name` / `time_left_text`, `ControlsHelp`, `Vocabulary`, `MatchSettings.summary`, `RoomProtocol.error_text`, `RoomMatch.lineup_text`, `Shop.price_text`) call `Strings`; `Vocabulary.LIST` becomes the function `Vocabulary.list()`. | S19. |
+| D6 | **Save format: a new store, the old one is kept.** The accounts live under their own web key `hack_star_accounts` (file `user://hack_star_accounts.json`, `GameState.save_path`), format **version 4**: `{"version": 4, "revision": n, "current": "<id>", "accounts": [{"id", "name", "language", "hacks": [{"id", "until"}], "progress": {...}}]}`. The progress is today's progress dictionary (trophies, power levels, unlocked, owned skins, credits, selected fighter, selected skins, settings) plus `created` (the created fighters, D12). **Migration (S5):** when the new store is empty, `GameState` reads the old store (`hack_star_save`, `GameState.legacy_save_path`) with the unchanged `SaveData` (version 1–3), makes it the account `a1` named "Player 1" with the browser's language, and writes version 4 at the next save; the old item or file is never changed or deleted. Accounts are validated when read (at most 5, unique non-empty names of at most 16 characters ignoring case, a known language else English, hacks and progress with the existing checks); a newer or broken file gives no accounts (the old store is read instead). | S4, S5. A new key instead of version 4 in the old one means an older build that is still open or opened later keeps its own save and never drops a "newer" file (spec 10 D4's argument), nothing is lost, and the Svelte game did the same (`hack-star.accounts`, old key left in place). |
+| D7 | **`GameState` stays the flat working copy of the current account; it gets no new public method.** `trophies`, `credits`, `unlocked`, `owned_skins`, `selected_*`, `active_hacks`, `hack_until`, `match_settings` stay as they are (hundreds of uses in screens and 289 test files). It gets public **variables** only: `accounts: Array[Dictionary]` (the book: every account `{id, name, language, hacks, progress}`; the current one is refreshed from the working fields at each `save()`), `current_account: String`, `language: String`, `created: Array[Dictionary]` (D12), `legacy_save_path`, and `replace_on_save: Array[String]` (D9). New private methods do the work: `_fold()` (working fields → the current account's entry), `_apply_account(entry)` (entry → fields, keeps `clock`, `save_path`, `utc_offset_minutes`), `_clear_progress()` (shared with `reset()`). Switching an account is `save()`, set `current_account`, `load_saved()` (which applies `current_account` when it is set, else the file's `current`). **The account operations live in a new autoload `Profile`** (`scenes/autoload/profile.gd`, after `GameState` in `project.godot`): `add_account`, `rename_account`, `switch_to`, `reset_current`, `set_language`, `create_fighter`, `change_fighter`, `browser_locales`, `current_name`, `account_names`, with the signals of D4. | gdlint's 20 public methods (spec 10 Step 3 had to free room for 3); six or more account methods would not fit, and a second autoload keeps `game_state.gd` (about 560 lines) from growing past its role. The pure rules go to `Accounts`, `Progress` and `CreatedFighters` in `game/` (D8), so they are tested without a scene. |
+| D8 | **Pure rules:** `Progress` (`game/progress.gd`): `starting()` (a new account: 500 credits, the start fighters, 0 trophies, power 1, no extra skins, Default skins, no created fighter, default settings), `sample()` (the sample progress of a device with no save, as today), `reset(progress)` (S6: 0 credits, 0 trophies and power 1 for every fighter, created ones included, only the start fighters, no bought skins, Default skins worn, the sample fighter chosen; **kept:** `settings`, `created` — the name, language and hacks are on the account), `merge(local, stored, credits_base)` (D9). `Accounts` (`game/accounts.gd`): `MAX_ACCOUNTS` 5, `MAX_NAME` 16, `FIRST_NAME` "Player 1", `name_problem` (`empty`, `long`, `taken` ignoring case), `add` (`full` at 5), `rename`, `new_id`, the texts of the problems (`Strings`). `AccountsData` (`game/accounts_data.gd`): read and write version 4, the migration from the old store, the book merge. | S1, S2, S5, S6, S23; the Svelte `accounts.ts` as the model. |
+| D9 | **Across tabs, per account (S28):** `save()` merges the stored book (when its revision is newer) into this tab's: accounts only in the store join (while there are at most 5), accounts only here stay, for the same id the progress is merged by `Progress.merge` — `unlocked`, `owned_skins` union, trophies and power levels the higher, created fighters by id (D13), hacks union with the later end; the name, the language, the chosen fighter and skins, the settings stay this tab's; **credits are merged by their change:** `stored + (credits − credits_base)`, never below 0, where `credits_base` is the credit count this tab last read or wrote (a private variable of `GameState`). So a payment for a created fighter in one tab is not given back by another tab, and earnings in both tabs add up; this replaces spec 16 D7's "credits stay this tab's" (and spec 10 D14's known limit that two tabs can pay for one skin once); `test_save_tabs.gd` is adapted. A **reset** lowers things a union would bring back: `Profile.reset_current` puts the account id into `GameState.replace_on_save`, and the next `save()` writes this tab's progress of that account without merging it and empties the list. `sync_from_store()` adopts accounts and names of other tabs and lays the stored progress and hacks over the current account, but never changes this tab's current account. | S28, S4. Known limits, as in spec 16: a name or language changed in a tab that has not synced is overwritten by an unsynced tab (they sync when a tab comes to the front); two tabs that add an account within the same second get the same id (D10 makes the id from the clock) and one of them is merged into the other. |
+| D10 | **Accounts:** the ids are `a1` for the first and `a<unix seconds>` (a counter added when taken) for the others, not `a2`, `a3`, so two tabs rarely give two accounts the same id. A device with no save at all starts as **Player 1 with the sample progress** (today's 500 credits and sample trophies — S5 only asks that a *new* account starts with 0 trophies), language from the browser. The first account made from an old save keeps everything it had. A new account becomes the current one at once, with the browser's language (S20). The account name is trimmed; "taken" compares lower case. Hacks are **per account** (S3 lists "active hack codes" among what switches): a hack entered on one account does not exist on another. | S1, S3, S5, S20. |
+| D11 | **Reset (S6) keeps** the account's name, language, active hacks, Settings choice (bot level and count: a choice, not progress) and created fighters (with 0 trophies, power 1); it takes back credits (0), trophies, unlocked fighters (the start fighters, Marina included), power levels, bought skins and worn skins, and chooses Blaze. The Settings button asks first (a `ConfirmationDialog`, like the hack reset); Cancel changes nothing; other accounts are never touched (the `replace_on_save` of D9 names only this account). | S6. |
+| D12 | **A created fighter is data on the account:** `{"id", "name", "look": {"type", "main", "second", "head", "body", "hands", "legs"}, "skins": [], "rev": n}` in `progress.created` (and `GameState.created`), in creation order. The id is `custom` for the first and `custom-2` … `custom-15` for the others (the pattern the server accepts; `CreatedFighters.next_id`). `main` and `second` are `rrggbb` hex strings from the 8 `CreatedFighters.COLORS` (the Svelte list), `head` and `body` 0–2, `hands` and `legs` 0 (reserved: spec 17 adds parts and skins, so the row already has `hands`, `legs`, `skins`), `rev` counts the changes (D13). Its trophies, power level and chosen skin are in the account's ordinary `trophies`, `power_levels` and `selected_skins` under its id (0, 1 and `default` at creation). | S8, S12, S24, S30; the Svelte `CreatedFighter`; spec 17 builds on the row (see D29). |
+| D13 | **Created fighters join the catalogue through a registry in `Fighters`:** `Fighters.use_created(rows)` stores the current account's rows (a static, like `ArenaLayout.use`; `GameState` calls it whenever the list changes and `reset()` empties it); `Fighters.get_fighter`, `get_skin`, `has_skin` also answer for a created id (a row with `name`, `rarity` "Epic" like the Svelte game, `idea` "", the fighter's `type`, `created: true`, `look`, one Default skin); `Fighters.ids()` stays the **catalogue only** (so bots, the Shop, the existing tests and `Fighters.LIST` rules do not change) and the new `Fighters.all_ids()` is the catalogue plus the created ones. A created fighter is never in `unlocked` and has no price: `GameState.is_unlocked(id)` answers `CreatedFighters.is_usable(id, created, hacks)` for it — the **first** created fighter always, an **extra** only while CREATOR is active (S39, S40) — so `select`, `_keep_usable_selection`, matches, Training and rooms need no new rule. Across tabs the rows merge by id and the higher `rev` wins. | S10 (replaced by S29), S29, S39, S40, S28. One lookup point instead of a second catalogue in every screen; `get_fighter` is used in 14 places, `ids()` in 9 of which only the catalogue makes sense. |
+| D14 | **Rules of created fighters (`CreatedFighters`, pure):** `can_add(created, hacks)` (none yet, or CREATOR active, and fewer than 15 — S32, S33, S37), `show_create_card` (the same rule, so the card is gone at 15, S37), `mode(created, hacks, id)` (`create` or `change`, so the title and the button never disagree, S27), `cost(created, id, hacks)` (the first creation 0; every change and every extra `CHANGE_COST` 500 = the Svelte `recreateCost`; 0 with INFINITY through `Hacks.spend`, S25, S30), `try_create` / `try_change` returning `{ok, reason, cost, missing, created}` with the reasons `name`, `limit`, `credits` (with `missing`, S34), `creator` (an extra without CREATOR), `inactive` (changing an extra while CREATOR is off, S39), `list_order` (S31: the created cards after the last unlocked catalogue fighter and before the locked ones, the extras in creation order). A change keeps trophies, power and the chosen skin, raises `rev`, and stays after INFINITY or CREATOR ends (nothing about the price is stored). | S24, S25, S27, S30–S34, S37, S39, S40. |
+| D15 | **CREATOR:** `Hacks.CREATOR = "creator"`, in `Hacks.ids()`, a timed 72 h hack (`duration_seconds` like INFINITY and OPENSESAME), so `HackServer` stops answering "unknown" for it, entering it again while active starts a new 3 days, and the hack screen shows its time left with the code that shows it for the others (S38). It does not unlock anything: it only lets `CreatedFighters.can_add` and `is_usable` answer yes. | S11 (changed by S33), S38. |
+| D16 | **How the look of a created fighter travels (S12, S36):** as the Svelte game does, **in the skin**: the fighter is the created id (`custom`, `custom-N`), the skin is the look code `L<type 0-4><head><body><main rrggbb><second rrggbb>` (16 characters; the 18-character form with hands and legs is spec 17's), the member also has `name` (1–12). That is exactly what the server's `Member` check accepts, so **no server change**. `RoomProtocol.member_for` builds it from the account's own row, `member_from_wire` and `RoomMatch` keep `fighter`, `skin` and `name` for a created id when the look code and the name are valid (else the Blaze stand-in), `plan_start` copies `name` into the host's `start`, and the screens show `RoomProtocol.display_name(member)`. `FighterModel.setup("custom…", skin)` builds the model **from a look code** when the skin is one (a friend's fighter, the lobby picture), and from the account's row when the skin is `default` (own fighter), so a friend's own `custom` never clashes with the host's `custom`; both ways give the same model. The rest of the room (bots, power, snapshots) is unchanged; bots never are created fighters. | S12, S36, S22; spec 14 D4 and D21 (the stand-in for ids the server does not know stays for the drawn and picture fighters). |
+| D17 | **The 3D model of a created fighter is parametric** (`scenes/shapes/created_model.gd`, `CreatedModel.build(model, look)`, built in the shape-fighter style from `FighterModel`'s blocks: `part`, `group`, `sphere`, `capsule`, `box`, `cone`, `torus`, the shared `ToonMaterials`): 3 head shapes × 3 body shapes × the 5 types' accessories (Tank armour plates, Sharpshooter scope, Speedy boots with a speed fin, Thrower a ball bag, Spreader two small cannons) × the 2 colours (main = body and accessory, second = head and trim). Original designs, nothing imported. It is not in `ShapeFighters.MODELS` (a created id is not a row of a table): `FighterModel.setup` asks `CreatedFighters.is_created_id` first. The same look gives the same part count and colours on every device. The idle, run, attack and see-through come from `FighterModel` as for the others. | S8, S36; `scenes/shapes/` style; guideline "art built in code". |
+| D18 | **Where the created screens are:** a new screen `scenes/creator.tscn` + `creator_screen.gd` (`Screens.CREATOR`) for creating and changing (the mode comes from `GameState.viewed_fighter`: empty = create, a created id = change), with a live 3D `FighterStage` preview; the "Create a fighter" entry is a card of the Fighters list (`scenes/ui/create_card.tscn`); the fighter screen gets **Change** for created fighters; after **Create** the player returns to the Fighters list, which shows the new card at once (S26) because it follows `progress_changed`. The picture of a created fighter is rendered like the others (`FighterPictures`, key `<id>/<skin>`) and erased when it is changed. | S7, S8, S26, S27. |
+| D19 | **Accounts on screen:** the home screen's top bar gets `AccountButton` (the current account's name, a person icon), which opens `AccountsPanel` (`scenes/ui/accounts_panel.tscn`, a popup like `WorldChoice`): one row per account (tap = switch, so two taps from home, S3), a pencil to rename, an **Add account** row (with the name field and, at 5 accounts, the message "You can have up to 5 accounts" instead of an action); no delete (S23). Settings gets the language row (5 buttons) and the reset button. All new texts are `Strings` keys (D4). | S1–S3, S6, S18, S23. |
+| D20 | **QR page password (S13):** `QrPassword` (`game/qr_password.gd`, pure): the constant `M6D2` and `accepts(text)` (exact, case-sensitive: `m6d2` is wrong; the text is not trimmed of letters). `QrPage` first shows a password panel (a masked `LineEdit`, **OK**, Enter submits); a wrong password shows "Wrong password" and **does not even ask the server for the codes**; the right one shows the page as today. Nothing remembers it: leaving and opening the page asks again. The hack texts: the area `hacks` has `hack.<id>.name` and `hack.<id>.description` for the 5 hacks in all five languages (CREATOR: it lets you create more fighters, S35); the QR page rows and the hack screen's list show them, so the text of the server (which stays "Unlocks the fighter you created.") is never shown. | S13, S35; the password is public in the source and in the author's view "enough" (Context). |
+| D21 | **Five new fighters:** appended at the **end** of `Fighters.LIST` (so the order and the indexes the existing tests use — `ids()[0:6]`, "after Echo", "after MagMax" — stay), with the server's ids `marina`, `drako`, `spectra`, `mecha`, `zeus`, the names Marina, Drako, Spectra, Mecha Max, Zeus Jr., the types, rarities and ideas of S15, `"shapes": true`, only Marina `"unlocked": true`; `SampleProgress` gets 0 trophies and power 1 for each; their models are `scenes/shapes/<id>_model.gd` in the `ShapeFighters` registry (same shape as `coco_model.gd`), so the registry tests run for them too. Their unlock prices are the rarity prices of `Economy`. Rows and model arrive together (Marina and Drako in Step 16, the other three in Step 17), so no row ever shows the Blaze fallback. | S15. |
+| D22 | **More detail, shiny, idle (S16):** (a) *Detail:* a new fighter's Default look has at least **2 × the mesh count of the largest of the ten fighters of spec 13** (measured by a test, not typed in), and at most 3 × (the S17 ceiling, D24). (b) *Shiny:* `ToonMaterials.toon` gets an optional last parameter `shine` (default 0, so every existing material and cache key is unchanged); the toon shader gets a `shine_strength` uniform and a small hard-edged specular band in `light()`, off at 0; at least 4 parts of a new fighter use `shine` or a glow (`glow_strength` > 0), checked by reading the materials. (c) *Idle:* `ShapeFighters.animate(fighter_id, model, time, state)` calls the optional `animate` of a model file (as `DrawnFighters.animate`); each new model has a constant `MOVING` with the names of at least 3 groups that turn, bob or scale on their own in the idle (wings, tail, hair, board, cape…, **not** `Rig`, `Body` or `Head`), checked by comparing transforms at two times. | S16. |
+| D23 | **What replaces the "gallery page" (S16):** `tests/test_new_fighters_detail.gd` is the side-by-side list: for each of the five new fighters and the largest of the ten, it prints and asserts mesh count, glowing or shiny parts, moving parts, materials and the ratio; the numbers are copied into `docs/architecture.md` (*3D models*) at the end; and the author or Mattia compare the fighters by eye in the game (the fighter screen's `FighterStage` idles in 3D; there is no renderer in headless runs, so no screenshot). "Mattia agrees they look nicer" is a Review item, not a test. | S16; the Svelte page has no Godot counterpart. |
+| D24 | **Performance (S17):** a budget test (`test_new_fighters_detail.gd`): per new fighter at most `MAX_MESHES` (3 × the largest of today, rounded, measured in Step 16), at most `MAX_MATERIALS` distinct materials (materials are shared through `ToonMaterials`), no per-frame allocation in `animate` (it only sets transforms), and the worst match — 9 fighters (`RoomMatch.MAX_FIGHTERS`) all new — at most `MAX_MATCH_MESHES` in all. A match with the new fighters is also run in the bot-match simulation (`BotMatchSim`) for the frame-independent rules. Smoothness on a real iPad is the author's check at Review. | S17. |
+| D25 | **Skins (S14):** the 45 skins use the **ids, names and rarities of the Svelte server** (`MORE_SKINS` in `server/src/hack_star_server/fighters.py`), so both games agree and the room skin ids fit 20 characters; they are rows in `Fighters.LIST`, bought in the Shop at the price of their rarity (`Shop.PRICES` already has Rare 100 and Super Rare 200, now used) and can be the skin of the day without a change in `Shop`. **How a skin looks different:** a new colour table in the fighter's looks (`FighterModel.LOOKS` for the six originals, the `LOOKS` of the model file for the others) and **at least one different part**, from one shared builder `SkinExtras` (`scenes/shapes/skin_extras.gd`: crown, headband, shades, horns, wings, cape, scarf, backpack, halo ring, antenna, flower, star badge, eye patch, tail ribbon, … each a few primitives in a group named `Extra`): a look with `"extra": "<id>"` gets it, and `FighterModel.setup` adds it after the fighter is built, for every kind of fighter — **one hook**, no change of the six `_build_*` functions. Legendary skins get a `halo` colour like today (the existing rule). The five drawn or picture fighters (Beatbolt, Flarekid, Echo, MagMax, Beatbolt2) keep only Default (their look is a drawing or a picture), and a created fighter has no skins (spec 17 adds them). | S14. One builder keeps 45 skins in two Steps; the part is named, so a test can find it. |
+| D26 | **Pictures of many skins:** the Shop renders every skin picture at once (`FighterPictures.ensure_shop`); with 63 skins that would put 63 off-screen 3D stages in one frame, so `_render` works in batches (`FighterPictures.BATCH` 12 stages per round, `batches(pairs, size)` pure and tested) in Step 19. | S14, S17 (smooth on an iPad). |
+| D27 | **Tests:** `test_screen_sizes.gd` and `test_home.gd` are at gdlint's 20-method limit, so every new screen check is in a new file (`test_creator_screen.gd`, `test_accounts_panel.gd`, `test_settings_account.gd`, `test_qr_password.gd`, `test_create_card.gd`, …) at the five sizes, never a broad `-Select screen`. Existing tests that write the save file (`test_save_tabs.gd`, `test_game_state_save.gd`, `test_hack_expiry.gd`, …) get a helper `tests/support/save_files.gd` that writes a version 4 file with one account, so each edit is small. Tests that count fighters (`Fighters.ids().size()` 15 in `test_fighter_types.gd` and `test_room_protocol.gd`, `test_controls_help.gd`'s 10 sections, the 4 hacks of the QR and hack tests) are updated in the Step that changes the count. Texts the tests compare are English because `GameState.reset()` sets `en`. | The pitfalls the earlier Steps met. |
+| D28 | **No new dependency, asset, music or licence.** Everything is built in code from primitive meshes (the guideline); the translations are written for the project (the German, Spanish, Italian and Swiss German of texts that exist in the Svelte dictionaries are taken from them, the others are written by the plan's implementer; Swiss German is Zurich German, S20); the display font and the default font are checked to have every character of the five languages (`Font.has_char`, Step 1). `LICENSES.md` does not change. | Guideline; S20. |
+| D29 | **Interfaces the later specs need.** *Spec 17 (fighter studio, created skins, S8–S17 of it):* the created row of D12 with its reserved `hands`, `legs`, `skins` and `rev`; `CreatedFighters.look_code` / `parse_look_code` for both the 16- and the 18-character forms (the 16 is written, the 18 parsed and refused by the model until spec 17); `CreatedModel.build(model, look)` where `look` already has `type`, `main`, `second`, `head`, `body` and ignores `hands`, `legs`; `Profile.create_fighter(look)` / `change_fighter(id, look)` and the signal `created_changed`; `Profile.account_changed` and `GameState.progress_changed` for "rename shows at once" and "switch shows at once"; saving is one `save()` that merges per account; `Fighters.use_created` is where a created skin joins the catalogue. *Spec 18 (worlds and world coins, per account, S19–S21 of it):* a new per-account value is added in three places only — `Progress.starting()` / `reset()` / `merge()` (pure), the account's `progress` dictionary in `AccountsData` (read with a check, written), and `GameState._fold()` / `_apply_account()` — and is reset by `Progress.reset`; `Progress.merge`'s `credits_base` rule is the pattern for a balance (world coins). *Both:* new texts are keys in `game/i18n/<area>.gd` in five languages, the key names are `area.thing` (`worlds.canyon`), `Strings.t` / `Strings.count` / `Strings.in_language`, and a screen has `_apply_texts()` connected to `Profile.language_changed`. | Spec 17 and 18 are written against the Godot game as built here. |
+
+---
+
+## Step 1 — Strings, languages and the first text area
+
+### Goal
+A pure `Strings` table with the five languages, the browser-language rule and the "every key in every language" test exist, with the shared words as the first area, and the scan test that will track the translation of the old screens (S18, S19, S20 — the detection).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/languages.gd` (`Languages`, D3): `IDS`, `NAMES`, `is_language`, `from_locales(locales: Array[String]) -> String` (first speakable tag wins, `gsw`, `gsw-*` and `de-CH` / `de_CH` give `gsw`, the base tag `es-MX` gives `es`, nothing found gives `en`).
+- [ ] `game/strings.gd` (`Strings`, D2): `static var language`, `use(id)`, `t(key, params := {})`, `count(key, n, params := {})` (`.one` for 1, else `.other`), `in_language(language, key, params := {})`, `has_key`, `all_keys()`, `AREAS` (preloaded area scripts), the merged tables built once; fallback English, then the key; `{name}` replacement keeps an unknown placeholder as it is.
+- [ ] `game/i18n/common.gd` (area `common`): Back, Cancel, Save, Close, OK, Yes, No, Yes reset, Loading, Free, "{credits} C", "Need {credits} more C", "NEW SKIN!"… — the five dictionaries, copied from `ui/src/lib/i18n/*.ts` (`common.*`) where the English is the same. `GameState.reset()` calls `Strings.use("en")`.
+- [ ] `tests/test_languages.gd` (the detection table: `de-CH`, `de_CH`, `gsw`, `gsw-CH`, `de-DE`, `es-MX`, `it`, `fr` → `en`, an empty list → `en`, the first supported tag of `["fr", "it"]` is `it`) and `tests/test_strings.gd` (for every area and language: the same keys as English, none empty, the same placeholders, no U+FFFD; `t` / `count` / fallback / `use`; and every character of every text is in the theme's default font and in the display font, `Font.has_char`).
+- [ ] `tests/test_no_hardcoded_text.gd` (D4): scans the `.tscn` (`text`, `tooltip_text`, `placeholder_text`, `title`, `dialog_text`, `ok_button_text`, `cancel_button_text` properties) and `.gd` files of `scenes/` (not `glimmer_isles`, `worlds`, `characters`, `addons`) and `game/` (`.text = "…"`, `add_item("…")`, and the string constants and dictionary values that are shown) for text literals that contain a letter (not codes, not numbers, not `Hack star`); the constant `PENDING` lists the files that have some today (generated by the first run and checked in) and the two rules of D4 are asserted.
+- [ ] Check: `hack_star_godot\tools\test.ps1 -Select languages`, `-Select strings`, `-Select hardcoded` and `hack_star_godot\tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 2 — Progress and Accounts rules
+
+### Goal
+The rules for a new account, a reset, the account names and the limit of 5, and the merge of two saves of one account exist as pure code with tests (S1, S2, S5, S6, S23).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/progress.gd` (`Progress`, D8, D11): `starting()`, `sample()` (from `SampleProgress`), `reset(progress)` and `merge(local, stored, credits_base)` (D9: unions, the higher trophies and power levels, `credits = max(0, stored + local − credits_base)`; the chosen fighter, skins, settings stay local; `created` is added in Step 7). A progress is the dictionary `SaveData` already reads (`trophies`, `power_levels`, `unlocked`, `owned_skins`, `credits`, `selected_fighter`, `selected_skins`, `settings`).
+- [ ] `game/accounts.gd` (`Accounts`, D8, D10): the constants, `name_problem`, `add` (the sixth gives `full`), `rename` (the account's own name is not "taken"), `new_id(accounts, now)`, `find`, `entry(...)`, `problem_text(reason)` with the texts "Type a name", "A name has at most 16 characters", "That name is already used", "You can have up to 5 accounts" from the new area `game/i18n/accounts.gd` (five languages; add the keys the accounts panel and the name field need: Account, Add account, Rename, Name, OK, Cancel, "Account {name}, change account").
+- [ ] `tests/test_progress.gd` (`starting`: 500, 0 trophies for all fighters, the start fighters, power 1; `sample`; `reset`: everything back, `settings` and `created` kept; `merge`: both unions, the higher numbers, credits by change — a payment in the store is not given back, an earning here is added, never below 0 — and the local choices kept) and `tests/test_accounts.gd` (names: empty, 17 characters, "mia" against "Mia", a rename to its own name; the sixth account refused with the exact message; ids; the order of accounts; the texts in all five languages).
+- [ ] Check: `tools\test.ps1 -Select progress`, `-Select accounts`, `-Select strings` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 3 — Save format 4, the accounts store and the migration
+
+### Goal
+The accounts are written and read as version 4 under their own key, and the progress already saved on a device becomes the first account "Player 1" without touching the old save (S4, S5).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `SaveStore` (D6): an optional `key` (default `WEB_KEY`; `ACCOUNTS_KEY` = `hack_star_accounts`), `for_this_platform(path, key)`; the old behaviour is unchanged for the old key.
+- [ ] `SaveData`: `read_progress(saved, known_ids)` and `read_timed_hacks(saved, now)` become public (the same code, `Fighters.ids()` as the default of `known_ids`, so Step 7 can add created ids); `from_json` and `to_json` stay as they are, so the version 1–3 tests do not change.
+- [ ] `game/accounts_data.gd` (`AccountsData`, D6, D8): `VERSION` 4, `to_json(book)`, `from_json(text, now) -> book` with every check of D6 (5 accounts at most, unique names, language, ids), `from_legacy(text, now, language) -> book` (the old store's text through `SaveData.from_json` → the account `a1` "Player 1"; a missing, broken or newer text gives a book with no accounts so the caller starts a new device), and `merge(local_book, stored_book, credits_base, current_id)` (D9, using `Progress.merge`; accounts of the store join up to 5).
+- [ ] `tests/test_accounts_data.gd`: a round trip with 3 accounts; an old v3 file → "Player 1" with its hacks, progress and the skins migration of spec 10; a v2 and a v1 file; a broken, a newer (version 5), a 6-account and a duplicate-name file; an unknown language → `en`; the legacy text is not changed; `merge` (an account added by the other tab, the same account in both, the 5 limit); `tests/test_save_store.gd` gets the key test (two keys do not see each other; the old key still works).
+- [ ] Check: `tools\test.ps1 -Select accounts_data`, `-Select save` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 4 — GameState works on the accounts
+
+### Goal
+`GameState` loads and saves the whole book of accounts, keeps the current account's progress in its usual fields, merges per account across tabs, and the credits paid in one tab are not lost to another (S3 — the state, S4, S5, S22, S28), with no new public method.
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `GameState` (D7): the public variables `accounts`, `current_account`, `language`, `legacy_save_path`, `replace_on_save`; `save_path` becomes `user://hack_star_accounts.json`; the private `_fold`, `_apply_account`, `_clear_progress` (shared with `reset()`, which makes the book `[Player 1 with the sample progress]`, `language` `en`, `Strings.use("en")`, and reads no store).
+- [ ] `load_saved()`: reads the accounts store; when it has no accounts reads the legacy store (`AccountsData.from_legacy`, language from `Languages.from_locales`, `OS.get_locale()` for now); applies `current_account` when it is set and in the book, else the file's `current`; `Strings.use(language)`; keeps the usable selection and skins, expires hacks. `save()`: folds the working fields, merges the stored book when its revision is newer (`AccountsData.merge`, the private `_credits_base` kept up to date at every read and write), honours and empties `replace_on_save`, writes version 4, emits `progress_changed` after a merge. `sync_from_store()`: adopts accounts and names, lays the stored progress and hacks over the current account, never switches it.
+- [ ] `tests/support/save_files.gd` (D27) and the adaptation of `test_game_state_save.gd`, `test_save_tabs.gd` (the credits expectation of spec 16 D7 becomes the change rule of D9), `test_hack_expiry.gd` and the other tests that write the save file.
+- [ ] `tests/test_game_state_accounts.gd`: a first start with only an old v3 file gives "Player 1" with all its progress and hacks and leaves the old file as it was (S5); a v4 save reloads with every account, each account's own progress and the current one (S4); two accounts do not share credits, trophies, unlocked fighters, skins or hacks; a book with `current_account` set loads that one; another tab's new account appears after `sync_from_store`; credits paid here are not given back by an unsynced second game state and earnings add up (S28); `replace_on_save` writes this tab's progress without the union; a running match's `Fighters` and `Strings` are not touched by a save.
+- [ ] Check: `tools\test.ps1 -Select game_state`, `-Select save`, `-Select hack`, `-Select accounts` and `tools\lint.ps1` pass (`GameState` still has exactly 20 public methods).
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 5 — The Profile autoload: accounts and language
+
+### Goal
+Adding, renaming and switching accounts, resetting the current one and choosing a language work through the `Profile` autoload, are saved, and tell the screens (S1, S2, S3, S6, S20, S23).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `scenes/autoload/profile.gd` (`Profile`, D7, D4) registered after `GameState` in `project.godot`: signals `account_changed`, `language_changed`; `browser_locales()` (web: `navigator.languages`; else `[OS.get_locale()]`; a replaceable `locales_source` Callable); `current_name()`, `account_names()`; `add_account(name)` → `{ok, reason, id}` (`Accounts.add`, a new account from `Progress.starting()` with the browser's language, becomes current at once, saved); `rename_account(id, name)`; `switch_to(id)` (save, set `current_account`, `load_saved()`, `progress_changed` and `account_changed`, `Strings.use`); `reset_current()` (`Progress.reset`, `replace_on_save`, saved, signals); `set_language(language)` (a known id only; saved; `Strings.use`; `language_changed`).
+- [ ] `tests/test_profile.gd`: up to 5 accounts, the sixth refused with "You can have up to 5 accounts" and nothing added (S2); empty, 17-character and used names (any case) refused with their reasons, a rename keeps the progress (S1, S23); a new account has 500 credits, 0 trophies, the start fighters, its own language from the locales (`de-CH` → `gsw`, `fr` → `en`, S20); switching changes credits, trophies, unlocked fighters, owned skins, hacks (INFINITY on one account only) and language, and back again; after a reload the accounts and the current one are as left (S4); the reset changes only the current account and keeps its name, language, hacks, settings (D11); `set_language` ignores an unknown id; the signals are emitted once each.
+- [ ] Check: `tools\test.ps1 -Select profile`, `-Select game_state` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 6 — CREATOR hack and the created fighter rules
+
+### Goal
+The CREATOR hack and every pure rule about created fighters — validation, the look code, prices, limits, who is usable, the list order — exist with tests (S8 — the data, S11, S24, S25, S27, S29, S30, S31, S32, S33, S34, S37, S38, S39, S40).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `Hacks.CREATOR` (D15): in `ids()`, `display_name` "Creator" (text by `Strings` comes in Step 15), `duration_seconds` 72 h; update the tests that say `creator` is unknown or that the game has 4 hacks (`test_hacks.gd`, `test_hack_server.gd`, `test_hack_screen.gd`, `test_qr_page.gd`).
+- [ ] `game/created_fighters.gd` (`CreatedFighters`, D12, D14): `COLORS` (the eight Svelte hexes), `HEADS`, `BODIES`, `MAX_NAME` 12, `MAX_CREATED` 15, `CHANGE_COST` 500, `RARITY` "Epic"; `is_created_id`, `next_id`, `default_look(type)`, `clean_name`, `valid_look`, `look_code` / `parse_look_code` (16 and 18 characters, the type's index in `FighterTypes.IDS`), `row(created_entry)` (the catalogue row of D13), `can_add`, `show_create_card`, `mode`, `is_usable`, `cost`, `try_create`, `try_change`, `list_order`.
+- [ ] `tests/test_created_fighters.gd`: the look code against the examples of the Svelte `created.test.ts` and the server's `CREATED_LOOK` pattern; names (empty, 13 characters, spaces only); at most 15 and the Create card gone at 15; the first free, an extra 500, a change 500, all 0 with INFINITY even with 0 credits (S25), `missing` when short (S34); an extra needs CREATOR; the first is usable with or without CREATOR and an extra only with it (S39, S40); a change refused for an inactive extra; a change keeps `rev` + 1 and does not look at the hacks it was made under (S30); `list_order` puts created cards after the last unlocked fighter and before the locked ones (with 3 unlocked fighters the created one is the 4th card, S31); `mode` never disagrees with the price (S27).
+- [ ] Check: `tools\test.ps1 -Select created`, `-Select hacks`, `-Select hack` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 7 — Created fighters in the catalogue, the save and GameState
+
+### Goal
+A created fighter is a catalogue fighter of its account: saved, validated, usable at once, selectable, and waiting when CREATOR is off (S9 as replaced by S32, S26 — the state, S29, S31 — the data, S39, S40).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `Fighters` (D13): `use_created`, `all_ids`, `is_created`, the lookups for created ids; `ids()` stays the catalogue; the class comment says so. `GameState.reset()` calls `Fighters.use_created([])`.
+- [ ] `SaveData.read_progress` with `known_ids` and the `created` field checked by `CreatedFighters` (known type, colours from the list, head and body in range, name 1–12, id pattern, at most 15, unique ids; `trophies`, `power_levels`, `selected_skins` and `unlocked` are read for the account's own created ids too); `AccountsData` reads `created` first and passes the ids; `Progress.merge` merges `created` by id (the higher `rev`); `Progress.starting()` / `reset()` carry `created` (reset: rows kept, their trophies 0 and power 1).
+- [ ] `GameState` (D7, D13): `created` working variable folded and applied with the account; `Fighters.use_created(created)` after every apply; `is_unlocked(id)` answers `CreatedFighters.is_usable` for created ids; `unlock()` refuses a created id (`REASON_UNKNOWN`); `upgrade()` works for a usable created fighter; `_keep_usable_selection()` picks another fighter when the chosen created extra is inactive (S39); loops that built `selected_skins` and checks over `Fighters.ids()` use `all_ids()` (the Shop, the bots' pool and `Fighters.start_unlocked()` keep the catalogue).
+- [ ] `tests/test_save_data_created.gd` (the field written and read, every wrong field left out, 16 rows cut to 15, a created id nobody owns is ignored) and `tests/test_game_state_created.gd` (a created row is in `Fighters.get_fighter` with its name, type and "Epic"; usable without CREATOR for the first and not for the second; with CREATOR active both are usable and `select` works; CREATOR ends: the extra is not usable, not selectable, the selection moves to another usable fighter, its trophies and power stay (S39); the first stays usable (S40); CREATOR again makes it usable (S39); the rows are per account after a switch; the reload keeps them).
+- [ ] Check: `tools\test.ps1 -Select created`, `-Select save`, `-Select game_state`, `-Select fighters` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 8 — Creating and changing a fighter, across tabs
+
+### Goal
+`Profile.create_fighter` and `change_fighter` take the price, save at once, show the new fighter without a reload and survive another tab (S9 as replaced by S32, S24, S25, S26, S28, S29, S30, S33, S34, S37).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `Profile.create_fighter(look)` and `change_fighter(id, look)` (D14), with the new signal `Profile.created_changed(id)`: call `CreatedFighters.try_create` / `try_change` with `GameState.credits`, `created` and the active hacks; on success take the cost with `Hacks.spend` (credits unchanged with INFINITY), add or replace the row, give a new fighter `trophies` 0, `power_levels` 1 and the Default skin, `Fighters.use_created`, erase its picture from `GameState.pictures`, `save()`, emit `GameState.progress_changed` and `Profile.created_changed(id)`; return `{ok, reason, cost, missing, id}`; nothing changes when refused.
+- [ ] Tabs (S28): two game states on one file — a fighter created, a change and the credits paid in one are in the other after `sync_from_store()` and are not undone by its next `save()`; a change in both: the higher `rev` wins; two different extras created in two tabs are both kept (while the total is at most 15).
+- [ ] `tests/test_profile_created.gd`: the first creation is free and usable at once (S29); a second without CREATOR is refused (`creator`); with CREATOR it costs 500 and with 499 credits says it misses 1 and creates nothing (S34); with INFINITY and 0 credits both create and change work and the credits stay 0 (S25); at 15 fighters a sixteenth is refused (`limit`, S37); a change costs 500, keeps trophies, power and the chosen skin and stays after INFINITY and CREATOR end (S30); a refused call changes nothing and emits nothing; the signals; the tabs cases above.
+- [ ] Check: `tools\test.ps1 -Select profile`, `-Select created`, `-Select save_tabs` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 9 — The 3D model of a created fighter
+
+### Goal
+A created fighter is drawn from primitive meshes in the shape-fighter style from its look, by a parametric model with 3 heads, 3 bodies, 5 type accessories and 2 colours, the same on every device (S8 — the preview model, S36 — the look).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `scenes/shapes/created_model.gd` (`CreatedModel`, D17): `build(model, look)` with the three head shapes, the three body shapes and the five type accessories as named groups (`Head`-shape group, `Body`-shape group, `Accessory`), materials only from `ToonMaterials`; `main_color` is the look's main colour. `FighterModel.setup(fighter_id, skin_id)` (D16): for `CreatedFighters.is_created_id` it builds from the look code when the skin is one, else from `Fighters.get_fighter(id)["look"]`, else falls back to Blaze as for an unknown id; the legendary glow, see-through, idle, run and attack are unchanged.
+- [ ] `FighterStage` and `FighterPictures` accept a created id with a look code as the skin (the picture key is `<id>/<skin>`), so a preview and a friend's fighter work without a row.
+- [ ] `tests/test_created_model.gd`: every combination of 5 types × 3 heads × 3 bodies builds (an outer loop over two colour pairs) with at least 15 and at most 70 meshes and its named parts; the same look built twice has the same mesh count, names and colours (S36); the main colour is `main_color`; two looks that differ in one choice differ in the model (a head, a body, a type, a colour); the look code and the row give the same model; see-through and back; setting up again replaces the previous fighter; a created id with a skin that is neither a look code nor `default` shows the row's look (or Blaze when there is no row), as `setup` says.
+- [ ] Check: `tools\test.ps1 -Select created_model`, `-Select fighter_model`, `-Select shape` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 10 — The creator screen
+
+### Goal
+The player designs a fighter on a screen with a live 3D preview — a name, one of 5 types, two colours of 8, 3 heads, 3 bodies — and creates it or saves a change, with the price and the messages always agreeing with the title (S8, S24, S25, S27, S34, S21).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `Screens.CREATOR`, `scenes/creator.tscn` + `creator_screen.gd` (`CreatorScreen`, D18) on `MenuBackground`: Back, title, a `FighterStage` preview that updates at every tap, the name `LineEdit` (`max_length` 12), five type buttons (`FighterTypes`), two rows of eight colour swatches, three head and three body buttons (each at least 44 px and a drag-free one-tap choice), the price chip and the **Create** / **Save changes** button, all from `CreatedFighters.mode` and `cost` so title, button and price agree (S27): create mode "Create a fighter" with a free button; change mode "Change your fighter" with **Save changes** and "500 C", "free" with INFINITY (S25), a disabled button with "Need N more C" when short (S34); the name problem shown in words. The mode and the fighter come from `GameState.viewed_fighter` (empty = create). **Create** and **Save changes** call `Profile.create_fighter` / `change_fighter` and then open the Fighters list; the screen follows `progress_changed` (a hack or credits changed in another tab).
+- [ ] The new area `game/i18n/creator.gd` (five languages): the titles, labels, "Name", "Type", "Main colour", "Second colour", "Head", "Body", "Create", "Save changes", "free", "Need {credits} more C" (reuse `common`), the name problems; the screen has `_apply_texts()` (D4); the type names come from the `FighterTypes` texts of Step 21 until then in English.
+- [ ] `tests/test_creator_screen.gd` at the five sizes (no overflow, buttons at least 44 px, the preview visible, the page scrolls on a phone in landscape): create mode and change mode show the right title, button and price (S27); empty and 13-character names; each tap changes the preview's look code; Create makes the fighter and opens the Fighters list; Save changes with 499 credits is refused with "Need 1 more C" and changes nothing; with INFINITY and 0 credits both work (S25); an inactive extra opens no change; the texts in `de` and `gsw` differ from English; touch and keyboard (Tab, Enter) work.
+- [ ] Check: `tools\test.ps1 -Select creator`, `-Select strings` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 11 — Created fighters in the list, the fighter screen, the home screen and matches
+
+### Goal
+The Fighters list shows the "Create a fighter" card and the created cards in the right place, the fighter screen offers **Change**, and a created fighter is selected, shown on the home screen and played in matches and Training like any fighter of its type, the extras waiting for CREATOR (S7 as replaced by S32, S10 as replaced by S29, S12, S24, S26, S29, S31, S32, S33, S37, S39, S40).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `scenes/ui/create_card.tscn` + `create_card.gd` (`CreateCard`) and `FighterList`: the cards follow `CreatedFighters.list_order` over `Fighters.all_ids()` (S31), the Create card is shown by `show_create_card` (gone after the first fighter without CREATOR, back with CREATOR, gone at 15 — S32, S33, S37) and opens `Screens.CREATOR` with `GameState.viewed_fighter` empty; the list follows `progress_changed` and `Profile.created_changed`, so a new fighter appears right after **Create** (S26) and a card disappears or comes back when CREATOR ends or is entered.
+- [ ] `FighterCard` for a created fighter: looks like an unlocked card (Epic backdrop, its type, trophies, power, Prestige) — no lock (S29); an inactive extra has the locked look with the chip "Enter CREATOR to use it" and no price (S39); `FighterPictures.ensure` renders created pictures (`all_ids`) and a changed fighter's picture is rendered again.
+- [ ] `FighterScreen`: for a created fighter no skin row and no **Unlock**, **Change** (opens the creator in change mode; disabled for an inactive extra with the line "Active again when you enter the CREATOR code", S39), **Select** and **Upgrade** as for any usable fighter; the home screen, Training (`Arena`) and matches (`MatchArena`: player model and `FighterTypes.of_fighter` from the row's type, trophies and credits through `MatchRewards`) work with the created id; the bots' pool stays the catalogue (`Fighters.ids()`), so no bot is a created fighter.
+- [ ] Texts as keys in the `creator` area (five languages): "Create a fighter", "Change", "Enter CREATOR to use it", the fighter-screen line.
+- [ ] Tests in new files (D27): `test_create_card.gd`, `test_fighter_list_created.gd`, `test_fighter_screen_created.gd`, `test_match_created.gd`: with 3 unlocked fighters the created card is the 4th (S31); the Create card is there with no created fighter, gone with one, back with CREATOR, gone at 15; the new card appears without a reload (S26); an unlocked created card has no lock and a locked one before it still does; CREATOR off turns the extras inactive (not selectable, **Change** disabled, text in `de`), the first stays (S40); a selected extra → the home shows another usable fighter (S39); Select makes the home screen show it; a Training and a bot match start with the created fighter (type's attack, Super, trophies and credits go to its id); all at the five sizes.
+- [ ] Check: `tools\test.ps1 -Select create_card`, `-Select fighter_list`, `-Select fighter_screen`, `-Select match_created`, `-Select home` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 12 — Created fighters in rooms
+
+### Goal
+A created fighter plays with friends and looks the same, with its name, on every device, whatever the languages or accounts (S12, S22, S36).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `RoomProtocol` (D16): `member_for` gives a created fighter's own id, its look code as the skin and its `name` (`Fighters.get_fighter` of the registry); `_wire_member` sends `name` when there is one; `member_from_wire` keeps `fighter`, `skin` and `name` of a created id with a valid look code and a name of 1–12 (trimmed), else the Blaze stand-in with the Default skin; `display_name(member)`. `RoomMatch`: `plan_start` copies `name`, `_known_fighter` accepts a created id with a valid look code and name, `is_valid` still rejects anything else.
+- [ ] The screens show the right name and picture: `lobby.gd` (name and `FighterPictures.cached_skin(id, look_code)`, rendered by `ensure_skins` / a new `ensure_look`), `match_arena.gd` and `guest_arena.gd` (`set_look(id, skin)` of the entry, the type from the row of the entry's id — `FighterTypes.of_fighter` knows a created id only through the registry, so a friend's created fighter's type comes from the look code's type digit: `CreatedFighters.type_of_look_code`).
+- [ ] `tests/support/fake_room_server.gd` models the server's created-fighter rule (id pattern, `CREATED_LOOK`, a name required for created and refused for others).
+- [ ] `tests/test_room_created.gd`: `member_for` / `member_from_wire` round trip for `custom` and `custom-15`; a bad look code, a missing name, a 13-character name → Blaze; the fake server accepts the member and rejects a wrong one; a `start` with two created fighters is valid, one with a bad look is not; a guest builds the model of the host's created fighter with the same mesh count and `main_color` as the host's own model (S36); two devices with the same id `custom` and different looks both show their own looks; host in `en` and friend in `gsw` with different accounts start and finish a bot match (S22).
+- [ ] If `tools\test_rooms_e2e.ps1` can run here, add a scenario with a created fighter to `tests/e2e/e2e_rooms.gd` and run it against the real server; otherwise note in Notes that it was not run.
+- [ ] Check: `tools\test.ps1 -Select room`, `-Select guest`, `-Select lobby` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 13 — Accounts on the home screen
+
+### Goal
+The home screen shows the current account's name and lets the player switch, add and rename accounts in at most two taps (S1, S2, S3, S21, S23).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `scenes/ui/accounts_panel.tscn` + `accounts_panel.gd` (`AccountsPanel`, D19), a popup like `WorldChoice`: a row per account (the current one marked, tap = `Profile.switch_to`, then the panel closes), a pencil per row and **Add account** open a small name dialog (`LineEdit`, 16 characters, OK / Cancel) whose refusals show `Accounts.problem_text` (empty, taken, "You can have up to 5 accounts"); no delete; a tap beside the panel closes it.
+- [ ] `home.tscn` / `home.gd`: `AccountButton` in the top bar (the name, the `fighters`-style person icon drawn in `Icons` if none fits — no asset, D28) that opens the panel; the home screen follows `Profile.account_changed` and `progress_changed` (fighter and skin, trophies, credits, name, texts). The area `accounts` (Step 2) has the five-language texts; `_apply_texts()` on `language_changed`.
+- [ ] `tests/test_accounts_panel.gd` and `tests/test_home_account.gd` (D27) at the five sizes: the name is on the home screen; from home a switch is two taps (button, row) and then credits, trophies, the fighter, the skin and the hacks are the other account's (S3); adding with a good name works, 1 and 16 characters work, empty / used (any case) / 17 characters are refused with the reason, the sixth is refused with the exact message (S1, S2); a rename shows at once on the home button (S23); no delete exists; touch (a tap on a row) and keyboard (Tab and Enter) work; no overflow and buttons of at least 44 px.
+- [ ] Check: `tools\test.ps1 -Select accounts_panel`, `-Select home_account`, `-Select home` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 14 — Settings: language and reset
+
+### Goal
+Settings lets the player choose one of the five languages, which changes every text of the open screen at once, and reset the current account's coins and trophies after a confirmation (S6, S18, S20, S21).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `settings.tscn` / `settings.gd`: a language row of five toggle buttons named `Languages.NAMES` (the current one pressed; a tap calls `Profile.set_language`), and **Reset coins and trophies** with a `ConfirmationDialog` ("Reset coins and trophies of {name}? Credits, trophies, fighters, power levels and skins go back to the start." with Cancel and "Yes, reset"); the confirm calls `Profile.reset_current` and shows a message; Cancel changes nothing. The screen follows `language_changed` and `progress_changed`. New texts go to the area `settings` (five languages); the bot-level and count texts that already exist are moved in Step 20.
+- [ ] A language change repaints the screens that are open: home, settings and the new screens already follow `language_changed` (D4); the check below proves it for Settings and the home account button.
+- [ ] `tests/test_settings_account.gd` (new file, D27) at the five sizes: the language buttons fit and each has its own name; a tap on `Deutsch` changes the Settings texts, the home screen after Back and `Strings.language` at once, without reloading; the language is the account's — after switching account it is the other's and the first one's again on return (S20); the language is kept after a reload; the reset: after Confirm credits 0, trophies 0 (no Prestige badge), only the start fighters, power 1, Default skins, while the name, language, hacks, created fighters (0 trophies) and settings stay and other accounts are unchanged; Cancel changes nothing (S6); touch and keyboard.
+- [ ] Check: `tools\test.ps1 -Select settings_account`, `-Select settings`, `-Select profile` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 15 — QR password and the hack descriptions
+
+### Goal
+The QR page asks for the password every time and shows the codes only for `M6D2`, and CREATOR (and every hack) has a translated name and description on the QR page and in the hack list, with CREATOR's time left shown (S13, S35, S38, S21).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/qr_password.gd` (`QrPassword`, D20): `PASSWORD`, `accepts(text)` (exact).
+- [ ] `QrPage` (`qr_page.tscn` / `qr_page.gd`): the password panel first (masked `LineEdit`, **OK**, Enter), "Wrong password" for a wrong one with no code and no request for the list (`HackServer.list_hacks` is not called), the codes after the right one; opening the page again asks again; Back works from both parts. Texts in the new area `hacks` (five languages) and `common`.
+- [ ] The area `hacks` (D5, D20): `hack.<id>.name` and `hack.<id>.description` for `infinite_credits`, `unlock_all`, `power22`, `hypercharge`, `creator` (CREATOR: it lets you create more fighters, in all five languages, S35; take the other four from `ui/src/lib/i18n/*.ts` `hack.*`); `Hacks.display_name(id)` and the new `Hacks.description(id)` read it; the QR page rows and the hack screen's active list show the name, the description and, in the hack list, the time left (S38).
+- [ ] `tests/test_qr_password.gd` (new, D27): `M6D2` shows the codes, `m6d2`, `M6D`, `M6D2 `, empty and `M6D3` show "Wrong password" and no rows and no list request (a counting `fake_responder`); leaving and opening the page asks again; the five sizes; keyboard Enter and a touch tap on OK. In `test_hack_screen.gd` / `test_qr_page.gd`'s successors: CREATOR typed or scanned is accepted (the fake server), listed with "3 days" time left like INFINITY, again while active starts a new 3 days (S38), its description in the five languages says "create more fighters" and not "unlocks the fighter you created" (S35), and the QR page lists five codes.
+- [ ] Check: `tools\test.ps1 -Select qr`, `-Select hack`, `-Select hacks`, `-Select strings` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 16 — Shine, idle hook, Marina and Drako
+
+### Goal
+The toon material can shine, a shape fighter can animate its own parts in the idle, and Marina (unlocked at the start) and Drako are in the game with detailed, shiny, moving 3D models (S15, S16, S17 — for these two).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] D22: `ToonMaterials.toon(..., shine := 0.0)` and `toon.gdshader` (`shine_strength`, a hard-edged specular band in `light()`, nothing at 0); `ShapeFighters.animate(fighter_id, model, time, state)` and the call from `FighterModel.animate` for shape fighters whose file has `animate`; measure the mesh count of each of the ten fighters of spec 13 (Default look) in the test and write the largest and `MAX_MESHES` (3 ×) in the Notes of this Step.
+- [ ] D21: the rows of `marina` (speedy, Rare, `unlocked: true`, "Surfer girl who rides her own wave and splashes water") and `drako` (spreader, Epic, "Baby dragon with shiny scales who breathes fire waves") at the end of `Fighters.LIST` with a Default skin; `SampleProgress` entries (0 trophies, power 1); `scenes/shapes/marina_model.gd` (a surfer girl on her board riding a wave with splashes, a ponytail; `IDEA_PARTS` e.g. Board, Wave, Splash; `MOVING` ≥ 3: the wave, the ponytail, the splash drops, the board) and `drako_model.gd` (a baby dragon with shiny scales, wings, a tail, horns, a flame; `IDEA_PARTS` Wings, Tail, Horns; `MOVING` the wings, the tail, the flame), both registered in `ShapeFighters.MODELS`; ≥ 2 × the largest of today in meshes, ≥ 4 shiny or glowing parts, ≥ 3 moving parts, a Default colour that differs from the other fighters.
+- [ ] Update the tests that count fighters (`test_fighter_types.gd`: 17, `test_room_protocol.gd`: the ids that need no stand-in now include the new ids, `test_fighters.gd`, `test_new_fighters.gd`, the Shop's), and `test_shape_fighters.gd` runs for the new fighters through its registry; add `tests/test_new_fighters_detail.gd` (D22–D24: mesh ratio, shiny or glowing parts, moving parts at two times, materials and mesh ceilings, the idea parts, see-through) for `NEW_IDS` = the ones added so far, and `tests/test_toon_shine.gd` (the default material and key unchanged, a shiny one differs, shared).
+- [ ] Marina is unlocked in a new account and after a reset (`Fighters.start_unlocked`); Drako costs 925 (Epic); both can be chosen (when unlocked), shown on the home screen and played in a bot match with their type's attack and Super.
+- [ ] Check: `tools\test.ps1 -Select new_fighters`, `-Select toon`, `-Select shape`, `-Select fighters`, `-Select fighter_types`, `-Select room_protocol` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. Write the measured numbers (largest of today, MAX_MESHES). -->
+
+---
+
+## Step 17 — Spectra, Mecha Max, Zeus Jr. and the detail checks
+
+### Goal
+Spectra, Mecha Max and Zeus Jr. join with their models, and the side-by-side detail list and the performance budget cover all five new fighters, including the worst match (S15, S16, S17).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] The rows of `spectra` (thrower, Epic, "Ghost magician who throws glowing cards"), `mecha` ("Mecha Max", tank, Mythic, "Kid piloting a giant robot suit") and `zeus` ("Zeus Jr.", sharpshooter, Legendary, "Little thunder god who shoots lightning bolts") at the end of `Fighters.LIST` (locked, a Default skin), their `SampleProgress` entries, and `scenes/shapes/spectra_model.gd` (a ghost in a hat, a cape, floating glowing cards, a wand; `MOVING` the cards, the cape, the hat, the ghost's tail), `mecha_model.gd` (a kid in the cockpit of a big robot suit with arms, legs, shoulder guns, lights; `MOVING` the arms, the antenna, the lights, the cockpit kid), `zeus_model.gd` (a little god with a toga, a lightning-bolt spear, clouds, sparks; `MOVING` the clouds, the bolts, the cape, the sparks), registered in `ShapeFighters.MODELS`, each with the detail of D22; Zeus Jr.'s Default look is the Legendary one but a Legendary *skin* has the halo, not a Default look.
+- [ ] `tests/test_new_fighters_detail.gd` covers the five ids: the side-by-side list (D23) prints one line per new fighter and the largest of today and asserts the ratios; the budget (D24) asserts `MAX_MESHES`, `MAX_MATERIALS` and `MAX_MATCH_MESHES` (9 new fighters in one scene), a fighter's `animate` allocates no nodes; a `BotMatchSim` match and a built `MatchArena` bot match with every new fighter among the bots run to the end (S17 — the rules part; the real iPad check is the author's).
+- [ ] Update the counts again (`Fighters.ids().size()` 20, the Shop, the ids list of `test_room_protocol.gd`); the new fighters are bots' choices through `Fighters.ids()`.
+- [ ] Check: `tools\test.ps1 -Select new_fighters`, `-Select shape`, `-Select fighters`, `-Select fighter_types`, `-Select bot_match`, `-Select match` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. Write the comparison list for docs/architecture.md. -->
+
+---
+
+## Step 18 — Skin extras and the skins of the six original fighters
+
+### Goal
+The shared skin-extras builder exists and Blaze, Rocko, Turbo, Frosty, Luna and Pixel have 3 more skins each, bought in the Shop at the price of their rarity and able to be the skin of the day (S14 — 18 of the 45 skins).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `scenes/shapes/skin_extras.gd` (`SkinExtras`, D25): `add(model, extra_id, look)` for the ids the skins need (crown, headband, shades, horns, wings, cape, scarf, backpack, halo ring, antenna, flower, star badge, eye patch, tail ribbon…), each a group named `Extra` of a few primitives from the shared materials, placed on the model's head or body (the look may give `extra_at`); `FighterModel.setup` calls it when `look.has("extra")` (D25).
+- [ ] The 18 rows in `Fighters.LIST` with the server's ids, names and rarities: Blaze Frost (Epic), Shadow (Super Rare), Candy (Rare); Rocko Emerald (Mythic), Magma (Epic), Snowman (Rare); Turbo Golden (Legendary), Jungle (Rare), Midnight (Epic); Frosty Lava Yeti (Epic), Candy Floss (Rare), Abominable (Mythic); Luna Solar (Epic), Neon Cat (Super Rare), Shadow Cat (Mythic); Pixel Retro (Rare), Gold Bot (Legendary), Virus (Epic) — and their colour tables with an `extra` in `FighterModel.LOOKS`, each clearly different from the fighter's other skins (the main colour at least 0.1 away) and a Legendary one with a `halo` (the existing rule).
+- [ ] Tests: `test_fighter_model.gd` / `test_fighters.gd` (every skin of the six builds, differs by colour and has the `Extra` part, Legendary skins glow, the old skins are unchanged), `test_shop.gd` (the number of skins, the order, the prices Rare 100 / Super Rare 200 / Epic 300 / Mythic 600 / Legendary 1500, the daily price, the skin of the day over the new list — the expectations that name `kira:sakura` are recomputed), `test_game_state_shop.gd` / `test_shop_screen.gd` (buy a new skin, wear it, owned, `owned_skins` keys with the new ids fit the save checks), `test_save_data_skins.gd` (the new keys are known); a new test that every room skin key `<fighter>:<skin>` is at most 20 characters.
+- [ ] Check: `tools\test.ps1 -Select fighter_model`, `-Select fighters`, `-Select shop`, `-Select skins`, `-Select save_data` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 19 — The skins of the other nine fighters
+
+### Goal
+Coco, Sparky, Sir Clank, Kira and the five new fighters have 3 more skins each, and the Shop renders its pictures in batches so 63 skins still open smoothly (S14 — the other 27 skins, S17).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] The 27 rows and looks with the server's ids, names and rarities, in the `LOOKS` of each model file (each with a different colour table and an `extra`, Legendary ones with a `halo`): Coco Astro (Epic), King (Legendary), Banana (Rare); Sparky Ice Dog (Epic), Hot Dog (Rare), Cyber (Mythic); Sir Clank Paladin (Epic), Dark Knight (Mythic), Royal (Legendary); Kira Storm (Epic), Samurai (Mythic), Ghost (Rare); Marina Lava Surf (Epic), Tropical (Rare), Mermaid (Legendary); Drako Ice Dragon (Epic), Gold Dragon (Legendary), Shadow Dragon (Mythic); Spectra Pumpkin (Epic), Snow Ghost (Rare), Rainbow (Legendary); Mecha Max Red Mech (Rare), Camo (Epic), Golden Mech (Legendary); Zeus Jr. Poseidon (Epic), Hades (Mythic), Sun God (Legendary).
+- [ ] `test_shape_fighters.gd`: the "no main colour near another" test compares the **Default** looks with each other and with the 11 other fighters, and each skin with its own fighter's other looks (the old rule over all skins of all shape fighters cannot hold for 45 more); the legendary-glow test reads the rarity from `Fighters.get_skin` instead of a typed list; the generic tests then cover every new skin.
+- [ ] `FighterPictures` (D26): `BATCH` 12, the pure `batches(pairs, size)` used by `_render` (a round per batch, one frame group between rounds); a test for `batches`; the Shop and the fighter screen still show their pictures.
+- [ ] Tests: counts (`Shop.skins()` 63, all 15 fighters of S14 have 4 skins, the 5 drawn or picture fighters 1, a created fighter 1), prices of the new rarities, buying and wearing a skin of a new fighter, every skin builds with its `Extra` and differs; the Shop screen has a card per skin at the five sizes.
+- [ ] Check: `tools\test.ps1 -Select shape`, `-Select fighters`, `-Select shop`, `-Select picture`, `-Select new_fighters` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 20 — Translate home, settings, hacks and the QR page
+
+### Goal
+Every text of the home screen, Settings (the bot level and count), the hack screen and the QR page, and the texts of the rules behind them, exist in all five languages and follow the language at once (S18, S19).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] Areas `home`, `settings` (the existing texts), `hacks` (the screen's messages, buttons, scan hints and camera messages) and `qr` in five languages (reuse `ui/src/lib/i18n/*.ts` where the English is the same; write the rest; Swiss German as Zurich German); move the literals of `home.tscn` / `home.gd`, `settings.tscn` / `settings.gd`, `hack_screen.tscn` / `hack_screen.gd`, `qr_page.tscn` / `qr_page.gd`, `back_button.tscn`, `world_choice.tscn` (not the world names, D5) and the rule texts `Hacks.time_left_text`, `MatchSettings.summary` and the level names to `Strings`; every screen has `_apply_texts()` on `language_changed` (D4).
+- [ ] The helper `tests/support/text_audit.gd` (collects the visible texts of a screen: `Label`, `Button`, `LineEdit` placeholder, dialogs) and `tests/test_translated_screens.gd` for these screens: in `de`, `es`, `it` and `gsw` no visible text equals an English value of the table except the allowed (names, numbers, "C"); the five sizes fit in `de` (the longest language) with the same checks as in English; the language switch repaints the open screen; `PENDING` of `test_no_hardcoded_text.gd` loses these files.
+- [ ] Existing tests that compare English texts keep passing (English is the default); tests that compared the rule texts use `Strings.in_language`.
+- [ ] Check: `tools\test.ps1 -Select translated`, `-Select hardcoded`, `-Select strings`, `-Select home`, `-Select hack`, `-Select qr`, `-Select settings` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 21 — Translate fighters, the fighter screen and the shop
+
+### Goal
+The Fighters list, the cards, the fighter screen, the skin buttons, the Shop, the celebrations and the names of rarities and types exist in all five languages, with the fighter ideas, while names of fighters and skins stay the same (S18, S19).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] Areas `fighters` (the list, cards, the fighter screen, skin buttons, the lock and price texts, Unlock, Upgrade, Select, Buy, Prestige, the celebrations "UNLOCKED!", "NEW SKIN!"), `shop` and `types` (rarity names, type names and their short descriptions, `fighter.<id>.idea` for the 20 catalogue fighters and the type text of a created one) in five languages; `Fighters.idea(id)`, `Rarity.display_name`, `FighterTypes.name_of` and `Shop.price_text` read `Strings`; the literals of `fighter_card`, `fighter_list`, `fighter_screen`, `shop`, `shop_card`, `skin_button`, `prestige_badge` and `celebration` move; the creator's type names now use the same keys; `_apply_texts()` on `language_changed` for each.
+- [ ] `tests/test_translated_screens.gd` extended (or `test_translated_fighters.gd`): the audit for these screens in the four languages, the five sizes in `de`, a fighter's name and a skin's name are the same in every language (S19), ideas differ by language, the Shop and the fighter screen repaint at once.
+- [ ] `PENDING` loses these files; the existing tests that compare English texts keep passing.
+- [ ] Check: `tools\test.ps1 -Select translated`, `-Select hardcoded`, `-Select strings`, `-Select fighter`, `-Select shop` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 22 — Translate the Info page
+
+### Goal
+The Info page — "How to play" and the vocabulary — and the start hints of Training and matches exist in all five languages (S18, S19).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] Areas `info` (the page's headings, the FPS switch), `help` (`ControlsHelp`: the keyboard and touch hints, "More in Info" and the sections of "How to play", with `{n}` for the numbers read from the rules) and `vocab` (`vocab.<id>.word` and `.meaning` for the 26 words) in five languages, from the Svelte dictionaries where the words exist and written otherwise; `ControlsHelp` and `Vocabulary.list()` (D5) read `Strings`; `info.gd` rebuilds its rows in `_apply_texts()`; the arena hint reads the current language when it is shown.
+- [ ] Tests: `test_vocabulary.gd` and `test_controls_help.gd` use the function and `Strings.in_language` (the numbers in the texts still come from the rules); every word has a meaning in each language; `test_translated_screens.gd` covers the Info page (the audit, `de` at the five sizes with the long page scrolling); `PENDING` loses `info`, `controls_help` and `vocabulary`.
+- [ ] Check: `tools\test.ps1 -Select vocabulary`, `-Select controls_help`, `-Select translated`, `-Select hardcoded`, `-Select info` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 23 — Translate matches, results, friends and the last texts
+
+### Goal
+The match HUD, the result screen, the Friends screen, the lobby, the room messages, the toasts and every other remaining text exist in all five languages, and no text literal is left in the game (S18, S19, S22).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] Areas `match` (the countdown, "OVERTIME!", the HUD chips, the Super button, "HYPERCHARGE!", the result headings and lines, the credits and trophy panel, Prestige), `friends` (the Friends screen, the lobby, `RoomProtocol.error_text`, `RoomMatch.lineup_text`) and `toasts` (the names of the camera views, light presets, colour variations and the FPS label) in five languages; the literals of `match.tscn`, `match_arena.gd`, `arena.gd` / `arena.tscn`, `result_screen`, `friends`, `lobby`, `super_button`, `hud_toast` users, `light_presets.gd`, `camera_views.gd` and `colour_variations.gd` move to `Strings`; each screen has `_apply_texts()`; `Match.overtime_banner_text` and the result lines read `Strings`.
+- [ ] `tests/test_translated_screens.gd` covers these screens (audit in the four languages; the five sizes in `de`); a room between a host in `en` and a friend in `gsw` shows each their own language and the same fighters (S22).
+- [ ] `PENDING` in `test_no_hardcoded_text.gd` is **empty** and the test asserts it; fix any literal the scan still finds (or put it into the allowed list with a reason: names, codes, numbers).
+- [ ] Check: `tools\test.ps1 -Select translated`, `-Select hardcoded`, `-Select strings`, `-Select result`, `-Select lobby`, `-Select friends`, `-Select match` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Step 24 — Final check, README, architecture and vocabulary
+
+### Goal
+What worked before still works, and the documents, the Info page and the specs list describe accounts, created fighters, the QR password, the new fighters and skins and the languages (S18–S22, and every statement as a whole).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `hack_star_godot/README.md` (accounts and reset, the languages and how to add a text or a language, the creator and CREATOR, the QR password, the new fighters and skins, the `-Select` names of the new tests) and `hack_star_godot/docs/architecture.md`: *Screens* (the creator, the Create card, the accounts panel, Settings, the QR password), *Game rules* (`Accounts`, `Progress`, `AccountsData`, `CreatedFighters`, `QrPassword`, `Strings`, `Languages`), the new autoload `Profile`, *Saved progress* rewritten for version 4, the new key, the migration, the per-account merge and the credits rule (D9), *Server, hack codes and rooms* (the ids and the created-fighter member, `creator` known), *Languages* (rewritten: mechanism, areas, the ratchet test), *3D models* (the created model, shine, the idle hook, `SkinExtras`, the 5 new fighters and the comparison list of Step 17), *Tests*, "15 fighters" corrected to 20, the *Spec order* mark, and the interfaces of D29.
+- [ ] Info: `Vocabulary` gets "Account", "Reset", "Create a fighter" and "CREATOR" and `ControlsHelp.how_to_play()` an "Accounts and languages" and a "Create a fighter" section, all in the five languages (the tests of Step 22 are extended; `test_controls_help.gd`'s section count changes).
+- [ ] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
+- [ ] Walk through every statement S1–S40 with its test (a short list in Notes); run the five-size checks of the new screens in `de` and `gsw` as well as `en`.
+- [ ] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
+
+### Notes
+<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+
+---
+
+## Deferred Items
+
+| Task | Reason | Target Spec |
+|------|--------|-------------|
+| More heads, bodies, hands and legs, and created skins (0–5 per created fighter) | The created row already has `hands`, `legs` and `skins` (D12, D29) | 17 |
+| World coins, worlds and their per-account saving | Built on `Progress` / `AccountsData` (D29) | 18 |
+| Deleting an account | S23: accounts cannot be deleted | none |
+| Skins for Beatbolt, Flarekid, Echo, MagMax and Beatbolt2 | Their look is a drawing or a picture; S14 names 15 fighters (D25) | none |
+| Mattia's "they look nicer" (S16) and the iPad smoothness (S17) | Not measurable headless: the detail and budget tests stand in (D23, D24); the author checks by eye and on the device | Review of this spec |
+| A gallery page for the fighters | Replaced by the detail test and the architecture table (D23) | none |
+| Two tabs that add an account in the same second, more than 5 accounts after a merge, a rename lost by an unsynced tab | Known limits of the union merge (D9, D10) | none |
+| The server's own text of CREATOR | Nothing of the Python + Svelte game changes; the game shows its own text (D20) | none |
+| Translating the world names, fighter names and skin names | They are names, not text (D5) | none |
+| Fixing Swiss German mistakes when found (S20) | Ongoing: a text fix is one line in `game/i18n/<area>.gd` | none |
+
+---
+
+## Review Log
+
+| Date | Reviewer | Scope | Outcome | Findings |
+|------|----------|-------|---------|----------|
+| _YYYY-MM-DD_ | _AI assistant (model) / person_ | _requirements / plan / diff_ | _Approve / Request changes_ | _notes_ |
+
+---
+
+## Definition of Done
+
+- [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
+- [x] Plan · Part 2 written; every Step has a goal and tasks
+- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [ ] Review · review page written; no Blocking finding open
+- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted
