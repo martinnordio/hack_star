@@ -18,6 +18,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.25 M (79 k in · 2.15 M cached · 24 k out) | CHF 0.55 (65 credits) | Step 2 done (sub-agent `s15-step2` from 14:38) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.67 M (79 k in · 2.57 M cached · 28 k out) | CHF 0.62 (74 credits) | Step 3 done (sub-agent `s15-step3` from 14:43) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.30 M (156 k in · 7.08 M cached · 61 k out) | CHF 1.43 (171 credits) | Step 4 done (sub-agent `s15-step4` from 14:48) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.93 M (84 k in · 2.82 M cached · 24 k out) | CHF 0.62 (73 credits) | Step 5 done (sub-agent `s15-step5` from 15:07) |
 
 ---
 
@@ -264,7 +265,7 @@ _None._
 | **2** | Progress and Accounts rules | ✅ Done | [→ Step 2](#step-2--progress-and-accounts-rules) |
 | **3** | Save format 4, the accounts store and the migration | ✅ Done | [→ Step 3](#step-3--save-format-4-the-accounts-store-and-the-migration) |
 | **4** | GameState works on the accounts | ✅ Done | [→ Step 4](#step-4--gamestate-works-on-the-accounts) |
-| **5** | The Profile autoload: accounts and language | ⬜ Not started | [→ Step 5](#step-5--the-profile-autoload-accounts-and-language) |
+| **5** | The Profile autoload: accounts and language | ✅ Done | [→ Step 5](#step-5--the-profile-autoload-accounts-and-language) |
 | **6** | CREATOR hack and the created fighter rules | ⬜ Not started | [→ Step 6](#step-6--creator-hack-and-the-created-fighter-rules) |
 | **7** | Created fighters in the catalogue, the save and GameState | ⬜ Not started | [→ Step 7](#step-7--created-fighters-in-the-catalogue-the-save-and-gamestate) |
 | **8** | Creating and changing a fighter, across tabs | ⬜ Not started | [→ Step 8](#step-8--creating-and-changing-a-fighter-across-tabs) |
@@ -418,13 +419,15 @@ Started: 2026-11-29 14:48
 Adding, renaming and switching accounts, resetting the current one and choosing a language work through the `Profile` autoload, are saved, and tell the screens (S1, S2, S3, S6, S20, S23).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `scenes/autoload/profile.gd` (`Profile`, D7, D4) registered after `GameState` in `project.godot`: signals `account_changed`, `language_changed`; `browser_locales()` (web: `navigator.languages`; else `[OS.get_locale()]`; a replaceable `locales_source` Callable); `current_name()`, `account_names()`; `add_account(name)` → `{ok, reason, id}` (`Accounts.add`, a new account from `Progress.starting()` with the browser's language, becomes current at once, saved); `rename_account(id, name)`; `switch_to(id)` (save, set `current_account`, `load_saved()`, `progress_changed` and `account_changed`, `Strings.use`); `reset_current()` (`Progress.reset`, `replace_on_save`, saved, signals); `set_language(language)` (a known id only; saved; `Strings.use`; `language_changed`).
-- [ ] `tests/test_profile.gd`: up to 5 accounts, the sixth refused with "You can have up to 5 accounts" and nothing added (S2); empty, 17-character and used names (any case) refused with their reasons, a rename keeps the progress (S1, S23); a new account has 500 credits, 0 trophies, the start fighters, its own language from the locales (`de-CH` → `gsw`, `fr` → `en`, S20); switching changes credits, trophies, unlocked fighters, owned skins, hacks (INFINITY on one account only) and language, and back again; after a reload the accounts and the current one are as left (S4); the reset changes only the current account and keeps its name, language, hacks, settings (D11); `set_language` ignores an unknown id; the signals are emitted once each.
-- [ ] Check: `tools\test.ps1 -Select profile`, `-Select game_state` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `scenes/autoload/profile.gd` (`Profile`, D7, D4) registered after `GameState` in `project.godot`: signals `account_changed`, `language_changed`; `browser_locales()` (web: `navigator.languages`; else `[OS.get_locale()]`; a replaceable `locales_source` Callable); `current_name()`, `account_names()`; `add_account(name)` → `{ok, reason, id}` (`Accounts.add`, a new account from `Progress.starting()` with the browser's language, becomes current at once, saved); `rename_account(id, name)`; `switch_to(id)` (save, set `current_account`, `load_saved()`, `progress_changed` and `account_changed`, `Strings.use`); `reset_current()` (`Progress.reset`, `replace_on_save`, saved, signals); `set_language(language)` (a known id only; saved; `Strings.use`; `language_changed`).
+- [x] `tests/test_profile.gd`: up to 5 accounts, the sixth refused with "You can have up to 5 accounts" and nothing added (S2); empty, 17-character and used names (any case) refused with their reasons, a rename keeps the progress (S1, S23); a new account has 500 credits, 0 trophies, the start fighters, its own language from the locales (`de-CH` → `gsw`, `fr` → `en`, S20); switching changes credits, trophies, unlocked fighters, owned skins, hacks (INFINITY on one account only) and language, and back again; after a reload the accounts and the current one are as left (S4); the reset changes only the current account and keeps its name, language, hacks, settings (D11); `set_language` ignores an unknown id; the signals are emitted once each.
+- [x] Check: `tools\test.ps1 -Select profile`, `-Select game_state` and `tools\lint.ps1` pass.
 
 ### Notes
 <!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+Started: 2026-11-29 15:07
+**Done (2026-11-27 · ~5m · Claude Sonnet 5.5)** — The autoload `Profile` (`scenes/autoload/profile.gd`, registered after `GameState`) with the signals `account_changed` and `language_changed`, `browser_locales()` (web `navigator.languages`, else `[OS.get_locale()]`, replaceable `locales_source`), `current_name()`, `account_names()`, `add_account` (new account from `Progress.starting()` in the browser's language, current at once), `rename_account`, `switch_to` (save, load, save again so the file's `current` is the new account; emits `progress_changed` and `account_changed`, and `language_changed` when the language differs), `reset_current` (`Progress.reset` laid over the working fields, `replace_on_save`, saved) and `set_language` (known ids only, returns false otherwise; no signal when unchanged). A brand-new device (no save: `current_account` empty in `_ready`) takes the browser's language through `Profile._ready`. Step 7 must carry the `created` rows in `reset_current` (it sets the working fields from `Progress.reset`'s result). Tests: new `test_profile` (16). Checks: `test.ps1 -Select profile` (16), `game_state` (78), `account` (38), `strings` (11) pass, `lint.ps1` OK. · 2.93 M · CHF 0.62
 
 ---
 

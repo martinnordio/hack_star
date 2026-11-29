@@ -1,0 +1,138 @@
+extends Node
+## The account operations of the device (spec 15 D7, D4; S1, S2, S3, S6, S20, S23): adding,
+## renaming and switching accounts, resetting the current one and choosing its language. The
+## accounts themselves are in `GameState.accounts`; the rules are in `Accounts` and `Progress`.
+## Every operation saves at once and tells the screens through the signals.
+
+## The current account changed, was renamed or was added (the screens show its name again).
+signal account_changed
+## The language of the game changed (a screen calls its `_apply_texts`).
+signal language_changed
+
+## A test sets it to give the browser's language list: `func() -> Array[String]`.
+var locales_source: Callable = Callable()
+
+
+func _ready() -> void:
+	# A device with no save is a new one: the first account speaks the browser's language (S20).
+	if GameState.current_account.is_empty() and not GameState.accounts.is_empty():
+		var language: String = Languages.from_locales(browser_locales())
+		GameState.language = language
+		Strings.use(language)
+		GameState.accounts[0]["language"] = language
+
+
+## The language tags of the browser (`navigator.languages` in the web export), else of the
+## system.
+func browser_locales() -> Array[String]:
+	var locales: Array[String] = []
+	if locales_source.is_valid():
+		locales.assign(locales_source.call())
+	elif OS.has_feature("web"):
+		var joined: Variant = JavaScriptBridge.eval(
+			"(navigator.languages || [navigator.language]).join(',')"
+		)
+		if joined is String:
+			locales.assign((joined as String).split(",", false))
+	if locales.is_empty() and not locales_source.is_valid():
+		locales.append(OS.get_locale())
+	return locales
+
+
+## The name of the current account.
+func current_name() -> String:
+	return Accounts.find(GameState.accounts, _current_id()).get("name", Accounts.FIRST_NAME)
+
+
+## The names of the accounts, in the order of the book.
+func account_names() -> Array[String]:
+	var names: Array[String] = []
+	for account: Dictionary in GameState.accounts:
+		names.append(account["name"])
+	return names
+
+
+## Adds an account that starts like a new player, in the browser's language, and makes it the
+## current one. Returns `{"ok", "reason", "id"}`; the reason of a refusal is `Accounts.REASON_*`.
+func add_account(account_name: String) -> Dictionary:
+	GameState.save()
+	var language: String = Languages.from_locales(browser_locales())
+	var result: Dictionary = Accounts.add(
+		GameState.accounts, account_name, language, int(GameState.clock.call())
+	)
+	if not result["ok"]:
+		return {"ok": false, "reason": result["reason"], "id": ""}
+	GameState.accounts = result["accounts"]
+	switch_to(result["id"])
+	return {"ok": true, "reason": "", "id": result["id"]}
+
+
+## Changes an account's name (same rules as `add_account`). Returns `{"ok", "reason", "id"}`.
+func rename_account(id: String, account_name: String) -> Dictionary:
+	GameState.save()
+	var result: Dictionary = Accounts.rename(GameState.accounts, id, account_name)
+	if not result["ok"]:
+		return {"ok": false, "reason": result["reason"], "id": id}
+	GameState.accounts = result["accounts"]
+	GameState.save()
+	account_changed.emit()
+	return {"ok": true, "reason": "", "id": id}
+
+
+## Makes the account the current one: saves this one, loads that one (its progress, hacks and
+## language) and saves which one is current. False for an id that is not an account.
+func switch_to(id: String) -> bool:
+	if Accounts.index_of(GameState.accounts, id) < 0:
+		return false
+	GameState.save()
+	var language_before: String = GameState.language
+	GameState.current_account = id
+	GameState.load_saved()
+	GameState.save()
+	GameState.progress_changed.emit()
+	account_changed.emit()
+	if GameState.language != language_before:
+		language_changed.emit()
+	return true
+
+
+## Puts the current account back to the start (S6, D11): 0 credits, 0 trophies, the start
+## fighters, power level 1 and the Default skins. Its name, language, hacks and settings stay;
+## other accounts are not touched.
+func reset_current() -> void:
+	GameState.save()
+	var id: String = _current_id()
+	var fresh: Dictionary = Progress.reset(Accounts.find(GameState.accounts, id)["progress"])
+	GameState.trophies.assign(fresh["trophies"])
+	GameState.power_levels.assign(fresh["power_levels"])
+	GameState.unlocked.assign(fresh["unlocked"])
+	GameState.owned_skins.assign(fresh["owned_skins"])
+	GameState.credits = fresh["credits"]
+	GameState.selected_fighter = fresh["selected_fighter"]
+	GameState.selected_skins.assign(fresh["selected_skins"])
+	GameState.viewed_fighter = GameState.selected_fighter
+	GameState.replace_on_save.append(id)
+	GameState.save()
+	GameState.progress_changed.emit()
+	account_changed.emit()
+
+
+## Makes `language` the current account's language. Only one of `Languages.IDS` is taken; returns
+## false for any other. `language_changed` is emitted when the language is a different one.
+func set_language(language: String) -> bool:
+	if not Languages.is_language(language):
+		return false
+	if language == GameState.language:
+		return true
+	GameState.language = language
+	Strings.use(language)
+	GameState.save()
+	language_changed.emit()
+	return true
+
+
+# The id of the current account; the first account's while none is chosen (after a reset).
+func _current_id() -> String:
+	if not GameState.current_account.is_empty():
+		return GameState.current_account
+	return GameState.accounts[0]["id"] if not GameState.accounts.is_empty() else Accounts.FIRST_ID
