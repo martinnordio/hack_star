@@ -1,7 +1,8 @@
 extends Control
 ## The home screen: the chosen fighter and skin, the player's trophies and credits, the
 ## fighter's Prestige, **Play** (a match), **Training**, **Fighters**, a gear button for the
-## **Settings** screen (bot level, number of bots), **Shop**, **Info** and **Hack**, and
+## **Settings** screen (bot level, number of bots), **Shop**, **Info** and **Hack**, an icon
+## button in the top bar for **Play with friends** (the button rows are full on a phone), and
 ## the world button that opens the world choice (`WorldChoice`) for Play and Training.
 ## At each game start it first plays the entrance: the fighter drops in with a bounce, a light
 ## burst and sparkles, the title pops in; a click, a touch or a key skips to the end state.
@@ -24,6 +25,7 @@ const BUTTON_ICONS: Dictionary[String, String] = {
 	"InfoButton": "info",
 	"SettingsButton": "settings",
 	"HackButton": "hack",
+	"FriendsButton": "fighters",
 	"WorldButton": "world",
 }
 
@@ -49,6 +51,7 @@ var _effects: Node3D
 @onready var _settings_button: Button = $Margin/Column/Body/Controls/MoreRow/SettingsButton
 @onready var _shop_button: Button = $Margin/Column/Body/Controls/MoreRow/ShopButton
 @onready var _hack_button: Button = $Margin/Column/Body/Controls/MoreRow/HackButton
+@onready var _friends_button: Button = $Margin/Column/TopBar/FriendsButton
 @onready var _world_button: Button = $Margin/Column/TopBar/WorldButton
 @onready var _world_choice: WorldChoice = $WorldChoice
 @onready var _flash: ColorRect = $Flash
@@ -60,6 +63,10 @@ func _ready() -> void:
 	if not GameState.start_code.is_empty():
 		Screens.go_to.call_deferred(Screens.HACK)
 		return
+	# Opened from a room link: straight to the Friends screen, which joins the room.
+	if not RoomClient.start_room.is_empty():
+		Screens.go_to.call_deferred(Screens.FRIENDS)
+		return
 	_play_button.pressed.connect(_on_play_pressed)
 	_training_button.pressed.connect(_on_training_pressed)
 	_fighters_button.pressed.connect(_on_fighters_pressed)
@@ -67,6 +74,7 @@ func _ready() -> void:
 	_settings_button.pressed.connect(_on_settings_pressed)
 	_shop_button.pressed.connect(_on_shop_pressed)
 	_hack_button.pressed.connect(_on_hack_pressed)
+	_friends_button.pressed.connect(_on_friends_pressed)
 	_world_button.pressed.connect(_world_choice.open)
 	_world_choice.chosen.connect(_on_world_chosen)
 	for button: Button in [
@@ -77,6 +85,7 @@ func _ready() -> void:
 		_info_button,
 		_settings_button,
 		_hack_button,
+		_friends_button,
 		_world_button
 	]:
 		button.icon = Icons.get_icon(BUTTON_ICONS[button.name])
@@ -154,6 +163,10 @@ func _on_shop_pressed() -> void:
 
 func _on_hack_pressed() -> void:
 	Screens.go_to(Screens.HACK)
+
+
+func _on_friends_pressed() -> void:
+	Screens.go_to(Screens.FRIENDS)
 
 
 func _on_world_chosen(_world_id: String) -> void:
