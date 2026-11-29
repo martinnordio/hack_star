@@ -11,6 +11,8 @@ const FIGHT_TEXT_SECONDS: float = 0.7
 const RED_TIMER_SECONDS: float = 10.0
 ## How long the "OVERTIME!" banner stays on screen.
 const OVERTIME_BANNER_SECONDS: float = 2.0
+## The most `restore` takes for the elapsed time (a state from the network is not trusted).
+const MAX_ELAPSED_SECONDS: float = 3600.0
 
 var phase: Phase = Phase.COUNTDOWN
 var result: Result = Result.NONE
@@ -22,13 +24,17 @@ var in_overtime: bool = false
 ## Fighter indices in the order they were knocked out.
 var knock_out_order: Array[int] = []
 
+## How many fighters are people: indices 0 to `humans - 1` are one team (spec 14, D10).
+var humans: int = 1
+
 var _settings: MatchSettings
 var _alive: Array[bool] = []
 var _elapsed: float = 0.0
 
 
-func _init(settings: MatchSettings, fighter_count: int) -> void:
+func _init(settings: MatchSettings, fighter_count: int, people: int = 1) -> void:
 	_settings = settings
+	humans = clampi(people, 1, maxi(fighter_count, 1))
 	for i: int in fighter_count:
 		_alive.append(true)
 
@@ -107,16 +113,56 @@ func fighters_left() -> int:
 	return _alive.count(true)
 
 
-## Records a knock-out and ends the match when the player is out or only the player is left.
+## Records a knock-out and ends the match when every person is out (a defeat) or no bot is left
+## (a victory). With one person that is "the player is out" or "only the player is left".
 func knock_out(index: int) -> void:
 	if phase == Phase.OVER or not _alive[index]:
 		return
 	_alive[index] = false
 	knock_out_order.append(index)
-	if index == 0:
-		_finish(Result.DEFEAT, fighters_left() + 1)
-	elif fighters_left() == 1:
+	var enemies: int = Teams.enemies_left(_alive, humans)
+	if index < humans and not _people_left():
+		_finish(Result.DEFEAT, enemies + 1)
+	elif enemies == 0 and _people_left():
 		_finish(Result.VICTORY, 1)
+
+
+## The state a friend copies (`restore`): plain values, a fighter's flag as 0 or 1.
+func view_state() -> Dictionary:
+	var alive: Array[int] = []
+	for flag: bool in _alive:
+		alive.append(1 if flag else 0)
+	return {
+		"phase": int(phase),
+		"elapsed": _elapsed,
+		"overtime": in_overtime,
+		"result": int(result),
+		"place": place,
+		"alive": alive,
+	}
+
+
+## Takes a state from `view_state`: each value is checked and clamped, and one that is missing
+## or not valid is left as it is; a list of the wrong length is ignored.
+func restore(state: Dictionary) -> void:
+	var phase_value: int = _whole(state.get("phase"), -1)
+	if phase_value >= 0 and phase_value <= int(Phase.OVER):
+		phase = phase_value as Phase
+	var result_value: int = _whole(state.get("result"), -1)
+	if result_value >= 0 and result_value <= int(Result.TIME_UP):
+		result = result_value as Result
+	var elapsed_value: Variant = state.get("elapsed")
+	if (elapsed_value is float or elapsed_value is int) and is_finite(float(elapsed_value)):
+		_elapsed = clampf(float(elapsed_value), 0.0, MAX_ELAPSED_SECONDS)
+	if state.get("overtime") is bool:
+		in_overtime = state["overtime"]
+	var place_value: int = _whole(state.get("place"), -1)
+	if place_value >= 0:
+		place = mini(place_value, _alive.size())
+	var flags: Variant = state.get("alive")
+	if flags is Array and (flags as Array).size() == _alive.size():
+		for i: int in _alive.size():
+			_alive[i] = _whole(flags[i], 1) != 0
 
 
 ## 1 -> "1st", 2 -> "2nd", 3 -> "3rd", 4 -> "4th", 11 -> "11th", 21 -> "21st".
@@ -131,6 +177,20 @@ static func ordinal(n: int) -> String:
 			3:
 				suffix = "rd"
 	return "%d%s" % [n, suffix]
+
+
+func _people_left() -> bool:
+	for index: int in humans:
+		if _alive[index]:
+			return true
+	return false
+
+
+## `value` as a whole number when it is a finite number (JSON numbers arrive as floats).
+func _whole(value: Variant, fallback: int) -> int:
+	if (value is float or value is int) and is_finite(float(value)):
+		return roundi(float(value))
+	return fallback
 
 
 func _fight_seconds() -> float:

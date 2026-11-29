@@ -136,6 +136,25 @@ static func start() -> Vector2:
 	return _starts[0]
 
 
+## The start points of a match with `humans` people: the first `humans` are the bottom-most ones
+## (towards the camera; ties by the smaller distance from the middle), then the others in their
+## order, so every point is used once. For one person the first is `start()` as it is.
+static func team_starts(humans: int) -> Array[Vector2]:
+	var rest: Array[Vector2] = _starts.duplicate()
+	if humans <= 1:
+		return rest
+	var ordered: Array[Vector2] = []
+	for _person: int in mini(humans, rest.size()):
+		var best: int = 0
+		for i: int in range(1, rest.size()):
+			if _more_bottom(rest[i], rest[best]):
+				best = i
+		ordered.append(rest[best])
+		rest.remove_at(best)
+	ordered.append_array(rest)
+	return ordered
+
+
 ## The arena's whole area, border walls included.
 static func bounds() -> Rect2:
 	return Rect2(-SIZE / 2.0, SIZE)
@@ -174,6 +193,13 @@ static func in_bush(point: Vector2) -> bool:
 		if bush.has_point(point):
 			return true
 	return false
+
+
+## True when `a` is nearer the camera than `b`, or as near and closer to the middle.
+static func _more_bottom(a: Vector2, b: Vector2) -> bool:
+	if not is_equal_approx(a.y, b.y):
+		return a.y > b.y
+	return a.length() < b.length() and not is_equal_approx(a.length(), b.length())
 
 
 ## True when a circle of `radius` around the point is inside the arena and touches no wall.

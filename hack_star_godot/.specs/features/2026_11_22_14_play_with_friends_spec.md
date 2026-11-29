@@ -14,6 +14,7 @@
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_play_with_friends_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.31 M (234 k in · 5.00 M cached · 80 k out) | CHF 1.58 (188 credits) | Part 2 written (sub-agent `p14-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.05 M (102 k in · 2.92 M cached · 27 k out) | CHF 0.68 (82 credits) | Step 1 done (sub-agent `s14-step1` from 12:16) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.54 M (59 k in · 1.46 M cached · 20 k out) | CHF 0.42 (50 credits) | Step 2 done (sub-agent `s14-step2` from 12:20) |
 
 ---
 
@@ -104,7 +105,7 @@ is the biggest change so far; it is F11 in the
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
 | **1** | Room messages and links | ✅ Done | [→ Step 1](#step-1--room-messages-and-links) |
-| **2** | Teams and the team result | ⬜ Not started | [→ Step 2](#step-2--teams-and-the-team-result) |
+| **2** | Teams and the team result | ✅ Done | [→ Step 2](#step-2--teams-and-the-team-result) |
 | **3** | Starting a room match and the host's rules | ⬜ Not started | [→ Step 3](#step-3--starting-a-room-match-and-the-hosts-rules) |
 | **4** | Snapshots and smooth motion | ⬜ Not started | [→ Step 4](#step-4--snapshots-and-smooth-motion) |
 | **5** | Transport, room state and the room client | ⬜ Not started | [→ Step 5](#step-5--transport-room-state-and-the-room-client) |
@@ -183,15 +184,17 @@ Started: 2026-11-29 12:16
 Friends are on one team: the rules for who is whose enemy, the team's victory and defeat, the people's start points, and a `Match` that can be copied from the host's state exist as pure rules (S4; Q1 of D1).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/teams.gd` (`Teams`, D10): `team_of(index, humans)`, `same_team(a, b, humans)`, `opponents(index, humans, alive, bots_fight_each_other)` (the live indices fighter `index` may attack: nobody of its own team, other bots only when `bots_fight_each_other`, never itself; with `humans` 1 it gives what `MatchArena._opponents_of` gives today), `enemies_left(alive, humans)`.
-- [ ] `Match._init(settings, fighter_count, humans = 1)` and the team result of D10 in `knock_out` (`humans` is public; for 1 human nothing changes); `Match.view_state()` and `Match.restore(state)` (D15: values checked and clamped, an index list of the wrong length ignored).
-- [ ] `ArenaLayout.team_starts(humans)` (the active layout's start points reordered so the first `humans` are the bottom-most, ties by the smaller distance from the middle; for 1 human the first is `start()` as now).
-- [ ] `tests/test_teams.gd`: team of each index for 1 to 3 humans, `opponents` for a person, a bot with and without `bots_fight_each_other`, a friend's replacement bot, a knocked-out fighter left out, equal to the old rule for 1 human; `tests/test_match_teams.gd`: 3 people and 1 bot — the match goes on while one person is left, a defeat when all 3 are out (place 2 with one bot left), a victory when the bot is out, the time-up draw, 1 human unchanged (existing `test_match.gd` passes untouched); `restore(view_state())` gives the same `countdown_text`, `timer_text`, `overtime_banner_text`, `fighters_left` and `cover_gone` at times in the countdown, "FIGHT!", the fight, overtime and the end; `tests/test_arena_layout.gd` (or `test_world_layouts.gd`) gets `team_starts` for both worlds: the first `humans` points are the bottom-most and all points are still used once.
-- [ ] Check: `hack_star_godot\tools\test.ps1 -Select teams`, `-Select match_teams`, `-Select match` (the old match tests, untouched), `-Select arena_layout`, `-Select world_layouts` and `hack_star_godot\tools\lint.ps1` pass (not the broad `-Select screen`).
+- [x] Record the start time in Notes below.
+- [x] `game/teams.gd` (`Teams`, D10): `team_of(index, humans)`, `same_team(a, b, humans)`, `opponents(index, humans, alive, bots_fight_each_other)` (the live indices fighter `index` may attack: nobody of its own team, other bots only when `bots_fight_each_other`, never itself; with `humans` 1 it gives what `MatchArena._opponents_of` gives today), `enemies_left(alive, humans)`.
+- [x] `Match._init(settings, fighter_count, humans = 1)` and the team result of D10 in `knock_out` (`humans` is public; for 1 human nothing changes); `Match.view_state()` and `Match.restore(state)` (D15: values checked and clamped, an index list of the wrong length ignored).
+- [x] `ArenaLayout.team_starts(humans)` (the active layout's start points reordered so the first `humans` are the bottom-most, ties by the smaller distance from the middle; for 1 human the first is `start()` as now).
+- [x] `tests/test_teams.gd`: team of each index for 1 to 3 humans, `opponents` for a person, a bot with and without `bots_fight_each_other`, a friend's replacement bot, a knocked-out fighter left out, equal to the old rule for 1 human; `tests/test_match_teams.gd`: 3 people and 1 bot — the match goes on while one person is left, a defeat when all 3 are out (place 2 with one bot left), a victory when the bot is out, the time-up draw, 1 human unchanged (existing `test_match.gd` passes untouched); `restore(view_state())` gives the same `countdown_text`, `timer_text`, `overtime_banner_text`, `fighters_left` and `cover_gone` at times in the countdown, "FIGHT!", the fight, overtime and the end; `tests/test_arena_layout.gd` (or `test_world_layouts.gd`) gets `team_starts` for both worlds: the first `humans` points are the bottom-most and all points are still used once.
+- [x] Check: `hack_star_godot\tools\test.ps1 -Select teams`, `-Select match_teams`, `-Select match` (the old match tests, untouched), `-Select arena_layout`, `-Select world_layouts` and `hack_star_godot\tools\lint.ps1` pass (not the broad `-Select screen`).
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-29 12:20
+`ArenaLayout.team_starts(1)` returns the starts as they are (so `start()` stays first); in Glimmer Isles the point `(6.5, 10.0)` is lower than `start()` `(0, 9.5)`, so only 2 or more people reorder. `Match._init`'s third parameter is named `people` (a parameter `humans` would hide the public variable). `MatchArena._opponents_of` is not wired to `Teams` yet (Step 7). Tests are layout/state tests (headless). Not run: the broad `-Select match`; the match tests were run by file (`test_match.gd`, `test_match_overtime.gd`, `test_match_arena.gd`).
+**Done (2026-11-27 · ~6 min · Claude Sonnet 5.5)** — `Teams`, `Match` with `humans`, the team result, `view_state` / `restore`, and `ArenaLayout.team_starts`, with 19 new tests + 2 in `test_world_layouts.gd`. `test.ps1 -Select teams` 19/19 · `test_match.gd` 10/10 · `test_match_overtime.gd` 12/12 · `test_match_arena.gd` 10/10 · `arena_layout` 8/8 · `world_layouts` 10/10 · `lint.ps1` OK · 1.54 M · CHF 0.42
 
 ---
 

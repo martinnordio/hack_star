@@ -107,6 +107,32 @@ func test_in_bush_reads_the_active_world() -> void:
 	assert_false(ArenaLayout.in_bush(ArenaLayout.BUSHES[0].get_center()), "the canyon's patch")
 
 
+func test_team_starts_put_the_people_bottom_most_in_both_worlds() -> void:
+	for world_id: String in Worlds.ids():
+		ArenaLayout.use(world_id)
+		var all: Array[Vector2] = ArenaLayout.starts()
+		assert_eq(ArenaLayout.team_starts(1), all, "one person: the order as it is")
+		for humans: int in [2, 3]:
+			var ordered: Array[Vector2] = ArenaLayout.team_starts(humans)
+			assert_eq(ordered.size(), all.size(), "%s: every point once" % world_id)
+			for point: Vector2 in all:
+				assert_eq(ordered.count(point), 1, "%s: %s used once" % [world_id, point])
+			var lowest_person: float = INF
+			for i: int in humans:
+				lowest_person = minf(lowest_person, ordered[i].y)
+			for i: int in range(humans, ordered.size()):
+				assert_lte(ordered[i].y, lowest_person, "%s: a bot is not nearer" % world_id)
+
+
+func test_team_starts_in_the_canyon_for_three_people() -> void:
+	assert_eq(ArenaLayout.team_starts(1)[0], ArenaLayout.start())
+	var starts: Array[Vector2] = ArenaLayout.team_starts(3)
+	assert_eq(starts[0], Vector2(0.0, 9.5), "a tie in depth: the one nearer the middle")
+	assert_eq(starts[1], Vector2(6.5, 9.5))
+	assert_eq(starts[2], Vector2(-3.5, 2.5))
+	assert_eq(ArenaLayout.team_starts(20).size(), ArenaLayout.STARTS.size(), "too many people")
+
+
 # Every grid cell a fighter can reach from `from` without touching a wall.
 func _walkable_from(from: Vector2) -> Dictionary[Vector2i, bool]:
 	var start: Vector2i = Vector2i((from / WALK_STEP).round())
