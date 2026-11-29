@@ -149,6 +149,23 @@ static func how_to_play() -> Array[Dictionary]:
 			),
 		},
 		{
+			"title": "Play with friends",
+			"text":
+			(
+				(
+					"Open Play with friends on the home screen and create a room: you get a "
+					+ "%d-letter code and a QR code. Up to %d friends on the same Wi-Fi join by "
+					+ "typing the code or scanning the QR code. Choose the bots in Settings "
+					+ "first; you start the match. Your friends are on your team against the "
+					+ "bots, and shots do not hurt teammates. If a friend leaves, a bot takes "
+					+ "their fighter and the match goes on; if you leave, the match ends in a "
+					+ "draw for the others. Everyone keeps their own trophies and credits on "
+					+ "their own device."
+				)
+				% [RoomProtocol.CODE_LENGTH, RoomProtocol.MAX_FRIENDS]
+			),
+		},
+		{
 			"title": "Hack codes",
 			"text":
 			(

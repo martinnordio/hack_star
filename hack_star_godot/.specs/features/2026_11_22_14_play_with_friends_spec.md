@@ -1,7 +1,7 @@
 # Play with Friends Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** 🔄 In progress
+> **Status:** ✅ Implemented — review and close pending
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -24,6 +24,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.84 M (179 k in · 3.60 M cached · 63 k out) | CHF 1.20 (144 credits) | Step 9 done (sub-agent `s14-step9` from 13:12) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.32 M (130 k in · 5.15 M cached · 39 k out) | CHF 1.03 (123 credits) | Step 10 done (sub-agent `s14-step10` from 13:24) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.68 M (138 k in · 4.50 M cached · 46 k out) | CHF 1.05 (125 credits) | Step 11 done (sub-agent `s14-step11` from 13:35) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 9.10 M (159 k in · 8.90 M cached · 41 k out) | CHF 1.42 (170 credits) | Step 12 done (sub-agent `s14-step12` from 13:42) |
 
 ---
 
@@ -124,7 +125,7 @@ is the biggest change so far; it is F11 in the
 | **9** | The friend's match | ✅ Done | [→ Step 9](#step-9--the-friends-match) |
 | **10** | Home button and the Friends screen | ✅ Done | [→ Step 10](#step-10--home-button-and-the-friends-screen) |
 | **11** | Lobby, start and back to the lobby | ✅ Done | [→ Step 11](#step-11--lobby-start-and-back-to-the-lobby) |
-| **12** | Final check, README and architecture | ⬜ Not started | [→ Step 12](#step-12--final-check-readme-and-architecture) |
+| **12** | Final check, README and architecture | ✅ Done | [→ Step 12](#step-12--final-check-readme-and-architecture) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
 > 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
@@ -391,15 +392,17 @@ Started: 2026-11-29 13:35
 What worked before still works, the real server is proved, and the documents describe how to play together and how the match is shared (S8, S10).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `hack_star_godot/README.md`: a section **Play with friends** (how to start the server and the web game with `tools\serve_web.ps1`, open the game at the Wi-Fi address — not `localhost` — on every device, **Play with friends**, create a room, the 4-letter code and the QR code, join by typing or scanning, up to 2 friends, the host chooses the bots in Settings first, friends are on the host's team against the bots and shots do not hurt teammates, what happens when a friend or the host leaves, each kid's trophies and credits are saved on their own device, hacks stay local, **nothing leaves the Wi-Fi** (D19) and the limits: same Wi-Fi only, one server, Godot rooms and Svelte rooms do not mix), the new `-Select` names, and `tools\test_rooms_e2e.ps1` (what it needs, how long it takes, that it is not part of `tools\test.ps1`); the "Play on an iPad or a phone" and "Specs" sections mention it.
-- [ ] `hack_star_godot/docs/architecture.md`: *Layout* (the autoload `RoomClient`, the new `game/` scripts, `tests/support/` and `tests/e2e/`, `tools/test_rooms_e2e.ps1`), *Screens* (`friends`, `lobby`, `guest_match`, the home button, `MatchArena` with a team, `RoomHostDriver`, `GuestArena`, the result lines), *Game rules* (`RoomProtocol`, `RoomLink`, `Teams`, `RoomMatch`, `RoomHost`, `RoomSnapshot`, `SnapshotBuffer`, `RoomState`, `RoomTransport`, `MemoryTransport`, `Match.view_state` / `restore`, `ArenaLayout.team_starts`), the *Server, hack codes and rooms* section (title: rooms done, spec 14; the real message protocol of D2, the host-authoritative match, the snapshot and input formats of D7 and D8, the fighter ids of D4, the versions of D5, smooth motion of D9, leaving of D17, the network of D19), *Tests and checks* and the "Spec order" mark, and the *Saved progress* paragraph (rewards per device; nothing about rooms is saved).
-- [ ] Info: `Vocabulary` gets **Room** ("A place on the game's server where up to 3 players on the same Wi-Fi play one match together; one player makes it and the others join with its code.") and `ControlsHelp.how_to_play()` a **Play with friends** section (the code, the QR, the team, leaving, built from `RoomProtocol` numbers); `test_vocabulary.gd` and `test_controls_help.gd` are extended (the word and section counts change).
-- [ ] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
-- [ ] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass, `hack_star_godot\tools\test_rooms_e2e.ps1` passes, `git diff --stat -- server` shows no change (the server is unchanged, D2), and — by hand if a second device is at hand, otherwise say so in the Notes — a match with one friend on a second browser tab or device through `tools\serve_web.ps1` is played.
+- [x] Record the start time in Notes below.
+- [x] `hack_star_godot/README.md`: a section **Play with friends** (how to start the server and the web game with `tools\serve_web.ps1`, open the game at the Wi-Fi address — not `localhost` — on every device, **Play with friends**, create a room, the 4-letter code and the QR code, join by typing or scanning, up to 2 friends, the host chooses the bots in Settings first, friends are on the host's team against the bots and shots do not hurt teammates, what happens when a friend or the host leaves, each kid's trophies and credits are saved on their own device, hacks stay local, **nothing leaves the Wi-Fi** (D19) and the limits: same Wi-Fi only, one server, Godot rooms and Svelte rooms do not mix), the new `-Select` names, and `tools\test_rooms_e2e.ps1` (what it needs, how long it takes, that it is not part of `tools\test.ps1`); the "Play on an iPad or a phone" and "Specs" sections mention it.
+- [x] `hack_star_godot/docs/architecture.md`: *Layout* (the autoload `RoomClient`, the new `game/` scripts, `tests/support/` and `tests/e2e/`, `tools/test_rooms_e2e.ps1`), *Screens* (`friends`, `lobby`, `guest_match`, the home button, `MatchArena` with a team, `RoomHostDriver`, `GuestArena`, the result lines), *Game rules* (`RoomProtocol`, `RoomLink`, `Teams`, `RoomMatch`, `RoomHost`, `RoomSnapshot`, `SnapshotBuffer`, `RoomState`, `RoomTransport`, `MemoryTransport`, `Match.view_state` / `restore`, `ArenaLayout.team_starts`), the *Server, hack codes and rooms* section (title: rooms done, spec 14; the real message protocol of D2, the host-authoritative match, the snapshot and input formats of D7 and D8, the fighter ids of D4, the versions of D5, smooth motion of D9, leaving of D17, the network of D19), *Tests and checks* and the "Spec order" mark, and the *Saved progress* paragraph (rewards per device; nothing about rooms is saved).
+- [x] Info: `Vocabulary` gets **Room** ("A place on the game's server where up to 3 players on the same Wi-Fi play one match together; one player makes it and the others join with its code.") and `ControlsHelp.how_to_play()` a **Play with friends** section (the code, the QR, the team, leaving, built from `RoomProtocol` numbers); `test_vocabulary.gd` and `test_controls_help.gd` are extended (the word and section counts change).
+- [x] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
+- [x] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass, `hack_star_godot\tools\test_rooms_e2e.ps1` passes, `git diff --stat -- server` shows no change (the server is unchanged, D2), and — by hand if a second device is at hand, otherwise say so in the Notes — a match with one friend on a second browser tab or device through `tools\serve_web.ps1` is played.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-11-29 13:42
+README: new section **Play with friends** (serve_web at the Wi-Fi address, rooms protocol in short, host-authoritative design, the limits, `-Select` names, `tools\test_rooms_e2e.ps1`, server unchanged), the intro, Layout, Commands, "Play on an iPad or a phone" and "Specs" updated. `docs/architecture.md`: Layout, Screens (home button, `MatchArena` team and `RoomHostDriver`, `friends`, `lobby`, `guest_match`, result lines), Game rules (the room scripts, `Match.view_state` / `restore`, `team_starts`, the vocabulary row), UI foundation, Saved progress, the Server section ("rooms: done, spec 14", the whole protocol), Tests and checks and Spec order. `Vocabulary` has **Room** (30 words) and `ControlsHelp.how_to_play()` a **Play with friends** section (10 sections, built from `RoomProtocol.CODE_LENGTH` and `MAX_FRIENDS`); `test_vocabulary.gd` and `test_controls_help.gd` extended. **A test-pollution fix found by the full run:** `tests/test_match_team.gd` left its match (and its `RoomHostDriver`) running when there was no previous scene to go back to, so its `state` messages reached `test_result_room.gd` (2 failures only in the full run); the test now frees its placeholder (`_placeholder`). The first two full runs of `test.ps1` printed nothing for over 10 minutes (it buffers its output until the end) and were stopped; the same Godot command was then run with streaming output. **Manual play-through (one friend on a second tab or device through `serve_web.ps1`): not done — no second device or tab was available to this agent; the author will play-test.**
+**Done (2026-11-29 · ~36 min · Claude Sonnet 5.5)** — README and architecture describe playing together, the rooms protocol and the host-authoritative match; Info has **Room** and **Play with friends**; one test-pollution fix. Full suite 1232/1232 (141 scripts) · `lint.ps1` OK · `export_web.ps1` OK · `test_rooms_e2e.ps1` 5/5 · `git diff --stat -- server` empty · 9.10 M · CHF 1.42
 
 ---
 
@@ -432,7 +435,7 @@ What worked before still works, the real server is proved, and the documents des
 
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
-- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
 - [ ] Review · review page written; no Blocking finding open
 - [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

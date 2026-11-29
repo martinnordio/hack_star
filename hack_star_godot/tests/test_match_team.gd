@@ -8,6 +8,7 @@ const SEED: int = 7
 const LINE_Z: float = 9.5
 
 var _previous: Node
+var _placeholder: Node
 var _root_size: Vector2i
 
 
@@ -26,7 +27,12 @@ func after_each() -> void:
 		if is_instance_valid(shown) and shown != _previous:
 			shown.queue_free()
 		_previous = null
-		await wait_process_frames(1)
+	# The placeholder is freed also when there was no current scene to go back to, so no match
+	# (and no host driver) is left running for the next test script.
+	if is_instance_valid(_placeholder):
+		_placeholder.queue_free()
+	_placeholder = null
+	await wait_process_frames(1)
 	GameState.reset()
 
 
@@ -61,6 +67,7 @@ func _open_room(bot_count: int = 1, people: int = 3) -> MatchArena:
 	_root_size = tree.root.size
 	var placeholder: Node = Node.new()
 	tree.root.add_child(placeholder)
+	_placeholder = placeholder
 	tree.current_scene = placeholder
 	tree.root.size = Vector2i(1280, 720)
 	var arena: MatchArena = MATCH_SCENE.instantiate()
@@ -207,6 +214,7 @@ func test_without_a_room_the_match_is_as_before() -> void:
 	_root_size = tree.root.size
 	var placeholder: Node = Node.new()
 	tree.root.add_child(placeholder)
+	_placeholder = placeholder
 	tree.current_scene = placeholder
 	var arena: MatchArena = MATCH_SCENE.instantiate()
 	arena.rng.seed = SEED

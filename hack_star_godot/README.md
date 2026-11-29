@@ -4,7 +4,7 @@ This folder holds the Godot version of Hack star: a re-implementation with the
 [Godot Engine](https://godotengine.org/) 4.7.2, for the browser only (desktop, iPad and phone).
 It is the first basic game so far: a home screen, a fighter list with fifteen fighters (six first ones, four more — **Coco**, **Sparky**, **Sir Clank** and **Kira** — each with its skins and one of five types, see [Fighters and types](#fighters-and-types); **Beatbolt** comes from a child's drawing, **Flarekid**, **Echo** and **MagMax** are animated from the author's pictures, and **Beatbolt2** is Echo rebuilt in 3D from shapes), a fighter screen, an info page with the words of the game, a 3D arena in two worlds — the canyon and **Glimmer Isles** — where
 your fighter runs and shoots at three target dummies (with bushes to hide in), and the hack
-codes: a hack screen to type or scan a code, the four hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A Super and a Hypercharge (see [Super and Hypercharge](#super-and-hypercharge)) are part of every fight. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels, owned skins, the chosen fighter and the Settings choice (bot level, number of bots) are saved between visits. The skins are bought in a Shop (see [Skins and the Shop](#skins-and-the-shop)). The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
+codes: a hack screen to type or scan a code, the four hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A Super and a Hypercharge (see [Super and Hypercharge](#super-and-hypercharge)) are part of every fight. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels, owned skins, the chosen fighter and the Settings choice (bot level, number of bots) are saved between visits. The skins are bought in a Shop (see [Skins and the Shop](#skins-and-the-shop)). Up to two friends can join your match from their own devices on the same Wi-Fi (see [Play with friends](#play-with-friends)). The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
 
 ## Layout
 
@@ -12,8 +12,8 @@ codes: a hack screen to type or scan a code, the four hacks, and a QR code page.
 |--------|------|
 | `project.godot` | The Godot project (open this file in the editor) |
 | `scenes/` | Screens and objects (`.tscn`) with their scripts |
-| `game/` | Pure rules (movement, fighters, fighter types in `FighterTypes`, normal attacks and Supers in `Attacks`, shot paths in `Ballistics`, the bot-only match simulation in `BotMatchSim`, Prestige, rarity, credits and power in `Economy`, match options and overtime in `MatchSettings` and `Match`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code) without scenes |
-| `tests/` | Automated tests (GUT) |
+| `game/` | Pure rules (movement, fighters, fighter types in `FighterTypes`, normal attacks and Supers in `Attacks`, shot paths in `Ballistics`, the bot-only match simulation in `BotMatchSim`, Prestige, rarity, credits and power in `Economy`, match options and overtime in `MatchSettings` and `Match`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code, and the rooms for playing with friends: `RoomProtocol`, `RoomLink`, `Teams`, `RoomMatch`, `RoomHost`, `RoomSnapshot`, `SnapshotBuffer`) without scenes |
+| `tests/` | Automated tests (GUT); `tests/support/` has the `FakeRoomServer` and `tests/e2e/` the room tests against the real server |
 | `docs/` | The architecture: where each part lives and what comes next ([architecture](docs/architecture.md)); how a drawing becomes a fighter ([drawing to fighter](docs/drawing_to_fighter.md)); which drawing tools to use ([drawing tools](docs/drawing_tools.md)) |
 | `addons/gut/` | GUT 9.7.1, the test tool, with its licence |
 | `addons/proton_scatter/` | ProtonScatter 4.2.0, the editor tool that places the Glimmer Isles props (not exported), with its licence |
@@ -24,8 +24,8 @@ codes: a hack screen to type or scan a code, the four hacks, and a QR code page.
 
 Read [docs/architecture.md](docs/architecture.md) before you work on a spec, and keep it up to
 date in the spec that changes it. The hack codes come from the FastAPI server in `server/` of
-the repository, the same server as the Svelte game (rooms will too); the Godot game does not
-have its own.
+the repository, the same server as the Svelte game (the rooms of [Play with friends](#play-with-friends)
+too, with no change to the server); the Godot game does not have its own.
 
 ## Install on Windows
 
@@ -415,6 +415,7 @@ Run them from the `hack_star_godot` folder.
 | `.\tools\lint.ps1` | Runs `gdlint` and `gdformat --check` on `game/`, `scenes/` and `tests/` |
 | `.\tools\export_web.ps1` | Exports the game for the web into `build\web\` |
 | `.\tools\serve_web.ps1` | Serves `build\web\` on port 8060 and forwards `/api` to the hack server; options in [Run the hack server and the web game](#run-the-hack-server-and-the-web-game) |
+| `.\tools\test_rooms_e2e.ps1` | Runs the room tests of `tests\e2e` against the real Python server (see [Play with friends](#play-with-friends)); not part of `test.ps1` |
 | `.\tools\bake_world.ps1` | Bakes Glimmer Isles: rebuilds the ProtonScatter scene `scenes/worlds/glimmer_isles/scatter_source.tscn` with its fixed seeds and writes `baked.tscn`, the only file the game loads (see below) |
 
 ### How to change Glimmer Isles
@@ -572,6 +573,71 @@ the site's data for this address.
    4 fighters (**Play**) in the canyon and in Glimmer Isles: the label top-right should show 30
    or more.
 
+To play a match together with friends on their own iPads or phones, see
+[Play with friends](#play-with-friends).
+
+## Play with friends
+
+Up to three players (a host and 2 friends) play one match together, each on their own device, in
+a **room** on the server in `server/`. Everything stays on your Wi-Fi.
+
+**How to play together**
+
+1. Start the hack server and the web game as in
+   [Run the hack server and the web game](#run-the-hack-server-and-the-web-game):
+   `uv run hack-star-server` in `server`, then `.\tools\export_web.ps1` and `.\tools\serve_web.ps1`
+   (with `-Https` if a device should scan QR codes with its camera). The same address serves the
+   game and the rooms (`/api/rooms`), so nothing else is to set up.
+2. On **every** device open the game at the computer's **Wi-Fi address** that `serve_web.ps1`
+   prints (such as `http://192.168.1.20:8060`), **not** `localhost`: a friend's device cannot
+   reach the computer's `localhost`. Allow Python through the firewall on private networks.
+3. The host opens **Settings** first and chooses the bot level and the number of bots (the match
+   has that many fighters, 4 with the default; always at least one bot). The friends take the
+   places of bots.
+4. The host presses **Play with friends** on the home screen and **Create a room**. The lobby
+   shows a **4-letter code**, a **QR code** and the players with their fighters.
+5. A friend opens **Play with friends**, types the code and presses **Join** (or **Scan** to read
+   the QR code with the camera, or opens the link the QR code holds: the game address with
+   `?room=CODE` joins at once). A room holds the host and up to **2 friends**.
+6. The host presses **Start** (friends are optional). Everyone sees the same match. After the
+   match **Play again** takes everyone back to the lobby for another one; **Home** leaves the room.
+
+**Rules of a room match.** The friends are on the host's **team** against the bots; shots, blasts
+and dashes do not hurt teammates. The team wins when only teammates are left and loses when all
+of them are out; the timer and overtime are the host's. If a **friend** leaves or loses the
+connection, a bot takes their fighter and the match goes on. If the **host** leaves, the match
+ends as a draw for the others. Each kid's trophies and credits for the result are saved on their
+**own device** (nothing about a room is saved), and hacks work only on the device that entered
+them (the HYPERCHARGE hack gives only that kid's fighter the always-on Hypercharge).
+
+**How it works.** The **host's device** is the only one that runs the match (the rules, the bots,
+the shots, the damage, the Supers, the timer): it sends its state 20 times a second, and the
+friends' devices show it, with smooth motion between the updates. A friend's own fighter walks at
+once on its own device and sends its position, shots and Supers to the host. The server only keeps
+the rooms and passes the messages; it never looks at the match, and **the server is unchanged**
+(the Godot game talks to the same `/api/rooms` WebSocket as the Svelte game). Rooms of the Godot
+game and of the Svelte game do not mix (the messages have another content and a version `v`, so a
+device of the other game is refused with "This room is from another version of the game"). The
+messages and formats are described in [docs/architecture.md](docs/architecture.md).
+
+**Network and limits.** The game opens one connection, to the address the page came from, and
+sends nothing anywhere else; there is no login. Devices on **another network** cannot join, and the
+server must run on the computer whose address the page came from. A room cannot be joined after
+the host has started the match, and a friend whose connection dropped does not rejoin (a bot plays
+on). A created fighter has no name in a room (there is no Fighter Studio yet).
+
+**Tests.** `.\tools\test.ps1` needs no server or network: a `FakeRoomServer` in `tests/support/`
+models the server. To run only the room tests: `-Select room_protocol`, `room_link`, `room_state`,
+`room_transport`, `room_client`, `room_start`, `room_host`, `room_snapshot`, `snapshot_buffer`,
+`teams`, `match_team`, `match_room_host`, `guest_arena`, `friends_screen`, `home_friends`,
+`lobby_screen`, `result_room` and `screen_sizes_friends` (not the broad `-Select screen`). To be
+sure the model is right, `.\tools\test_rooms_e2e.ps1` runs the same room scenarios of
+`tests\e2e` against the **real server**: it starts `uv run uvicorn hack_star_server.app:app` on
+port 18180 (not 8180) from `server`, waits for `/api/health`, runs Godot with
+`-gdir=res://tests/e2e -gprefix=e2e_`, and always stops the server again. It needs `uv` and the
+server's packages (`cd server; uv sync`), takes a few seconds, and is **not** part of `test.ps1`,
+`lint.ps1` or `export_web.ps1`: run it when you change the room messages or the server.
+
 ## Controls
 
 - **Computer:** WASD or the arrow keys move the fighter. **Space** shoots with the fighter's type's
@@ -661,6 +727,10 @@ cd ..
 ```
 
 For a stage's cost, run `.specs\kit\tools\usage.ps1` from the same folder.
+
+The rooms of [Play with friends](#play-with-friends) are specified in
+[spec 14](.specs/features/2026_11_22_14_play_with_friends_spec.md); the check of its last Step
+also runs `.\tools\test_rooms_e2e.ps1`.
 
 `hack_star_godot/.specs/spec-nx.json` holds only a copy of the root `cost` block. Keep the two
 `cost` blocks equal when you change them.

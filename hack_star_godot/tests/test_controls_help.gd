@@ -11,7 +11,7 @@ func _all_text() -> String:
 
 func test_every_section_has_a_title_and_a_text() -> void:
 	var sections: Array[Dictionary] = ControlsHelp.how_to_play()
-	assert_eq(sections.size(), 9)
+	assert_eq(sections.size(), 10)
 	var titles: Array[String] = []
 	for section: Dictionary in sections:
 		assert_false(String(section["title"]).is_empty())
@@ -123,6 +123,18 @@ func test_the_types_section_names_every_type_with_its_numbers() -> void:
 		assert_true(text.contains(numbers["name"]), type_id)
 		assert_true(text.contains("Range %s metres" % String.num(numbers["attack"]["range"])))
 		assert_true(text.contains("Super: %s" % numbers["super_name"]), type_id)
+
+
+func test_the_friends_section_uses_the_room_numbers() -> void:
+	var text: String = ""
+	for section: Dictionary in ControlsHelp.how_to_play():
+		if section["title"] == "Play with friends":
+			text = section["text"]
+	assert_false(text.is_empty())
+	assert_true(text.contains("%d-letter code" % RoomProtocol.CODE_LENGTH))
+	assert_true(text.contains("Up to %d friends" % RoomProtocol.MAX_FRIENDS))
+	for word: String in ["QR code", "same Wi-Fi", "team", "bot takes", "draw", "own device"]:
+		assert_true(text.contains(word), word)
 
 
 func test_the_shop_text_matches_the_shop_rules() -> void:

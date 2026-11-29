@@ -30,6 +30,7 @@ const WORDS: Array[String] = [
 	"GG",
 	"Overtime",
 	"Hack code",
+	"Room",
 ]
 
 
@@ -83,6 +84,15 @@ func test_the_type_words_say_what_each_type_does() -> void:
 	assert_true(meanings["Tank"].contains("health"))
 	assert_true(meanings["Sharpshooter"].contains("far"))
 	assert_true(meanings["Thrower"].contains("over walls"))
+
+
+func test_room_says_who_can_play_together() -> void:
+	var meanings: Dictionary[String, String] = {}
+	for entry: Dictionary in Vocabulary.LIST:
+		meanings[entry["word"]] = entry["meaning"]
+	assert_true(meanings["Room"].contains("up to %d players" % RoomProtocol.MAX_MEMBERS))
+	assert_true(meanings["Room"].contains("same Wi-Fi"))
+	assert_true(meanings["Room"].contains("code"))
 
 
 func test_overtime_says_what_happens() -> void:

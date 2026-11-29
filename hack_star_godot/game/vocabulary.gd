@@ -136,4 +136,12 @@ const LIST: Array[Dictionary] = [
 		"word": "Hack code",
 		"meaning": "Hack star only: a secret code (typed or QR) that gives extras.",
 	},
+	{
+		"word": "Room",
+		"meaning":
+		(
+			"A place on the game's server where up to 3 players on the same Wi-Fi play one "
+			+ "match together; one player makes it and the others join with its code."
+		),
+	},
 ]
