@@ -41,31 +41,20 @@ static func from_json(text: String, now: int) -> Dictionary:
 	if version < 1 or version > VERSION:
 		return result
 	if version >= 3:
-		result["hacks"] = _read_timed_hacks(data.get("hacks"), now)
+		result["hacks"] = read_timed_hacks(data.get("hacks"), now)
 		result["revision"] = maxi(_whole_number(data.get("revision"), 0), 0)
 	else:
 		for hack_id: String in _read_hacks(data.get("hacks")):
 			hacks[hack_id] = Hacks.until_for(hack_id, now)
 	if version >= 2:
-		result["progress"] = _read_progress(data.get("progress"))
+		result["progress"] = read_progress(data.get("progress"))
 	return result
 
 
-# Version 1 and 2: a list of hack ids.
-static func _read_hacks(saved: Variant) -> Array[String]:
-	var result: Array[String] = []
-	if not saved is Array:
-		return result
-	for hack_id: Variant in saved:
-		if hack_id is String and Hacks.is_known(hack_id) and not hack_id in result:
-			result.append(hack_id)
-	return result
-
-
-# Version 3: `[{"id", "until"}]`. Known ids once each; a for-ever hack gets `FOREVER`; a timed
-# hack needs a whole `until` > 0, cut to `now` + its duration when it lies further ahead; an
-# expired one is kept (`GameState` turns it off).
-static func _read_timed_hacks(saved: Variant, now: int) -> Dictionary[String, int]:
+## Version 3 and 4: `[{"id", "until"}]`. Known ids once each; a for-ever hack gets `FOREVER`; a
+## timed hack needs a whole `until` > 0, cut to `now` + its duration when it lies further ahead; an
+## expired one is kept (`GameState` turns it off).
+static func read_timed_hacks(saved: Variant, now: int) -> Dictionary[String, int]:
 	var result: Dictionary[String, int] = {}
 	if not saved is Array:
 		return result
@@ -84,24 +73,27 @@ static func _read_timed_hacks(saved: Variant, now: int) -> Dictionary[String, in
 	return result
 
 
-static func _read_progress(saved: Variant) -> Dictionary:
+## The fields of a progress that pass the checks. `known_ids` are the fighters that count
+## (default: `Fighters.ids()`; created fighters are added by the caller).
+static func read_progress(saved: Variant, known_ids: Array[String] = []) -> Dictionary:
 	var result: Dictionary = {}
 	if not saved is Dictionary:
 		return result
+	var ids: Array[String] = known_ids if not known_ids.is_empty() else Fighters.ids()
 	if saved.get("trophies") is Dictionary:
-		result["trophies"] = _read_numbers(saved["trophies"], 0)
+		result["trophies"] = _read_numbers(saved["trophies"], 0, ids)
 	if saved.get("power_levels") is Dictionary:
-		result["power_levels"] = _read_numbers(saved["power_levels"], 1)
+		result["power_levels"] = _read_numbers(saved["power_levels"], 1, ids)
 	if saved.get("unlocked") is Array:
-		result["unlocked"] = _read_unlocked(saved["unlocked"])
+		result["unlocked"] = _read_unlocked(saved["unlocked"], ids)
 	var credits: int = _whole_number(saved.get("credits"), 0)
 	if credits >= 0:
 		result["credits"] = credits
 	var selected: Variant = saved.get("selected_fighter")
-	if selected is String and Fighters.ids().has(selected):
+	if selected is String and ids.has(selected):
 		result["selected_fighter"] = selected
 	if saved.get("selected_skins") is Dictionary:
-		result["selected_skins"] = _read_skins(saved["selected_skins"])
+		result["selected_skins"] = _read_skins(saved["selected_skins"], ids)
 	if saved.get("owned_skins") is Array:
 		result["owned_skins"] = _read_owned_skins(saved["owned_skins"])
 	else:
@@ -109,6 +101,17 @@ static func _read_progress(saved: Variant) -> Dictionary:
 	var settings: Dictionary = _read_settings(saved.get("settings"))
 	if not settings.is_empty():
 		result["settings"] = settings
+	return result
+
+
+# Version 1 and 2: a list of hack ids.
+static func _read_hacks(saved: Variant) -> Array[String]:
+	var result: Array[String] = []
+	if not saved is Array:
+		return result
+	for hack_id: Variant in saved:
+		if hack_id is String and Hacks.is_known(hack_id) and not hack_id in result:
+			result.append(hack_id)
 	return result
 
 
@@ -127,26 +130,28 @@ static func _read_settings(saved: Variant) -> Dictionary:
 
 
 # The whole numbers of known fighters that are at least `minimum`.
-static func _read_numbers(saved: Dictionary, minimum: int) -> Dictionary[String, int]:
+static func _read_numbers(
+	saved: Dictionary, minimum: int, ids: Array[String]
+) -> Dictionary[String, int]:
 	var result: Dictionary[String, int] = {}
-	for fighter_id: String in Fighters.ids():
+	for fighter_id: String in ids:
 		var value: int = _whole_number(saved.get(fighter_id), minimum)
 		if value >= minimum:
 			result[fighter_id] = value
 	return result
 
 
-static func _read_unlocked(saved: Array) -> Array[String]:
+static func _read_unlocked(saved: Array, ids: Array[String]) -> Array[String]:
 	var result: Array[String] = []
 	for fighter_id: Variant in saved:
-		if fighter_id is String and Fighters.ids().has(fighter_id) and not fighter_id in result:
+		if fighter_id is String and ids.has(fighter_id) and not fighter_id in result:
 			result.append(fighter_id)
 	return result
 
 
-static func _read_skins(saved: Dictionary) -> Dictionary[String, String]:
+static func _read_skins(saved: Dictionary, ids: Array[String]) -> Dictionary[String, String]:
 	var result: Dictionary[String, String] = {}
-	for fighter_id: String in Fighters.ids():
+	for fighter_id: String in ids:
 		var skin_id: Variant = saved.get(fighter_id)
 		if skin_id is String and Fighters.has_skin(fighter_id, skin_id):
 			result[fighter_id] = skin_id

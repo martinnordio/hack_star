@@ -16,6 +16,7 @@
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.22 M (265 k in · 4.84 M cached · 108 k out) | CHF 1.86 (222 credits) | Part 2 written (sub-agent `p15-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.87 M (77 k in · 2.76 M cached · 29 k out) | CHF 0.63 (76 credits) | Step 1 done (sub-agent `s15-step1` from 14:33) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.25 M (79 k in · 2.15 M cached · 24 k out) | CHF 0.55 (65 credits) | Step 2 done (sub-agent `s15-step2` from 14:38) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.67 M (79 k in · 2.57 M cached · 28 k out) | CHF 0.62 (74 credits) | Step 3 done (sub-agent `s15-step3` from 14:43) |
 
 ---
 
@@ -260,7 +261,7 @@ _None._
 |------|-------------|--------|--------|
 | **1** | Strings, languages and the first text area | ✅ Done | [→ Step 1](#step-1--strings-languages-and-the-first-text-area) |
 | **2** | Progress and Accounts rules | ✅ Done | [→ Step 2](#step-2--progress-and-accounts-rules) |
-| **3** | Save format 4, the accounts store and the migration | ⬜ Not started | [→ Step 3](#step-3--save-format-4-the-accounts-store-and-the-migration) |
+| **3** | Save format 4, the accounts store and the migration | ✅ Done | [→ Step 3](#step-3--save-format-4-the-accounts-store-and-the-migration) |
 | **4** | GameState works on the accounts | ⬜ Not started | [→ Step 4](#step-4--gamestate-works-on-the-accounts) |
 | **5** | The Profile autoload: accounts and language | ⬜ Not started | [→ Step 5](#step-5--the-profile-autoload-accounts-and-language) |
 | **6** | CREATOR hack and the created fighter rules | ⬜ Not started | [→ Step 6](#step-6--creator-hack-and-the-created-fighter-rules) |
@@ -377,15 +378,17 @@ Started: 2026-11-29 14:38
 The accounts are written and read as version 4 under their own key, and the progress already saved on a device becomes the first account "Player 1" without touching the old save (S4, S5).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `SaveStore` (D6): an optional `key` (default `WEB_KEY`; `ACCOUNTS_KEY` = `hack_star_accounts`), `for_this_platform(path, key)`; the old behaviour is unchanged for the old key.
-- [ ] `SaveData`: `read_progress(saved, known_ids)` and `read_timed_hacks(saved, now)` become public (the same code, `Fighters.ids()` as the default of `known_ids`, so Step 7 can add created ids); `from_json` and `to_json` stay as they are, so the version 1–3 tests do not change.
-- [ ] `game/accounts_data.gd` (`AccountsData`, D6, D8): `VERSION` 4, `to_json(book)`, `from_json(text, now) -> book` with every check of D6 (5 accounts at most, unique names, language, ids), `from_legacy(text, now, language) -> book` (the old store's text through `SaveData.from_json` → the account `a1` "Player 1"; a missing, broken or newer text gives a book with no accounts so the caller starts a new device), and `merge(local_book, stored_book, credits_base, current_id)` (D9, using `Progress.merge`; accounts of the store join up to 5).
-- [ ] `tests/test_accounts_data.gd`: a round trip with 3 accounts; an old v3 file → "Player 1" with its hacks, progress and the skins migration of spec 10; a v2 and a v1 file; a broken, a newer (version 5), a 6-account and a duplicate-name file; an unknown language → `en`; the legacy text is not changed; `merge` (an account added by the other tab, the same account in both, the 5 limit); `tests/test_save_store.gd` gets the key test (two keys do not see each other; the old key still works).
-- [ ] Check: `tools\test.ps1 -Select accounts_data`, `-Select save` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `SaveStore` (D6): an optional `key` (default `WEB_KEY`; `ACCOUNTS_KEY` = `hack_star_accounts`), `for_this_platform(path, key)`; the old behaviour is unchanged for the old key.
+- [x] `SaveData`: `read_progress(saved, known_ids)` and `read_timed_hacks(saved, now)` become public (the same code, `Fighters.ids()` as the default of `known_ids`, so Step 7 can add created ids); `from_json` and `to_json` stay as they are, so the version 1–3 tests do not change.
+- [x] `game/accounts_data.gd` (`AccountsData`, D6, D8): `VERSION` 4, `to_json(book)`, `from_json(text, now) -> book` with every check of D6 (5 accounts at most, unique names, language, ids), `from_legacy(text, now, language) -> book` (the old store's text through `SaveData.from_json` → the account `a1` "Player 1"; a missing, broken or newer text gives a book with no accounts so the caller starts a new device), and `merge(local_book, stored_book, credits_base, current_id)` (D9, using `Progress.merge`; accounts of the store join up to 5).
+- [x] `tests/test_accounts_data.gd`: a round trip with 3 accounts; an old v3 file → "Player 1" with its hacks, progress and the skins migration of spec 10; a v2 and a v1 file; a broken, a newer (version 5), a 6-account and a duplicate-name file; an unknown language → `en`; the legacy text is not changed; `merge` (an account added by the other tab, the same account in both, the 5 limit); `tests/test_save_store.gd` gets the key test (two keys do not see each other; the old key still works).
+- [x] Check: `tools\test.ps1 -Select accounts_data`, `-Select save` and `tools\lint.ps1` pass.
 
 ### Notes
 <!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+Started: 2026-11-29 14:43
+**Done (2026-11-27 · ~5m · Claude Sonnet 5.5)** — `SaveStore` has a `key` (`WEB_KEY` by default, `ACCOUNTS_KEY`), `for_this_platform(path, key)`; `SaveData.read_progress(saved, known_ids)` and `read_timed_hacks` are public (`from_json` / `to_json` unchanged); new `AccountsData` with `book`, `hack_entries`, `to_json`, `from_json` (version 4 only; accounts need an id and a name that passes `Accounts.name_problem`, so at most 5 and unique names; unknown language → `en`; `current` falls back to the first account), `from_legacy` (`a1` "Player 1"; a missing, broken or newer old text → a book with no accounts) and `merge` (Step 4 note: the book from `from_json` has `revision`, `current` and `accounts`; `merge` takes `credits_base` for the current account only — the other accounts take the store's credits — and keeps the local name, language and choices, unions the hacks with the later end, skips a stored account whose name is taken or when 5 exist). Tests `test_accounts_data` (16) and `test_save_store` (3). Checks: `test.ps1 -Select accounts_data` / `save` / `game_state` pass (16 · 63 · 67), `lint.ps1` OK. · 2.67 M · CHF 0.62
 
 ---
 
