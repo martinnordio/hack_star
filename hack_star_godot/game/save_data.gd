@@ -7,8 +7,9 @@ extends RefCounted
 ## fighter and `owned_skins` (the keys `Fighters.skin_key` of the bought non-default skins, spec 10
 ## D4; a progress without the field gets the non-default skins it had chosen as owned, so no skin
 ## is lost) and an optional `settings` (`{"bot_level", "bot_count"}`, spec 11 D6: only the valid
-## fields are kept, a progress without it gives the default choice). A version 1 file (spec 05)
-## gives its hacks and an empty progress, a version 2 file
+## fields are kept, a progress without it gives the default choice) and, in a progress of save
+## format 4, `created` (the created fighters, spec 15 D12; see `CreatedFighters.read`). A version
+## 1 file (spec 05) gives its hacks and an empty progress, a version 2 file
 ## (spec 08) its hacks and its progress; their hacks get their time from `now` (the 3 days start
 ## at the first start of version 3). A missing, broken or newer file gives no hacks and an empty
 ## progress. Every field is checked: unknown fighters, hacks and skins, wrong types and numbers
@@ -74,12 +75,20 @@ static func read_timed_hacks(saved: Variant, now: int) -> Dictionary[String, int
 
 
 ## The fields of a progress that pass the checks. `known_ids` are the fighters that count
-## (default: `Fighters.ids()`; created fighters are added by the caller).
+## (default: `Fighters.ids()`); the account's own created fighters (`created`, checked by
+## `CreatedFighters.read`) count too, so their trophies, power levels, skins and unlocked entries
+## are read.
 static func read_progress(saved: Variant, known_ids: Array[String] = []) -> Dictionary:
 	var result: Dictionary = {}
 	if not saved is Dictionary:
 		return result
-	var ids: Array[String] = known_ids if not known_ids.is_empty() else Fighters.ids()
+	var ids: Array[String] = known_ids.duplicate() if not known_ids.is_empty() else Fighters.ids()
+	if saved.get("created") is Array:
+		var created: Array[Dictionary] = CreatedFighters.read(saved["created"])
+		result["created"] = created
+		for entry: Dictionary in created:
+			if not entry["id"] in ids:
+				ids.append(entry["id"])
 	if saved.get("trophies") is Dictionary:
 		result["trophies"] = _read_numbers(saved["trophies"], 0, ids)
 	if saved.get("power_levels") is Dictionary:
@@ -153,7 +162,13 @@ static func _read_skins(saved: Dictionary, ids: Array[String]) -> Dictionary[Str
 	var result: Dictionary[String, String] = {}
 	for fighter_id: String in ids:
 		var skin_id: Variant = saved.get(fighter_id)
-		if skin_id is String and Fighters.has_skin(fighter_id, skin_id):
+		if (
+			skin_id is String
+			and (
+				Fighters.has_skin(fighter_id, skin_id)
+				or (skin_id == Fighters.DEFAULT_SKIN and CreatedFighters.is_created_id(fighter_id))
+			)
+		):
 			result[fighter_id] = skin_id
 	return result
 

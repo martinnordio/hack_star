@@ -110,6 +110,8 @@ func reset_current() -> void:
 	GameState.credits = fresh["credits"]
 	GameState.selected_fighter = fresh["selected_fighter"]
 	GameState.selected_skins.assign(fresh["selected_skins"])
+	GameState.created.assign(fresh["created"])
+	Fighters.use_created(GameState.created)
 	GameState.viewed_fighter = GameState.selected_fighter
 	GameState.replace_on_save.append(id)
 	GameState.save()

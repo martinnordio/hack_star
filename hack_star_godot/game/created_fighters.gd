@@ -160,6 +160,39 @@ static func parse_look_code(code: String) -> Dictionary:
 	}
 
 
+## The created fighters in a saved value (SaveData): only entries that pass the checks — an id of
+## the server's pattern used once, a name of 1 to 12 characters, a look `valid_look` accepts, a
+## `rev` of 0 or more — in saved order, at most `MAX_CREATED`. The skins are not kept yet (spec 17).
+static func read(saved: Variant) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not saved is Array:
+		return result
+	for entry: Variant in saved:
+		if result.size() >= MAX_CREATED:
+			break
+		var checked: Dictionary = _read_entry(entry, result)
+		if not checked.is_empty():
+			result.append(checked)
+	return result
+
+
+## `stored` (another tab's created fighters) joined into `local` (this tab's) by id; for the same
+## id the higher `rev` wins (this tab's on a tie); a fighter only in the store is added while there
+## are fewer than `MAX_CREATED`. Neither argument is changed.
+static func merge(local: Array, stored: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for entry: Variant in local:
+		result.append(entry.duplicate(true))
+	for entry: Variant in stored:
+		var index: int = _ids(result).find(entry["id"])
+		if index < 0:
+			if result.size() < MAX_CREATED:
+				result.append(entry.duplicate(true))
+		elif int(entry.get("rev", 0)) > int(result[index].get("rev", 0)):
+			result[index] = entry.duplicate(true)
+	return result
+
+
 ## The catalogue row of a created fighter (D13): Epic, no idea, its type, one Default skin.
 static func row(created_entry: Dictionary) -> Dictionary:
 	var look: Dictionary = created_entry.get("look", {})
@@ -286,7 +319,7 @@ static func list_order(
 	return result
 
 
-static func _ids(created: Array[Dictionary]) -> Array[String]:
+static func _ids(created: Array) -> Array[String]:
 	var result: Array[String] = []
 	for entry: Dictionary in created:
 		result.append(str(entry.get("id", "")))
@@ -311,6 +344,28 @@ static func _clean_look(look: Dictionary) -> Dictionary:
 		"body": _whole(look["body"]),
 		"hands": 0,
 		"legs": 0,
+	}
+
+
+## A saved entry as a created fighter, or an empty dictionary when it does not pass.
+static func _read_entry(entry: Variant, read_so_far: Array[Dictionary]) -> Dictionary:
+	if not entry is Dictionary:
+		return {}
+	var fighter_id: Variant = entry.get("id")
+	var name: Variant = entry.get("name")
+	var look: Variant = entry.get("look")
+	if not fighter_id is String or not is_created_id(fighter_id):
+		return {}
+	if _ids(read_so_far).has(fighter_id):
+		return {}
+	if not name is String or not _check_input(name, look if look is Dictionary else {}).is_empty():
+		return {}
+	return {
+		"id": fighter_id,
+		"name": clean_name(name),
+		"look": _clean_look(look),
+		"skins": [],
+		"rev": maxi(_whole(entry.get("rev")), 0),
 	}
 
 

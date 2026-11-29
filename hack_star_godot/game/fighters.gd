@@ -11,6 +11,10 @@ extends RefCounted
 ## pictures through `scenes/cutout/`, spec 09 D20, D21). Skins of rarity "" are the Default look.
 ## The ten fighters have a `"type"` (`FighterTypes`); the others take the type of the fighter they
 ## play like.
+## The fighters a player designed (`CreatedFighters`, spec 15 D13) are not in `LIST`: the current
+## account's are stored with `use_created`, and `get_fighter`, `get_skin` and `has_skin` answer for
+## them too. `ids()` is the **catalogue only** (bots, the Shop and the start progress use it);
+## `all_ids()` is the catalogue and then the created ones.
 
 const DEFAULT_SKIN: String = "default"
 const LIST: Array[Dictionary] = [
@@ -217,8 +221,28 @@ const LIST: Array[Dictionary] = [
 	},
 ]
 
+# The catalogue rows (`CreatedFighters.row`) of the current account's created fighters.
+static var _created: Array[Dictionary] = []
 
-## The ids of all fighters, in catalogue order.
+
+## Stores the current account's created fighters (`CreatedFighters` entries, in creation order);
+## `GameState` calls it whenever the list changes.
+static func use_created(rows: Array[Dictionary]) -> void:
+	var result: Array[Dictionary] = []
+	for entry: Dictionary in rows:
+		result.append(CreatedFighters.row(entry))
+	_created = result
+
+
+## True when the id is one of the stored created fighters.
+static func is_created(fighter_id: String) -> bool:
+	for fighter: Dictionary in _created:
+		if fighter["id"] == fighter_id:
+			return true
+	return false
+
+
+## The ids of the catalogue fighters, in catalogue order (no created fighters, see `all_ids`).
 static func ids() -> Array[String]:
 	var result: Array[String] = []
 	for fighter: Dictionary in LIST:
@@ -226,9 +250,20 @@ static func ids() -> Array[String]:
 	return result
 
 
-## The fighter with this id, or an empty dictionary for an unknown id.
+## The ids of the catalogue fighters, then the created fighters in creation order.
+static func all_ids() -> Array[String]:
+	var result: Array[String] = ids()
+	for fighter: Dictionary in _created:
+		result.append(fighter["id"])
+	return result
+
+
+## The fighter with this id (a created fighter too), or an empty dictionary for an unknown id.
 static func get_fighter(fighter_id: String) -> Dictionary:
 	for fighter: Dictionary in LIST:
+		if fighter["id"] == fighter_id:
+			return fighter
+	for fighter: Dictionary in _created:
 		if fighter["id"] == fighter_id:
 			return fighter
 	return {}

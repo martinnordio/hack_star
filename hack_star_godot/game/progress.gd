@@ -3,7 +3,9 @@ extends RefCounted
 ## The rules of one account's progress as plain dictionaries (spec 15 D8, D9, D11): the progress
 ## of a new account, of a device with no save, after a reset, and the merge of two saves of one
 ## account. A progress has the fields `SaveData` reads: `trophies`, `power_levels`, `unlocked`,
-## `owned_skins`, `credits`, `selected_fighter`, `selected_skins` and `settings`.
+## `owned_skins`, `credits`, `selected_fighter`, `selected_skins`, `settings` and `created` (the
+## account's created fighters, `CreatedFighters` rows; their trophies, power levels and skins are
+## in the ordinary fields under their ids).
 
 
 ## A brand-new account (S5): the start credits and the start fighters, no trophies, power 1,
@@ -18,6 +20,7 @@ static func starting() -> Dictionary:
 		"selected_fighter": SampleProgress.SELECTED_FIGHTER,
 		"selected_skins": _default_skins(),
 		"settings": MatchSettings.new().chosen(),
+		"created": [] as Array[Dictionary],
 	}
 
 
@@ -53,8 +56,10 @@ static func reset(progress: Dictionary) -> Dictionary:
 	result["power_levels"] = power_levels
 	if progress.has("settings"):
 		result["settings"] = progress["settings"].duplicate()
-	if progress.has("created"):
-		result["created"] = created.duplicate(true)
+	var kept: Array[Dictionary] = []
+	for row: Variant in created:
+		kept.append(row.duplicate(true))
+	result["created"] = kept
 	return result
 
 
@@ -69,6 +74,7 @@ static func merge(local: Dictionary, stored: Dictionary, credits_base: int) -> D
 	result["power_levels"] = _higher(local.get("power_levels", {}), stored.get("power_levels", {}))
 	result["unlocked"] = _union(local.get("unlocked", []), stored.get("unlocked", []))
 	result["owned_skins"] = _union(local.get("owned_skins", []), stored.get("owned_skins", []))
+	result["created"] = CreatedFighters.merge(local.get("created", []), stored.get("created", []))
 	if stored.has("credits"):
 		var change: int = local.get("credits", credits_base) - credits_base
 		result["credits"] = maxi(0, stored["credits"] + change)

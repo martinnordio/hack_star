@@ -33,6 +33,10 @@ var owned_skins: Array[String] = []
 var credits: int = 0
 var selected_fighter: String = ""
 var selected_skins: Dictionary[String, String] = {}
+## The account's created fighters (`CreatedFighters` entries, in creation order); `Fighters`
+## answers for them (`use_created`). They are usable by `CreatedFighters.is_usable`, never by
+## `unlocked` or credits.
+var created: Array[Dictionary] = []
 ## The fighter the fighter screen shows (set by the list before it opens the screen).
 var viewed_fighter: String = ""
 var entrance_played: bool = false
@@ -149,6 +153,8 @@ func reset() -> void:
 
 
 func is_unlocked(fighter_id: String) -> bool:
+	if CreatedFighters.is_created_id(fighter_id):
+		return CreatedFighters.is_usable(fighter_id, created, active_hacks)
 	return Hacks.is_fighter_unlocked(fighter_id, unlocked, active_hacks)
 
 
@@ -391,7 +397,9 @@ func _clear_progress() -> void:
 	credits = SampleProgress.CREDITS
 	selected_fighter = SampleProgress.SELECTED_FIGHTER
 	selected_skins = {}
-	for fighter_id: String in Fighters.ids():
+	created = []
+	Fighters.use_created(created)
+	for fighter_id: String in Fighters.all_ids():
 		selected_skins[fighter_id] = Fighters.DEFAULT_SKIN
 	match_settings.apply_chosen(MatchSettings.new().chosen())
 
@@ -418,6 +426,7 @@ func _fold() -> void:
 		"selected_fighter": selected_fighter,
 		"selected_skins": selected_skins,
 		"settings": match_settings.chosen(),
+		"created": created,
 	}
 	var id: String = _current_id()
 	var index: int = Accounts.index_of(accounts, id)
@@ -438,9 +447,16 @@ func _lay_over(entry: Dictionary) -> void:
 		hack_until[hack["id"]] = hack["until"]
 	active_hacks.assign(hack_until.keys())
 	var progress: Dictionary = entry["progress"]
+	created = CreatedFighters.merge(progress.get("created", []), [])
+	Fighters.use_created(created)
 	trophies.merge(progress.get("trophies", {}), true)
 	power_levels.merge(progress.get("power_levels", {}), true)
 	selected_skins.merge(progress.get("selected_skins", {}), true)
+	for created_entry: Dictionary in created:
+		var created_id: String = created_entry["id"]
+		trophies[created_id] = trophies.get(created_id, 0)
+		power_levels[created_id] = power_levels.get(created_id, Economy.MIN_POWER)
+		selected_skins[created_id] = selected_skins.get(created_id, Fighters.DEFAULT_SKIN)
 	for fighter_id: String in progress.get("unlocked", []):
 		if not fighter_id in unlocked:
 			unlocked.append(fighter_id)
@@ -522,7 +538,7 @@ func unlock(fighter_id: String) -> Dictionary:
 ## takes the credits (none with the unlimited-credits hack), saves at once and emits
 ## `progress_changed`. Returns `{ok, reason, missing, cost}`; nothing changes when `ok` is false.
 func upgrade(fighter_id: String) -> Dictionary:
-	if not fighter_id in Fighters.ids():
+	if not fighter_id in Fighters.all_ids():
 		return _refused(REASON_UNKNOWN)
 	if not is_unlocked(fighter_id):
 		return _refused(REASON_LOCKED)

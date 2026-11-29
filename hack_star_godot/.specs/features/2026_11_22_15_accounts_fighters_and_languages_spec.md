@@ -20,6 +20,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.30 M (156 k in · 7.08 M cached · 61 k out) | CHF 1.43 (171 credits) | Step 4 done (sub-agent `s15-step4` from 14:48) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.93 M (84 k in · 2.82 M cached · 24 k out) | CHF 0.62 (73 credits) | Step 5 done (sub-agent `s15-step5` from 15:07) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.34 M (97 k in · 2.21 M cached · 34 k out) | CHF 0.67 (80 credits) | Step 6 done (sub-agent `s15-step6` from 15:11) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.50 M (111 k in · 4.35 M cached · 33 k out) | CHF 0.88 (104 credits) | Step 7 done (sub-agent `s15-step7` from 15:16) |
 
 ---
 
@@ -268,7 +269,7 @@ _None._
 | **4** | GameState works on the accounts | ✅ Done | [→ Step 4](#step-4--gamestate-works-on-the-accounts) |
 | **5** | The Profile autoload: accounts and language | ✅ Done | [→ Step 5](#step-5--the-profile-autoload-accounts-and-language) |
 | **6** | CREATOR hack and the created fighter rules | ✅ Done | [→ Step 6](#step-6--creator-hack-and-the-created-fighter-rules) |
-| **7** | Created fighters in the catalogue, the save and GameState | ⬜ Not started | [→ Step 7](#step-7--created-fighters-in-the-catalogue-the-save-and-gamestate) |
+| **7** | Created fighters in the catalogue, the save and GameState | ✅ Done | [→ Step 7](#step-7--created-fighters-in-the-catalogue-the-save-and-gamestate) |
 | **8** | Creating and changing a fighter, across tabs | ⬜ Not started | [→ Step 8](#step-8--creating-and-changing-a-fighter-across-tabs) |
 | **9** | The 3D model of a created fighter | ⬜ Not started | [→ Step 9](#step-9--the-3d-model-of-a-created-fighter) |
 | **10** | The creator screen | ⬜ Not started | [→ Step 10](#step-10--the-creator-screen) |
@@ -457,16 +458,17 @@ Started: 2026-11-29 15:11
 A created fighter is a catalogue fighter of its account: saved, validated, usable at once, selectable, and waiting when CREATOR is off (S9 as replaced by S32, S26 — the state, S29, S31 — the data, S39, S40).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Fighters` (D13): `use_created`, `all_ids`, `is_created`, the lookups for created ids; `ids()` stays the catalogue; the class comment says so. `GameState.reset()` calls `Fighters.use_created([])`.
-- [ ] `SaveData.read_progress` with `known_ids` and the `created` field checked by `CreatedFighters` (known type, colours from the list, head and body in range, name 1–12, id pattern, at most 15, unique ids; `trophies`, `power_levels`, `selected_skins` and `unlocked` are read for the account's own created ids too); `AccountsData` reads `created` first and passes the ids; `Progress.merge` merges `created` by id (the higher `rev`); `Progress.starting()` / `reset()` carry `created` (reset: rows kept, their trophies 0 and power 1).
-- [ ] `GameState` (D7, D13): `created` working variable folded and applied with the account; `Fighters.use_created(created)` after every apply; `is_unlocked(id)` answers `CreatedFighters.is_usable` for created ids; `unlock()` refuses a created id (`REASON_UNKNOWN`); `upgrade()` works for a usable created fighter; `_keep_usable_selection()` picks another fighter when the chosen created extra is inactive (S39); loops that built `selected_skins` and checks over `Fighters.ids()` use `all_ids()` (the Shop, the bots' pool and `Fighters.start_unlocked()` keep the catalogue).
-- [ ] `tests/test_save_data_created.gd` (the field written and read, every wrong field left out, 16 rows cut to 15, a created id nobody owns is ignored) and `tests/test_game_state_created.gd` (a created row is in `Fighters.get_fighter` with its name, type and "Epic"; usable without CREATOR for the first and not for the second; with CREATOR active both are usable and `select` works; CREATOR ends: the extra is not usable, not selectable, the selection moves to another usable fighter, its trophies and power stay (S39); the first stays usable (S40); CREATOR again makes it usable (S39); the rows are per account after a switch; the reload keeps them).
-- [ ] Check: `tools\test.ps1 -Select created`, `-Select save`, `-Select game_state`, `-Select fighters` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `Fighters` (D13): `use_created`, `all_ids`, `is_created`, the lookups for created ids; `ids()` stays the catalogue; the class comment says so. `GameState.reset()` calls `Fighters.use_created([])`.
+- [x] `SaveData.read_progress` with `known_ids` and the `created` field checked by `CreatedFighters` (known type, colours from the list, head and body in range, name 1–12, id pattern, at most 15, unique ids; `trophies`, `power_levels`, `selected_skins` and `unlocked` are read for the account's own created ids too); `AccountsData` reads `created` first and passes the ids; `Progress.merge` merges `created` by id (the higher `rev`); `Progress.starting()` / `reset()` carry `created` (reset: rows kept, their trophies 0 and power 1).
+- [x] `GameState` (D7, D13): `created` working variable folded and applied with the account; `Fighters.use_created(created)` after every apply; `is_unlocked(id)` answers `CreatedFighters.is_usable` for created ids; `unlock()` refuses a created id (`REASON_UNKNOWN`); `upgrade()` works for a usable created fighter; `_keep_usable_selection()` picks another fighter when the chosen created extra is inactive (S39); loops that built `selected_skins` and checks over `Fighters.ids()` use `all_ids()` (the Shop, the bots' pool and `Fighters.start_unlocked()` keep the catalogue).
+- [x] `tests/test_save_data_created.gd` (the field written and read, every wrong field left out, 16 rows cut to 15, a created id nobody owns is ignored) and `tests/test_game_state_created.gd` (a created row is in `Fighters.get_fighter` with its name, type and "Epic"; usable without CREATOR for the first and not for the second; with CREATOR active both are usable and `select` works; CREATOR ends: the extra is not usable, not selectable, the selection moves to another usable fighter, its trophies and power stay (S39); the first stays usable (S40); CREATOR again makes it usable (S39); the rows are per account after a switch; the reload keeps them).
+- [x] Check: `tools\test.ps1 -Select created`, `-Select save`, `-Select game_state`, `-Select fighters` and `tools\lint.ps1` pass.
 
 ### Notes
 <!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
-
+Started: 2026-11-29 15:16
+**Done (2026-11-27 · ~7m · Claude Sonnet 5.5)** — `Fighters` has a registry of the account's created rows (`use_created`, `is_created`, `all_ids`; `get_fighter` / `get_skin` / `has_skin` answer for created ids; `ids()` stays the catalogue, the class comment says so); `CreatedFighters.read` (the checks of the Step: id pattern used once, name 1–12, `valid_look`, `rev` ≥ 0, at most 15) and `CreatedFighters.merge` (by id, the higher `rev`, this tab's on a tie, at most 15); `SaveData.read_progress` reads `created` itself and counts the created ids for trophies, power levels, skins and `unlocked` (so `AccountsData` needed no change: it already calls `read_progress`); `Progress.starting()` / `reset()` carry `created` (reset: rows kept, 0 trophies, power 1, Default skin) and `Progress.merge` merges it; `GameState.created` is folded, applied (`_lay_over` fills trophies 0, power 1 and the Default skin for a row the save has no numbers for) and told to `Fighters.use_created` (also `_clear_progress`, so `reset()` empties it); `is_unlocked` answers `CreatedFighters.is_usable` for created ids (so `select`, `_keep_usable_selection` and `expire_hacks` handle S39 and S40 with no new rule); `unlock` still refuses a created id as unknown, `upgrade` works for a usable one; `Profile.reset_current` carries the `created` rows. `test_progress` adapted (`starting()` has an empty `created`). Tests: new `test_save_data_created` (10) and `test_game_state_created` (15). Checks: `test.ps1 -Select created` (41) / `save` (73) / `game_state` (93) / `fighters` (64) / `profile` (16) / `account` (38) / `progress` (14) / `hack` (77) / `shop` (45) pass, `lint.ps1` OK. · 4.50 M · CHF 0.88
 ---
 
 ## Step 8 — Creating and changing a fighter, across tabs

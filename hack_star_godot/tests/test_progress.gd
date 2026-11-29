@@ -71,7 +71,7 @@ func test_reset_keeps_the_created_fighters_with_nothing_won() -> void:
 	assert_eq(reset["trophies"]["custom"], 0)
 	assert_eq(reset["power_levels"]["custom"], 1)
 	assert_eq(reset["selected_skins"]["custom"], Fighters.DEFAULT_SKIN)
-	assert_false(Progress.reset(Progress.starting()).has("created"))
+	assert_eq(Progress.reset(Progress.starting())["created"], [])
 
 
 func test_merge_joins_the_unions_and_keeps_the_higher_numbers() -> void:
