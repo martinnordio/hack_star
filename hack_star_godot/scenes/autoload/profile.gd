@@ -1,6 +1,7 @@
 extends Node
 ## The account operations of the device (spec 15 D7, D4; S1, S2, S3, S6, S20, S23): adding,
-## renaming and switching accounts, resetting the current one and choosing its language. The
+## renaming and switching accounts, resetting the current one, choosing its language and creating or
+## changing its created fighters (Step 8). The
 ## accounts themselves are in `GameState.accounts`; the rules are in `Accounts` and `Progress`.
 ## Every operation saves at once and tells the screens through the signals.
 
@@ -8,6 +9,8 @@ extends Node
 signal account_changed
 ## The language of the game changed (a screen calls its `_apply_texts`).
 signal language_changed
+## A created fighter was made or changed by this player (the fighter list and screens show it).
+signal created_changed(id: String)
 
 ## A test sets it to give the browser's language list: `func() -> Array[String]`.
 var locales_source: Callable = Callable()
@@ -119,6 +122,35 @@ func reset_current() -> void:
 	account_changed.emit()
 
 
+## Creates a fighter with this name and look (D14; S9 as replaced by S32, S25, S29, S33, S34, S37):
+## the first is free, an extra needs CREATOR and costs 500 C (nothing with INFINITY). The new
+## fighter is usable at once, saved, and shown without a reload. Returns
+## `{"ok", "reason", "cost", "missing", "id"}`; nothing changes when `ok` is false.
+func create_fighter(fighter_name: String, look: Dictionary) -> Dictionary:
+	# A save first brings in the fighters another tab made, so two tabs never use the same id.
+	GameState.save()
+	var result: Dictionary = CreatedFighters.try_create(
+		GameState.created, fighter_name, look, GameState.credits, GameState.active_hacks
+	)
+	if result["ok"]:
+		var id: String = result["id"]
+		GameState.trophies[id] = 0
+		GameState.power_levels[id] = Economy.MIN_POWER
+		GameState.selected_skins[id] = Fighters.DEFAULT_SKIN
+	return _finish(result)
+
+
+## Changes the name and look of a created fighter (S24, S30): 500 C, nothing with INFINITY; its
+## trophies, power level and chosen skin stay. Returns `{"ok", "reason", "cost", "missing", "id"}`;
+## nothing changes when `ok` is false.
+func change_fighter(id: String, fighter_name: String, look: Dictionary) -> Dictionary:
+	GameState.save()
+	var result: Dictionary = CreatedFighters.try_change(
+		GameState.created, id, fighter_name, look, GameState.credits, GameState.active_hacks
+	)
+	return _finish(result)
+
+
 ## Makes `language` the current account's language. Only one of `Languages.IDS` is taken; returns
 ## false for any other. `language_changed` is emitted when the language is a different one.
 func set_language(language: String) -> bool:
@@ -131,6 +163,31 @@ func set_language(language: String) -> bool:
 	GameState.save()
 	language_changed.emit()
 	return true
+
+
+# Takes a successful `CreatedFighters.try_*` result into the game: the new list and credits, the
+# fighter's picture erased, saved, the screens told. A refusal changes and emits nothing.
+func _finish(result: Dictionary) -> Dictionary:
+	var answer: Dictionary = {
+		"ok": result["ok"],
+		"reason": result["reason"],
+		"cost": result["cost"],
+		"missing": result["missing"],
+		"id": result["id"],
+	}
+	if not result["ok"]:
+		return answer
+	var id: String = result["id"]
+	GameState.created.assign(result["created"])
+	GameState.credits = maxi(result["credits"], 0)
+	Fighters.use_created(GameState.created)
+	for picture_key: String in GameState.pictures.keys():
+		if picture_key.begins_with(id + "/"):
+			GameState.pictures.erase(picture_key)
+	GameState.save()
+	GameState.progress_changed.emit()
+	created_changed.emit(id)
+	return answer
 
 
 # The id of the current account; the first account's while none is chosen (after a reset).

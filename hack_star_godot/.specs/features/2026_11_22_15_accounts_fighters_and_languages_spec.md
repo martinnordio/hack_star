@@ -21,6 +21,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.93 M (84 k in · 2.82 M cached · 24 k out) | CHF 0.62 (73 credits) | Step 5 done (sub-agent `s15-step5` from 15:07) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.34 M (97 k in · 2.21 M cached · 34 k out) | CHF 0.67 (80 credits) | Step 6 done (sub-agent `s15-step6` from 15:11) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.50 M (111 k in · 4.35 M cached · 33 k out) | CHF 0.88 (104 credits) | Step 7 done (sub-agent `s15-step7` from 15:16) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.32 M (84 k in · 2.21 M cached · 22 k out) | CHF 0.55 (65 credits) | Step 8 done (sub-agent `s15-step8` from 15:23) |
 
 ---
 
@@ -270,7 +271,7 @@ _None._
 | **5** | The Profile autoload: accounts and language | ✅ Done | [→ Step 5](#step-5--the-profile-autoload-accounts-and-language) |
 | **6** | CREATOR hack and the created fighter rules | ✅ Done | [→ Step 6](#step-6--creator-hack-and-the-created-fighter-rules) |
 | **7** | Created fighters in the catalogue, the save and GameState | ✅ Done | [→ Step 7](#step-7--created-fighters-in-the-catalogue-the-save-and-gamestate) |
-| **8** | Creating and changing a fighter, across tabs | ⬜ Not started | [→ Step 8](#step-8--creating-and-changing-a-fighter-across-tabs) |
+| **8** | Creating and changing a fighter, across tabs | ✅ Done | [→ Step 8](#step-8--creating-and-changing-a-fighter-across-tabs) |
 | **9** | The 3D model of a created fighter | ⬜ Not started | [→ Step 9](#step-9--the-3d-model-of-a-created-fighter) |
 | **10** | The creator screen | ⬜ Not started | [→ Step 10](#step-10--the-creator-screen) |
 | **11** | Created fighters in the list, the fighter screen, the home screen and matches | ⬜ Not started | [→ Step 11](#step-11--created-fighters-in-the-list-the-fighter-screen-the-home-screen-and-matches) |
@@ -477,14 +478,16 @@ Started: 2026-11-29 15:16
 `Profile.create_fighter` and `change_fighter` take the price, save at once, show the new fighter without a reload and survive another tab (S9 as replaced by S32, S24, S25, S26, S28, S29, S30, S33, S34, S37).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `Profile.create_fighter(look)` and `change_fighter(id, look)` (D14), with the new signal `Profile.created_changed(id)`: call `CreatedFighters.try_create` / `try_change` with `GameState.credits`, `created` and the active hacks; on success take the cost with `Hacks.spend` (credits unchanged with INFINITY), add or replace the row, give a new fighter `trophies` 0, `power_levels` 1 and the Default skin, `Fighters.use_created`, erase its picture from `GameState.pictures`, `save()`, emit `GameState.progress_changed` and `Profile.created_changed(id)`; return `{ok, reason, cost, missing, id}`; nothing changes when refused.
-- [ ] Tabs (S28): two game states on one file — a fighter created, a change and the credits paid in one are in the other after `sync_from_store()` and are not undone by its next `save()`; a change in both: the higher `rev` wins; two different extras created in two tabs are both kept (while the total is at most 15).
-- [ ] `tests/test_profile_created.gd`: the first creation is free and usable at once (S29); a second without CREATOR is refused (`creator`); with CREATOR it costs 500 and with 499 credits says it misses 1 and creates nothing (S34); with INFINITY and 0 credits both create and change work and the credits stay 0 (S25); at 15 fighters a sixteenth is refused (`limit`, S37); a change costs 500, keeps trophies, power and the chosen skin and stays after INFINITY and CREATOR end (S30); a refused call changes nothing and emits nothing; the signals; the tabs cases above.
-- [ ] Check: `tools\test.ps1 -Select profile`, `-Select created`, `-Select save_tabs` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `Profile.create_fighter(look)` and `change_fighter(id, look)` (D14), with the new signal `Profile.created_changed(id)`: call `CreatedFighters.try_create` / `try_change` with `GameState.credits`, `created` and the active hacks; on success take the cost with `Hacks.spend` (credits unchanged with INFINITY), add or replace the row, give a new fighter `trophies` 0, `power_levels` 1 and the Default skin, `Fighters.use_created`, erase its picture from `GameState.pictures`, `save()`, emit `GameState.progress_changed` and `Profile.created_changed(id)`; return `{ok, reason, cost, missing, id}`; nothing changes when refused.
+- [x] Tabs (S28): two game states on one file — a fighter created, a change and the credits paid in one are in the other after `sync_from_store()` and are not undone by its next `save()`; a change in both: the higher `rev` wins; two different extras created in two tabs are both kept (while the total is at most 15).
+- [x] `tests/test_profile_created.gd`: the first creation is free and usable at once (S29); a second without CREATOR is refused (`creator`); with CREATOR it costs 500 and with 499 credits says it misses 1 and creates nothing (S34); with INFINITY and 0 credits both create and change work and the credits stay 0 (S25); at 15 fighters a sixteenth is refused (`limit`, S37); a change costs 500, keeps trophies, power and the chosen skin and stays after INFINITY and CREATOR end (S30); a refused call changes nothing and emits nothing; the signals; the tabs cases above.
+- [x] Check: `tools\test.ps1 -Select profile`, `-Select created`, `-Select save_tabs` and `tools\lint.ps1` pass.
 
 ### Notes
 <!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+Started: 2026-11-29 15:23
+**Done (2026-11-27 · ~5m · Claude Sonnet 5.5)** — `Profile.create_fighter(fighter_name, look)` and `change_fighter(id, fighter_name, look)` (the name is a separate argument because `CreatedFighters.try_*` take it apart from the look) with the signal `Profile.created_changed(id)`; both return `{ok, reason, cost, missing, id}`. Each first calls `GameState.save()` so another tab's fighters, changes and payments are merged in before the rule runs (a second tab's new extra therefore gets the next free id, not the same one); on success the new list and credits (`Hacks.spend`, so unchanged with INFINITY, never below 0) go into `GameState`, a new fighter gets trophies 0, power 1 and the Default skin, `Fighters.use_created`, the pictures `<id>/…` are erased, then `save()`, `progress_changed` and `created_changed`; a refusal changes and emits nothing. No `GameState` change was needed: Step 7's per-account merge of `created` by `rev` and Step 4's credit-by-change rule already do S28. Tests: new `test_profile_created` (17: the free first fighter usable at once and saved, a second without CREATOR refused, an extra with CREATOR 500 C, 499 credits miss 1, INFINITY with 0 credits creates and changes, the 16th refused, a change costs 500 and keeps trophies, power and skin, a change under INFINITY / CREATOR stays after they end, refused calls emit nothing, the signals, pictures, and four two-tab cases: sync, unsynced save keeps fighter and price, higher `rev` wins, two extras both kept). Checks: `test.ps1 -Select profile` (33) / `created` (58) / `save_tabs` (13) pass, `lint.ps1` OK. · 2.32 M · CHF 0.55
 
 ---
 
