@@ -8,6 +8,7 @@ extends RefCounted
 
 const AREAS: Array[GDScript] = [
 	preload("res://game/i18n/common.gd"),
+	preload("res://game/i18n/accounts.gd"),
 ]
 ## The constant of an area script that holds each language's dictionary.
 const TABLE_CONSTANTS: Dictionary[String, String] = {

@@ -15,6 +15,7 @@
 | 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S25–S40 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.22 M (265 k in · 4.84 M cached · 108 k out) | CHF 1.86 (222 credits) | Part 2 written (sub-agent `p15-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.87 M (77 k in · 2.76 M cached · 29 k out) | CHF 0.63 (76 credits) | Step 1 done (sub-agent `s15-step1` from 14:33) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.25 M (79 k in · 2.15 M cached · 24 k out) | CHF 0.55 (65 credits) | Step 2 done (sub-agent `s15-step2` from 14:38) |
 
 ---
 
@@ -258,7 +259,7 @@ _None._
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
 | **1** | Strings, languages and the first text area | ✅ Done | [→ Step 1](#step-1--strings-languages-and-the-first-text-area) |
-| **2** | Progress and Accounts rules | ⬜ Not started | [→ Step 2](#step-2--progress-and-accounts-rules) |
+| **2** | Progress and Accounts rules | ✅ Done | [→ Step 2](#step-2--progress-and-accounts-rules) |
 | **3** | Save format 4, the accounts store and the migration | ⬜ Not started | [→ Step 3](#step-3--save-format-4-the-accounts-store-and-the-migration) |
 | **4** | GameState works on the accounts | ⬜ Not started | [→ Step 4](#step-4--gamestate-works-on-the-accounts) |
 | **5** | The Profile autoload: accounts and language | ⬜ Not started | [→ Step 5](#step-5--the-profile-autoload-accounts-and-language) |
@@ -357,14 +358,16 @@ Started: 2026-11-29 14:33
 The rules for a new account, a reset, the account names and the limit of 5, and the merge of two saves of one account exist as pure code with tests (S1, S2, S5, S6, S23).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/progress.gd` (`Progress`, D8, D11): `starting()`, `sample()` (from `SampleProgress`), `reset(progress)` and `merge(local, stored, credits_base)` (D9: unions, the higher trophies and power levels, `credits = max(0, stored + local − credits_base)`; the chosen fighter, skins, settings stay local; `created` is added in Step 7). A progress is the dictionary `SaveData` already reads (`trophies`, `power_levels`, `unlocked`, `owned_skins`, `credits`, `selected_fighter`, `selected_skins`, `settings`).
-- [ ] `game/accounts.gd` (`Accounts`, D8, D10): the constants, `name_problem`, `add` (the sixth gives `full`), `rename` (the account's own name is not "taken"), `new_id(accounts, now)`, `find`, `entry(...)`, `problem_text(reason)` with the texts "Type a name", "A name has at most 16 characters", "That name is already used", "You can have up to 5 accounts" from the new area `game/i18n/accounts.gd` (five languages; add the keys the accounts panel and the name field need: Account, Add account, Rename, Name, OK, Cancel, "Account {name}, change account").
-- [ ] `tests/test_progress.gd` (`starting`: 500, 0 trophies for all fighters, the start fighters, power 1; `sample`; `reset`: everything back, `settings` and `created` kept; `merge`: both unions, the higher numbers, credits by change — a payment in the store is not given back, an earning here is added, never below 0 — and the local choices kept) and `tests/test_accounts.gd` (names: empty, 17 characters, "mia" against "Mia", a rename to its own name; the sixth account refused with the exact message; ids; the order of accounts; the texts in all five languages).
-- [ ] Check: `tools\test.ps1 -Select progress`, `-Select accounts`, `-Select strings` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/progress.gd` (`Progress`, D8, D11): `starting()`, `sample()` (from `SampleProgress`), `reset(progress)` and `merge(local, stored, credits_base)` (D9: unions, the higher trophies and power levels, `credits = max(0, stored + local − credits_base)`; the chosen fighter, skins, settings stay local; `created` is added in Step 7). A progress is the dictionary `SaveData` already reads (`trophies`, `power_levels`, `unlocked`, `owned_skins`, `credits`, `selected_fighter`, `selected_skins`, `settings`).
+- [x] `game/accounts.gd` (`Accounts`, D8, D10): the constants, `name_problem`, `add` (the sixth gives `full`), `rename` (the account's own name is not "taken"), `new_id(accounts, now)`, `find`, `entry(...)`, `problem_text(reason)` with the texts "Type a name", "A name has at most 16 characters", "That name is already used", "You can have up to 5 accounts" from the new area `game/i18n/accounts.gd` (five languages; add the keys the accounts panel and the name field need: Account, Add account, Rename, Name, OK, Cancel, "Account {name}, change account").
+- [x] `tests/test_progress.gd` (`starting`: 500, 0 trophies for all fighters, the start fighters, power 1; `sample`; `reset`: everything back, `settings` and `created` kept; `merge`: both unions, the higher numbers, credits by change — a payment in the store is not given back, an earning here is added, never below 0 — and the local choices kept) and `tests/test_accounts.gd` (names: empty, 17 characters, "mia" against "Mia", a rename to its own name; the sixth account refused with the exact message; ids; the order of accounts; the texts in all five languages).
+- [x] Check: `tools\test.ps1 -Select progress`, `-Select accounts`, `-Select strings` and `tools\lint.ps1` pass.
 
 ### Notes
 <!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+Started: 2026-11-29 14:38
+**Done (2026-11-27 · ~5m · Claude Sonnet 5.5)** — `Progress` (`starting`, `sample`, `reset`, `merge`; `reset` already keeps `created` rows and zeroes their trophies for Step 7), `Accounts` (constants, `entry`, `find`, `index_of`, `name_problem`, `new_id` — `a1`, then `a<now>` with `-2`, `-3` when taken —, `add`, `rename`, `problem_text`; results are `{ok, reason, accounts, id}`) and the area `game/i18n/accounts.gd` (title, add, rename, name, change, the four problems; OK and Cancel are the existing `common.ok` / `common.cancel`, keys live in one area only), registered in `Strings.AREAS`; tests `test_progress` (11) and `test_accounts` (11). Checks: `test.ps1 -Select progress` / `accounts` / `strings` pass (14 · 11 · 11), `-Select hardcoded` passes (the new files have no text literal), `lint.ps1` OK. · 2.25 M · CHF 0.55
 
 ---
 
