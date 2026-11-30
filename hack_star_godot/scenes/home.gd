@@ -3,7 +3,8 @@ extends Control
 ## fighter's Prestige, **Play** (a match), **Training**, **Fighters**, a gear button for the
 ## **Settings** screen (bot level, number of bots), **Shop**, **Info** and **Hack**, an icon
 ## button in the top bar for **Play with friends** (the button rows are full on a phone), and
-## the world button that opens the world choice (`WorldChoice`) for Play and Training.
+## the world button that opens the world choice (`WorldChoice`) for Play and Training, and the
+## account button (the current account's name) that opens the accounts panel (`AccountsPanel`).
 ## At each game start it first plays the entrance: the fighter drops in with a bounce, a light
 ## burst and sparkles, the title pops in; a click, a touch or a key skips to the end state.
 
@@ -27,6 +28,7 @@ const BUTTON_ICONS: Dictionary[String, String] = {
 	"HackButton": "hack",
 	"FriendsButton": "fighters",
 	"WorldButton": "world",
+	"AccountButton": "person",
 }
 
 ## True while the entrance plays.
@@ -35,9 +37,11 @@ var entrance_playing: bool = false
 var _tween: Tween
 var _effects: Node3D
 
+@onready var _margin: MarginContainer = $Margin
 @onready var _trophies_chip: IconChip = $Margin/Column/TopBar/TrophiesChip
 @onready var _credits_chip: IconChip = $Margin/Column/TopBar/CreditsChip
 @onready var _top_bar: Control = $Margin/Column/TopBar
+@onready var _account_row: HBoxContainer = $Margin/Column/AccountRow
 @onready var _title: Control = $Margin/Column/Title
 @onready var _stage: FighterStage = $Margin/Column/Body/FighterStage
 @onready var _name_label: Label = $Margin/Column/Body/Controls/NameRow/NameLabel
@@ -53,7 +57,9 @@ var _effects: Node3D
 @onready var _hack_button: Button = $Margin/Column/Body/Controls/MoreRow/HackButton
 @onready var _friends_button: Button = $Margin/Column/TopBar/FriendsButton
 @onready var _world_button: Button = $Margin/Column/TopBar/WorldButton
+@onready var _account_button: Button = %AccountButton
 @onready var _world_choice: WorldChoice = $WorldChoice
+@onready var _accounts_panel: AccountsPanel = $AccountsPanel
 @onready var _flash: ColorRect = $Flash
 @onready var _skip_hint: Label = $SkipHint
 
@@ -77,6 +83,7 @@ func _ready() -> void:
 	_friends_button.pressed.connect(_on_friends_pressed)
 	_world_button.pressed.connect(_world_choice.open)
 	_world_choice.chosen.connect(_on_world_chosen)
+	_account_button.pressed.connect(_accounts_panel.open)
 	for button: Button in [
 		_play_button,
 		_training_button,
@@ -86,10 +93,13 @@ func _ready() -> void:
 		_settings_button,
 		_hack_button,
 		_friends_button,
-		_world_button
+		_world_button,
+		_account_button
 	]:
 		button.icon = Icons.get_icon(BUTTON_ICONS[button.name])
 	GameState.progress_changed.connect(_refresh)
+	Profile.account_changed.connect(_refresh)
+	Profile.language_changed.connect(_apply_texts)
 	resized.connect(_arrange)
 	_title.resized.connect(_center_title_pivot)
 	_arrange()
@@ -121,6 +131,14 @@ func _arrange() -> void:
 	_body.vertical = not wide
 	_controls.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_FILL
 	_play_button.size_flags_horizontal = Control.SIZE_SHRINK_END if wide else Control.SIZE_FILL
+	# The top bar has no room for the account name on a tall screen: it moves to its own row.
+	var home: Control = _top_bar if wide else _account_row
+	if _account_button.get_parent() != home:
+		_account_button.reparent(home, false)
+		if wide:
+			_top_bar.move_child(_account_button, 1)
+	_account_row.visible = not wide
+	_fit_account_button()
 
 
 func _refresh() -> void:
@@ -131,6 +149,32 @@ func _refresh() -> void:
 	_badge.show_for_trophies(GameState.trophies[fighter_id])
 	_stage.show_fighter(fighter_id, GameState.selected_skins[fighter_id])
 	_world_button.text = Worlds.get_world(GameState.world)["name"]
+	_apply_texts()
+
+
+# The account button shows the current account's name; its tooltip is a translated sentence.
+func _apply_texts() -> void:
+	_account_button.text = Profile.current_name()
+	_account_button.tooltip_text = Strings.t("accounts.change", {"name": Profile.current_name()})
+	_fit_account_button()
+
+
+# A long name is clipped to the room the top bar has left (or the row's width), never wider.
+func _fit_account_button() -> void:
+	_account_button.clip_text = false
+	_account_button.custom_minimum_size.x = 0.0
+	var natural: float = _account_button.get_minimum_size().x
+	var room: float = size.x - 2.0 * _margin.get_theme_constant("margin_left")
+	if _account_button.get_parent() == _top_bar:
+		var others: float = 0.0
+		for child: Control in _top_bar.get_children():
+			if child != _account_button:
+				others += child.get_combined_minimum_size().x
+		room -= (
+			others + _top_bar.get_theme_constant("separation") * (_top_bar.get_child_count() - 1)
+		)
+	_account_button.clip_text = true
+	_account_button.custom_minimum_size.x = minf(natural, room)
 
 
 func _center_title_pivot() -> void:
@@ -200,6 +244,7 @@ func _play_entrance() -> void:
 	# Hidden, not scaled: the column resets its children's scale when it lays them out.
 	_title.modulate.a = 0.0
 	_top_bar.modulate.a = 0.0
+	_account_row.modulate.a = 0.0
 	_controls.modulate.a = 0.0
 	_flash.visible = true
 	_skip_hint.visible = true
@@ -253,6 +298,7 @@ func _play_entrance() -> void:
 		. set_ease(Tween.EASE_OUT)
 	)
 	_tween.tween_property(_top_bar, "modulate:a", 1.0, 0.5).set_delay(UI_FADE_IN)
+	_tween.tween_property(_account_row, "modulate:a", 1.0, 0.5).set_delay(UI_FADE_IN)
 	_tween.tween_property(_controls, "modulate:a", 1.0, 0.5).set_delay(UI_FADE_IN)
 	_tween.tween_interval(ENTRANCE_SECONDS)
 	_tween.finished.connect(_finish_entrance)
@@ -269,6 +315,7 @@ func _finish_entrance() -> void:
 	_title.scale = Vector2.ONE
 	_title.modulate.a = 1.0
 	_top_bar.modulate.a = 1.0
+	_account_row.modulate.a = 1.0
 	_controls.modulate.a = 1.0
 	_flash.visible = false
 	_flash.color.a = 0.0

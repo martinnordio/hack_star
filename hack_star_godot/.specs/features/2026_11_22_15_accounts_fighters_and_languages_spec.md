@@ -26,6 +26,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.11 M (509 k in · 4.55 M cached · 51 k out) | CHF 1.88 (224 credits) | Step 10 done (sub-agent `s15-step10` from 15:34) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 10.23 M (179 k in · 9.98 M cached · 66 k out) | CHF 1.76 (210 credits) | Step 11 done (sub-agent `s15-step11` from 07:44) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.23 M (137 k in · 5.05 M cached · 39 k out) | CHF 1.03 (123 credits) | Step 12 done (sub-agent `s15-step12` from 08:05) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.82 M (166 k in · 7.59 M cached · 62 k out) | CHF 1.50 (179 credits) | Step 13 done (sub-agent `s15-step13` from 08:15) |
 
 ---
 
@@ -280,7 +281,7 @@ _None._
 | **10** | The creator screen | ✅ Done | [→ Step 10](#step-10--the-creator-screen) |
 | **11** | Created fighters in the list, the fighter screen, the home screen and matches | ✅ Done | [→ Step 11](#step-11--created-fighters-in-the-list-the-fighter-screen-the-home-screen-and-matches) |
 | **12** | Created fighters in rooms | ✅ Done | [→ Step 12](#step-12--created-fighters-in-rooms) |
-| **13** | Accounts on the home screen | ⬜ Not started | [→ Step 13](#step-13--accounts-on-the-home-screen) |
+| **13** | Accounts on the home screen | ✅ Done | [→ Step 13](#step-13--accounts-on-the-home-screen) |
 | **14** | Settings: language and reset | ⬜ Not started | [→ Step 14](#step-14--settings-language-and-reset) |
 | **15** | QR password and the hack descriptions | ⬜ Not started | [→ Step 15](#step-15--qr-password-and-the-hack-descriptions) |
 | **16** | Shine, idle hook, Marina and Drako | ⬜ Not started | [→ Step 16](#step-16--shine-idle-hook-marina-and-drako) |
@@ -579,16 +580,16 @@ Started: 2026-11-30 08:05
 The home screen shows the current account's name and lets the player switch, add and rename accounts in at most two taps (S1, S2, S3, S21, S23).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `scenes/ui/accounts_panel.tscn` + `accounts_panel.gd` (`AccountsPanel`, D19), a popup like `WorldChoice`: a row per account (the current one marked, tap = `Profile.switch_to`, then the panel closes), a pencil per row and **Add account** open a small name dialog (`LineEdit`, 16 characters, OK / Cancel) whose refusals show `Accounts.problem_text` (empty, taken, "You can have up to 5 accounts"); no delete; a tap beside the panel closes it.
-- [ ] `home.tscn` / `home.gd`: `AccountButton` in the top bar (the name, the `fighters`-style person icon drawn in `Icons` if none fits — no asset, D28) that opens the panel; the home screen follows `Profile.account_changed` and `progress_changed` (fighter and skin, trophies, credits, name, texts). The area `accounts` (Step 2) has the five-language texts; `_apply_texts()` on `language_changed`.
-- [ ] `tests/test_accounts_panel.gd` and `tests/test_home_account.gd` (D27) at the five sizes: the name is on the home screen; from home a switch is two taps (button, row) and then credits, trophies, the fighter, the skin and the hacks are the other account's (S3); adding with a good name works, 1 and 16 characters work, empty / used (any case) / 17 characters are refused with the reason, the sixth is refused with the exact message (S1, S2); a rename shows at once on the home button (S23); no delete exists; touch (a tap on a row) and keyboard (Tab and Enter) work; no overflow and buttons of at least 44 px.
-- [ ] Check: `tools\test.ps1 -Select accounts_panel`, `-Select home_account`, `-Select home` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `scenes/ui/accounts_panel.tscn` + `accounts_panel.gd` (`AccountsPanel`, D19), a popup like `WorldChoice`: a row per account (the current one marked, tap = `Profile.switch_to`, then the panel closes), a pencil per row and **Add account** open a small name dialog (`LineEdit`, 16 characters, OK / Cancel) whose refusals show `Accounts.problem_text` (empty, taken, "You can have up to 5 accounts"); no delete; a tap beside the panel closes it.
+- [x] `home.tscn` / `home.gd`: `AccountButton` in the top bar (the name, the `fighters`-style person icon drawn in `Icons` if none fits — no asset, D28) that opens the panel; the home screen follows `Profile.account_changed` and `progress_changed` (fighter and skin, trophies, credits, name, texts). The area `accounts` (Step 2) has the five-language texts; `_apply_texts()` on `language_changed`.
+- [x] `tests/test_accounts_panel.gd` and `tests/test_home_account.gd` (D27) at the five sizes: the name is on the home screen; from home a switch is two taps (button, row) and then credits, trophies, the fighter, the skin and the hacks are the other account's (S3); adding with a good name works, 1 and 16 characters work, empty / used (any case) / 17 characters are refused with the reason, the sixth is refused with the exact message (S1, S2); a rename shows at once on the home button (S23); no delete exists; touch (a tap on a row) and keyboard (Tab and Enter) work; no overflow and buttons of at least 44 px.
+- [x] Check: `tools\test.ps1 -Select accounts_panel`, `-Select home_account`, `-Select home` and `tools\lint.ps1` pass.
 
 ### Notes
 <!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
-
----
+Started: 2026-11-30 08:15
+**Done (2026-11-30 · ~15m · Claude Sonnet 5.5)** — `AccountsPanel` (`scenes/ui/accounts_panel.tscn` + `.gd`, a popup like `WorldChoice` with a scrolling list): one row per account (`Row_<id>` with `Switch` and `Rename`; the current one green with a tick; a tap switches through `Profile.switch_to` and closes, a tap on the current one only closes), a pencil per row and **Add account** open an in-panel name form (`NameEdit` of 16 characters, Cancel / OK, Enter submits) whose refusals show `Accounts.problem_text`; at 5 accounts **Add account** shows "You can have up to 5 accounts" and no form; a rename keeps the list open, an add switches and closes; no delete; a tap beside the panel or Escape closes it; public `open`, `close`, `choose`, `submit`. New public `Profile.current_id()` (the former private `_current_id`). Two new drawn icons `person` and `pencil` in `Icons`. Home: `AccountButton` (unique name `%AccountButton`, the name and the `person` icon, tooltip `accounts.change`) opens the panel; home follows `Profile.account_changed`, `progress_changed` and `language_changed` (`_apply_texts`). **Layout choice:** the top bar has no room for the name on a tall screen (phone portrait overflowed even with "Player 1"), so the button sits in the top bar when the screen is wide and moves (`reparent`) into a new `AccountRow` under it when tall (which fades in with the top bar in the entrance); a long name is clipped (`_fit_account_button`) to the room left, never wider. Home's other texts stay English until Step 20. Existing accounts keys were enough (no new strings). Tests (headless: rectangles at the five sizes, not screenshots): new `test_accounts_panel` (15: rows and marks, switch / same-account tap, no delete, add, 1 and 16 characters, empty / used any case / 17 refused with reasons, the sixth, rename, cancel and tap beside, `de` / `gsw`, five sizes with five accounts / message / form / problem, scrolling on a phone sideways, Tab and Enter, click and touch) and `test_home_account` (8: name and icon, panel from the button, two taps by click and by touch switch credits, trophies, fighter, skin and hacks, switching back, add and rename show at once, tooltip language, the five sizes with a 16-character name). Checks: `test.ps1 -Select accounts_panel` (15) / `home_account` (8) / `test_home` (36 incl. friends, look) / `test_screen_sizes.gd` (19) / `test_screen_sizes_friends` (4) / `test_world_choice` (10) / `profile` (33) / `account` (61) / `strings` (11) / `settings` (37) / `test_theme_look` (8) / `hack_effects` (6) / `mvp_flow` pass, `hardcoded` unchanged (1 risky = the intended ratchet state), `lint.ps1` OK. · 7.82 M · CHF 1.50---
 
 ## Step 14 — Settings: language and reset
 

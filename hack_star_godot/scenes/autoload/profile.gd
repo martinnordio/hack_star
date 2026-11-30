@@ -42,9 +42,16 @@ func browser_locales() -> Array[String]:
 	return locales
 
 
+## The id of the current account; the first account's while none is chosen (after a reset).
+func current_id() -> String:
+	if not GameState.current_account.is_empty():
+		return GameState.current_account
+	return GameState.accounts[0]["id"] if not GameState.accounts.is_empty() else Accounts.FIRST_ID
+
+
 ## The name of the current account.
 func current_name() -> String:
-	return Accounts.find(GameState.accounts, _current_id()).get("name", Accounts.FIRST_NAME)
+	return Accounts.find(GameState.accounts, current_id()).get("name", Accounts.FIRST_NAME)
 
 
 ## The names of the accounts, in the order of the book.
@@ -104,7 +111,7 @@ func switch_to(id: String) -> bool:
 ## other accounts are not touched.
 func reset_current() -> void:
 	GameState.save()
-	var id: String = _current_id()
+	var id: String = current_id()
 	var fresh: Dictionary = Progress.reset(Accounts.find(GameState.accounts, id)["progress"])
 	GameState.trophies.assign(fresh["trophies"])
 	GameState.power_levels.assign(fresh["power_levels"])
@@ -188,10 +195,3 @@ func _finish(result: Dictionary) -> Dictionary:
 	GameState.progress_changed.emit()
 	created_changed.emit(id)
 	return answer
-
-
-# The id of the current account; the first account's while none is chosen (after a reset).
-func _current_id() -> String:
-	if not GameState.current_account.is_empty():
-		return GameState.current_account
-	return GameState.accounts[0]["id"] if not GameState.accounts.is_empty() else Accounts.FIRST_ID

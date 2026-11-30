@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="4_background"]
 [ext_resource type="PackedScene" path="res://scenes/ui/icon_chip.tscn" id="5_chip"]
 [ext_resource type="PackedScene" path="res://scenes/ui/world_choice.tscn" id="6_world"]
+[ext_resource type="PackedScene" path="res://scenes/ui/accounts_panel.tscn" id="7_accounts"]
 
 [node name="Home" type="Control"]
 layout_mode = 3
@@ -43,6 +44,13 @@ layout_mode = 2
 size_flags_vertical = 4
 text = "0"
 
+[node name="AccountButton" type="Button" parent="Margin/Column/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Player 1"
+
 [node name="Spacer" type="Control" parent="Margin/Column/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -72,6 +80,11 @@ layout_mode = 2
 size_flags_vertical = 4
 icon_name = "coin"
 text = "0"
+
+[node name="AccountRow" type="HBoxContainer" parent="Margin/Column"]
+visible = false
+layout_mode = 2
+alignment = 1
 
 [node name="Title" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
@@ -168,6 +181,9 @@ theme_type_variation = &"PlayButton"
 text = "Play"
 
 [node name="WorldChoice" parent="." instance=ExtResource("6_world")]
+layout_mode = 1
+
+[node name="AccountsPanel" parent="." instance=ExtResource("7_accounts")]
 layout_mode = 1
 
 [node name="Flash" type="ColorRect" parent="."]

@@ -2,7 +2,8 @@ class_name Icons
 extends RefCounted
 ## The game's icons by name (spec 09, D4): white pictures, tinted where they are used (`modulate`,
 ## `icon_*_color`). Most are Kenney's "Game Icons" (CC0) in `assets/icons/`; the few the pack
-## the few the pack lacks (coin, bolt, clock, world, eye, qr, heart, sword, settings) are drawn
+## the few the pack lacks (coin, bolt, clock, world, eye, qr, heart, sword, settings, person,
+## pencil) are drawn
 ## here once, as own work.
 
 const FILES: Dictionary[String, Texture2D] = {
@@ -19,7 +20,7 @@ const FILES: Dictionary[String, Texture2D] = {
 	"close": preload("res://assets/icons/cross.png"),
 }
 const DRAWN: Array[String] = [
-	"coin", "bolt", "clock", "world", "eye", "qr", "heart", "sword", "settings"
+	"coin", "bolt", "clock", "world", "eye", "qr", "heart", "sword", "settings", "person", "pencil"
 ]
 const DRAWN_SIZE: int = 64
 const SUBSAMPLES: int = 3
@@ -32,6 +33,7 @@ const BOLT: PackedVector2Array = [
 	Vector2(0.54, 0.40),
 	Vector2(0.66, 0.02),
 ]
+const PENCIL_TIP: PackedVector2Array = [Vector2(0.1, 0.9), Vector2(0.22, 0.62), Vector2(0.38, 0.78)]
 const HEART_POINT: PackedVector2Array = [
 	Vector2(0.06, 0.45), Vector2(0.94, 0.45), Vector2(0.5, 0.95)
 ]
@@ -119,6 +121,20 @@ static func _inside_settings(point: Vector2) -> bool:
 	if distance >= 0.14 and distance <= 0.3:
 		return true
 	return distance > 0.3 and distance <= 0.46 and cos(8.0 * offset.angle()) > 0.5
+
+
+# A round head over rounded shoulders.
+static func _inside_person(point: Vector2) -> bool:
+	var shoulders: float = pow((point.x - 0.5) / 0.38, 2) + pow((point.y - 0.95) / 0.4, 2)
+	return point.distance_to(Vector2(0.5, 0.28)) <= 0.2 or (shoulders <= 1.0 and point.y >= 0.58)
+
+
+# A slanted pencil with a pointed tip.
+static func _inside_pencil(point: Vector2) -> bool:
+	return (
+		_near_segment(point, Vector2(0.3, 0.7), Vector2(0.78, 0.22), 0.1)
+		or Geometry2D.is_point_in_polygon(point, PENCIL_TIP)
+	)
 
 
 static func _inside_clock(point: Vector2) -> bool:
