@@ -177,7 +177,7 @@ func _add_fighter(index: int, entry: Dictionary, level: Dictionary) -> void:
 		_bots.add_child(fighter)
 		fighter.set_physics_process(false)
 	fighter.set_look(entry["fighter"], entry["skin"])
-	fighter.set_type(FighterTypes.of_fighter(entry["fighter"]))
+	fighter.set_type(RoomProtocol.type_of(entry))
 	var person: bool = index < _humans
 	var stats: Dictionary = Economy.stats(RoomProtocol.whole(entry["power"], 1), fighter.type_id)
 	fighter.max_health = float(stats["health"])

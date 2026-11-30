@@ -129,8 +129,11 @@ static func whole(value: Variant, fallback: int = 0) -> int:
 
 ## The member the server gets for a player: the fighter, skin, power (1 to 22) and Hypercharge
 ## hack (D4). A fighter the server does not know travels as `STAND_IN` with `"<fighter>:<skin>"`
-## as its skin; an unknown fighter or skin becomes Blaze or the Default skin.
+## as its skin; an unknown fighter or skin becomes Blaze or the Default skin. A created fighter
+## (D16) travels as its own id with its look code as the skin and its `name`.
 static func member_for(fighter_id: String, skin_id: String, power: int, hyper: bool) -> Dictionary:
+	if CreatedFighters.is_created_id(fighter_id):
+		return _created_member(fighter_id, power, hyper)
 	var fighter: String = fighter_id
 	if Fighters.get_fighter(fighter).is_empty():
 		fighter = STAND_IN
@@ -151,28 +154,68 @@ static func member_for(fighter_id: String, skin_id: String, power: int, hyper: b
 
 
 ## A seat of a `room` message (or a member) back to the real fighter: `fighter`, `skin`, `power`
-## and `hyper`, and the `slot` when it has one. Anything unknown is Blaze with the Default skin.
+## and `hyper`, and the `slot` when it has one. A created fighter (D16) keeps its id, its look
+## code as the skin and its `name`; one with a bad look code or name is Blaze. Anything unknown is
+## Blaze with the Default skin.
 static func member_from_wire(seat: Dictionary) -> Dictionary:
 	var fighter: String = str(seat.get("fighter", ""))
 	var skin: String = str(seat.get("skin", ""))
-	var separator: int = skin.find(_SEPARATOR)
-	if separator >= 0:
-		fighter = skin.substr(0, separator)
-		skin = skin.substr(separator + 1)
-	if Fighters.get_fighter(fighter).is_empty():
-		fighter = STAND_IN
-		skin = Fighters.DEFAULT_SKIN
-	elif not Fighters.has_skin(fighter, skin):
-		skin = Fighters.DEFAULT_SKIN
+	var name: String = ""
+	if CreatedFighters.is_created_id(fighter):
+		name = member_name(seat.get("name"))
+		if name.is_empty() or CreatedFighters.type_of_look_code(skin).is_empty():
+			fighter = STAND_IN
+			skin = Fighters.DEFAULT_SKIN
+			name = ""
+	else:
+		var separator: int = skin.find(_SEPARATOR)
+		if separator >= 0:
+			fighter = skin.substr(0, separator)
+			skin = skin.substr(separator + 1)
+		if Fighters.get_fighter(fighter).is_empty():
+			fighter = STAND_IN
+			skin = Fighters.DEFAULT_SKIN
+		elif not Fighters.has_skin(fighter, skin):
+			skin = Fighters.DEFAULT_SKIN
 	var member: Dictionary = {
 		"fighter": fighter,
 		"skin": skin,
 		"power": clampi(whole(seat.get("power"), MIN_POWER), MIN_POWER, MAX_POWER),
 		"hyper": seat.get("hyper") == true,
 	}
+	if not name.is_empty():
+		member["name"] = name
 	if seat.has("slot"):
 		member["slot"] = whole(seat["slot"])
 	return member
+
+
+## The name of a created fighter on the wire: the text without the spaces around it when it has
+## 1 to 12 characters, else an empty string.
+static func member_name(value: Variant) -> String:
+	if not value is String:
+		return ""
+	var name: String = CreatedFighters.clean_name(value)
+	return name if name.length() >= 1 and name.length() <= CreatedFighters.MAX_NAME else ""
+
+
+## What the screens call a member's fighter: a created fighter's own name, else the catalogue name.
+static func display_name(member: Dictionary) -> String:
+	var name: String = member_name(member.get("name"))
+	if not name.is_empty() and CreatedFighters.is_created_id(str(member.get("fighter", ""))):
+		return name
+	return str(Fighters.get_fighter(str(member.get("fighter", ""))).get("name", ""))
+
+
+## The type id of a fighter of a member or a `start` entry. A created fighter's type is the type
+## digit of its look code (a friend's `custom` is not this device's `custom`).
+static func type_of(entry: Dictionary) -> String:
+	var fighter: String = str(entry.get("fighter", ""))
+	if CreatedFighters.is_created_id(fighter):
+		var type: String = CreatedFighters.type_of_look_code(str(entry.get("skin", "")))
+		if not type.is_empty():
+			return type
+	return FighterTypes.of_fighter(fighter)
 
 
 ## The words for the reason of an error (or of a lost room), for the screen.
@@ -201,11 +244,34 @@ static func error_text(reason: String) -> String:
 	return "Something went wrong with the room"
 
 
-## The member as it is sent: only the four fields the server knows.
+## The member as it is sent: the four fields the server knows, and `name` for a created fighter.
 static func _wire_member(member: Dictionary) -> Dictionary:
-	return {
+	var wire: Dictionary = {
 		"fighter": member.get("fighter", STAND_IN),
 		"skin": member.get("skin", Fighters.DEFAULT_SKIN),
 		"power": member.get("power", MIN_POWER),
 		"hyper": member.get("hyper", false),
 	}
+	var name: String = member_name(member.get("name"))
+	if not name.is_empty():
+		wire["name"] = name
+	return wire
+
+
+# A created fighter of this device as a member: its own id, its look code as the skin and its
+# name. One the registry does not have (or cannot write) is Blaze.
+static func _created_member(fighter_id: String, power: int, hyper: bool) -> Dictionary:
+	var row: Dictionary = Fighters.get_fighter(fighter_id)
+	var code: String = CreatedFighters.look_code(row.get("look", {}))
+	var name: String = member_name(row.get("name"))
+	var member: Dictionary = {
+		"fighter": STAND_IN,
+		"skin": Fighters.DEFAULT_SKIN,
+		"power": clampi(power, MIN_POWER, MAX_POWER),
+		"hyper": hyper,
+	}
+	if not code.is_empty() and not name.is_empty():
+		member["fighter"] = fighter_id
+		member["skin"] = code
+		member["name"] = name
+	return member

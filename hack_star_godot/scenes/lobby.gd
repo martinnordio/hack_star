@@ -168,7 +168,7 @@ func _member_row(member: Dictionary) -> Control:
 	names.add_child(who)
 	var fighter: Label = Label.new()
 	fighter.name = "Fighter"
-	fighter.text = Fighters.get_fighter(fighter_id)["name"]
+	fighter.text = RoomProtocol.display_name(member)
 	names.add_child(fighter)
 	var power: IconChip = CHIP.instantiate()
 	power.name = "Power"
@@ -191,7 +191,10 @@ func _who_text(slot: int) -> String:
 # Renders the pictures the cache does not have yet (none in a run without a renderer).
 func _load_pictures() -> void:
 	for member: Dictionary in RoomClient.state.members:
-		await FighterPictures.ensure_skins(self, member["fighter"])
+		if CreatedFighters.is_created_id(member["fighter"]):
+			await FighterPictures.ensure_one(self, member["fighter"], member["skin"])
+		else:
+			await FighterPictures.ensure_skins(self, member["fighter"])
 		if not is_inside_tree():
 			return
 	for member: Dictionary in RoomClient.state.members:

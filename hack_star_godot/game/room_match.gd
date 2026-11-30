@@ -42,18 +42,16 @@ static func plan_start(
 	var taken: Array[String] = []
 	for member: Dictionary in people:
 		taken.append(member["fighter"])
-		(
-			fighters
-			. append(
-				{
-					"fighter": member["fighter"],
-					"skin": member["skin"],
-					"power": member["power"],
-					"hyper": member["hyper"],
-					"slot": member["slot"],
-				}
-			)
-		)
+		var entry: Dictionary = {
+			"fighter": member["fighter"],
+			"skin": member["skin"],
+			"power": member["power"],
+			"hyper": member["hyper"],
+			"slot": member["slot"],
+		}
+		if member.has("name"):
+			entry["name"] = member["name"]
+		fighters.append(entry)
 	var pool: Array[String] = fighter_ids.duplicate()
 	for fighter_id: String in taken:
 		pool.erase(fighter_id)
@@ -189,6 +187,12 @@ static func _known_fighter(entry: Dictionary) -> bool:
 	var skin: Variant = entry.get("skin")
 	if not fighter is String or not skin is String:
 		return false
+	if CreatedFighters.is_created_id(fighter):
+		return (
+			not CreatedFighters.type_of_look_code(skin).is_empty()
+			and not RoomProtocol.member_name(entry.get("name")).is_empty()
+			and (entry.get("power") is int or entry.get("power") is float)
+		)
 	if not Fighters.has_skin(fighter, skin):
 		return false
 	return entry.get("power") is int or entry.get("power") is float

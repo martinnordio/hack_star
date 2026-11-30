@@ -204,10 +204,29 @@ func _valid_member(value: Variant) -> Dictionary:
 		or (skin as String).length() > RoomProtocol.MAX_FIGHTER_LENGTH
 	)
 	var whole_power: bool = power is int or (power is float and power == floorf(power))
-	if too_long or fighter not in RoomProtocol.SERVER_FIGHTERS or not whole_power:
+	var created: bool = CreatedFighters.is_created_id(fighter)
+	var known: bool = fighter in RoomProtocol.SERVER_FIGHTERS or created
+	var in_range: bool = (
+		whole_power and power >= RoomProtocol.MIN_POWER and power <= RoomProtocol.MAX_POWER
+	)
+	if too_long or not known or not in_range:
 		return {}
-	if power < RoomProtocol.MIN_POWER or power > RoomProtocol.MAX_POWER:
+	var result: Dictionary = {"fighter": fighter, "skin": skin, "power": int(power), "hyper": hyper}
+	var name: Variant = data.get("name")
+	if not created:
+		return result if name == null else {}
+	if not _created_name_and_look(name, skin):
 		return {}
-	if data.get("name") != null:
-		return {}
-	return {"fighter": fighter, "skin": skin, "power": int(power), "hyper": hyper}
+	result["name"] = name
+	return result
+
+
+# A created fighter needs its look code and a name of 1 to 12 characters. The look is the
+# server's `CREATED_LOOK`: "L", a type 0-4, head and body 0-2 (or four digits 0-4 then 0-2),
+# then twelve hex digits.
+func _created_name_and_look(name: Variant, skin: String) -> bool:
+	if not name is String or (name as String).length() > CreatedFighters.MAX_NAME:
+		return false
+	if (name as String).strip_edges().is_empty():
+		return false
+	return not CreatedFighters.type_of_look_code(skin).is_empty()

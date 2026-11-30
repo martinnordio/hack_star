@@ -184,6 +184,58 @@ func test_create_join_the_fourth_device_full_and_a_wrong_code() -> void:
 	assert_eq(lost.state.error, "no-room")
 
 
+func test_created_fighters_travel_with_their_look_and_name() -> void:
+	if _skip():
+		return
+	var look: Dictionary = CreatedFighters.default_look("tank")
+	var other: Dictionary = CreatedFighters.default_look("sharpshooter")
+	other["head"] = 2
+	var host: RoomClientScript = _client()
+	(
+		host
+		. create_room(
+			{
+				"fighter": "custom",
+				"skin": CreatedFighters.look_code(look),
+				"power": 5,
+				"hyper": false,
+				"name": "Zap",
+			}
+		)
+	)
+	await _until(func() -> bool: return host.state.status == RoomState.Status.IN_ROOM)
+	assert_eq(host.state.status, RoomState.Status.IN_ROOM, "the server accepts a created fighter")
+	var friend: RoomClientScript = _client()
+	(
+		friend
+		. join_room(
+			host.state.code,
+			{
+				"fighter": "custom-15",
+				"skin": CreatedFighters.look_code(other),
+				"power": 7,
+				"hyper": false,
+				"name": "Boom",
+			}
+		)
+	)
+	await _until(func() -> bool: return host.state.people() == 2)
+	for client: RoomClientScript in [host, friend]:
+		assert_eq(client.state.members[0]["fighter"], "custom")
+		assert_eq(client.state.members[0]["name"], "Zap")
+		assert_eq(client.state.members[0]["skin"], CreatedFighters.look_code(look))
+		assert_eq(client.state.members[1]["fighter"], "custom-15")
+		assert_eq(client.state.members[1]["name"], "Boom")
+		assert_eq(client.state.members[1]["skin"], CreatedFighters.look_code(other))
+	var nameless: RoomClientScript = _client()
+	var member: Dictionary = _member()
+	member["fighter"] = "custom"
+	member["skin"] = CreatedFighters.look_code(look)
+	nameless.create_room(member)
+	await _until(func() -> bool: return nameless.state.status == RoomState.Status.FAILED)
+	assert_eq(nameless.state.error, "bad-member", "a created fighter needs a name")
+
+
 func test_a_power_of_23_is_a_bad_member() -> void:
 	if _skip():
 		return

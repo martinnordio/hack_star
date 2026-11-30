@@ -160,6 +160,11 @@ static func parse_look_code(code: String) -> Dictionary:
 	}
 
 
+## The type id inside a look code, or an empty string when it is not a look code.
+static func type_of_look_code(code: String) -> String:
+	return parse_look_code(code).get("type", "")
+
+
 ## The created fighters in a saved value (SaveData): only entries that pass the checks — an id of
 ## the server's pattern used once, a name of 1 to 12 characters, a look `valid_look` accepts, a
 ## `rev` of 0 or more — in saved order, at most `MAX_CREATED`. The skins are not kept yet (spec 17).

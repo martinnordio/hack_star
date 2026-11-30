@@ -182,7 +182,7 @@ func _add_friend(entry: Dictionary) -> void:
 	friend.rotation.y = PI
 	_bots.add_child(friend)
 	friend.set_look(entry["fighter"], entry["skin"])
-	friend.set_type(FighterTypes.of_fighter(entry["fighter"]))
+	friend.set_type(RoomProtocol.type_of(entry))
 	_add_to_match(
 		friend, Combat.COLOR_GREEN, Combat.COLOR_RED, RoomProtocol.whole(entry["power"], 1)
 	)
