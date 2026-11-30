@@ -58,6 +58,7 @@ func _ready() -> void:
 	_scan_hint.add_theme_color_override("font_color", MESSAGE_COLOR)
 	_scan_button.disabled = not can_scan
 	GameState.progress_changed.connect(_refresh)
+	Profile.language_changed.connect(_refresh)
 	var refresh_timer: Timer = Timer.new()
 	refresh_timer.name = "RefreshTimer"
 	refresh_timer.wait_time = REFRESH_SECONDS
@@ -148,16 +149,33 @@ func _refresh() -> void:
 	var current: int = int(GameState.clock.call())
 	for hack_id: String in GameState.active_hacks:
 		var until: int = GameState.hack_until.get(hack_id, Hacks.FOREVER)
-		_add_row("%s · %s" % [Hacks.display_name(hack_id), Hacks.time_left_text(until, current)])
+		_add_row(
+			"Row_" + hack_id,
+			"%s · %s" % [Hacks.display_name(hack_id), Hacks.time_left_text(until, current)],
+			Hacks.description(hack_id)
+		)
 	if GameState.active_hacks.is_empty():
-		_add_row("No hacks active")
+		_add_row("Row_none", "No hacks active", "")
 	_reset_button.disabled = busy or GameState.active_hacks.is_empty()
 
 
-func _add_row(text: String) -> void:
-	var row: Label = Label.new()
-	row.text = text
-	row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+# A row of the list: the name and time left, and under it what the hack does.
+func _add_row(row_name: String, title: String, description: String) -> void:
+	var row: VBoxContainer = VBoxContainer.new()
+	row.name = row_name
+	var title_label: Label = Label.new()
+	title_label.name = "Title"
+	title_label.text = title
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(title_label)
+	if not description.is_empty():
+		var description_label: Label = Label.new()
+		description_label.name = "Description"
+		description_label.text = description
+		description_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		description_label.modulate = Color(1, 1, 1, 0.8)
+		row.add_child(description_label)
 	_active_list.add_child(row)
 
 

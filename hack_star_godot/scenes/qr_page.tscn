@@ -49,6 +49,34 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 
+[node name="Password" type="VBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Intro" type="Label" parent="Margin/Column/Password"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PasswordEdit" type="LineEdit" parent="Margin/Column/Password"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+max_length = 40
+secret = true
+
+[node name="PasswordMessage" type="Label" parent="Margin/Column/Password"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="OkButton" type="Button" parent="Margin/Column/Password"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_type_variation = &"GreenButton"
+
 [node name="Scroll" type="ScrollContainer" parent="Margin/Column"]
 layout_mode = 2
 size_flags_vertical = 3

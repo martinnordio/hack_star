@@ -47,8 +47,8 @@ func _answer(status: int, body: String) -> void:
 
 func _listed(screen: Control) -> Array[String]:
 	var texts: Array[String] = []
-	for row: Label in screen.get_node(LIST_PATH).get_children():
-		texts.append(row.text)
+	for row: Control in screen.get_node(LIST_PATH).get_children():
+		texts.append((row.get_node("Title") as Label).text)
 	return texts
 
 

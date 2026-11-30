@@ -27,6 +27,7 @@ func _show_page() -> Control:
 	var page: Control = autofree(QR_PAGE.instantiate())
 	page.save_folder = SAVE_FOLDER
 	add_child(page)
+	page.submit_password(QrPassword.PASSWORD)
 	await wait_process_frames(2)
 	return page
 

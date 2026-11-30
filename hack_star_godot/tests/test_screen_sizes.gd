@@ -337,6 +337,7 @@ func test_qr_page_fits_every_size() -> void:
 		var size: Vector2i = SIZES[label]
 		var shown: Array = await _show_in_viewport(QR_SCENE, size)
 		var screen: Control = shown[1]
+		screen.submit_password(QrPassword.PASSWORD)
 		await wait_process_frames(2)
 		var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
 		_assert_inside(screen.get_node("Margin/Column/Header/BackButton"), visible_rect, label)

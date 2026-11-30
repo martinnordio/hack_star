@@ -1,7 +1,8 @@
 class_name QrPage
 extends Control
-## The QR page: a large QR code for each hack code, to scan from the screen or to save as an
-## image (spec 05, S10 and D10). The codes come from the server (`HackServer.list_hacks`).
+## The QR page: a password first (S13, D20), then a large QR code for each hack code, to scan from
+## the screen or to save as an image (spec 05, S10 and D10). The codes come from the server
+## (`HackServer.list_hacks`), asked only after the right password.
 
 const MESSAGE_COLOR: Color = Color(0.94, 0.95, 1.0)
 const ERROR_COLOR: Color = Color(1.0, 0.55, 0.5)
@@ -11,11 +12,60 @@ const LOCAL_GAME_ADDRESS: String = "http://localhost:8060/"
 ## Where **Save image** writes a file outside the web export.
 var save_folder: String = "user://"
 
+var _codes_shown: bool = false
+
+@onready var _password: VBoxContainer = $Margin/Column/Password
+@onready var _intro: Label = $Margin/Column/Password/Intro
+@onready var _password_edit: LineEdit = $Margin/Column/Password/PasswordEdit
+@onready var _password_message: Label = $Margin/Column/Password/PasswordMessage
+@onready var _ok_button: Button = $Margin/Column/Password/OkButton
+@onready var _scroll: ScrollContainer = $Margin/Column/Scroll
 @onready var _message: Label = $Margin/Column/Scroll/Content/Message
 @onready var _rows: HFlowContainer = $Margin/Column/Scroll/Content/Rows
 
 
 func _ready() -> void:
+	_password_message.add_theme_color_override("font_color", ERROR_COLOR)
+	_password_edit.text_submitted.connect(submit_password)
+	_ok_button.pressed.connect(func() -> void: submit_password(_password_edit.text))
+	_ok_button.icon = Icons.get_icon("check")
+	Profile.language_changed.connect(_apply_texts)
+	_apply_texts()
+	_scroll.hide()
+	_password.show()
+	_password_edit.grab_focus()
+
+
+## Checks the password (S13). The right one shows the codes, loaded from the server only now; a
+## wrong one shows "Wrong password" and no code, and the server is not asked. Returns whether
+## the password was right.
+func submit_password(text: String) -> bool:
+	if _codes_shown:
+		return true
+	if not QrPassword.accepts(text):
+		_password_message.text = Strings.t("qr.wrongPassword")
+		_password_edit.clear()
+		_password_edit.grab_focus()
+		return false
+	_codes_shown = true
+	_password_message.text = ""
+	_password.hide()
+	_scroll.show()
+	_load_codes()
+	return true
+
+
+func _apply_texts() -> void:
+	_intro.text = Strings.t("qr.passwordIntro")
+	_password_edit.placeholder_text = Strings.t("qr.passwordLabel")
+	_ok_button.text = Strings.t("common.ok")
+	if not _password_message.text.is_empty():
+		_password_message.text = Strings.t("qr.wrongPassword")
+	for row: Node in _rows.get_children():
+		_apply_row_texts(row)
+
+
+func _load_codes() -> void:
 	_message.text = "Loading…"
 	_message.add_theme_color_override("font_color", MESSAGE_COLOR)
 	var result: Dictionary = await HackServer.list_hacks()
@@ -84,6 +134,11 @@ func _build_row(hack: Dictionary) -> Control:
 	code_label.text = code
 	code_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(code_label)
+	var description: Label = Label.new()
+	description.name = "Description"
+	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(description)
 	var picture: TextureRect = TextureRect.new()
 	picture.name = "Picture"
 	picture.texture = QrImage.texture_for(Hacks.link(game_address(), code))
@@ -105,7 +160,22 @@ func _build_row(hack: Dictionary) -> Control:
 	saved.visible = false
 	column.add_child(saved)
 	save.pressed.connect(_on_save_pressed.bind(code, saved))
+	row.set_meta("hack_id", hack["id"])
+	row.set_meta("server_name", hack["name"])
+	_apply_row_texts(row)
 	return row
+
+
+# The name and the description of a hack's row, in the current language; an id the game does
+# not know keeps the server's name.
+func _apply_row_texts(row: Node) -> void:
+	var hack_id: String = row.get_meta("hack_id", "")
+	var known: bool = Hacks.is_known(hack_id)
+	var title: Label = row.get_node("Column/Name")
+	title.text = Hacks.display_name(hack_id) if known else row.get_meta("server_name", "")
+	var description: Label = row.get_node("Column/Description")
+	description.text = Hacks.description(hack_id)
+	description.visible = not description.text.is_empty()
 
 
 func _on_save_pressed(code: String, saved: Label) -> void:

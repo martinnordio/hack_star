@@ -35,21 +35,18 @@ static func is_known(hack_id: String) -> bool:
 	return hack_id in ids()
 
 
-## The name shown in the list of active hacks; the same names the server gives, kept here so
-## the list also works without the server.
+## The name shown in the list of active hacks and on the QR page, in the current language
+## (`hack.<id>.name`, D5); an id the game does not know shows the id.
 static func display_name(hack_id: String) -> String:
-	match hack_id:
-		INFINITE_CREDITS:
-			return "Unlimited credits"
-		UNLOCK_ALL:
-			return "Unlock everything"
-		POWER22:
-			return "Power 22"
-		HYPERCHARGE:
-			return "Hypercharge"
-		CREATOR:
-			return "Creator"
-	return hack_id
+	var key: String = "hack.%s.name" % hack_id
+	return Strings.t(key) if Strings.has_key(key) else hack_id
+
+
+## What the hack does, in the current language (`hack.<id>.description`); empty for an id the
+## game does not know. The server's own text is never shown (S35).
+static func description(hack_id: String) -> String:
+	var key: String = "hack.%s.description" % hack_id
+	return Strings.t(key) if Strings.has_key(key) else ""
 
 
 ## How long a hack stays on after it is entered: `TIMED_SECONDS` for a 3-day hack, `FOREVER`
