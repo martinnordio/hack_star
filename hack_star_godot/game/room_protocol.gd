@@ -133,7 +133,7 @@ static func whole(value: Variant, fallback: int = 0) -> int:
 ## (D16) travels as its own id with its look code as the skin and its `name`.
 static func member_for(fighter_id: String, skin_id: String, power: int, hyper: bool) -> Dictionary:
 	if CreatedFighters.is_created_id(fighter_id):
-		return _created_member(fighter_id, power, hyper)
+		return _created_member(fighter_id, skin_id, power, hyper)
 	var fighter: String = fighter_id
 	if Fighters.get_fighter(fighter).is_empty():
 		fighter = STAND_IN
@@ -258,11 +258,14 @@ static func _wire_member(member: Dictionary) -> Dictionary:
 	return wire
 
 
-# A created fighter of this device as a member: its own id, its look code as the skin and its
-# name. One the registry does not have (or cannot write) is Blaze.
-static func _created_member(fighter_id: String, power: int, hyper: bool) -> Dictionary:
+# A created fighter of this device as a member: its own id, the look code of the worn skin's full
+# look (its own look for Default or an unknown skin) as the skin, and its name. One the registry
+# does not have (or cannot write) is Blaze.
+static func _created_member(
+	fighter_id: String, skin_id: String, power: int, hyper: bool
+) -> Dictionary:
 	var row: Dictionary = Fighters.get_fighter(fighter_id)
-	var code: String = CreatedFighters.look_code(row.get("look", {}))
+	var code: String = CreatedFighters.look_code(CreatedSkins.look_of(row, skin_id))
 	var name: String = member_name(row.get("name"))
 	var member: Dictionary = {
 		"fighter": STAND_IN,

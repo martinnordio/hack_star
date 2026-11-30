@@ -71,11 +71,12 @@ static func read(saved: Variant) -> Array[Dictionary]:
 
 
 ## The look the fighter is drawn with in this skin: the fighter's type with the skin's colours and
-## parts. The fighter's own look for `default` and for an unknown skin id.
+## parts. The fighter's own look for `default` and for an unknown skin id. It also takes a
+## catalogue row (`CreatedFighters.row`), whose Default skin has no look.
 static func look_of(entry: Dictionary, skin_id: String) -> Dictionary:
 	var own: Dictionary = entry.get("look", {})
 	for skin: Dictionary in entry.get("skins", []):
-		if skin["id"] == skin_id:
+		if skin.get("id") == skin_id and skin.get("look") is Dictionary:
 			var result: Dictionary = skin["look"].duplicate()
 			result["type"] = own.get("type", "")
 			return result

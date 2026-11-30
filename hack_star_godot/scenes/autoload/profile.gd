@@ -158,6 +158,33 @@ func change_fighter(id: String, fighter_name: String, look: Dictionary) -> Dicti
 	return _finish(result)
 
 
+## Adds a skin with this look (parts and colours) to a created fighter (spec 17 D7; S5, S6, S7):
+## free, the lowest free id (`s1` …), at most five; it is not worn (choosing is `GameState.select`).
+## Returns `{"ok", "reason", "id"}`; nothing changes when `ok` is false.
+func add_skin(fighter_id: String, look: Dictionary) -> Dictionary:
+	GameState.save()
+	return _finish_skin(CreatedSkins.try_add(GameState.created, fighter_id, look), fighter_id)
+
+
+## Changes the look of the skin `skin_id` of a created fighter (free). Returns `{"ok", "reason",
+## "id"}`; nothing changes when `ok` is false.
+func change_skin(fighter_id: String, skin_id: String, look: Dictionary) -> Dictionary:
+	GameState.save()
+	return _finish_skin(
+		CreatedSkins.try_change(GameState.created, fighter_id, skin_id, look), fighter_id
+	)
+
+
+## Deletes the skin `skin_id` of a created fighter; when it was worn the default look is worn
+## again (S6). Returns `{"ok", "reason", "id"}`; nothing changes when `ok` is false.
+func delete_skin(fighter_id: String, skin_id: String) -> Dictionary:
+	GameState.save()
+	var result: Dictionary = CreatedSkins.try_delete(GameState.created, fighter_id, skin_id)
+	if result["ok"] and GameState.selected_skins.get(fighter_id) == skin_id:
+		GameState.selected_skins[fighter_id] = Fighters.DEFAULT_SKIN
+	return _finish_skin(result, fighter_id)
+
+
 ## Makes `language` the current account's language. Only one of `Languages.IDS` is taken; returns
 ## false for any other. `language_changed` is emitted when the language is a different one.
 func set_language(language: String) -> bool:
@@ -187,6 +214,22 @@ func _finish(result: Dictionary) -> Dictionary:
 	var id: String = result["id"]
 	GameState.created.assign(result["created"])
 	GameState.credits = maxi(result["credits"], 0)
+	_publish_created(id)
+	return answer
+
+
+# Takes a successful `CreatedSkins.try_*` result of the fighter `fighter_id` into the game. The
+# answer's `id` is the skin's id; a refusal changes and emits nothing.
+func _finish_skin(result: Dictionary, fighter_id: String) -> Dictionary:
+	var answer: Dictionary = {"ok": result["ok"], "reason": result["reason"], "id": result["id"]}
+	if result["ok"]:
+		GameState.created.assign(result["created"])
+		_publish_created(fighter_id)
+	return answer
+
+
+# The created list changed: the registry, the fighter's cached pictures, the save and the screens.
+func _publish_created(id: String) -> void:
 	Fighters.use_created(GameState.created)
 	for picture_key: String in GameState.pictures.keys():
 		if picture_key.begins_with(id + "/"):
@@ -194,4 +237,3 @@ func _finish(result: Dictionary) -> Dictionary:
 	GameState.save()
 	GameState.progress_changed.emit()
 	created_changed.emit(id)
-	return answer
