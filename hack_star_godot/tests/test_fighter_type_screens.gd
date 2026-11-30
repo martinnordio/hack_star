@@ -162,7 +162,7 @@ func test_the_type_fits_the_fighter_screen_at_every_size() -> void:
 				DETAILS + "RarityLabel",
 				DETAILS + "Stats/HealthChip",
 				DETAILS + "Stats/DamageChip",
-				DETAILS + "SkinRow/Default",
+				DETAILS + "SkinScroll/SkinRow/Default",
 				DETAILS + "UpgradeButton",
 				DETAILS + "SelectButton",
 			]:

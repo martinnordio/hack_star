@@ -1,7 +1,7 @@
 extends GutTest
 ## The four new fighters on the screens that show fighters (spec 13, S8, D17): the fighter list
 ## with 15 cards, the fighter screen of each new fighter (locked, with its Unlock price and its
-## skin buttons), home with a new fighter chosen and the Shop with 12 cards, at desktop, iPad and
+## skin buttons), home with a new fighter chosen and the Shop with 30 cards, at desktop, iPad and
 ## phone sizes with the minimum size of touch targets and text. Headless runs cannot take a
 ## screenshot: these are layout and state checks.
 
@@ -12,6 +12,9 @@ const SHOP_SCENE: PackedScene = preload("res://scenes/shop.tscn")
 const SAVE_FILE: String = "user://test/new_fighters_screens.json"
 const MIN_BUTTON_HEIGHT: float = 44.0
 const MIN_TEXT_SIZE: float = 14.0
+# 2025-11-08 16:00 UTC: the skin of the day is Blaze Lava, so no skin of these fighters has the
+# daily price.
+const START: int = 1_762_617_600
 const SIZES: Dictionary = {
 	"desktop 1280x720": Vector2i(1280, 720),
 	"iPad landscape 1180x820": Vector2i(1180, 820),
@@ -41,6 +44,8 @@ func before_each() -> void:
 	DirAccess.remove_absolute(SAVE_FILE)
 	GameState.reset()
 	GameState.entrance_played = true
+	GameState.utc_offset_minutes = 0
+	GameState.clock = func() -> int: return START
 
 
 func after_all() -> void:
@@ -141,7 +146,7 @@ func test_a_locked_new_fighter_shows_unlock_with_its_price_and_its_skins_at_ever
 			assert_false(unlock.disabled, where)
 			assert_true(unlock.text.ends_with("%d C" % _price(expected[0])), unlock.text)
 			assert_eq(screen.get_node(DETAILS + "SelectButton").text, "Locked", where)
-			var skin: SkinButton = screen.get_node(DETAILS + "SkinRow/" + expected[2])
+			var skin: SkinButton = screen.get_node(DETAILS + "SkinScroll/SkinRow/" + expected[2])
 			assert_true(skin.is_locked(), "%s: the skin shows a lock" % where)
 			var skin_price: int = Shop.price(
 				Fighters.get_skin(expected[0], skin.name.to_lower())["rarity"]
@@ -157,8 +162,8 @@ func test_a_locked_new_fighter_shows_unlock_with_its_price_and_its_skins_at_ever
 				DETAILS + "RarityLabel",
 				DETAILS + "Stats/HealthChip",
 				DETAILS + "Stats/DamageChip",
-				DETAILS + "SkinRow/Default",
-				DETAILS + "SkinRow/" + expected[2],
+				DETAILS + "SkinScroll/SkinRow/Default",
+				DETAILS + "SkinScroll/SkinRow/" + expected[2],
 				DETAILS + "UnlockButton",
 				DETAILS + "SelectButton",
 			]:
@@ -193,17 +198,15 @@ func test_home_shows_a_chosen_new_fighter_at_every_size() -> void:
 			shown[0].queue_free()
 
 
-func test_the_shop_has_12_cards_and_the_new_legendary_skins_glow_at_every_size() -> void:
+func test_the_shop_has_30_cards_and_the_new_legendary_skins_glow_at_every_size() -> void:
 	for label: String in SIZES:
 		var size: Vector2i = SIZES[label]
-		GameState.clock = func() -> int: return 1_764_691_200
-		GameState.utc_offset_minutes = 0
 		var shown: Array = await _show_in_viewport(SHOP_SCENE, size)
 		var screen: Control = shown[1]
 		var content: Control = screen.get_node("Margin/Column/Scroll/Content")
 		var cards: Array[Node] = content.get_node("Grid").get_children()
 		cards.append_array(content.get_node("DailyBox").get_children())
-		assert_eq(cards.size(), 12, "%s: 12 cards" % label)
+		assert_eq(cards.size(), 30, "%s: 30 cards" % label)
 		var visible_rect: Rect2 = _visible_rect(size)
 		var found: int = 0
 		for card: ShopCard in cards:

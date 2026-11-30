@@ -74,7 +74,7 @@ func test_from_home_to_a_won_match_and_back_with_the_progress_kept() -> void:
 	screen = await _click(BLAZE_CARD)
 	assert_eq(screen.scene_file_path, Screens.FIGHTER)
 	GameState.owned_skins.append(Fighters.skin_key("blaze", "lava"))
-	await _click(FIGHTER_DETAILS + "/SkinRow/Lava")
+	await _click(FIGHTER_DETAILS + "/SkinScroll/SkinRow/Lava")
 	screen = await _click(FIGHTER_DETAILS + "/SelectButton")
 	assert_eq(screen.scene_file_path, Screens.HOME, "Select goes home")
 	assert_eq(GameState.selected_skins[GameState.selected_fighter], "lava")

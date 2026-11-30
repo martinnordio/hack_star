@@ -78,7 +78,7 @@ func test_a_usable_created_fighter_has_change_select_and_upgrade_but_no_skins_or
 	var screen: Control = _show(id)
 	assert_eq(screen.get_node("Margin/Column/Header/Title").text, "Zap")
 	assert_eq(screen.get_node(DETAILS + "RarityLabel").text.begins_with("Epic"), true)
-	assert_false(screen.get_node(DETAILS + "SkinRow").visible, "no skins")
+	assert_false(screen.get_node(DETAILS + "SkinScroll").visible, "no skins")
 	assert_false(screen.get_node(DETAILS + "SkinsLabel").visible)
 	assert_false(_button(screen, "UnlockButton").visible, "no Unlock")
 	assert_true(_button(screen, "ChangeButton").visible)

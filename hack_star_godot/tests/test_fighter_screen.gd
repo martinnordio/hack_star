@@ -20,7 +20,7 @@ func _show(fighter_id: String) -> Control:
 
 
 func _skin_button(screen: Control, skin_name: String) -> SkinButton:
-	return screen.get_node(BODY + "/Details/SkinRow").get_node(skin_name)
+	return screen.get_node(BODY + "/Details/SkinScroll/SkinRow").get_node(skin_name)
 
 
 func _select(screen: Control) -> Button:
@@ -55,8 +55,8 @@ func test_shows_the_fighter_and_its_values() -> void:
 
 func test_one_button_per_skin_with_its_rarity() -> void:
 	var screen: Control = _show("blaze")
-	var row: Node = screen.get_node(BODY + "/Details/SkinRow")
-	assert_eq(row.get_child_count(), 3)
+	var row: Node = screen.get_node(BODY + "/Details/SkinScroll/SkinRow")
+	assert_eq(row.get_child_count(), 6)
 	assert_eq(_skin_button(screen, "Default").text, "Default")
 	for skin_name: String in ["Lava", "Phoenix"]:
 		var button: SkinButton = _skin_button(screen, skin_name)
@@ -84,7 +84,9 @@ func test_every_skin_has_its_picture_in_a_frame_of_its_rarity_colour() -> void:
 			GameState.pictures[FighterPictures.key(fighter_id, skin["id"])] = texture
 			textures[skin["id"]] = texture
 		var screen: Control = _show(fighter_id)
-		for button: SkinButton in screen.get_node(BODY + "/Details/SkinRow").get_children():
+		for button: SkinButton in (
+			screen.get_node(BODY + "/Details/SkinScroll/SkinRow").get_children()
+		):
 			assert_eq(button.icon, textures[button.skin_id], "%s picture" % button.skin_id)
 			var rarity: String = Fighters.get_skin(fighter_id, button.skin_id)["rarity"]
 			if rarity.is_empty():

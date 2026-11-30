@@ -3,9 +3,9 @@ extends GutTest
 ## D7): saved at once, kept when a hack ends.
 
 const TEST_SAVE: String = "user://test/game_state_shop.json"
-# 2025-12-02 16:00 UTC: with no time zone offset the local day number is 20424, so the skin of
-# the day is the first of the 12 (Blaze Lava, Epic).
-const START: int = 1_764_691_200
+# 2025-11-08 16:00 UTC: with no time zone offset the local day number is 20400, so the skin of
+# the day is the first of the 30 (Blaze Lava, Epic).
+const START: int = 1_762_617_600
 
 var _now: int = START
 var _player_save_path: String = ""
@@ -56,6 +56,20 @@ func test_buying_takes_the_price_and_makes_the_skin_owned() -> void:
 	assert_eq(GameState.credits, 700)
 	assert_true(GameState.owns_skin("rocko", "crystal"))
 	assert_true(GameState.select("rocko", "crystal"))
+
+
+func test_a_new_skin_is_bought_at_the_price_of_its_rarity_and_worn() -> void:
+	GameState.credits = 1000
+	var result: Dictionary = GameState.buy_skin("blaze", "shadow")
+	assert_true(result["ok"])
+	assert_eq(result["cost"], 200, "Super Rare")
+	assert_eq(GameState.credits, 800)
+	assert_true(GameState.owns_skin("blaze", "shadow"))
+	assert_true(GameState.select("blaze", "shadow"))
+	assert_eq(GameState.selected_skins["blaze"], "shadow")
+	_restart()
+	assert_true(GameState.owns_skin("blaze", "shadow"), "the new key is kept in the save")
+	assert_eq(GameState.selected_skins["blaze"], "shadow")
 
 
 func test_buying_with_too_few_credits_changes_nothing() -> void:

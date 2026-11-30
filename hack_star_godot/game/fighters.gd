@@ -10,7 +10,8 @@ extends RefCounted
 ## the start numbers of the fighter they play like, their own rarity; shown as the author's
 ## pictures through `scenes/cutout/`, spec 09 D20, D21). Skins of rarity "" are the Default look.
 ## The five new fighters of spec 15 (Marina, Drako, …) come last, `"shapes": true` too, with
-## their own type; Marina is unlocked at the start.
+## their own type; Marina is unlocked at the start. The server's extra skins (`MORE_SKINS`, spec 15
+## D25) follow each fighter's older skins; their looks are in `scenes/shapes/`.
 ## The ten fighters have a `"type"` (`FighterTypes`); the others take the type of the fighter they
 ## play like.
 ## The fighters a player designed (`CreatedFighters`, spec 15 D13) are not in `LIST`: the current
@@ -32,6 +33,9 @@ const LIST: Array[Dictionary] = [
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "lava", "name": "Lava", "rarity": "Epic"},
 			{"id": "phoenix", "name": "Phoenix", "rarity": "Legendary"},
+			{"id": "frost", "name": "Frost", "rarity": "Epic"},
+			{"id": "shadow", "name": "Shadow", "rarity": "Super Rare"},
+			{"id": "candy", "name": "Candy", "rarity": "Rare"},
 		],
 	},
 	{
@@ -45,6 +49,9 @@ const LIST: Array[Dictionary] = [
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "crystal", "name": "Crystal", "rarity": "Epic"},
+			{"id": "emerald", "name": "Emerald", "rarity": "Mythic"},
+			{"id": "magma", "name": "Magma", "rarity": "Epic"},
+			{"id": "snowman", "name": "Snowman", "rarity": "Rare"},
 		],
 	},
 	{
@@ -58,6 +65,9 @@ const LIST: Array[Dictionary] = [
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "neon", "name": "Neon", "rarity": "Mythic"},
+			{"id": "golden", "name": "Golden", "rarity": "Legendary"},
+			{"id": "jungle", "name": "Jungle", "rarity": "Rare"},
+			{"id": "midnight", "name": "Midnight", "rarity": "Epic"},
 		],
 	},
 	{
@@ -71,6 +81,9 @@ const LIST: Array[Dictionary] = [
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "snow_king", "name": "Snow King", "rarity": "Legendary"},
+			{"id": "lava_yeti", "name": "Lava Yeti", "rarity": "Epic"},
+			{"id": "candy_floss", "name": "Candy Floss", "rarity": "Rare"},
+			{"id": "abominable", "name": "Abominable", "rarity": "Mythic"},
 		],
 	},
 	{
@@ -85,6 +98,9 @@ const LIST: Array[Dictionary] = [
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "galaxy", "name": "Galaxy", "rarity": "Mythic"},
 			{"id": "supernova", "name": "Supernova", "rarity": "Legendary"},
+			{"id": "solar", "name": "Solar", "rarity": "Epic"},
+			{"id": "neon_cat", "name": "Neon Cat", "rarity": "Super Rare"},
+			{"id": "shadow_cat", "name": "Shadow Cat", "rarity": "Mythic"},
 		],
 	},
 	{
@@ -98,6 +114,9 @@ const LIST: Array[Dictionary] = [
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "glitch", "name": "Glitch", "rarity": "Legendary"},
+			{"id": "retro", "name": "Retro", "rarity": "Rare"},
+			{"id": "gold_bot", "name": "Gold Bot", "rarity": "Legendary"},
+			{"id": "virus", "name": "Virus", "rarity": "Epic"},
 		],
 	},
 	{

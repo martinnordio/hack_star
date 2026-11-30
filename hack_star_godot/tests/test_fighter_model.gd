@@ -50,11 +50,11 @@ func test_every_fighter_and_skin_builds() -> void:
 			assert_eq(model.skin_id, skin["id"], "%s has its own look" % skin["name"])
 			assert_gt(_meshes(model), 10, "%s %s is built" % [fighter["name"], skin["name"]])
 			built += 1
-	var expected: int = 14
+	var expected: int = 32
 	for fighter: Dictionary in _shape_fighters():
 		if fighter.get("drawn", false) or fighter.get("shapes", false):
 			expected += fighter["skins"].size()
-	assert_eq(built, expected, "the 14 combinations of the six, the drawn and the shape fighters")
+	assert_eq(built, expected, "the 32 combinations of the six, the drawn and the shape fighters")
 
 
 func test_a_skin_changes_the_main_colour() -> void:

@@ -8,13 +8,16 @@ const SAVE_FILE: String = "user://test/shop_screen.json"
 const DAILY_BOX: String = "Margin/Column/Scroll/Content/DailyBox"
 const GRID: String = "Margin/Column/Scroll/Content/Grid"
 const CREDITS_CHIP: String = "Margin/Column/Header/CreditsChip"
-# 2025-12-02 16:00 UTC: with no time zone offset the skin of the day is Blaze Lava (Epic).
-const START: int = 1_764_691_200
+# 2025-11-08 16:00 UTC: with no time zone offset the skin of the day is Blaze Lava (Epic): the local
+# day number 20400 is a multiple of the 30 skins of the Shop.
+const START: int = 1_762_617_600
 const LEGENDARY: Array[String] = [
 	"blaze:phoenix",
+	"turbo:golden",
 	"frosty:snow_king",
 	"luna:supernova",
 	"pixel:glitch",
+	"pixel:gold_bot",
 	"clank:dragon",
 	"kira:sakura",
 ]
@@ -61,12 +64,12 @@ func _all_cards(screen: Control) -> Array[ShopCard]:
 	return cards
 
 
-func test_there_is_one_card_for_each_of_the_twelve_skins_and_none_twice() -> void:
+func test_there_is_one_card_for_each_of_the_thirty_skins_and_none_twice() -> void:
 	var screen: Control = _show()
 	var keys: Array[String] = []
 	for card: ShopCard in _all_cards(screen):
 		keys.append(Fighters.skin_key(card.fighter_id, card.skin_id))
-	assert_eq(keys.size(), 12)
+	assert_eq(keys.size(), 30)
 	for skin: Dictionary in Shop.skins():
 		var key: String = Fighters.skin_key(skin["fighter_id"], skin["skin_id"])
 		assert_eq(keys.count(key), 1, key)
@@ -82,7 +85,7 @@ func test_the_skin_of_the_day_is_alone_and_first_with_its_ribbon_and_discount() 
 	assert_true(daily.has_ribbon())
 	assert_eq(daily.discount_text(), "30% off · was 300 C")
 	assert_eq(daily.status_text(), "Buy · 210 C")
-	assert_eq(screen.get_node(GRID).get_child_count(), 11)
+	assert_eq(screen.get_node(GRID).get_child_count(), 29)
 	for card: ShopCard in screen.get_node(GRID).get_children():
 		assert_false(card.has_ribbon())
 		assert_eq(card.discount_text(), "")
@@ -158,6 +161,17 @@ func test_buying_the_skin_of_the_day_pays_the_daily_price_and_it_stays_first() -
 	assert_eq(daily.discount_text(), "")
 	assert_eq(screen.get_node(DAILY_BOX).get_child(0), daily, "no other skin takes its place")
 	assert_eq(screen.get_node(CREDITS_CHIP).text, "790")
+
+
+func test_a_new_skin_is_bought_in_the_shop_and_turns_to_owned() -> void:
+	GameState.credits = 1000
+	var screen: Control = _show()
+	var card: ShopCard = _card(screen, "blaze:candy")
+	assert_eq(card.status_text(), "Buy · 100 C")
+	card.buy_button().pressed.emit()
+	assert_eq(GameState.credits, 900)
+	assert_true(GameState.owns_skin("blaze", "candy"))
+	assert_eq(card.status_text(), "Owned")
 
 
 func test_a_refused_buy_changes_nothing() -> void:

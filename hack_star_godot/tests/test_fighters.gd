@@ -42,11 +42,11 @@ func test_six_fighters_with_names_and_rarities() -> void:
 		assert_gte(Rarity.rank(fighter["rarity"]), 0, "%s has a known rarity" % fighter["name"])
 
 
-func test_each_fighter_has_two_or_three_skins_with_one_default() -> void:
+func test_each_fighter_has_five_or_six_skins_with_one_default() -> void:
 	var total: int = 0
 	for fighter: Dictionary in _originals():
 		var skins: Array = fighter["skins"]
-		assert_between(skins.size(), 2, 3, "%s has 2-3 skins" % fighter["name"])
+		assert_between(skins.size(), 5, 6, "%s has 5-6 skins" % fighter["name"])
 		total += skins.size()
 		var defaults: int = 0
 		for skin: Dictionary in skins:
@@ -55,7 +55,7 @@ func test_each_fighter_has_two_or_three_skins_with_one_default() -> void:
 			else:
 				assert_gte(Rarity.rank(skin["rarity"]), 0, "%s has a rarity" % skin["name"])
 		assert_eq(defaults, 1, "%s has one Default skin" % fighter["name"])
-	assert_eq(total, 14, "14 skins in all")
+	assert_eq(total, 32, "32 skins in all (14 of spec 10 and 18 of spec 15)")
 
 
 func test_skin_names_and_rarities_of_the_spec() -> void:
@@ -64,6 +64,33 @@ func test_skin_names_and_rarities_of_the_spec() -> void:
 	assert_eq(Fighters.get_skin("turbo", "neon")["rarity"], "Mythic")
 	assert_eq(Fighters.get_skin("frosty", "snow_king")["name"], "Snow King")
 	assert_eq(Fighters.get_skin("pixel", "glitch")["rarity"], "Legendary")
+
+
+func test_the_eighteen_new_skins_have_the_names_and_rarities_of_the_server() -> void:
+	var expected: Array[Array] = [
+		["blaze", "frost", "Frost", "Epic"],
+		["blaze", "shadow", "Shadow", "Super Rare"],
+		["blaze", "candy", "Candy", "Rare"],
+		["rocko", "emerald", "Emerald", "Mythic"],
+		["rocko", "magma", "Magma", "Epic"],
+		["rocko", "snowman", "Snowman", "Rare"],
+		["turbo", "golden", "Golden", "Legendary"],
+		["turbo", "jungle", "Jungle", "Rare"],
+		["turbo", "midnight", "Midnight", "Epic"],
+		["frosty", "lava_yeti", "Lava Yeti", "Epic"],
+		["frosty", "candy_floss", "Candy Floss", "Rare"],
+		["frosty", "abominable", "Abominable", "Mythic"],
+		["luna", "solar", "Solar", "Epic"],
+		["luna", "neon_cat", "Neon Cat", "Super Rare"],
+		["luna", "shadow_cat", "Shadow Cat", "Mythic"],
+		["pixel", "retro", "Retro", "Rare"],
+		["pixel", "gold_bot", "Gold Bot", "Legendary"],
+		["pixel", "virus", "Virus", "Epic"],
+	]
+	for row: Array in expected:
+		var skin: Dictionary = Fighters.get_skin(row[0], row[1])
+		assert_eq(skin.get("name"), row[2], "%s:%s" % [row[0], row[1]])
+		assert_eq(skin.get("rarity"), row[3], "%s:%s" % [row[0], row[1]])
 
 
 func test_blaze_rocko_and_turbo_are_unlocked_at_the_start() -> void:

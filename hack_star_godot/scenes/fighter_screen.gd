@@ -40,7 +40,8 @@ var _celebration: Celebration = Celebration.new()
 @onready var _health_chip: IconChip = $Margin/Column/Body/Details/Stats/HealthChip
 @onready var _damage_chip: IconChip = $Margin/Column/Body/Details/Stats/DamageChip
 @onready var _badge: PrestigeBadge = $Margin/Column/Body/Details/Stats/PrestigeBadge
-@onready var _skin_row: Container = $Margin/Column/Body/Details/SkinRow
+@onready var _skin_scroll: Control = $Margin/Column/Body/Details/SkinScroll
+@onready var _skin_row: Container = $Margin/Column/Body/Details/SkinScroll/SkinRow
 @onready var _unlock_button: Button = $Margin/Column/Body/Details/UnlockButton
 @onready var _upgrade_button: Button = $Margin/Column/Body/Details/UpgradeButton
 @onready var _select_button: Button = $Margin/Column/Body/Details/SelectButton
@@ -61,7 +62,7 @@ func _ready() -> void:
 	_rarity_label.add_theme_color_override("font_color", Rarity.color(fighter["rarity"]))
 	_show_type()
 	_skins_label.visible = not _created
-	_skin_row.visible = not _created
+	_skin_scroll.visible = not _created
 	if not _created:
 		_build_skin_buttons(fighter["skins"])
 	_stage.interactive = true

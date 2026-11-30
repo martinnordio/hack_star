@@ -121,9 +121,9 @@ func test_fighter_screen_fits_every_size() -> void:
 		"Margin/Column/Body/Details/Stats/HealthChip",
 		"Margin/Column/Body/Details/Stats/DamageChip",
 		"Margin/Column/Body/Details/Stats/PrestigeBadge",
-		"Margin/Column/Body/Details/SkinRow/Default",
-		"Margin/Column/Body/Details/SkinRow/Lava",
-		"Margin/Column/Body/Details/SkinRow/Phoenix",
+		"Margin/Column/Body/Details/SkinScroll/SkinRow/Default",
+		"Margin/Column/Body/Details/SkinScroll/SkinRow/Lava",
+		"Margin/Column/Body/Details/SkinScroll/SkinRow/Phoenix",
 		"Margin/Column/Body/Details/UpgradeButton",
 		"Margin/Column/Body/Details/SelectButton",
 	]
@@ -143,7 +143,7 @@ func test_locked_fighter_screen_fits_every_size() -> void:
 		"Margin/Column/Header/CreditsChip",
 		"Margin/Column/Body/Details/Stats/HealthChip",
 		"Margin/Column/Body/Details/Stats/DamageChip",
-		"Margin/Column/Body/Details/SkinRow/Default",
+		"Margin/Column/Body/Details/SkinScroll/SkinRow/Default",
 		"Margin/Column/Body/Details/UnlockButton",
 		"Margin/Column/Body/Details/SelectButton",
 	]
@@ -163,13 +163,15 @@ func test_locked_fighter_screen_fits_every_size() -> void:
 func _assert_buy_skin_fits(
 	screen: Control, skin_name: String, size: Vector2i, label: String
 ) -> void:
-	screen.get_node("Margin/Column/Body/Details/SkinRow/" + skin_name).pressed.emit()
+	screen.get_node("Margin/Column/Body/Details/SkinScroll/SkinRow/" + skin_name).pressed.emit()
 	await wait_process_frames(2)
 	var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
 	var details: String = "Margin/Column/Body/Details/"
 	assert_true(screen.get_node(details + "BuySkinButton").visible, label)
 	assert_false(screen.get_node(details + "SelectButton").visible, label)
-	for path: String in ["SkinRow/Default", "SkinRow/" + skin_name, "BuySkinButton"]:
+	for path: String in [
+		"SkinScroll/SkinRow/Default", "SkinScroll/SkinRow/" + skin_name, "BuySkinButton"
+	]:
 		_assert_inside(screen.get_node(details + path), visible_rect, "%s %s" % [label, path])
 	var scale: float = UiScale.total(Vector2(size), _base_size())
 	_assert_minimums(screen.get_node(details + "BuySkinButton"), scale, label)
@@ -205,7 +207,7 @@ func test_shop_fits_every_size() -> void:
 		var grid: GridContainer = content.get_node("Grid")
 		assert_lte(grid.size.x, scroll.size.x + 0.5, "%s grid is not wider than the screen" % label)
 		var cards: Array[Node] = grid.get_children() + content.get_node("DailyBox").get_children()
-		assert_eq(cards.size(), 12)
+		assert_eq(cards.size(), 30)
 		for card: Control in cards:
 			var rect: Rect2 = card.get_global_rect()
 			var in_width: bool = rect.position.x >= -0.5 and rect.end.x <= visible_rect.end.x + 0.5

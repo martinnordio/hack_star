@@ -30,7 +30,7 @@ func test_daily_prices_are_30_percent_off() -> void:
 	assert_eq(Shop.daily_price("Legendary"), 1050)
 
 
-func test_the_shop_has_the_twelve_skins_in_catalogue_order_and_no_default() -> void:
+func test_the_shop_has_the_thirty_skins_in_catalogue_order_and_no_default() -> void:
 	var keys: Array[String] = []
 	for skin: Dictionary in Shop.skins():
 		keys.append(Fighters.skin_key(skin["fighter_id"], skin["skin_id"]))
@@ -39,18 +39,53 @@ func test_the_shop_has_the_twelve_skins_in_catalogue_order_and_no_default() -> v
 		[
 			"blaze:lava",
 			"blaze:phoenix",
+			"blaze:frost",
+			"blaze:shadow",
+			"blaze:candy",
 			"rocko:crystal",
+			"rocko:emerald",
+			"rocko:magma",
+			"rocko:snowman",
 			"turbo:neon",
+			"turbo:golden",
+			"turbo:jungle",
+			"turbo:midnight",
 			"frosty:snow_king",
+			"frosty:lava_yeti",
+			"frosty:candy_floss",
+			"frosty:abominable",
 			"luna:galaxy",
 			"luna:supernova",
+			"luna:solar",
+			"luna:neon_cat",
+			"luna:shadow_cat",
 			"pixel:glitch",
+			"pixel:retro",
+			"pixel:gold_bot",
+			"pixel:virus",
 			"coco:pirate",
 			"sparky:gold",
 			"clank:dragon",
 			"kira:sakura",
 		]
 	)
+
+
+func test_the_new_skins_cost_the_price_of_their_rarity_and_the_daily_price() -> void:
+	var expected: Dictionary[String, int] = {
+		"blaze:frost": 300,
+		"blaze:shadow": 200,
+		"blaze:candy": 100,
+		"rocko:emerald": 600,
+		"turbo:golden": 1500,
+		"pixel:retro": 100,
+	}
+	for key: String in expected:
+		var parts: PackedStringArray = key.split(":")
+		var rarity: String = Fighters.get_skin(parts[0], parts[1])["rarity"]
+		assert_eq(Shop.price(rarity), expected[key], key)
+	assert_eq(Shop.daily_price("Rare"), 70)
+	assert_eq(Shop.daily_price("Super Rare"), 140)
 
 
 func test_the_day_changes_at_local_midnight() -> void:
@@ -87,17 +122,17 @@ func test_the_skin_of_the_day_goes_through_all_skins_in_catalogue_order() -> voi
 	var all_skins: Array[Dictionary] = Shop.skins()
 	for index: int in all_skins.size():
 		assert_eq(
-			Shop.skin_of_the_day(_none_owned(), _none, 800 + index), all_skins[(800 + index) % 12]
+			Shop.skin_of_the_day(_none_owned(), _none, 800 + index), all_skins[(800 + index) % 30]
 		)
 	assert_eq(Shop.skin_of_the_day(_none_owned(), _none, 0), all_skins[0])
-	assert_eq(Shop.skin_of_the_day(_none_owned(), _none, 12), all_skins[0])
+	assert_eq(Shop.skin_of_the_day(_none_owned(), _none, 30), all_skins[0])
 
 
 func test_the_skin_of_the_day_skips_owned_skins() -> void:
 	var owned: Array[String] = ["blaze:lava"]
 	assert_eq(Shop.skin_of_the_day(owned, _none, 0), {"fighter_id": "blaze", "skin_id": "phoenix"})
-	assert_eq(Shop.skin_of_the_day(owned, _none, 10), {"fighter_id": "kira", "skin_id": "sakura"})
-	assert_eq(Shop.skin_of_the_day(owned, _none, 11), {"fighter_id": "blaze", "skin_id": "phoenix"})
+	assert_eq(Shop.skin_of_the_day(owned, _none, 28), {"fighter_id": "kira", "skin_id": "sakura"})
+	assert_eq(Shop.skin_of_the_day(owned, _none, 29), {"fighter_id": "blaze", "skin_id": "phoenix"})
 
 
 func test_no_skin_of_the_day_when_everything_is_owned_or_with_unlock_all() -> void:

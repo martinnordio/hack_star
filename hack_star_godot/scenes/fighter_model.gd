@@ -251,6 +251,8 @@ func setup(new_fighter_id: String, new_skin_id: String = Fighters.DEFAULT_SKIN) 
 		looks = CutoutFighters.looks(fighter_id)
 	elif shaped:
 		looks = ShapeFighters.looks(fighter_id)
+	else:
+		looks = OriginalSkins.merged(fighter_id, looks)
 	skin_id = new_skin_id if looks.has(new_skin_id) else Fighters.DEFAULT_SKIN
 	var look: Dictionary = looks[skin_id]
 	main_color = look["main"]
@@ -267,6 +269,10 @@ func setup(new_fighter_id: String, new_skin_id: String = Fighters.DEFAULT_SKIN) 
 			_legendary_glow(look["halo"])
 	else:
 		_build(look)
+		if look.has("extra") and look.has("halo"):
+			_legendary_glow(look["halo"])
+	if look.has("extra") and _cutout == null:
+		SkinExtras.add(self, look["extra"], look)
 	animate(time_seconds)
 	_apply_see_through(_rig)
 

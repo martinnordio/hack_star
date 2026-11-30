@@ -76,6 +76,18 @@ func test_a_version_2_file_gets_its_chosen_skins_and_a_version_1_file_has_no_pro
 	assert_eq_deep(_progress(v1), {})
 
 
+func test_the_keys_of_the_new_skins_are_known() -> void:
+	var saved: Array = ["blaze:frost", "frosty:candy_floss", "pixel:gold_bot", "blaze:candy_floss"]
+	var text: String = JSON.stringify(
+		{"version": 3, "revision": 1, "hacks": [], "progress": {"owned_skins": saved}}
+	)
+	assert_eq(
+		_progress(text)["owned_skins"],
+		["blaze:frost", "frosty:candy_floss", "pixel:gold_bot"],
+		"another fighter's skin id is left out"
+	)
+
+
 func test_a_wrong_type_of_the_field_counts_as_missing() -> void:
 	var text: String = (
 		JSON

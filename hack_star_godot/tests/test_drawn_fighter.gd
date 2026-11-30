@@ -11,12 +11,12 @@ const TEST_SAVE: String = "user://test/drawn_fighter_save.json"
 ## The six original fighters as they were before any drawn fighter: id, name, rarity, skins,
 ## start trophies, start power level, unlocked at the start.
 const ORIGINALS: Array[Array] = [
-	["blaze", "Blaze", "Rare", 3, 1240, 7, true],
-	["rocko", "Rocko", "Rare", 2, 420, 4, true],
-	["turbo", "Turbo", "Super Rare", 2, 85, 2, true],
-	["frosty", "Frosty", "Epic", 2, 0, 1, false],
-	["luna", "Luna", "Mythic", 3, 0, 1, false],
-	["pixel", "Pixel", "Legendary", 2, 0, 1, false],
+	["blaze", "Blaze", "Rare", 6, 1240, 7, true],
+	["rocko", "Rocko", "Rare", 5, 420, 4, true],
+	["turbo", "Turbo", "Super Rare", 5, 85, 2, true],
+	["frosty", "Frosty", "Epic", 5, 0, 1, false],
+	["luna", "Luna", "Mythic", 6, 0, 1, false],
+	["pixel", "Pixel", "Legendary", 5, 0, 1, false],
 ]
 
 var _previous: Node
