@@ -83,8 +83,9 @@ static func read_progress(saved: Variant, known_ids: Array[String] = []) -> Dict
 	if not saved is Dictionary:
 		return result
 	var ids: Array[String] = known_ids.duplicate() if not known_ids.is_empty() else Fighters.ids()
+	var created: Array[Dictionary] = []
 	if saved.get("created") is Array:
-		var created: Array[Dictionary] = CreatedFighters.read(saved["created"])
+		created = CreatedFighters.read(saved["created"])
 		result["created"] = created
 		for entry: Dictionary in created:
 			if not entry["id"] in ids:
@@ -102,7 +103,7 @@ static func read_progress(saved: Variant, known_ids: Array[String] = []) -> Dict
 	if selected is String and ids.has(selected):
 		result["selected_fighter"] = selected
 	if saved.get("selected_skins") is Dictionary:
-		result["selected_skins"] = _read_skins(saved["selected_skins"], ids)
+		result["selected_skins"] = _read_skins(saved["selected_skins"], ids, created)
 	if saved.get("owned_skins") is Array:
 		result["owned_skins"] = _read_owned_skins(saved["owned_skins"])
 	else:
@@ -158,7 +159,11 @@ static func _read_unlocked(saved: Array, ids: Array[String]) -> Array[String]:
 	return result
 
 
-static func _read_skins(saved: Dictionary, ids: Array[String]) -> Dictionary[String, String]:
+## The chosen skins of the known fighters; a created fighter may wear one of its own skins (`s1`…)
+## as found in `created` (the same progress, spec 17 D9).
+static func _read_skins(
+	saved: Dictionary, ids: Array[String], created: Array[Dictionary]
+) -> Dictionary[String, String]:
 	var result: Dictionary[String, String] = {}
 	for fighter_id: String in ids:
 		var skin_id: Variant = saved.get(fighter_id)
@@ -167,10 +172,20 @@ static func _read_skins(saved: Dictionary, ids: Array[String]) -> Dictionary[Str
 			and (
 				Fighters.has_skin(fighter_id, skin_id)
 				or (skin_id == Fighters.DEFAULT_SKIN and CreatedFighters.is_created_id(fighter_id))
+				or _is_own_skin(created, fighter_id, skin_id)
 			)
 		):
 			result[fighter_id] = skin_id
 	return result
+
+
+static func _is_own_skin(created: Array[Dictionary], fighter_id: String, skin_id: String) -> bool:
+	for entry: Dictionary in created:
+		if entry["id"] == fighter_id:
+			for skin: Dictionary in entry["skins"]:
+				if skin["id"] == skin_id:
+					return true
+	return false
 
 
 # Keys of known, non-default skins once each.
@@ -183,6 +198,7 @@ static func _read_owned_skins(saved: Array) -> Array[String]:
 		if (
 			parts.size() == 2
 			and parts[1] != Fighters.DEFAULT_SKIN
+			and not CreatedFighters.is_created_id(parts[0])
 			and Fighters.has_skin(parts[0], parts[1])
 		):
 			result.append(key)
@@ -193,7 +209,10 @@ static func _read_owned_skins(saved: Array) -> Array[String]:
 static func _chosen_skin_keys(chosen: Dictionary) -> Array[String]:
 	var result: Array[String] = []
 	for fighter_id: String in chosen:
-		if chosen[fighter_id] != Fighters.DEFAULT_SKIN:
+		if (
+			chosen[fighter_id] != Fighters.DEFAULT_SKIN
+			and not CreatedFighters.is_created_id(fighter_id)
+		):
 			result.append(Fighters.skin_key(fighter_id, chosen[fighter_id]))
 	return result
 

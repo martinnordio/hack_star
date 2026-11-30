@@ -29,9 +29,10 @@ const HAND_AT: Dictionary[int, Vector3] = {
 }
 
 
-## The look a created fighter is drawn with: the one in the look code when the skin is one, else
-## the account's row. An empty dictionary for any other id and for a created id with neither (so
-## `FighterModel.setup` falls back to Blaze).
+## The look a created fighter is drawn with: the one in the look code when the skin is one (a
+## friend's fighter), else the look of the row's skin (`s1` …, spec 17 D10), else the account's row
+## look (the default look and an unknown skin id). An empty dictionary for any other id and for a
+## created id with neither (so `FighterModel.setup` falls back to Blaze).
 static func look_for(fighter_id: String, skin_id: String) -> Dictionary:
 	if not CreatedFighters.is_created_id(fighter_id):
 		return {}
@@ -40,6 +41,9 @@ static func look_for(fighter_id: String, skin_id: String) -> Dictionary:
 		return coded
 	var row_look: Variant = Fighters.get_fighter(fighter_id).get("look")
 	if row_look is Dictionary and CreatedFighters.valid_look(row_look):
+		var skin_look: Variant = Fighters.get_skin(fighter_id, skin_id).get("look")
+		if skin_look is Dictionary and CreatedFighters.valid_look(skin_look):
+			return skin_look
 		return row_look
 	return {}
 

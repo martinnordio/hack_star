@@ -144,8 +144,9 @@ static func is_fighter_unlocked(
 	return UNLOCK_ALL in hacks or fighter_id in unlocked
 
 
-## A skin is owned when it is the Default skin, with the unlock-everything hack, or when its key
-## (`Fighters.skin_key`) is in the list of bought skins. The hack is never written into the list.
+## A skin is owned when it is the Default skin, with the unlock-everything hack, when its key
+## (`Fighters.skin_key`) is in the list of bought skins, or when it is a skin of a created fighter
+## the player made (never bought, spec 17 D9). The hack is never written into the list.
 static func is_skin_unlocked(
 	fighter_id: String, skin_id: String, owned: Array[String], hacks: Array[String]
 ) -> bool:
@@ -153,6 +154,7 @@ static func is_skin_unlocked(
 		skin_id == Fighters.DEFAULT_SKIN
 		or UNLOCK_ALL in hacks
 		or Fighters.skin_key(fighter_id, skin_id) in owned
+		or (Fighters.is_created(fighter_id) and Fighters.has_skin(fighter_id, skin_id))
 	)
 
 

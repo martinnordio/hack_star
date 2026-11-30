@@ -16,6 +16,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.71 M (50 k in · 1.65 M cached · 13 k out) | CHF 0.36 (42 credits) | Step 1 done (sub-agent `s17-step1` from 13:49) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.16 M (80 k in · 2.05 M cached · 33 k out) | CHF 0.61 (73 credits) | Step 2 done (sub-agent `s17-step2` from 13:58) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.28 M (77 k in · 2.18 M cached · 22 k out) | CHF 0.53 (63 credits) | Step 3 done (sub-agent `s17-step3` from 14:06) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.55 M (84 k in · 2.44 M cached · 23 k out) | CHF 0.58 (69 credits) | Step 4 done (sub-agent `s17-step4` from 14:12) |
 
 ---
 
@@ -261,7 +262,7 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 | **1** | Look parts in the rules and look codes | ✅ Done | [→ Step 1](#step-1--look-parts-in-the-rules-and-look-codes) |
 | **2** | Drawing the new parts | ✅ Done | [→ Step 2](#step-2--drawing-the-new-parts) |
 | **3** | Creator screen with more parts | ✅ Done | [→ Step 3](#step-3--creator-screen-with-more-parts) |
-| **4** | Skin rules and saving skins | ⬜ Not started | [→ Step 4](#step-4--skin-rules-and-saving-skins) |
+| **4** | Skin rules and saving skins | ✅ Done | [→ Step 4](#step-4--skin-rules-and-saving-skins) |
 | **5** | Wearing skins at home, in matches and in rooms | ⬜ Not started | [→ Step 5](#step-5--wearing-skins-at-home-in-matches-and-in-rooms) |
 | **6** | Skin screens | ⬜ Not started | [→ Step 6](#step-6--skin-screens) |
 | **7** | Keeping the data and the blocked notice | ⬜ Not started | [→ Step 7](#step-7--keeping-the-data-and-the-blocked-notice) |
@@ -388,14 +389,19 @@ Started: 2026-11-30 14:06
 The rules for up to five skins of a created fighter exist as pure code, are saved in the progress, survive a reload and the union of tabs, and an old save with no skins loads as before (S5, S6, S7, S12, S13).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/created_skins.gd` (`CreatedSkins`, D7, D8): `MAX_SKINS` 5, `next_id`, `valid_look`, `read`, `look_of`, `try_add`, `try_change`, `try_delete` (free, `rev` raised, the fighter's own look, name, id and everything else untouched; a skin look is checked like `CreatedFighters.valid_look` without the type). `CreatedFighters.read` keeps the skins through `CreatedSkins.read` (and `_read_entry` / `try_create` give `"skins": []` as now), `CreatedFighters.row` puts them into `skins` (D8). `Hacks.is_skin_unlocked` (D9); `SaveData.read_progress` / `_read_skins` keep the chosen skin of a created fighter when it is one of its skins. Neither `CreatedFighters` nor `GameState` gets a new public function.
-- [ ] `FighterModel.setup` / `_setup_created` and `CreatedModel.look_for` (D10): a created fighter's skin id of the row (`s1`…) gives that skin's look; an unknown skin id gives the fighter's own look; a look code still wins (a friend's fighter).
-- [ ] `tests/test_created_skins.gd` (a new file): the lowest free id, a sixth skin refused as `limit`, an invalid look refused as `look`, an unknown fighter refused, a skin changed keeps its id and the others, a skin deleted frees its id, every change raises `rev` by one and changes nothing else (name, look, type), a skin has no type; `look_of` merges the fighter's type with the skin's parts; `read` leaves out a bad id, a duplicate, a sixth entry and a bad look; the catalogue row has the skins and `Fighters.has_skin("custom", "s1")` is true; `CreatedFighters.merge` takes the entry with the higher `rev` with its skins; **a saved entry without `skins` loads with none** and an old v3 / v4 file with a created fighter is unchanged (S12); `Hacks.is_skin_unlocked` is true for an own skin and false for another fighter's skin id; `SaveData` keeps `selected_skins["custom"] = "s2"` when `s2` exists and turns an unknown one into nothing; `test_created_model.gd`'s rule that a skin id that is not a code uses the row look still holds for `default` and unknown ids.
-- [ ] Check: `tools\test.ps1 -Select created`, `-Select save_data`, `-Select hacks`, `-Select fighter_model` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/created_skins.gd` (`CreatedSkins`, D7, D8): `MAX_SKINS` 5, `next_id`, `valid_look`, `read`, `look_of`, `try_add`, `try_change`, `try_delete` (free, `rev` raised, the fighter's own look, name, id and everything else untouched; a skin look is checked like `CreatedFighters.valid_look` without the type). `CreatedFighters.read` keeps the skins through `CreatedSkins.read` (and `_read_entry` / `try_create` give `"skins": []` as now), `CreatedFighters.row` puts them into `skins` (D8). `Hacks.is_skin_unlocked` (D9); `SaveData.read_progress` / `_read_skins` keep the chosen skin of a created fighter when it is one of its skins. Neither `CreatedFighters` nor `GameState` gets a new public function.
+- [x] `FighterModel.setup` / `_setup_created` and `CreatedModel.look_for` (D10): a created fighter's skin id of the row (`s1`…) gives that skin's look; an unknown skin id gives the fighter's own look; a look code still wins (a friend's fighter).
+- [x] `tests/test_created_skins.gd` (a new file): the lowest free id, a sixth skin refused as `limit`, an invalid look refused as `look`, an unknown fighter refused, a skin changed keeps its id and the others, a skin deleted frees its id, every change raises `rev` by one and changes nothing else (name, look, type), a skin has no type; `look_of` merges the fighter's type with the skin's parts; `read` leaves out a bad id, a duplicate, a sixth entry and a bad look; the catalogue row has the skins and `Fighters.has_skin("custom", "s1")` is true; `CreatedFighters.merge` takes the entry with the higher `rev` with its skins; **a saved entry without `skins` loads with none** and an old v3 / v4 file with a created fighter is unchanged (S12); `Hacks.is_skin_unlocked` is true for an own skin and false for another fighter's skin id; `SaveData` keeps `selected_skins["custom"] = "s2"` when `s2` exists and turns an unknown one into nothing; `test_created_model.gd`'s rule that a skin id that is not a code uses the row look still holds for `default` and unknown ids.
+- [x] Check: `tools\test.ps1 -Select created`, `-Select save_data`, `-Select hacks`, `-Select fighter_model` and `tools\lint.ps1` pass.
 
 ### Notes
-Started:
+Started: 2026-11-30 14:12
+- `CreatedSkins` has 8 public functions (the spec's list plus `is_skin_id`, used by `read`); a skin look must have a head and a body, hands and legs default to 0, a `type` given in a look is dropped. The row's skin is `{"id", "name": "Skin N", "rarity": "", "look"}` (full look); the visible "Skin N" names and the pictures come with Step 6.
+- `SaveData` passes the created list of the same progress to `_read_skins`; an own skin is never put in `owned_skins` (neither by the migration of an old save nor by a saved key). `FighterModel._setup_created` keeps the skin id when it is one of the row's skins.
+- Old saves: a created entry with no `skins` (and no `hands`/`legs`) loads with none (`test_an_old_save_with_a_created_fighter_loads_as_before`, written with `SaveFiles`); the version stays 4.
+- Checks: `-Select created` 142, `save_data` 47, `save` 74, `game_state` 94, `accounts` 53, `profile` 33, `hacks` 11, `fighter_model` 17, `other_skins` 9, `room_created` 12, `shop` 48, `fighter_screen` 46, `no_hardcoded` 2 and lint OK; the new file has 16 tests.
+**Done (2026-11-27 · ~8 min · Claude Sonnet 5.5)** — pure `CreatedSkins` rules, skins kept by `CreatedFighters.read`/`row`, own skins always owned, chosen skin saved and read back, the model wears a skin by its id; new `tests/test_created_skins.gd` (16 tests). `-Select created` 142 passing, save/game_state/accounts/profile passing, lint OK · 2.55 M · CHF 0.58
 
 ---
 

@@ -232,8 +232,8 @@ func _process(delta: float) -> void:
 ## (`DrawnFighters`, spec 09 D14), a picture fighter's from its picture (`CutoutFighters`, D21),
 ## a fighter of the shape registry from its file in `scenes/shapes/` (`ShapeFighters`, spec 13).
 ## A created fighter (`custom`, `custom-2` …) is built by `CreatedModel` from its look: from the
-## look code when the skin is one (a friend's fighter), else from the account's row (spec 15 D16);
-## with neither it shows Blaze.
+## look code when the skin is one (a friend's fighter), else from the account's row — the look of
+## its skin (`s1` …) or its own look (spec 15 D16, spec 17 D10); with neither it shows Blaze.
 func setup(new_fighter_id: String, new_skin_id: String = Fighters.DEFAULT_SKIN) -> void:
 	var created_look: Dictionary = CreatedModel.look_for(new_fighter_id, new_skin_id)
 	if not created_look.is_empty():
@@ -280,7 +280,8 @@ func setup(new_fighter_id: String, new_skin_id: String = Fighters.DEFAULT_SKIN) 
 func _setup_created(new_fighter_id: String, new_skin_id: String, look: Dictionary) -> void:
 	fighter_id = new_fighter_id
 	var coded: bool = CreatedFighters.valid_look(CreatedFighters.parse_look_code(new_skin_id))
-	skin_id = new_skin_id if coded else Fighters.DEFAULT_SKIN
+	var own: bool = Fighters.has_skin(new_fighter_id, new_skin_id)
+	skin_id = new_skin_id if coded or own else Fighters.DEFAULT_SKIN
 	main_color = CreatedModel.main_color(look)
 	_clear()
 	CreatedModel.build(self, look)

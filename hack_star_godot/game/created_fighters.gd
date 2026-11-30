@@ -169,7 +169,8 @@ static func type_of_look_code(code: String) -> String:
 
 ## The created fighters in a saved value (SaveData): only entries that pass the checks — an id of
 ## the server's pattern used once, a name of 1 to 12 characters, a look `valid_look` accepts, a
-## `rev` of 0 or more — in saved order, at most `MAX_CREATED`. The skins are not kept yet (spec 17).
+## `rev` of 0 or more — in saved order, at most `MAX_CREATED`. The skins are the ones
+## `CreatedSkins.read` keeps (none for an older save).
 static func read(saved: Variant) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not saved is Array:
@@ -200,9 +201,23 @@ static func merge(local: Array, stored: Array) -> Array[Dictionary]:
 	return result
 
 
-## The catalogue row of a created fighter (D13): Epic, no idea, its type, one Default skin.
+## The catalogue row of a created fighter (D13): Epic, no idea, its type, the Default skin and its
+## own skins (`{"id", "name", "rarity", "look"}` with the full look, spec 17 D8).
 static func row(created_entry: Dictionary) -> Dictionary:
 	var look: Dictionary = created_entry.get("look", {})
+	var skins: Array[Dictionary] = [{"id": Fighters.DEFAULT_SKIN, "name": "Default", "rarity": ""}]
+	for skin: Dictionary in created_entry.get("skins", []):
+		(
+			skins
+			. append(
+				{
+					"id": skin["id"],
+					"name": "Skin %s" % str(skin["id"]).trim_prefix(CreatedSkins.ID_PREFIX),
+					"rarity": "",
+					"look": CreatedSkins.look_of(created_entry, skin["id"]),
+				}
+			)
+		)
 	return {
 		"id": created_entry.get("id", ""),
 		"name": created_entry.get("name", ""),
@@ -212,7 +227,7 @@ static func row(created_entry: Dictionary) -> Dictionary:
 		"unlocked": false,
 		"created": true,
 		"look": look.duplicate(),
-		"skins": [{"id": Fighters.DEFAULT_SKIN, "name": "Default", "rarity": ""}],
+		"skins": skins,
 	}
 
 
@@ -376,7 +391,7 @@ static func _read_entry(entry: Variant, read_so_far: Array[Dictionary]) -> Dicti
 		"id": fighter_id,
 		"name": clean_name(name),
 		"look": _clean_look(look),
-		"skins": [],
+		"skins": CreatedSkins.read(entry.get("skins")),
 		"rev": maxi(_whole(entry.get("rev")), 0),
 	}
 
