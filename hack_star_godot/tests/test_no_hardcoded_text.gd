@@ -117,6 +117,8 @@ const PENDING: Array[String] = [
 
 var _literal: RegEx = RegEx.create_from_string('"((?:[^"\\\\]|\\\\.)*)"')
 var _letter: RegEx = RegEx.create_from_string("\\p{L}")
+# A `Strings` key (`creator.title`, `creator.head.%d`) is not text.
+var _key: RegEx = RegEx.create_from_string("^[a-z]+(\\.[A-Za-z0-9%]+)+$")
 var _sentence: RegEx = RegEx.create_from_string("\\p{L}+[ ]+\\p{L}+")
 var _format: RegEx = RegEx.create_from_string("%[-+0-9.]*[sdfxX]")
 var _scene_property: RegEx = RegEx.create_from_string(
@@ -150,7 +152,7 @@ func _files(folder: String, found: Array[String]) -> void:
 
 
 func _is_text(value: String) -> bool:
-	if ALLOWED.has(value):
+	if ALLOWED.has(value) or _key.search(value) != null:
 		return false
 	if value.begins_with("res://") or value.begins_with("user://") or value.begins_with("http"):
 		return false

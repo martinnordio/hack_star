@@ -16,6 +16,7 @@ const SETTINGS: String = "res://scenes/settings.tscn"
 const FRIENDS: String = "res://scenes/friends.tscn"
 const LOBBY: String = "res://scenes/lobby.tscn"
 const GUEST: String = "res://scenes/guest_match.tscn"
+const CREATOR: String = "res://scenes/creator.tscn"
 
 
 func go_to(path: String) -> Error:
