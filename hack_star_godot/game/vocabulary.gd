@@ -37,6 +37,10 @@ const IDS: Array[String] = [
 	"overtime",
 	"hackCode",
 	"room",
+	"account",
+	"reset",
+	"createFighter",
+	"creator",
 ]
 
 
@@ -63,4 +67,7 @@ static func _numbers() -> Dictionary:
 		"max": Hacks.NORMAL_MAX_POWER,
 		"hackMax": Hacks.HACKED_MAX_POWER,
 		"players": RoomProtocol.MAX_MEMBERS,
+		"accounts": Accounts.MAX_ACCOUNTS,
+		"cost": CreatedFighters.CHANGE_COST,
+		"fighters": CreatedFighters.MAX_CREATED,
 	}

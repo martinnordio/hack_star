@@ -2,9 +2,9 @@
 
 This folder holds the Godot version of Hack star: a re-implementation with the
 [Godot Engine](https://godotengine.org/) 4.7.2, for the browser only (desktop, iPad and phone).
-It is the first basic game so far: a home screen, a fighter list with fifteen fighters (six first ones, four more — **Coco**, **Sparky**, **Sir Clank** and **Kira** — each with its skins and one of five types, see [Fighters and types](#fighters-and-types); **Beatbolt** comes from a child's drawing, **Flarekid**, **Echo** and **MagMax** are animated from the author's pictures, and **Beatbolt2** is Echo rebuilt in 3D from shapes), a fighter screen, an info page with the words of the game, a 3D arena in two worlds — the canyon and **Glimmer Isles** — where
+It is the first basic game so far: a home screen, a fighter list with twenty fighters (six first ones, four more — **Coco**, **Sparky**, **Sir Clank** and **Kira** — and five newer, more detailed and shinier ones — **Marina**, **Drako**, **Spectra**, **Mecha Max** and **Zeus Jr.** —, each with its skins and one of five types, see [Fighters and types](#fighters-and-types); **Beatbolt** comes from a child's drawing, **Flarekid**, **Echo** and **MagMax** are animated from the author's pictures, and **Beatbolt2** is Echo rebuilt in 3D from shapes) and a card to **create your own fighter** (see [Create a fighter](#create-a-fighter)), a fighter screen, an info page with the words of the game, a 3D arena in two worlds — the canyon and **Glimmer Isles** — where
 your fighter runs and shoots at three target dummies (with bushes to hide in), and the hack
-codes: a hack screen to type or scan a code, the four hacks, and a QR code page. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A Super and a Hypercharge (see [Super and Hypercharge](#super-and-hypercharge)) are part of every fight. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels, owned skins, the chosen fighter and the Settings choice (bot level, number of bots) are saved between visits. The skins are bought in a Shop (see [Skins and the Shop](#skins-and-the-shop)). Up to two friends can join your match from their own devices on the same Wi-Fi (see [Play with friends](#play-with-friends)). The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
+codes: a hack screen to type or scan a code, the five hacks, and a QR code page behind a password. The hack codes are checked by the FastAPI server in `server/`. The first match is there too: a "last fighter standing" fight in the chosen world against bots, with health, healing, a timer and a result. A Super and a Hypercharge (see [Super and Hypercharge](#super-and-hypercharge)) are part of every fight. A win gives trophies, with Prestige levels, and credits (every result does); the credits unlock fighters and raise power levels, which change health and damage in a match. The trophies, credits, unlocked fighters, power levels, owned skins, the chosen fighter, the created fighters, the language and the Settings choice (bot level, number of bots) are saved between visits, **per account**: up to five accounts share one device, each with its own progress, hacks and language (see [Accounts and reset](#accounts-and-reset)). The game speaks English, German, Swiss German, Spanish and Italian (see [Languages](#languages)). The skins (57 of them) are bought in a Shop (see [Skins and the Shop](#skins-and-the-shop)). Up to two friends can join your match from their own devices on the same Wi-Fi (see [Play with friends](#play-with-friends)). The first playable version (F0–F5 of the feature list) is complete. Since spec 09 the game has a new look (see [The look](#the-look)). The Python + Svelte game in the rest of the repository is unchanged; see the [root README](../README.md).
 
 ## Layout
 
@@ -12,8 +12,8 @@ codes: a hack screen to type or scan a code, the four hacks, and a QR code page.
 |--------|------|
 | `project.godot` | The Godot project (open this file in the editor) |
 | `scenes/` | Screens and objects (`.tscn`) with their scripts |
-| `game/` | Pure rules (movement, fighters, fighter types in `FighterTypes`, normal attacks and Supers in `Attacks`, shot paths in `Ballistics`, the bot-only match simulation in `BotMatchSim`, Prestige, rarity, credits and power in `Economy`, match options and overtime in `MatchSettings` and `Match`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code, and the rooms for playing with friends: `RoomProtocol`, `RoomLink`, `Teams`, `RoomMatch`, `RoomHost`, `RoomSnapshot`, `SnapshotBuffer`) without scenes |
-| `tests/` | Automated tests (GUT); `tests/support/` has the `FakeRoomServer` and `tests/e2e/` the room tests against the real server |
+| `game/` | Pure rules (movement, fighters, accounts and progress in `Accounts`, `Progress` and `AccountsData`, created fighters in `CreatedFighters`, the QR password in `QrPassword`, the languages in `Languages` and `Strings` with the texts in `game/i18n/`, fighter types in `FighterTypes`, normal attacks and Supers in `Attacks`, shot paths in `Ballistics`, the bot-only match simulation in `BotMatchSim`, Prestige, rarity, credits and power in `Economy`, match options and overtime in `MatchSettings` and `Match`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code, and the rooms for playing with friends: `RoomProtocol`, `RoomLink`, `Teams`, `RoomMatch`, `RoomHost`, `RoomSnapshot`, `SnapshotBuffer`) without scenes |
+| `tests/` | Automated tests (GUT); `tests/support/` has the `FakeRoomServer`, `save_files.gd` (writes a save file with accounts) and `text_audit.gd` (the visible texts of a screen); `tests/pre_run_hook.gd` sets the test save file and cleans up between test scripts; `tests/e2e/` the room tests against the real server (see [Tests](#commands)) |
 | `docs/` | The architecture: where each part lives and what comes next ([architecture](docs/architecture.md)); how a drawing becomes a fighter ([drawing to fighter](docs/drawing_to_fighter.md)); which drawing tools to use ([drawing tools](docs/drawing_tools.md)) |
 | `addons/gut/` | GUT 9.7.1, the test tool, with its licence |
 | `addons/proton_scatter/` | ProtonScatter 4.2.0, the editor tool that places the Glimmer Isles props (not exported), with its licence |
@@ -93,10 +93,10 @@ The versions are fixed in [tools/versions.json](tools/versions.json) for everybo
 1. Start Godot and choose **Import**; select `hack_star_godot\project.godot`; then **Import & Edit**.
 2. Press **F5** (Run Project). The home screen plays a short entrance (a click, a touch or a key
    skips it) and then shows your fighter, trophies, credits, **Hack star**, **Play**, **Training**,
-   **Fighters**, **Info**, **Hack**, **Shop** and **Settings** (the gear). The hack codes need the server running, see
+   **Fighters**, **Info**, **Hack**, **Shop** and **Settings** (the gear), and the **account** button (your name) at the top that switches between up to five accounts (see [Accounts and reset](#accounts-and-reset)). The hack codes need the server running, see
    [Run the hack server and the web game](#run-the-hack-server-and-the-web-game).
 3. **Play** starts a match (see [How to play a match](#how-to-play-a-match)). **Training** opens the
-   arena with three target dummies. **Fighters** lists the fifteen fighters, each card with its type, trophies, power
+   arena with three target dummies. **Fighters** lists the twenty fighters and the ones you create (and the **Create a fighter** card), each card with its type, trophies, power
    level and Prestige; open one to see its skins, try a skin on, and press **Select** to make it
    the home fighter (a skin you do not own shows a lock and its price, and **Buy** takes the place of **Select**).
    **Shop** sells skins (see [Skins and the Shop](#skins-and-the-shop)). **Settings** (the gear) picks the bot level and the number of bots (see [Settings](#settings)). **Info** starts with "How to play"    (the controls, the match, Training, the fighter types, the Super, trophies,
@@ -220,28 +220,42 @@ value there and the next match uses it. Training has no overtime and no bots.
 
 ## Fighters and types
 
-The game has **15 fighters**. Each fighter has a **type** (shown on its card and on its screen, with
-a line of what it does) that sets its health, speed, attack and Super. Blaze, Rocko and Turbo are
+The game has **20 fighters** in its catalogue (and the ones you create, see [Create a fighter](#create-a-fighter)). Each fighter has a **type** (shown on its card and on its screen, with
+a line of what it does) that sets its health, speed, attack and Super. Blaze, Rocko, Turbo and Marina are
 unlocked at the start, and so are the five picture and drawing fighters; the others are unlocked
 with credits at their rarity's price (see [Credits, unlocking and power levels](#credits-unlocking-and-power-levels)).
+The skins are the ones of the Svelte game's server (same ids, names and rarities); each costs the price of its rarity.
 
 | Fighter | Rarity | Type | Skins besides Default |
 |---------|--------|------|-----------------------|
-| Blaze | Rare | Spreader | Lava (Epic), Phoenix (Legendary) |
-| Rocko | Rare | Tank | Crystal (Epic) |
-| Turbo | Super Rare | Speedy | Neon (Mythic) |
-| Frosty | Epic | Thrower | Snow King (Legendary) |
-| Luna | Mythic | Sharpshooter | Galaxy (Mythic), Supernova (Legendary) |
-| Pixel | Legendary | Spreader | Glitch (Legendary) |
-| Coco | Rare | Thrower | Pirate (Epic) |
-| Sparky | Super Rare | Speedy | Gold (Mythic) |
-| Sir Clank | Epic | Tank | Dragon Knight (Legendary) |
-| Kira | Legendary | Sharpshooter | Sakura (Legendary) |
+| Blaze | Rare | Spreader | Lava (Epic), Phoenix (Legendary), Frost (Epic), Shadow (Super Rare), Candy (Rare) |
+| Rocko | Rare | Tank | Crystal (Epic), Emerald (Mythic), Magma (Epic), Snowman (Rare) |
+| Turbo | Super Rare | Speedy | Neon (Mythic), Golden (Legendary), Jungle (Rare), Midnight (Epic) |
+| Frosty | Epic | Thrower | Snow King (Legendary), Lava Yeti (Epic), Candy Floss (Rare), Abominable (Mythic) |
+| Luna | Mythic | Sharpshooter | Galaxy (Mythic), Supernova (Legendary), Solar (Epic), Neon Cat (Super Rare), Shadow Cat (Mythic) |
+| Pixel | Legendary | Spreader | Glitch (Legendary), Retro (Rare), Gold Bot (Legendary), Virus (Epic) |
+| Coco | Rare | Thrower | Pirate (Epic), Astro (Epic), King (Legendary), Banana (Rare) |
+| Sparky | Super Rare | Speedy | Gold (Mythic), Ice Dog (Epic), Hot Dog (Rare), Cyber (Mythic) |
+| Sir Clank | Epic | Tank | Dragon Knight (Legendary), Paladin (Epic), Dark Knight (Mythic), Royal (Legendary) |
+| Kira | Legendary | Sharpshooter | Sakura (Legendary), Storm (Epic), Samurai (Mythic), Ghost (Rare) |
 | Beatbolt, Echo, Beatbolt2 | Mythic | Sharpshooter (play like Luna) | none |
 | Flarekid | Legendary | Spreader (plays like Blaze) | none |
 | MagMax | Epic | Tank (plays like Rocko) | none |
+| Marina | Rare | Speedy | Lava Surf (Epic), Tropical (Rare), Mermaid (Legendary) |
+| Drako | Epic | Spreader | Ice Dragon (Epic), Gold Dragon (Legendary), Shadow Dragon (Mythic) |
+| Spectra | Epic | Thrower | Pumpkin (Epic), Snow Ghost (Rare), Rainbow (Legendary) |
+| Mecha Max | Mythic | Tank | Red Mech (Rare), Camo (Epic), Golden Mech (Legendary) |
+| Zeus Jr. | Legendary | Sharpshooter | Poseidon (Epic), Hades (Mythic), Sun God (Legendary) |
 
-Coco, Sparky, Sir Clank and Kira are built from shapes (`scenes/shapes/`). The numbers of a type
+That is **57 skins** in all. Coco, Sparky, Sir Clank, Kira and the five newer fighters are built from
+shapes (`scenes/shapes/`). **Marina, Drako, Spectra, Mecha Max and Zeus Jr.** have at least twice
+the parts of the most detailed older fighter, shiny parts (`ToonMaterials.toon(…, shine)`: a
+hard-edged highlight) or glowing ones, and parts that move on their own while they stand
+(`MOVING` in each model file: Marina's board and hair, Drako's wings and tail, Spectra's cards and
+cape, Mecha Max's arms and antenna, Zeus Jr.'s clouds and bolts). A skin looks different by its
+colours and by one extra part (crown, wings, cape, halo and so on, from `SkinExtras`,
+`scenes/shapes/skin_extras.gd`). The five drawn or picture fighters keep only their Default skin.
+The numbers of a type
 are factors on the power level's health and damage, on the walking speed and on the reload time
 (a factor above 1 means slower shots); the Basic type (no type, factors 1, a plain 9 m shot) is
 what code without a type gets:
@@ -254,7 +268,7 @@ what code without a type gets:
 | Thrower | 0.75 | 1.10 | 0.95 | 1.40 | lobbed shot that flies over walls and explodes (1.4 m), 9 m | **Bomb**: one big lobbed shot with a blast of 3 m (4 m), 10 m |
 | Spreader | 1.00 | 1.00 | 1.00 | 1.30 | 3 shots in a fan, 7.5 m, 46 % of the damage each | **Blast**: the fan of big shots below |
 
-The bots play every fighter by its type too (they pick from all fifteen). The numbers are the
+The bots play every fighter by its type too (they pick from the twenty catalogue fighters, never a created one). The numbers are the
 constants at the top of `game/fighter_types.gd` (`FighterTypes`); the shots they make are built by
 the pure `Attacks` (`game/attacks.gd`).
 
@@ -308,7 +322,9 @@ tests of this feature: `.\tools\test.ps1 -Select super_meter`, `-Select hack_hyp
 **Settings** (the gear on the home screen) picks the **bot level** (Easy, Medium or Hard) and the
 **number of bots** (1 to 5) of every match (not Training). The default is Easy and 3 bots. A tap
 saves the choice at once, on the device (see **Saved** below), and the screen shows the choice
-("Hard · 3 bots"). Progress saved before this existed keeps working and gives the default.
+("Hard · 3 bots"). Progress saved before this existed keeps working and gives the default. Settings
+also has the **language** of the account (one button per language) and **Reset coins and trophies**
+(see [Languages](#languages) and [Accounts and reset](#accounts-and-reset)).
 
 ## Trophies and Prestige
 
@@ -376,14 +392,14 @@ Every fighter's **Default** skin is owned from the start; every other skin is bo
 
 | Rarity | Price |
 |--------|-------|
+| Rare | 100 C |
+| Super Rare | 200 C |
 | Epic | 300 C |
 | Mythic | 600 C |
 | Legendary | 1500 C |
 
-(Rare 100 C and Super Rare 200 C are in the table for later skins; no skin has those rarities yet.)
-
-The **Shop** button on the home screen opens the **Shop**: a card for each of the 12 skins with its
-picture, the skin and fighter name, the rarity and its price or "Owned"; Legendary skins glow
+The **Shop** button on the home screen opens the **Shop**: a card for each of the 57 skins with its
+picture (drawn in batches of 12, so a phone is not asked for 57 stages at once), the skin and fighter name, the rarity and its price or "Owned"; Legendary skins glow
 (a gold border). One skin you do not own is the **Skin of the day**, 30 % off (for example 300 C
 becomes 210 C), shown first with a ribbon; it changes every day (the local day) and stays the same
 all day, also after you buy it (it then shows "Owned"). **Buy** takes the credits, pops "NEW SKIN!"
@@ -401,8 +417,77 @@ hack turns off or is reset; a skin only worn under `OPENSESAME` is Default again
 Owned skins are saved at once. A save from before the Shop (no owned skins in it) keeps the skins
 it had chosen as owned.
 
-The prices and the 30 % discount are in `game/shop.gd` (`Shop`). To run only some tests, for
-example `.\tools\test.ps1 -Select shop` runs every test script with "shop" in its name.
+The prices and the 30 % discount are in `game/shop.gd` (`Shop`). The skin of the day is the day number modulo 57. To run only some tests, for
+example `.\tools\test.ps1 -Select shop` runs every test script with "shop" in its name (also `-Select skin_extras`, `-Select other_skins`, `-Select picture`).
+
+## Accounts and reset
+
+Up to **five accounts** share one device (S1–S6 of spec 15). **Account** (the person icon and the
+name in the top bar of the home screen; under it on a tall screen) opens a list: a tap on an
+account switches to it, so two taps from home change the player; the pencil renames an account;
+**Add account** asks for a name (1–16 characters, not used by another account, any letter case)
+and makes it the current one with 500 credits, no trophies, only the start fighters and the
+browser's language. The sixth account is refused with "You can have up to 5 accounts". Accounts
+cannot be deleted. An account has its own credits, trophies, power levels, unlocked fighters,
+owned and worn skins, chosen fighter, **created fighters**, **active hack codes**, Settings choice and
+**language**. A game saved before accounts (`hack_star_save`) becomes the first account,
+**Player 1**, with everything it had; the old save is left unchanged.
+
+**Reset coins and trophies** (in Settings, after a question) puts the current account back to the
+start: 0 credits, 0 trophies, power level 1, only the start fighters (Marina included), no bought
+skins, Default skins worn, Blaze chosen. The name, the language, the hack codes, the Settings
+choice and the created fighters (with 0 trophies and power 1) stay, and other accounts are not
+touched.
+
+**Saved:** one file with all accounts, format version 4. In the browser it is the page's
+`localStorage` item `hack_star_accounts`; on the computer `hack_star_accounts.json` in
+`%APPDATA%\Godot\app_userdata\Hack star\`. Two tabs merge per account (unions of unlocked fighters,
+skins, hacks and created fighters; the higher trophies and power levels); credits are merged by
+their change (a payment in one tab is not given back by another one). Code: `Accounts`,
+`Progress` and `AccountsData` in `game/`, the autoload `Profile` (`scenes/autoload/profile.gd`:
+add, rename, switch, reset, language, create and change a fighter) and `GameState`. Tests:
+`-Select accounts`, `-Select progress`, `-Select game_state_accounts`, `-Select profile`,
+`-Select accounts_panel`, `-Select home_account`, `-Select settings_account`, `-Select save_tabs`.
+
+## Create a fighter
+
+The Fighters list has a **Create a fighter** card. The creator (`scenes/creator.tscn`) takes a
+name (1–12 characters), one of the five types, a main and a second colour (eight each), one of
+three heads and one of three bodies, with a live 3D preview. The first fighter is free and usable
+at once: it has trophies, power levels and a skin (Default) like any fighter, and can be chosen
+for Training, matches and rooms. The fighter screen of a created fighter has **Change** (a
+change costs 500 C; trophies, power and skin stay). More than one created fighter needs the hack
+code `CREATOR`: with it active the card stays and each extra fighter costs 500 C (free with
+`INFINITY`), up to 15; when `CREATOR` ends the extras stay but are locked until it is entered
+again ("Active again when you enter the CREATOR code"). A created fighter is one row of data on the
+account (`CreatedFighters`, ids `custom`, `custom-2` … `custom-15`); its 3D model is built from the
+look by `CreatedModel` (`scenes/shapes/created_model.gd`); in a room it travels as its id with the
+look code (`L<type><head><body><main><second>`) as the skin and its name, which the unchanged
+server accepts. Friends see it. Tests: `-Select created`, `-Select creator`, `-Select create_card`,
+`-Select fighter_list_created`, `-Select match_created` and `-Select room_created`.
+
+## Languages
+
+The game speaks **English, German, Swiss German (Zurich German), Spanish and Italian**. A new account
+takes the browser's language (`navigator.languages`; Swiss German for `gsw`, `gsw-*` and `de-CH`;
+English when none is known; on the computer `OS.get_locale()`). **Settings** has one button per
+language, and the choice belongs to the account; it switches every open screen at once. Fighter
+names, skin names, the hack codes, the title "Hack star", the world names, numbers and "C" are not
+translated.
+
+**How to add or change a text.** The texts are plain GDScript, one file per area in
+`game/i18n/<area>.gd` (`common`, `accounts`, `creator`, `hacks`, `home`, `settings`, `types`,
+`fighters`, `shop`, `info`, `help`, `vocab`, `match`, `friends`, `toasts`, `qr`), each with five
+dictionaries `EN`, `DE`, `GSW`, `ES` and `IT`, registered in `Strings.AREAS`. A key is
+`area.thing`; `{name}` is a placeholder and `key.one` / `key.other` are the two forms of a count.
+In code write `Strings.t("area.thing", {"name": value})` (never a text between quotes: the test
+`tests/test_no_hardcoded_text.gd` fails for a screen or a rule that has one) and in a screen put the
+texts in `_apply_texts()`, called in `_ready` and on `Profile.language_changed`. Add the key to
+**all five** dictionaries with the same placeholders (`tests/test_strings.gd` checks every key in
+every language, and that the font has every character). **To add a language:** add its id and its
+name to `Languages.IDS` and `Languages.NAMES`, a dictionary for it in every area, the detection
+rule in `Languages.from_locales`, and the language button appears in Settings. Tests:
+`-Select languages`, `-Select strings`, `-Select hardcoded`, `-Select translated` and `-Select new_screens_languages` (the creator, the accounts panel and the list at five sizes in `en`, `de` and `gsw`).
 
 ## Commands
 
@@ -411,7 +496,7 @@ Run them from the `hack_star_godot` folder.
 | Command | What it does |
 |---------|--------------|
 | `.\tools\check_tools.ps1` | Checks the pinned versions of Godot, the export templates, gdtoolkit, GUT and ProtonScatter |
-| `.\tools\test.ps1` | Runs the GUT tests headless (without the editor); fails if a test fails. Use it, not the editor's GUT panel: only this script sets the pre-run hook (`tests/pre_run_hook.gd`) that keeps the tests off your save file. `-Select <text>` runs only the test scripts whose name contains the text, for example `.\tools\test.ps1 -Select economy`; it is quicker while you work on one part, but a Step is finished with the whole suite. Give one specific name (a broad text such as `screen` matches many scene tests and can take very long) |
+| `.\tools\test.ps1` | Runs the GUT tests headless (without the editor); fails if a test fails. Use it, not the editor's GUT panel: only this script sets the pre-run hook (`tests/pre_run_hook.gd`) that keeps the tests off your save file and cleans up between the test scripts (it frees a scene a script left in the tree and puts the window size, the room connection, the clock and the language back, and prints `[hook] leftover node freed after <script>` so you see which script forgot to clean up; a test that shows a scene still restores `tree.current_scene` and `tree.root.size` itself). `-Select <text>` runs only the test scripts whose name contains the text, for example `.\tools\test.ps1 -Select economy`; it is quicker while you work on one part, but a Step is finished with the whole suite. Give one specific name (a broad text such as `screen` matches many scene tests and can take very long) |
 | `.\tools\lint.ps1` | Runs `gdlint` and `gdformat --check` on `game/`, `scenes/` and `tests/` |
 | `.\tools\export_web.ps1` | Exports the game for the web into `build\web\` |
 | `.\tools\serve_web.ps1` | Serves `build\web\` on port 8060 and forwards `/api` to the hack server; options in [Run the hack server and the web game](#run-the-hack-server-and-the-web-game) |
@@ -504,22 +589,28 @@ webcam on Windows).
 | `OPENSESAME` | Unlock everything | Every fighter and every skin is unlocked |
 | `POWER22` | Power 22 | Power levels go up to 22 instead of 11 (shown as "Power 7 / 22") |
 | `HYPERCHARGE` | Hypercharge | Your Super charges 3 times faster and every Super is a Hypercharge (bots are not affected; read when the arena starts) |
+| `CREATOR` | Creator | Lets you create more than one fighter: with it active the Create card stays and each extra fighter costs 500 C, up to 15 (see [Create a fighter](#create-a-fighter)) |
 
 A hack never changes trophies, unlocks or power levels by itself; turning all hacks off brings the
 normal rules back. `INFINITY` makes unlocking and upgrading free, and `POWER22` raises the upgrade
 limit and lets the higher levels count in matches (see [Credits, unlocking and power
 levels](#credits-unlocking-and-power-levels)); `HYPERCHARGE` changes the Super in Training and in a
-match (see [Super and Hypercharge](#super-and-hypercharge)). The code `CREATOR` says "Unknown
-code" until its spec (15 or 17) adds it.
+match (see [Super and Hypercharge](#super-and-hypercharge)). The hack screen and the QR page show the
+game's own, translated name and description of each hack (the server's text of `CREATOR` is not
+used). Hacks belong to the **account** that entered them.
 
-**QR codes:** open the QR page from the Wi-Fi address of this computer
+**QR codes:** the QR page asks for a **password** first (`M6D2`, exact letters; the constant
+`PASSWORD` in `game/qr_password.gd`), so the printed codes stay with the parents. A wrong password
+says "Wrong password", shows no code and does not even ask the server for the codes; leaving the
+page and opening it again asks again. It is a hurdle for children, not security: the password and
+the codes are in the public source. Open the QR page from the Wi-Fi address of this computer
 (`http://<this computer's IPv4 address>:8060`), not from `localhost`: the game puts the address
 of the page into every QR code, and a phone cannot open `localhost`. The **QR codes** button on the hack screen opens a page with a QR code for each
 code. Scan it with the camera app or with **Scan QR code** in the game: the link opens the game
 with the code, which is redeemed once. **Save image** saves the picture as a PNG (a download in
 the browser, or a file in the user folder on the computer), for printing.
 
-**How long a code lasts:** `INFINITY`, `OPENSESAME` and `HYPERCHARGE` stay on for 3 days after they are entered,
+**How long a code lasts:** `INFINITY`, `OPENSESAME`, `HYPERCHARGE` and `CREATOR` stay on for 3 days after they are entered,
 then turn off by themselves; `POWER22` stays on for ever. Entering a 3-day code again while it is on
 starts a new 3 days. A code that is on when this version first opens gets its 3 days from that
 moment. The times are the server's (`duration_seconds` in `server/src/hack_star_server/hacks.py`).
@@ -539,22 +630,21 @@ keeps the fighter it started with and gets its trophies. **Turn all hacks off** 
 **Two tabs:** the game can be open in several tabs of the same browser and address (for example a
 hack QR code opened in a new tab). A hack, trophies, unlocked fighters or owned skins gained in one tab are kept
 when another tab saves, because each save first merges the newer save of the other tab. A tab that
-comes back to the front shows the others' changes without a reload. Credits, the chosen fighter
-and skin and the Settings choice come from the tab that saved last (the merge keeps the saving tab's credits, so two tabs can both pay for the same skin once).
+comes back to the front shows the others' changes without a reload. The accounts, their progress, hacks and created fighters are merged per account (see [Accounts and reset](#accounts-and-reset)); credits are merged by their change, so a payment in one tab is not given back by another; the chosen fighter and skin, the name, the language and the Settings choice come from the tab that saved last.
 
 **Known limitation (two tabs):** a hack turned off in one tab (**Turn all hacks off**) can come
 back when another tab, which has not come to the front since, saves: the merge of hacks is a union.
 Turning all hacks off in a single tab works; with two tabs open, turn them off in the tab you
 use and reload the other one first.
 
-**Saved:** the progress and the active hacks, in one save: the trophies,
-power levels, unlocked fighters, owned skins, credits, the Settings choice (bot level and number of bots), and the hacks, each with the time it turns off. The game
+**Saved:** the accounts, each with its progress and its active hacks, in one save (format version 4): the trophies,
+power levels, unlocked fighters, owned skins, credits, created fighters, the language, the Settings choice (bot level and number of bots), and the hacks, each with the time it turns off. The game
 saves each change at once.
 In the browser the save is in the storage of this address (`localStorage`, key
-`hack_star_save`), so it is kept on the same device and browser only, and every tab of that address
-shares it; on the computer it is the file `hack_star_save.json` in
-`%APPDATA%\Godot\app_userdata\Hack star\`. To clear
-the hacks only, press **Turn all hacks off** on the hack screen and confirm. To start fresh (the
+`hack_star_accounts`), so it is kept on the same device and browser only, and every tab of that address
+shares it; on the computer it is the file `hack_star_accounts.json` in
+`%APPDATA%\Godot\app_userdata\Hack star\`. The old save (`hack_star_save`) is read once, only when there is no accounts save, and is never changed. To clear
+the hacks only, press **Turn all hacks off** on the hack screen and confirm. To start an account over, use **Reset coins and trophies** in Settings. To start fresh (the
 sample progress, no hacks), delete that file while the game is closed, or in the browser clear
 the site's data for this address.
 
@@ -624,7 +714,7 @@ messages and formats are described in [docs/architecture.md](docs/architecture.m
 sends nothing anywhere else; there is no login. Devices on **another network** cannot join, and the
 server must run on the computer whose address the page came from. A room cannot be joined after
 the host has started the match, and a friend whose connection dropped does not rejoin (a bot plays
-on). A created fighter has no name in a room (there is no Fighter Studio yet).
+on). A created fighter goes to the room with its look and its name (a friend sees it), and a friend's own created fighters never clash with yours.
 
 **Tests.** `.\tools\test.ps1` needs no server or network: a `FakeRoomServer` in `tests/support/`
 models the server. To run only the room tests: `-Select room_protocol`, `room_link`, `room_state`,
@@ -730,7 +820,9 @@ For a stage's cost, run `.specs\kit\tools\usage.ps1` from the same folder.
 
 The rooms of [Play with friends](#play-with-friends) are specified in
 [spec 14](.specs/features/2026_11_22_14_play_with_friends_spec.md); the check of its last Step
-also runs `.\tools\test_rooms_e2e.ps1`.
+also runs `.\tools\test_rooms_e2e.ps1`. Accounts, created fighters, new fighters and skins, and
+the languages are specified in
+[spec 15](.specs/features/2026_11_22_15_accounts_fighters_and_languages_spec.md).
 
 `hack_star_godot/.specs/spec-nx.json` holds only a copy of the root `cost` block. Keep the two
 `cost` blocks equal when you change them.

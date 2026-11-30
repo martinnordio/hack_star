@@ -12,6 +12,7 @@ const SUPER_DAMAGE: int = 576
 var _arena: Arena
 var _fighter: Fighter
 var _previous: Node
+var _opened: bool = false
 var _root_size: Vector2i
 
 
@@ -21,13 +22,13 @@ func before_each() -> void:
 
 func after_each() -> void:
 	var tree: SceneTree = get_tree()
-	if _previous != null:
+	if _opened:
 		var shown: Node = tree.current_scene
 		tree.current_scene = _previous
 		tree.root.size = _root_size
 		if is_instance_valid(shown) and shown != _previous:
 			shown.queue_free()
-		_previous = null
+		_opened = false
 		await wait_process_frames(1)
 	GameState.reset()
 
@@ -49,6 +50,7 @@ func _open_match(countdown: int) -> MatchArena:
 	GameState.match_settings.countdown_seconds = countdown
 	var tree: SceneTree = get_tree()
 	_previous = tree.current_scene
+	_opened = true
 	_root_size = tree.root.size
 	var placeholder: Node = Node.new()
 	tree.root.add_child(placeholder)

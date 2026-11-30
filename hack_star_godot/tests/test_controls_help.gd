@@ -11,7 +11,7 @@ func _all_text() -> String:
 
 func test_every_section_has_a_title_and_a_text() -> void:
 	var sections: Array[Dictionary] = ControlsHelp.how_to_play()
-	assert_eq(sections.size(), 10)
+	assert_eq(sections.size(), 12)
 	var titles: Array[String] = []
 	for section: Dictionary in sections:
 		assert_false(String(section["title"]).is_empty())
@@ -19,6 +19,21 @@ func test_every_section_has_a_title_and_a_text() -> void:
 		assert_false(titles.has(section["title"]), "titles are different")
 		titles.append(section["title"])
 	assert_eq(titles[0], "Controls", "the controls come first")
+
+
+func test_accounts_and_creator_sections_come_before_the_hack_codes() -> void:
+	var titles: Array[String] = []
+	var texts: Dictionary[String, String] = {}
+	for section: Dictionary in ControlsHelp.how_to_play():
+		titles.append(section["title"])
+		texts[section["title"]] = section["text"]
+	assert_eq(titles.slice(-3), ["Accounts and languages", "Create a fighter", "Hack codes"])
+	assert_true(
+		texts["Accounts and languages"].contains("Up to %d players" % Accounts.MAX_ACCOUNTS)
+	)
+	assert_true(texts["Accounts and languages"].contains("Swiss German"))
+	assert_true(texts["Create a fighter"].contains("CREATOR"))
+	assert_true(texts["Create a fighter"].contains("%d C" % CreatedFighters.CHANGE_COST))
 
 
 func test_the_controls_name_the_keys_and_the_sticks() -> void:
@@ -153,7 +168,7 @@ func test_the_shop_text_matches_the_shop_rules() -> void:
 	assert_lt(titles.find("Credits and power"), titles.find("Shop"))
 
 
-func test_every_language_has_the_ten_sections_with_the_numbers_of_the_rules() -> void:
+func test_every_language_has_the_twelve_sections_with_the_numbers_of_the_rules() -> void:
 	var english: Array[Dictionary] = ControlsHelp.how_to_play()
 	for language_id: String in ["de", "gsw", "es", "it"]:
 		Strings.use(language_id)
@@ -177,6 +192,9 @@ func test_every_language_has_the_ten_sections_with_the_numbers_of_the_rules() ->
 			Shop.price("Legendary"),
 			RoomProtocol.CODE_LENGTH,
 			RoomProtocol.MAX_FRIENDS,
+			Accounts.MAX_ACCOUNTS,
+			CreatedFighters.CHANGE_COST,
+			CreatedFighters.MAX_CREATED,
 		]:
 			assert_true(text.contains(str(number)), "%s mentions %d" % [language_id, number])
 	Strings.use("en")

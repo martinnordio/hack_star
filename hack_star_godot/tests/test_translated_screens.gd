@@ -357,7 +357,8 @@ func test_a_language_switch_rewrites_the_open_info_page() -> void:
 	assert_eq(rows.get_child(1).get_node("Word").text, "Steuerung")
 	assert_true(rows.get_child(1).get_node("Meaning").text.begins_with("Tastatur: "))
 	assert_eq(info.get_node("Margin/Column/FpsSwitch").text, "FPS anzeigen (Spieltest)")
-	assert_eq(rows.get_child(12).get_node("Word").text, "Brawler / Kämpfer")
+	var first_word: int = ControlsHelp.how_to_play().size() + 2
+	assert_eq(rows.get_child(first_word).get_node("Word").text, "Brawler / Kämpfer")
 	Profile.set_language("it")
 	assert_eq((rows.get_child(0) as Label).text, "Come si gioca")
 	assert_eq(rows.get_child(1).get_node("Word").text, "Comandi")

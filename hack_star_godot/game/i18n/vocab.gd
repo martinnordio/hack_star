@@ -95,6 +95,30 @@ const EN: Dictionary[String, String] = {
 		"A place on the game's server where up to {players} players on the same Wi-Fi play one "
 		+ "match together; one player makes it and the others join with its code."
 	),
+	"vocab.account.word": "Account",
+	"vocab.account.meaning":
+	(
+		"Your own player on this device: up to {accounts} accounts share it, each with its own "
+		+ "trophies, credits, fighters, hack codes and language."
+	),
+	"vocab.reset.word": "Reset",
+	"vocab.reset.meaning":
+	(
+		"Puts an account back to the start (Settings): no credits and no trophies, only the "
+		+ "first fighters. Its name, language, hack codes and created fighters stay."
+	),
+	"vocab.createFighter.word": "Create a fighter",
+	"vocab.createFighter.meaning":
+	(
+		"You design your own fighter: its name, type, colours, head and body. The first one is "
+		+ "free; changing it later costs {cost} C."
+	),
+	"vocab.creator.word": "CREATOR",
+	"vocab.creator.meaning":
+	(
+		"Hack star only: a hack code that lets you create more than one fighter, up to "
+		+ "{fighters}; each extra fighter costs {cost} C."
+	),
 }
 
 const DE: Dictionary[String, String] = {
@@ -197,6 +221,31 @@ const DE: Dictionary[String, String] = {
 		+ "zusammen ein Match spielen; einer erstellt ihn, die anderen treten mit seinem "
 		+ "Code bei."
 	),
+	"vocab.account.word": "Konto",
+	"vocab.account.meaning":
+	(
+		"Dein eigener Spieler auf diesem Gerät: bis zu {accounts} Konten teilen es sich, jedes "
+		+ "mit eigenen Trophäen, Credits, Kämpfern, Hack-Codes und eigener Sprache."
+	),
+	"vocab.reset.word": "Zurücksetzen",
+	"vocab.reset.meaning":
+	(
+		"Setzt ein Konto auf den Anfang zurück (Einstellungen): keine Credits und keine "
+		+ "Trophäen, nur die ersten Kämpfer. Name, Sprache, Hack-Codes und erstellte Kämpfer "
+		+ "bleiben."
+	),
+	"vocab.createFighter.word": "Kämpfer erstellen",
+	"vocab.createFighter.meaning":
+	(
+		"Du entwirfst deinen eigenen Kämpfer: Name, Typ, Farben, Kopf und Körper. Der erste ist "
+		+ "gratis; ihn später zu ändern kostet {cost} C."
+	),
+	"vocab.creator.word": "CREATOR",
+	"vocab.creator.meaning":
+	(
+		"Nur in Hack star: ein Hack-Code, mit dem du mehr als einen Kämpfer erstellen kannst, "
+		+ "bis zu {fighters}; jeder weitere Kämpfer kostet {cost} C."
+	),
 }
 
 const GSW: Dictionary[String, String] = {
@@ -296,6 +345,30 @@ const GSW: Dictionary[String, String] = {
 	(
 		"En Ort uf em Server vom Spiel, wo bis zu {players} Spieler im gliiche WLAN zäme es "
 		+ "Match spieled; eine macht en, di andere träted mit sim Code bi."
+	),
+	"vocab.account.word": "Konto",
+	"vocab.account.meaning":
+	(
+		"Din eigete Spieler uf dem Gerät: bis zu {accounts} Konte teiled sich s, jedes mit "
+		+ "eigene Trophäe, Credits, Kämpfer, Hack-Code und eigeter Sprach."
+	),
+	"vocab.reset.word": "Zruggsetze",
+	"vocab.reset.meaning":
+	(
+		"Setzt es Konto zrugg uf de Aafang (Iistellige): kei Credits und kei Trophäe, nume die "
+		+ "erschte Kämpfer. Name, Sprach, Hack-Code und erstellti Kämpfer blibed."
+	),
+	"vocab.createFighter.word": "Kämpfer mache",
+	"vocab.createFighter.meaning":
+	(
+		"Du entwirfsch dä eigete Kämpfer: Name, Typ, Farbe, Chopf und Körper. De erscht isch "
+		+ "gratis; en spöter z ändere choschtet {cost} C."
+	),
+	"vocab.creator.word": "CREATOR",
+	"vocab.creator.meaning":
+	(
+		"Nume i Hack star: en Hack-Code, womit du meh als eine Kämpfer chasch mache, bis zu "
+		+ "{fighters}; jede witeri Kämpfer choschtet {cost} C."
 	),
 }
 
@@ -402,6 +475,30 @@ const ES: Dictionary[String, String] = {
 		"Un sitio en el servidor del juego donde hasta {players} jugadores con la misma "
 		+ "wifi juegan una partida juntos; uno la crea y los demás se unen con su código."
 	),
+	"vocab.account.word": "Cuenta",
+	"vocab.account.meaning":
+	(
+		"Tu propio jugador en este dispositivo: hasta {accounts} cuentas lo comparten, cada "
+		+ "una con sus trofeos, créditos, luchadores, códigos hack e idioma."
+	),
+	"vocab.reset.word": "Reiniciar",
+	"vocab.reset.meaning":
+	(
+		"Devuelve una cuenta al principio (Ajustes): sin créditos ni trofeos, solo los primeros "
+		+ "luchadores. Su nombre, idioma, códigos hack y luchadores creados se quedan."
+	),
+	"vocab.createFighter.word": "Crear un luchador",
+	"vocab.createFighter.meaning":
+	(
+		"Diseñas tu propio luchador: nombre, tipo, colores, cabeza y cuerpo. El primero es "
+		+ "gratis; cambiarlo después cuesta {cost} C."
+	),
+	"vocab.creator.word": "CREATOR",
+	"vocab.creator.meaning":
+	(
+		"Solo en Hack star: un código hack que te deja crear más de un luchador, hasta "
+		+ "{fighters}; cada luchador extra cuesta {cost} C."
+	),
 }
 
 const IT: Dictionary[String, String] = {
@@ -505,5 +602,29 @@ const IT: Dictionary[String, String] = {
 	(
 		"Un posto sul server del gioco dove fino a {players} giocatori sullo stesso Wi-Fi "
 		+ "giocano una partita insieme; uno la crea e gli altri entrano con il suo codice."
+	),
+	"vocab.account.word": "Account",
+	"vocab.account.meaning":
+	(
+		"Il tuo giocatore su questo dispositivo: fino a {accounts} account lo condividono, "
+		+ "ognuno con i suoi trofei, crediti, combattenti, codici hack e la sua lingua."
+	),
+	"vocab.reset.word": "Azzera",
+	"vocab.reset.meaning":
+	(
+		"Riporta un account all'inizio (Impostazioni): niente crediti e niente trofei, solo i "
+		+ "primi combattenti. Nome, lingua, codici hack e combattenti creati restano."
+	),
+	"vocab.createFighter.word": "Crea un combattente",
+	"vocab.createFighter.meaning":
+	(
+		"Disegni il tuo combattente: nome, tipo, colori, testa e corpo. Il primo è gratis; "
+		+ "cambiarlo dopo costa {cost} C."
+	),
+	"vocab.creator.word": "CREATOR",
+	"vocab.creator.meaning":
+	(
+		"Solo in Hack star: un codice hack che ti fa creare più di un combattente, fino a "
+		+ "{fighters}; ogni combattente in più costa {cost} C."
 	),
 }

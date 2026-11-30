@@ -31,6 +31,10 @@ const WORDS: Array[String] = [
 	"Overtime",
 	"Hack code",
 	"Room",
+	"Account",
+	"Reset",
+	"Create a fighter",
+	"CREATOR",
 ]
 
 
@@ -74,11 +78,25 @@ func test_the_numbers_in_the_meanings_come_from_the_rules() -> void:
 			Hacks.NORMAL_MAX_POWER,
 			Hacks.HACKED_MAX_POWER,
 			RoomProtocol.MAX_MEMBERS,
+			Accounts.MAX_ACCOUNTS,
+			CreatedFighters.CHANGE_COST,
+			CreatedFighters.MAX_CREATED,
 		]:
 			assert_true(
 				all_meanings.contains(str(number)), "%s mentions %d" % [language_id, number]
 			)
 	Strings.use("en")
+
+
+func test_the_account_and_creator_words_say_what_they_do() -> void:
+	var meanings: Dictionary[String, String] = {}
+	for entry: Dictionary in Vocabulary.list():
+		meanings[entry["word"]] = entry["meaning"]
+	assert_true(meanings["Account"].contains("up to %d accounts" % Accounts.MAX_ACCOUNTS))
+	assert_true(meanings["Reset"].contains("no credits and no trophies"))
+	assert_true(meanings["Reset"].contains("hack codes"))
+	assert_true(meanings["Create a fighter"].contains("%d C" % CreatedFighters.CHANGE_COST))
+	assert_true(meanings["CREATOR"].contains("up to %d" % CreatedFighters.MAX_CREATED))
 
 
 func test_the_words_follow_the_language() -> void:

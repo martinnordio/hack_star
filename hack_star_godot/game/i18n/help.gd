@@ -96,6 +96,23 @@ const EN: Dictionary[String, String] = {
 		+ "draw for the others. Everyone keeps their own trophies and credits on "
 		+ "their own device."
 	),
+	"help.accounts.title": "Accounts and languages",
+	"help.accounts.text":
+	(
+		"Up to {accounts} players can share one device. Tap your name at the top of the home "
+		+ "screen to switch to another account or to add one; each account has its own "
+		+ "trophies, credits, fighters, hack codes and language. In Settings you choose the "
+		+ "language (English, German, Swiss German, Spanish or Italian) and can reset the "
+		+ "account's coins and trophies; its name, language and hack codes stay."
+	),
+	"help.creator.title": "Create a fighter",
+	"help.creator.text":
+	(
+		"Open Fighters and tap Create a fighter: pick a name, a type, two colours, a head and "
+		+ "a body. Your first fighter is free and ready to play; Change on its screen costs "
+		+ "{cost} C. To create more than one you need the hack code CREATOR: each extra fighter "
+		+ "then costs {cost} C, up to {max} in all, and the extras wait again when the code ends."
+	),
 	"help.hack.title": "Hack codes",
 	"help.hack.text":
 	(
@@ -204,6 +221,25 @@ const DE: Dictionary[String, String] = {
 		+ "anderen unentschieden. Alle behalten ihre eigenen Trophäen und Credits auf "
 		+ "ihrem eigenen Gerät."
 	),
+	"help.accounts.title": "Konten und Sprachen",
+	"help.accounts.text":
+	(
+		"Bis zu {accounts} Spieler können sich ein Gerät teilen. Tippe oben auf dem "
+		+ "Startbildschirm auf deinen Namen, um zu einem anderen Konto zu wechseln oder eins "
+		+ "hinzuzufügen; jedes Konto hat eigene Trophäen, Credits, Kämpfer, Hack-Codes und eine "
+		+ "eigene Sprache. In den Einstellungen wählst du die Sprache (Englisch, Deutsch, "
+		+ "Schweizerdeutsch, Spanisch oder Italienisch) und kannst die Credits und Trophäen "
+		+ "des Kontos zurücksetzen; Name, Sprache und Hack-Codes bleiben."
+	),
+	"help.creator.title": "Kämpfer erstellen",
+	"help.creator.text":
+	(
+		"Öffne Kämpfer und tippe auf Kämpfer erstellen: wähle einen Namen, einen Typ, zwei "
+		+ "Farben, einen Kopf und einen Körper. Dein erster Kämpfer ist gratis und sofort "
+		+ "spielbar; Ändern auf seinem Bildschirm kostet {cost} C. Für mehr als einen brauchst "
+		+ "du den Hack-Code CREATOR: jeder weitere Kämpfer kostet dann {cost} C, insgesamt bis "
+		+ "zu {max}, und die weiteren warten wieder, wenn der Code endet."
+	),
 	"help.hack.title": "Hack-Codes",
 	"help.hack.text":
 	(
@@ -307,6 +343,25 @@ const GSW: Dictionary[String, String] = {
 		+ "verlaht, überimmt en Bot sin Kämpfer und s Match gaht wiiter; wänn du gasch, "
 		+ "ändet s Match für di andere unentschiede. Alli bhaltet ihri eigete Trophäe und "
 		+ "Credits uf ihrem eigete Grät."
+	),
+	"help.accounts.title": "Konte und Sprache",
+	"help.accounts.text":
+	(
+		"Bis zu {accounts} Spieler chönd sich es Gerät teile. Tipp obe uf em Startbildschirm "
+		+ "uf dä Name, zum zunere andere Konto wächsle oder eis dezuetue; jedes Konto het "
+		+ "eigeni Trophäe, Credits, Kämpfer, Hack-Code und e eigeti Sprach. I de Iistellige "
+		+ "wählsch d Sprach us (Änglisch, Dütsch, Schwiizerdütsch, Spanisch oder Italiänisch) "
+		+ "und chasch d Credits und Trophäe vom Konto zruggsetze; Name, Sprach und Hack-Code "
+		+ "blibed."
+	),
+	"help.creator.title": "Kämpfer mache",
+	"help.creator.text":
+	(
+		"Öffne Kämpfer und tipp uf Kämpfer mache: wähl en Name, en Typ, zwei Farbe, en Chopf "
+		+ "und en Körper. Din erschte Kämpfer isch gratis und grad spielbar; Ändere uf sim "
+		+ "Bildschirm choschtet {cost} C. Für meh als eine bruchsch de Hack-Code CREATOR: jede "
+		+ "witeri Kämpfer choschtet denn {cost} C, insgesamt bis zu {max}, und die witere "
+		+ "wartet wieder, wenn de Code ufhört."
 	),
 	"help.hack.title": "Hack-Code",
 	"help.hack.text":
@@ -414,6 +469,24 @@ const ES: Dictionary[String, String] = {
 		+ "para los demás. Cada uno conserva sus propios trofeos y créditos en su propio "
 		+ "dispositivo."
 	),
+	"help.accounts.title": "Cuentas e idiomas",
+	"help.accounts.text":
+	(
+		"Hasta {accounts} jugadores pueden compartir un dispositivo. Toca tu nombre arriba en "
+		+ "la pantalla de inicio para cambiar de cuenta o añadir una; cada cuenta tiene sus "
+		+ "propios trofeos, créditos, luchadores, códigos hack e idioma. En Ajustes eliges el "
+		+ "idioma (inglés, alemán, suizo alemán, español o italiano) y puedes reiniciar los "
+		+ "créditos y trofeos de la cuenta; su nombre, idioma y códigos hack se quedan."
+	),
+	"help.creator.title": "Crear un luchador",
+	"help.creator.text":
+	(
+		"Abre Luchadores y toca Crear un luchador: elige un nombre, un tipo, dos colores, una "
+		+ "cabeza y un cuerpo. Tu primer luchador es gratis y se puede usar enseguida; Cambiar "
+		+ "en su pantalla cuesta {cost} C. Para crear más de uno necesitas el código hack "
+		+ "CREATOR: cada luchador extra cuesta entonces {cost} C, hasta {max} en total, y los "
+		+ "extras vuelven a esperar cuando el código termina."
+	),
 	"help.hack.title": "Códigos hack",
 	"help.hack.text":
 	(
@@ -518,6 +591,25 @@ const IT: Dictionary[String, String] = {
 		+ "va, un bot prende il suo combattente e la partita continua; se te ne vai tu, la "
 		+ "partita finisce in pareggio per gli altri. Ognuno tiene i propri trofei e "
 		+ "crediti sul proprio dispositivo."
+	),
+	"help.accounts.title": "Account e lingue",
+	"help.accounts.text":
+	(
+		"Fino a {accounts} giocatori possono condividere un dispositivo. Tocca il tuo nome in "
+		+ "alto nella schermata home per passare a un altro account o aggiungerne uno; ogni "
+		+ "account ha i suoi trofei, crediti, combattenti, codici hack e la sua lingua. In "
+		+ "Impostazioni scegli la lingua (inglese, tedesco, svizzero tedesco, spagnolo o "
+		+ "italiano) e puoi azzerare i crediti e i trofei dell'account; nome, lingua e codici "
+		+ "hack restano."
+	),
+	"help.creator.title": "Crea un combattente",
+	"help.creator.text":
+	(
+		"Apri Combattenti e tocca Crea un combattente: scegli un nome, un tipo, due colori, "
+		+ "una testa e un corpo. Il tuo primo combattente è gratis e subito pronto a giocare; "
+		+ "Cambia nella sua schermata costa {cost} C. Per crearne più di uno serve il codice "
+		+ "hack CREATOR: ogni combattente in più costa allora {cost} C, fino a {max} in tutto, "
+		+ "e gli extra restano di nuovo in attesa quando il codice finisce."
 	),
 	"help.hack.title": "Codici hack",
 	"help.hack.text":

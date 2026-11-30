@@ -104,6 +104,14 @@ static func how_to_play() -> Array[Dictionary]:
 				"friends": RoomProtocol.MAX_FRIENDS,
 			}
 		),
+		_section(
+			"accounts",
+			{"accounts": Accounts.MAX_ACCOUNTS},
+		),
+		_section(
+			"creator",
+			{"cost": CreatedFighters.CHANGE_COST, "max": CreatedFighters.MAX_CREATED},
+		),
 		_section("hack"),
 	]
 
