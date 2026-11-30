@@ -25,7 +25,6 @@ const LIST: Array[Dictionary] = [
 		"id": "blaze",
 		"name": "Blaze",
 		"rarity": "Rare",
-		"idea": "Girl with fire powers",
 		"type": "spreader",
 		"unlocked": true,
 		"skins":
@@ -42,7 +41,6 @@ const LIST: Array[Dictionary] = [
 		"id": "rocko",
 		"name": "Rocko",
 		"rarity": "Rare",
-		"idea": "Friendly rock golem, a tank",
 		"type": "tank",
 		"unlocked": true,
 		"skins":
@@ -58,7 +56,6 @@ const LIST: Array[Dictionary] = [
 		"id": "turbo",
 		"name": "Turbo",
 		"rarity": "Super Rare",
-		"idea": "Fast racing kid with a helmet",
 		"type": "speedy",
 		"unlocked": true,
 		"skins":
@@ -74,7 +71,6 @@ const LIST: Array[Dictionary] = [
 		"id": "frosty",
 		"name": "Frosty",
 		"rarity": "Epic",
-		"idea": "Small ice yeti",
 		"type": "thrower",
 		"unlocked": false,
 		"skins":
@@ -90,7 +86,6 @@ const LIST: Array[Dictionary] = [
 		"id": "luna",
 		"name": "Luna",
 		"rarity": "Mythic",
-		"idea": "Space cat with a ray gun",
 		"type": "sharpshooter",
 		"unlocked": false,
 		"skins":
@@ -107,7 +102,6 @@ const LIST: Array[Dictionary] = [
 		"id": "pixel",
 		"name": "Pixel",
 		"rarity": "Legendary",
-		"idea": "Hacker robot, the face of Hack star",
 		"type": "spreader",
 		"unlocked": false,
 		"skins":
@@ -123,7 +117,6 @@ const LIST: Array[Dictionary] = [
 		"id": "coco",
 		"name": "Coco",
 		"rarity": "Rare",
-		"idea": "Cheeky monkey who throws coconuts",
 		"type": "thrower",
 		"unlocked": false,
 		"shapes": true,
@@ -140,7 +133,6 @@ const LIST: Array[Dictionary] = [
 		"id": "sparky",
 		"name": "Sparky",
 		"rarity": "Super Rare",
-		"idea": "Robot dog full of electricity",
 		"type": "speedy",
 		"unlocked": false,
 		"shapes": true,
@@ -157,7 +149,6 @@ const LIST: Array[Dictionary] = [
 		"id": "clank",
 		"name": "Sir Clank",
 		"rarity": "Epic",
-		"idea": "Little knight in big armour",
 		"type": "tank",
 		"unlocked": false,
 		"shapes": true,
@@ -174,7 +165,6 @@ const LIST: Array[Dictionary] = [
 		"id": "kira",
 		"name": "Kira",
 		"rarity": "Legendary",
-		"idea": "Ninja archer who never misses",
 		"type": "sharpshooter",
 		"unlocked": false,
 		"shapes": true,
@@ -191,7 +181,6 @@ const LIST: Array[Dictionary] = [
 		"id": "beatbolt",
 		"name": "Beatbolt",
 		"rarity": "Mythic",
-		"idea": "Mattia's drawing: kid with big headphones and an arm cannon",
 		"unlocked": true,
 		"drawn": true,
 		"plays_like": "luna",
@@ -204,7 +193,6 @@ const LIST: Array[Dictionary] = [
 		"id": "flarekid",
 		"name": "Flarekid",
 		"rarity": "Legendary",
-		"idea": "The hero upgrade of Blaze: a kid whose hood is a flame",
 		"unlocked": true,
 		"cutout": true,
 		"plays_like": "blaze",
@@ -217,7 +205,6 @@ const LIST: Array[Dictionary] = [
 		"id": "echo",
 		"name": "Echo",
 		"rarity": "Mythic",
-		"idea": "Mattia's drawing: a sound-powered hero with a sound blaster",
 		"unlocked": true,
 		"cutout": true,
 		"plays_like": "luna",
@@ -230,7 +217,6 @@ const LIST: Array[Dictionary] = [
 		"id": "magmax",
 		"name": "MagMax",
 		"rarity": "Epic",
-		"idea": "The author's hero: a masked brawler with flame hair and lava-rock fists",
 		"unlocked": true,
 		"cutout": true,
 		"plays_like": "rocko",
@@ -243,7 +229,6 @@ const LIST: Array[Dictionary] = [
 		"id": "beatbolt2",
 		"name": "Beatbolt2",
 		"rarity": "Mythic",
-		"idea": "A 3D Echo built from shapes, after Mattia's drawing and Echo's pictures",
 		"unlocked": true,
 		"drawn": true,
 		"plays_like": "luna",
@@ -256,7 +241,6 @@ const LIST: Array[Dictionary] = [
 		"id": "marina",
 		"name": "Marina",
 		"rarity": "Rare",
-		"idea": "Surfer girl who rides her own wave and splashes water",
 		"type": "speedy",
 		"unlocked": true,
 		"shapes": true,
@@ -272,7 +256,6 @@ const LIST: Array[Dictionary] = [
 		"id": "drako",
 		"name": "Drako",
 		"rarity": "Epic",
-		"idea": "Baby dragon with shiny scales who breathes fire waves",
 		"type": "spreader",
 		"unlocked": false,
 		"shapes": true,
@@ -288,7 +271,6 @@ const LIST: Array[Dictionary] = [
 		"id": "spectra",
 		"name": "Spectra",
 		"rarity": "Epic",
-		"idea": "Ghost magician who throws glowing cards",
 		"type": "thrower",
 		"unlocked": false,
 		"shapes": true,
@@ -304,7 +286,6 @@ const LIST: Array[Dictionary] = [
 		"id": "mecha",
 		"name": "Mecha Max",
 		"rarity": "Mythic",
-		"idea": "Kid piloting a giant robot suit",
 		"type": "tank",
 		"unlocked": false,
 		"shapes": true,
@@ -320,7 +301,6 @@ const LIST: Array[Dictionary] = [
 		"id": "zeus",
 		"name": "Zeus Jr.",
 		"rarity": "Legendary",
-		"idea": "Little thunder god who shoots lightning bolts",
 		"type": "sharpshooter",
 		"unlocked": false,
 		"shapes": true,
@@ -393,6 +373,16 @@ static func get_skin(fighter_id: String, skin_id: String) -> Dictionary:
 
 static func has_skin(fighter_id: String, skin_id: String) -> bool:
 	return not get_skin(fighter_id, skin_id).is_empty()
+
+
+## The one-line idea of a fighter in the current language: the catalogue fighters' own, "A fighter
+## you designed: <type>" for a created one, "" for an unknown id.
+static func idea(fighter_id: String) -> String:
+	if is_created(fighter_id):
+		var type_name: String = FighterTypes.name_of(FighterTypes.of_fighter(fighter_id))
+		return Strings.t("fighter.created.idea", {"type": type_name})
+	var key: String = "fighter.%s.idea" % fighter_id
+	return Strings.t(key) if Strings.has_key(key) else ""
 
 
 ## The key of a skin in the list of owned skins: "<fighter_id>:<skin_id>" (the ids have no colon).

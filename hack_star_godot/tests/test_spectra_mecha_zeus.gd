@@ -47,7 +47,7 @@ func test_their_rows_are_the_last_three_of_the_catalogue_and_locked() -> void:
 	for row: Array in ROWS:
 		var fighter: Dictionary = Fighters.get_fighter(row[0])
 		assert_eq([fighter["name"], fighter["rarity"], fighter["type"]], [row[1], row[2], row[3]])
-		assert_eq(fighter["idea"], row[4])
+		assert_eq(Fighters.idea(row[0]), row[4])
 		assert_false(fighter["unlocked"], row[0])
 		assert_false(GameState.is_unlocked(row[0]), row[0])
 		assert_eq(fighter["skins"].size(), 4, "a Default skin and three more")

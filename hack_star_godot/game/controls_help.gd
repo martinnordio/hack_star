@@ -188,8 +188,8 @@ static func _types_text() -> String:
 				(
 					"%s: %s. Range %s metres, Super: %s."
 					% [
-						numbers["name"],
-						String(numbers["about"]).to_lower(),
+						FighterTypes.name_of(type_id),
+						FighterTypes.about(type_id).to_lower(),
 						String.num(numbers["attack"]["range"]),
 						numbers["super_name"],
 					]

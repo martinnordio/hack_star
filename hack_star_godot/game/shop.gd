@@ -60,18 +60,17 @@ static func try_buy(credits: int, skin_price: int, hacks: Array[String]) -> Dict
 	return Economy.try_unlock(credits, skin_price, hacks)
 
 
-## The price shown on a skin button: "300 C", or "free" with unlimited credits.
+## The price shown on a skin button: "300 C", or "free" with unlimited credits (in the current
+## language).
 static func price_text(cost: int, hacks: Array[String]) -> String:
 	if Hacks.INFINITE_CREDITS in hacks:
-		return "free"
-	return "%d C" % cost
+		return Strings.t("common.free")
+	return Strings.t("common.price", {"credits": cost})
 
 
 ## The text of a buy button for a `try_buy` result: "Buy · 300 C", "Buy · free" with unlimited
-## credits, or "Need 40 more C" when short.
+## credits, or "Need 40 more C" when short (in the current language).
 static func buy_text(result: Dictionary, hacks: Array[String]) -> String:
 	if not result["ok"]:
-		return "Need %d more C" % result["missing"]
-	if Hacks.INFINITE_CREDITS in hacks:
-		return "Buy · free"
-	return "Buy · %d C" % result["cost"]
+		return Strings.t("common.needMore", {"credits": result["missing"]})
+	return Strings.t("fighters.buyPrice", {"price": price_text(result["cost"], hacks)})

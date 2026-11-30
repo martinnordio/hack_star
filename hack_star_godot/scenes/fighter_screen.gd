@@ -25,6 +25,7 @@ var _fighter_id: String = ""
 var _skin_id: String = ""
 var _type_id: String = ""
 var _created: bool = false
+var _celebration_key: String = ""
 var _celebration: Celebration = Celebration.new()
 
 @onready var _title: Label = $Margin/Column/Header/Title
@@ -58,7 +59,6 @@ func _ready() -> void:
 	var fighter: Dictionary = Fighters.get_fighter(_fighter_id)
 	_created = fighter.get("created", false)
 	_title.text = fighter["name"]
-	_rarity_label.text = fighter["rarity"]
 	_rarity_label.add_theme_color_override("font_color", Rarity.color(fighter["rarity"]))
 	_show_type()
 	_skins_label.visible = not _created
@@ -80,7 +80,6 @@ func _ready() -> void:
 	GameState.progress_changed.connect(_refresh)
 	Profile.language_changed.connect(_apply_texts)
 	_apply_texts()
-	_refresh()
 	resized.connect(_arrange)
 	_arrange()
 	_show_skin_pictures()
@@ -102,7 +101,7 @@ func _refresh() -> void:
 	_damage_chip.text = str(stats["damage"])
 	var unlocked: bool = GameState.is_unlocked(_fighter_id)
 	_select_button.disabled = not unlocked
-	_select_button.text = "Select" if unlocked else "Locked"
+	_select_button.text = Strings.t("fighters.select" if unlocked else "fighters.locked")
 	_select_button.icon = Icons.get_icon("check" if unlocked else "lock")
 	_unlock_button.visible = not unlocked and not _created
 	_upgrade_button.visible = unlocked
@@ -132,7 +131,9 @@ func _refresh_skins() -> void:
 		return
 	if not GameState.is_unlocked(_fighter_id):
 		_buy_skin_button.disabled = true
-		_buy_skin_button.text = "Unlock %s first" % Fighters.get_fighter(_fighter_id)["name"]
+		_buy_skin_button.text = Strings.t(
+			"fighters.unlockFirst", {"name": Fighters.get_fighter(_fighter_id)["name"]}
+		)
 		_buy_skin_button.icon = Icons.get_icon("lock")
 		return
 	var cost: int = GameState.skin_price(_fighter_id, _skin_id)
@@ -148,28 +149,27 @@ func _refresh_unlock() -> void:
 		GameState.credits, Economy.unlock_price(rarity), GameState.active_hacks
 	)
 	_unlock_button.disabled = not result["ok"]
-	_unlock_button.text = _action_text("Unlock", result)
+	_unlock_button.text = _action_text("fighters.unlockPrice", result)
 
 
 func _refresh_upgrade() -> void:
 	var level: int = GameState.power_levels.get(_fighter_id, Economy.MIN_POWER)
 	var result: Dictionary = Economy.try_upgrade(GameState.credits, level, GameState.active_hacks)
 	_upgrade_button.disabled = not result["ok"]
-	_upgrade_button.text = _action_text("Upgrade", result)
+	_upgrade_button.text = _action_text("fighters.upgradePrice", result)
 	var maxed: bool = result["reason"] == Economy.REASON_MAX_POWER
 	_upgrade_button.icon = Icons.get_icon("bolt" if maxed else "coin")
 
 
 # "Unlock · 160 C", "Unlock · free" with unlimited credits, "Need 40 more C" when short, and
-# "Max power" for an upgrade at the limit.
-func _action_text(verb: String, result: Dictionary) -> String:
+# "Max power" for an upgrade at the limit (`price_key` is the key of the text with the price).
+func _action_text(price_key: String, result: Dictionary) -> String:
 	if result["ok"]:
-		if Hacks.INFINITE_CREDITS in GameState.active_hacks:
-			return "%s · free" % verb
-		return "%s · %d C" % [verb, result["cost"]]
+		var price: String = Shop.price_text(result["cost"], GameState.active_hacks)
+		return Strings.t(price_key, {"price": price})
 	if result["reason"] == Economy.REASON_MAX_POWER:
-		return "Max power"
-	return "Need %d more C" % result["missing"]
+		return Strings.t("fighters.maxPower")
+	return Strings.t("common.needMore", {"credits": result["missing"]})
 
 
 # Wide: the fighter on the left, the details on the right. Tall: one column.
@@ -185,7 +185,7 @@ func _show_type() -> void:
 	var compact: bool = size.x > size.y and size.y < COMPACT_HEIGHT
 	_type_label.visible = not compact
 	_type_label.text = "%s · %s" % [FighterTypes.name_of(_type_id), FighterTypes.about(_type_id)]
-	_rarity_label.text = fighter["rarity"]
+	_rarity_label.text = Rarity.display_name(fighter["rarity"])
 	if compact:
 		_rarity_label.text += " · %s" % FighterTypes.name_of(_type_id)
 
@@ -219,12 +219,12 @@ func _on_select_pressed() -> void:
 
 func _on_buy_skin_pressed() -> void:
 	if GameState.buy_skin(_fighter_id, _skin_id)["ok"]:
-		_celebrate("NEW SKIN!")
+		_celebrate("common.newSkin")
 
 
 func _on_unlock_pressed() -> void:
 	if GameState.unlock(_fighter_id)["ok"]:
-		_celebrate("UNLOCKED!")
+		_celebrate("fighters.unlocked")
 
 
 func _on_upgrade_pressed() -> void:
@@ -240,12 +240,20 @@ func _on_change_pressed() -> void:
 func _apply_texts() -> void:
 	_change_button.text = Strings.t("creator.change")
 	_inactive_label.text = Strings.t("creator.inactive")
+	_skins_label.text = Strings.t("fighters.skins")
+	if not _celebration_key.is_empty():
+		_unlocked_label.text = Strings.t(_celebration_key)
+	_show_type()
+	for button: SkinButton in _skin_row.get_children():
+		button.update_texts()
+	_refresh()
 
 
-# "UNLOCKED!" or "NEW SKIN!" pops with a burst of stars (the hack screen's celebration) and goes
-# away again.
-func _celebrate(message: String) -> void:
-	_unlocked_label.text = message
+# "UNLOCKED!" or "NEW SKIN!" (the key of the text) pops with a burst of stars (the hack screen's
+# celebration) and goes away again.
+func _celebrate(key: String) -> void:
+	_celebration_key = key
+	_unlocked_label.text = Strings.t(key)
 	_unlocked_label.visible = true
 	await get_tree().process_frame
 	if not is_inside_tree():
@@ -254,3 +262,4 @@ func _celebrate(message: String) -> void:
 	await get_tree().create_timer(Celebration.SECONDS).timeout
 	if is_inside_tree():
 		_unlocked_label.visible = false
+		_celebration_key = ""

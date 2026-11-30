@@ -120,7 +120,7 @@ func test_the_types_section_names_every_type_with_its_numbers() -> void:
 	assert_lt(titles.find("Fighter types"), titles.find("Super and Hypercharge"))
 	for type_id: String in FighterTypes.IDS:
 		var numbers: Dictionary = FighterTypes.numbers(type_id)
-		assert_true(text.contains(numbers["name"]), type_id)
+		assert_true(text.contains(FighterTypes.name_of(type_id)), type_id)
 		assert_true(text.contains("Range %s metres" % String.num(numbers["attack"]["range"])))
 		assert_true(text.contains("Super: %s" % numbers["super_name"]), type_id)
 

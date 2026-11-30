@@ -57,13 +57,11 @@ stretch_mode = 5
 [node name="NameLabel" type="Label" parent="Column"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "Fighter"
 horizontal_alignment = 1
 
 [node name="RarityLabel" type="Label" parent="Column"]
 layout_mode = 2
 theme_type_variation = &"RarityLabel"
-text = "Rare"
 horizontal_alignment = 1
 uppercase = true
 
@@ -71,7 +69,6 @@ uppercase = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.84, 0.97, 1)
 theme_override_font_sizes/font_size = 24
-text = "Tank"
 horizontal_alignment = 1
 
 [node name="PrestigeBadge" parent="Column" instance=ExtResource("2_badge")]
@@ -99,7 +96,6 @@ layout_mode = 2
 size_flags_horizontal = 4
 icon_name = "lock"
 icon_color = Color(1, 0.72, 0.25, 1)
-text = "Locked"
 
 [node name="OpenButton" type="Button" parent="."]
 layout_mode = 2

@@ -78,7 +78,7 @@ func setup(new_fighter_id: String) -> void:
 	fighter_id = new_fighter_id
 	var fighter: Dictionary = Fighters.get_fighter(fighter_id)
 	_name_label.text = fighter["name"]
-	_rarity_label.text = fighter["rarity"]
+	_rarity_label.text = Rarity.display_name(fighter["rarity"])
 	_rarity_label.add_theme_color_override("font_color", Rarity.color(fighter["rarity"]))
 	_type_label.text = FighterTypes.name_of(FighterTypes.of_fighter(fighter_id))
 	_trophies_chip.text = str(GameState.trophies[fighter_id])
@@ -90,7 +90,8 @@ func setup(new_fighter_id: String) -> void:
 	if fighter.get("created", false):
 		_lock_chip.text = Strings.t("creator.enterCreator")
 	else:
-		_lock_chip.text = _price_text(fighter["rarity"])
+		var price: int = Economy.unlock_price(fighter["rarity"])
+		_lock_chip.text = Shop.price_text(price, GameState.active_hacks)
 	_wrap_lock_text(fighter.get("created", false))
 	var backdrop: StyleBoxFlat = _backdrop.get_theme_stylebox("panel")
 	backdrop.bg_color = Rarity.color(fighter["rarity"]) if unlocked else LOCKED_BACKDROP
@@ -156,13 +157,6 @@ func _wrap_lock_text(wrap: bool) -> void:
 	var label: Label = _lock_chip.get_node("Row/Label")
 	label.autowrap_mode = (TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF)
 	label.custom_minimum_size.x = LOCK_TEXT_WIDTH if wrap else 0.0
-
-
-# "160 C", or "free" while the unlimited-credits hack is on.
-func _price_text(rarity: String) -> String:
-	if Hacks.INFINITE_CREDITS in GameState.active_hacks:
-		return "free"
-	return "%d C" % Economy.unlock_price(rarity)
 
 
 func _setup_living(living: bool, rarity_color: Color) -> void:

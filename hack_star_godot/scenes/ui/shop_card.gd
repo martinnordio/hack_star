@@ -43,9 +43,10 @@ func setup(new_fighter_id: String, new_skin_id: String, daily: bool) -> void:
 	var rarity: String = skin["rarity"]
 	_skin_label.text = skin["name"]
 	_fighter_label.text = fighter["name"]
-	_rarity_label.text = rarity
+	_rarity_label.text = Rarity.display_name(rarity)
 	_rarity_label.add_theme_color_override("font_color", Rarity.color(rarity))
 	(_backdrop.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Rarity.color(rarity)
+	_ribbon.text = Strings.t("shop.skinOfTheDay")
 	_ribbon.visible = daily
 	_set_glow(rarity == "Legendary")
 	set_picture(FighterPictures.cached_skin(fighter_id, skin_id))
@@ -53,18 +54,25 @@ func setup(new_fighter_id: String, new_skin_id: String, daily: bool) -> void:
 	var fighter_unlocked: bool = GameState.is_unlocked(fighter_id)
 	_discount_label.visible = daily and not owned
 	_discount_label.text = (
-		"%d%% off · was %d C" % [roundi(Shop.DAILY_DISCOUNT * 100.0), Shop.price(rarity)]
+		Strings
+		. t(
+			"shop.discount",
+			{
+				"percent": roundi(Shop.DAILY_DISCOUNT * 100.0),
+				"price": Strings.t("common.price", {"credits": Shop.price(rarity)}),
+			}
+		)
 	)
 	_status_chip.visible = owned or not fighter_unlocked
 	_buy_button.visible = not owned and fighter_unlocked
 	if owned:
 		_status_chip.icon_name = "check"
 		_status_chip.icon_color = Color(0.45, 0.9, 0.5)
-		_status_chip.text = "Owned"
+		_status_chip.text = Strings.t("shop.owned")
 	elif not fighter_unlocked:
 		_status_chip.icon_name = "lock"
 		_status_chip.icon_color = Rarity.LEGENDARY_GOLD
-		_status_chip.text = "Unlock %s first" % fighter["name"]
+		_status_chip.text = Strings.t("fighters.unlockFirst", {"name": fighter["name"]})
 	else:
 		var cost: int = GameState.skin_price(fighter_id, skin_id)
 		var result: Dictionary = Shop.try_buy(GameState.credits, cost, GameState.active_hacks)

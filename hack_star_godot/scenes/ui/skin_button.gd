@@ -8,6 +8,7 @@ extends Button
 const STYLES: Array[String] = ["normal", "hover", "pressed", "hover_pressed", "focus"]
 
 var skin_id: String = ""
+var _skin: Dictionary = {}
 var _base_text: String = ""
 
 @onready var _lock_badge: TextureRect = $LockBadge
@@ -21,9 +22,9 @@ func _ready() -> void:
 ## Sizes and the plain and Legendary frames come from the theme.
 func setup(skin: Dictionary, group: ButtonGroup) -> void:
 	skin_id = skin["id"]
+	_skin = skin
 	var rarity: String = skin["rarity"]
-	_base_text = skin["name"] if rarity.is_empty() else "%s\n%s" % [skin["name"], rarity]
-	text = _base_text
+	update_texts()
 	toggle_mode = true
 	button_group = group
 	theme_type_variation = &"LegendarySkinButton" if rarity == "Legendary" else &"SkinButton"
@@ -37,6 +38,15 @@ func setup(skin: Dictionary, group: ButtonGroup) -> void:
 		var style: StyleBoxFlat = get_theme_stylebox(style_name).duplicate()
 		style.border_color = color
 		add_theme_stylebox_override(style_name, style)
+
+
+## Writes the skin's name and the rarity in the current language again (the lock line goes; the
+## screen sets it again with `set_lock`). The skin's name is never translated.
+func update_texts() -> void:
+	var rarity: String = _skin["rarity"]
+	var rarity_name: String = Rarity.display_name(rarity)
+	_base_text = _skin["name"] if rarity.is_empty() else "%s\n%s" % [_skin["name"], rarity_name]
+	text = _base_text
 
 
 ## The colour of the frame around the picture.

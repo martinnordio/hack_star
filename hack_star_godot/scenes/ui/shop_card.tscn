@@ -41,7 +41,6 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.16, 0.1, 0.33, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_ribbon")
-text = "SKIN OF THE DAY"
 horizontal_alignment = 1
 
 [node name="Backdrop" type="PanelContainer" parent="Column"]
@@ -57,18 +56,15 @@ stretch_mode = 5
 [node name="SkinLabel" type="Label" parent="Column"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "Skin"
 horizontal_alignment = 1
 
 [node name="FighterLabel" type="Label" parent="Column"]
 layout_mode = 2
-text = "Fighter"
 horizontal_alignment = 1
 
 [node name="RarityLabel" type="Label" parent="Column"]
 layout_mode = 2
 theme_type_variation = &"RarityLabel"
-text = "Epic"
 horizontal_alignment = 1
 uppercase = true
 
@@ -76,7 +72,6 @@ uppercase = true
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
-text = "30% off"
 horizontal_alignment = 1
 
 [node name="StatusChip" parent="Column" instance=ExtResource("2_chip")]
@@ -85,7 +80,6 @@ layout_mode = 2
 size_flags_horizontal = 4
 icon_name = "check"
 icon_color = Color(0.45, 0.9, 0.5, 1)
-text = "Owned"
 
 [node name="BuyButton" type="Button" parent="Column"]
 custom_minimum_size = Vector2(0, 76)
@@ -93,4 +87,3 @@ layout_mode = 2
 theme_type_variation = &"GreenButton"
 theme_override_constants/icon_max_width = 32
 theme_override_font_sizes/font_size = 28
-text = "Buy"

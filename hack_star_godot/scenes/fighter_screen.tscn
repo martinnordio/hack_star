@@ -45,7 +45,6 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HeadingLabel"
-text = "Fighter"
 horizontal_alignment = 1
 
 [node name="CreditsChip" parent="Margin/Column/Header" instance=ExtResource("6_chip")]
@@ -79,7 +78,6 @@ alignment = 1
 [node name="RarityLabel" type="Label" parent="Margin/Column/Body/Details"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "Rare"
 horizontal_alignment = 1
 uppercase = true
 
@@ -87,7 +85,6 @@ uppercase = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.84, 0.97, 1)
 theme_override_font_sizes/font_size = 24
-text = "Tank"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -95,7 +92,6 @@ autowrap_mode = 3
 visible = false
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-text = "UNLOCKED!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -133,7 +129,6 @@ size_flags_vertical = 4
 [node name="SkinsLabel" type="Label" parent="Margin/Column/Body/Details"]
 layout_mode = 2
 theme_type_variation = &"RarityLabel"
-text = "Skins"
 horizontal_alignment = 1
 
 [node name="SkinScroll" type="ScrollContainer" parent="Margin/Column/Body/Details"]
@@ -154,7 +149,6 @@ size_flags_horizontal = 4
 theme_type_variation = &"BlueButton"
 theme_override_constants/icon_max_width = 32
 theme_override_font_sizes/font_size = 28
-text = "Unlock"
 
 [node name="UpgradeButton" type="Button" parent="Margin/Column/Body/Details"]
 custom_minimum_size = Vector2(320, 76)
@@ -163,7 +157,6 @@ size_flags_horizontal = 4
 theme_type_variation = &"BlueButton"
 theme_override_constants/icon_max_width = 32
 theme_override_font_sizes/font_size = 28
-text = "Upgrade"
 
 [node name="SelectButton" type="Button" parent="Margin/Column/Body/Details"]
 custom_minimum_size = Vector2(320, 76)
@@ -172,7 +165,6 @@ size_flags_horizontal = 4
 theme_type_variation = &"GreenButton"
 theme_override_constants/icon_max_width = 32
 theme_override_font_sizes/font_size = 28
-text = "Select"
 
 [node name="BuySkinButton" type="Button" parent="Margin/Column/Body/Details"]
 visible = false
@@ -182,7 +174,6 @@ size_flags_horizontal = 4
 theme_type_variation = &"BlueButton"
 theme_override_constants/icon_max_width = 32
 theme_override_font_sizes/font_size = 28
-text = "Buy"
 
 [node name="ChangeButton" type="Button" parent="Margin/Column/Body/Details"]
 visible = false

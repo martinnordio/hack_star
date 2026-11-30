@@ -11,6 +11,7 @@ const CARD_WIDTH: float = 300.0
 
 var _create_card: CreateCard
 
+@onready var _title: Label = $Margin/Column/Header/Title
 @onready var _scroll: ScrollContainer = $Margin/Column/Scroll
 @onready var _grid: GridContainer = $Margin/Column/Scroll/Grid
 
@@ -20,12 +21,19 @@ func _ready() -> void:
 	_create_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_create_card.opened.connect(_on_create_opened)
 	_grid.add_child(_create_card)
-	_sync_cards()
+	_apply_texts()
 	_scroll.resized.connect(_update_columns)
 	GameState.progress_changed.connect(_refresh_cards)
 	Profile.created_changed.connect(_on_created_changed)
+	Profile.language_changed.connect(_apply_texts)
 	_update_columns()
 	await _show_pictures()
+
+
+# The title and the cards' texts (each card is filled again from the catalogue and `GameState`).
+func _apply_texts() -> void:
+	_title.text = Strings.t("fighters.title")
+	_sync_cards()
 
 
 # The cards of the fighters the account has now, in order, and the Create card where it belongs.

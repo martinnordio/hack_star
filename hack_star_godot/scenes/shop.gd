@@ -16,6 +16,7 @@ var _new_fighter_id: String = ""
 var _new_skin_id: String = ""
 
 @onready var _header: Control = $Margin/Column/Header
+@onready var _title: Label = $Margin/Column/Header/Title
 @onready var _credits_chip: IconChip = $Margin/Column/Header/CreditsChip
 @onready var _scroll: ScrollContainer = $Margin/Column/Scroll
 @onready var _daily_box: Container = $Margin/Column/Scroll/Content/DailyBox
@@ -43,11 +44,21 @@ func _ready() -> void:
 	_layer.gui_input.connect(_on_layer_input)
 	resized.connect(_place_layer)
 	GameState.progress_changed.connect(_refresh)
-	_refresh()
+	Profile.language_changed.connect(_apply_texts)
+	_apply_texts()
 	_update_columns()
 	await FighterPictures.ensure_shop(self)
 	if is_inside_tree():
 		_refresh()
+
+
+# The title, the celebration's texts and every card.
+func _apply_texts() -> void:
+	_title.text = Strings.t("shop.title")
+	_new_skin_label.text = Strings.t("common.newSkin")
+	_wear_button.text = Strings.t("shop.wearIt")
+	_later_button.text = Strings.t("shop.later")
+	_refresh()
 
 
 # The credits and every card; the skin of the day moves to its own place at the top.

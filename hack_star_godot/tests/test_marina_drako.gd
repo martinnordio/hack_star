@@ -31,11 +31,11 @@ func test_their_rows_are_the_last_two_of_the_catalogue() -> void:
 	assert_eq(Fighters.ids().slice(15, 17), IDS)
 	var marina: Dictionary = Fighters.get_fighter("marina")
 	assert_eq([marina["name"], marina["rarity"], marina["type"]], ["Marina", "Rare", "speedy"])
-	assert_eq(marina["idea"], "Surfer girl who rides her own wave and splashes water")
+	assert_eq(Fighters.idea("marina"), "Surfer girl who rides her own wave and splashes water")
 	assert_true(marina["unlocked"])
 	var drako: Dictionary = Fighters.get_fighter("drako")
 	assert_eq([drako["name"], drako["rarity"], drako["type"]], ["Drako", "Epic", "spreader"])
-	assert_eq(drako["idea"], "Baby dragon with shiny scales who breathes fire waves")
+	assert_eq(Fighters.idea("drako"), "Baby dragon with shiny scales who breathes fire waves")
 	assert_false(drako["unlocked"])
 	for fighter_id: String in IDS:
 		assert_true(ShapeFighters.has(fighter_id), fighter_id)
