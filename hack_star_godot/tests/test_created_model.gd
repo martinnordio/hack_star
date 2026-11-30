@@ -73,7 +73,7 @@ func test_every_type_head_body_and_colour_builds_with_its_named_parts() -> void:
 							model.find_child(part_name, true, false), "%s %s" % [label, part_name]
 						)
 					count += 1
-	assert_eq(count, 90, "5 types × 3 heads × 3 bodies × 2 colour pairs")
+	assert_eq(count, 250, "5 types × 5 heads × 5 bodies × 2 colour pairs")
 
 
 func test_the_same_look_built_twice_is_the_same_model() -> void:
@@ -209,10 +209,10 @@ func test_a_skin_that_is_not_a_look_code_shows_the_row_or_blaze() -> void:
 
 
 func test_a_look_code_this_version_cannot_draw_is_not_built() -> void:
-	var long_code: String = "L00010%s%s" % [CreatedFighters.COLORS[4], CreatedFighters.COLORS[2]]
-	assert_false(CreatedFighters.parse_look_code(long_code).is_empty(), "a valid 18-character code")
+	var long_code: String = "L00030%s%s" % [CreatedFighters.COLORS[4], CreatedFighters.COLORS[2]]
+	assert_true(CreatedFighters.parse_look_code(long_code).is_empty(), "hands 3 does not exist")
 	_model.setup("custom", long_code)
-	assert_eq(_model.fighter_id, "blaze", "hands are spec 17's")
+	assert_eq(_model.fighter_id, "blaze", "the stand-in, not an error")
 
 
 func test_the_stage_and_the_pictures_accept_a_created_id_with_a_look_code() -> void:

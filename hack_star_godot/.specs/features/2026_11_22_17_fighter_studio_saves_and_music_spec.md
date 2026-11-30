@@ -1,7 +1,7 @@
 # Fighter Studio, Saves and Music Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ⬜ Not started — plan ready
+> **Status:** 🔄 In progress
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -13,6 +13,7 @@
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_14_1_fighter_studio_saves_and_music_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.57 M (211 k in · 5.28 M cached · 71 k out) | CHF 1.48 (176 credits) | Part 2 written (sub-agent `p17-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.71 M (50 k in · 1.65 M cached · 13 k out) | CHF 0.36 (42 credits) | Step 1 done (sub-agent `s17-step1` from 13:49) |
 
 ---
 
@@ -255,7 +256,7 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
-| **1** | Look parts in the rules and look codes | ⬜ Not started | [→ Step 1](#step-1--look-parts-in-the-rules-and-look-codes) |
+| **1** | Look parts in the rules and look codes | ✅ Done | [→ Step 1](#step-1--look-parts-in-the-rules-and-look-codes) |
 | **2** | Drawing the new parts | ⬜ Not started | [→ Step 2](#step-2--drawing-the-new-parts) |
 | **3** | Creator screen with more parts | ⬜ Not started | [→ Step 3](#step-3--creator-screen-with-more-parts) |
 | **4** | Skin rules and saving skins | ⬜ Not started | [→ Step 4](#step-4--skin-rules-and-saving-skins) |
@@ -322,14 +323,18 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 `CreatedFighters` accepts five heads, five bodies, three hands and three legs, keeps every old look and look code as it was, and writes and reads the new ones (S1, S2, S12, S17).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `CreatedFighters` (D5): `HEADS` and `BODIES` `[0..4]`, new `HANDS` and `LEGS` `[0..2]`; `default_look` unchanged; `valid_look` accepts them and no longer requires hands and legs to be 0; `_clean_look` keeps `hands` and `legs`; the class comment (the look, the code, "spec 17 adds more") and the comment above `HEADS` are updated. `look_code` and `parse_look_code` need no change (their limits already fit); check by test.
-- [ ] `tests/test_created_parts.gd` (a new file): every head 0–4, body 0–4, hands 0–2 and legs 0–2 is valid, 5 and −1 are not; an old look (head, body ≤ 2, hands 0, legs 0) is valid and its look code is still the **16 characters** it was; a look with a head 3, a body 4, hands 1 or legs 2 gives an **18-character** code that `parse_look_code` reads back to the same look (all 3 × … edge values, each part alone, so S2: changing one part keeps the others); a code the server would refuse (head 5, hands 3) is `{}`; `try_create` and `try_change` keep `hands` and `legs`; a saved entry with `hands` 1 is read back by `read` with it, and one with a head 7 is left out; an old saved entry (no `hands`, head 1) is read as hands 0, legs 0 (S12).
-- [ ] Update the lines of `tests/test_created_fighters.gd` that say hands and legs are reserved (a look with hands 1 was invalid) so they say it is valid now; no other old test changes.
-- [ ] Check: `hack_star_godot\tools\test.ps1 -Select created`, `-Select room_protocol`, `-Select save_data_created` and `hack_star_godot\tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `CreatedFighters` (D5): `HEADS` and `BODIES` `[0..4]`, new `HANDS` and `LEGS` `[0..2]`; `default_look` unchanged; `valid_look` accepts them and no longer requires hands and legs to be 0; `_clean_look` keeps `hands` and `legs`; the class comment (the look, the code, "spec 17 adds more") and the comment above `HEADS` are updated. `look_code` and `parse_look_code` need no change (their limits already fit); check by test.
+- [x] `tests/test_created_parts.gd` (a new file): every head 0–4, body 0–4, hands 0–2 and legs 0–2 is valid, 5 and −1 are not; an old look (head, body ≤ 2, hands 0, legs 0) is valid and its look code is still the **16 characters** it was; a look with a head 3, a body 4, hands 1 or legs 2 gives an **18-character** code that `parse_look_code` reads back to the same look (all 3 × … edge values, each part alone, so S2: changing one part keeps the others); a code the server would refuse (head 5, hands 3) is `{}`; `try_create` and `try_change` keep `hands` and `legs`; a saved entry with `hands` 1 is read back by `read` with it, and one with a head 7 is left out; an old saved entry (no `hands`, head 1) is read as hands 0, legs 0 (S12).
+- [x] Update the lines of `tests/test_created_fighters.gd` that say hands and legs are reserved (a look with hands 1 was invalid) so they say it is valid now; no other old test changes.
+- [x] Check: `hack_star_godot\tools\test.ps1 -Select created`, `-Select room_protocol`, `-Select save_data_created` and `hack_star_godot\tools\lint.ps1` pass.
 
 ### Notes
-Started:
+Started: 2026-11-30 13:49
+- A saved look with no `hands` or `legs` (older save) counts as 0 (`CreatedFighters._part`), so S12 holds; `valid_look` and `_clean_look` use it.
+- Three old tests changed on purpose because the ranges widened: `test_save_data_created` (bad head 3 → 5), `test_created_model` (the count 90 → 250 and the "cannot draw" code now uses hands 3) and `test_creator_screen` (the rows now have 5 heads and 5 bodies, since the screen reads `HEADS` and `BODIES`; Step 3 adds the hands and legs rows).
+- Checks: `-Select created` (116 tests, includes the new file), `-Select creator` (15), `-Select room` (113), `-Select save_data` (47), `-Select fighter_model` (17) and lint pass.
+**Done (2026-11-27 · ~8 min · Claude Sonnet 5.5)** — `CreatedFighters` accepts five heads and bodies and three hands and legs; old looks keep their 16-character codes; new `tests/test_created_parts.gd` (7 tests). `-Select created` 116 passing, lint OK · 1.71 M · CHF 0.36
 
 ---
 

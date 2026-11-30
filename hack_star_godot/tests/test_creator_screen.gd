@@ -242,14 +242,14 @@ func test_every_tap_changes_the_preview() -> void:
 	await _finish(opened)
 
 
-func test_there_are_five_types_eight_colours_three_heads_and_three_bodies() -> void:
+func test_there_are_five_types_eight_colours_five_heads_and_five_bodies() -> void:
 	var opened: Dictionary = await _open()
 	var screen: Control = opened["screen"]
 	assert_eq(screen.get_node(ROWS + "TypeRow").get_child_count(), 5)
 	assert_eq(screen.get_node(ROWS + "MainRow").get_child_count(), 8)
 	assert_eq(screen.get_node(ROWS + "SecondRow").get_child_count(), 8)
-	assert_eq(screen.get_node(ROWS + "HeadRow").get_child_count(), 3)
-	assert_eq(screen.get_node(ROWS + "BodyRow").get_child_count(), 3)
+	assert_eq(screen.get_node(ROWS + "HeadRow").get_child_count(), 5)
+	assert_eq(screen.get_node(ROWS + "BodyRow").get_child_count(), 5)
 	await _finish(opened)
 
 

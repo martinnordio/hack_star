@@ -73,13 +73,16 @@ func test_a_valid_look_is_one_this_version_can_draw() -> void:
 		{"type": "basic"},
 		{"main": "123456"},
 		{"second": "E8322B"},
-		{"head": 3},
+		{"head": 5},
 		{"body": -1},
-		{"hands": 1},
-		{"legs": 2},
+		{"hands": 3},
+		{"legs": 3},
+		{"hands": -1},
 		{"head": 1.5},
 	]:
 		assert_false(CreatedFighters.valid_look(_look(bad)), str(bad))
+	for good: Dictionary in [{"head": 3}, {"body": 4}, {"hands": 1}, {"legs": 2}]:
+		assert_true(CreatedFighters.valid_look(_look(good)), str(good))
 	assert_eq(CreatedFighters.COLORS.size(), 8)
 	assert_gte(CreatedFighters.HEADS.size(), 3)
 	assert_gte(CreatedFighters.BODIES.size(), 3)

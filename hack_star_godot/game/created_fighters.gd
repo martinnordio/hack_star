@@ -2,7 +2,8 @@ class_name CreatedFighters
 extends RefCounted
 ## The rules of the fighters a player designs (spec 15 D12, D14; the Svelte `created.ts`). Pure:
 ## the created fighters are plain rows `{"id", "name", "look", "skins", "rev"}` in creation order
-## (`look` = `{"type", "main", "second", "head", "body", "hands", "legs"}`, the colours `rrggbb`),
+## (`look` = `{"type", "main", "second", "head", "body", "hands", "legs"}`, the colours `rrggbb`;
+## five heads and bodies, three hands and legs since spec 17, part 0 being the older look),
 ## the hacks are the list of active hack ids. The first created fighter is free and always usable;
 ## every extra one needs the CREATOR hack (`Hacks.CREATOR`) and, like every change, costs
 ## `CHANGE_COST` credits (nothing with INFINITY). `try_create` and `try_change` return
@@ -22,9 +23,11 @@ const ID_PREFIX: String = "custom-"
 const COLORS: Array[String] = [
 	"e8322b", "ff8a1a", "ffd23f", "39d353", "2fb5ff", "3a5bff", "b64dff", "ff5fa8"
 ]
-## The heads and bodies this version can draw (spec 17 adds more).
-const HEADS: Array[int] = [0, 1, 2]
-const BODIES: Array[int] = [0, 1, 2]
+## The parts of a look (spec 17 D5): part 0 is what every older created fighter has.
+const HEADS: Array[int] = [0, 1, 2, 3, 4]
+const BODIES: Array[int] = [0, 1, 2, 3, 4]
+const HANDS: Array[int] = [0, 1, 2]
+const LEGS: Array[int] = [0, 1, 2]
 
 const MODE_CREATE: String = "create"
 const MODE_CHANGE: String = "change"
@@ -93,20 +96,19 @@ static func clean_name(name: String) -> String:
 
 
 ## True when the look is one this version can draw: a known type, colours from `COLORS`, a head
-## and a body from `HEADS` and `BODIES`, hands and legs 0 (reserved for spec 17).
+## and a body from `HEADS` and `BODIES`, hands and legs from `HANDS` and `LEGS` (a look saved
+## before spec 17 has none: they count as 0).
 static func valid_look(look: Dictionary) -> bool:
 	if not look.get("type") is String or not FighterTypes.IDS.has(look["type"]):
 		return false
 	for key: String in ["main", "second"]:
 		if not look.get(key) is String or not COLORS.has(look[key]):
 			return false
-	var head: int = _whole(look.get("head"))
-	var body: int = _whole(look.get("body"))
 	return (
-		HEADS.has(head)
-		and BODIES.has(body)
-		and _whole(look.get("hands")) == 0
-		and _whole(look.get("legs")) == 0
+		HEADS.has(_whole(look.get("head")))
+		and BODIES.has(_whole(look.get("body")))
+		and HANDS.has(_part(look, "hands"))
+		and LEGS.has(_part(look, "legs"))
 	)
 
 
@@ -119,8 +121,8 @@ static func look_code(look: Dictionary) -> String:
 		return ""
 	var head: int = _whole(look.get("head"))
 	var body: int = _whole(look.get("body"))
-	var hands: int = _whole(look.get("hands"))
-	var legs: int = _whole(look.get("legs"))
+	var hands: int = _part(look, "hands")
+	var legs: int = _part(look, "legs")
 	var colours: String = "%s%s" % [look.get("main", ""), look.get("second", "")]
 	var code: String
 	if hands == 0 and legs == 0 and head <= 2 and body <= 2:
@@ -340,6 +342,11 @@ static func _whole(value: Variant) -> int:
 	return -1
 
 
+## The part number of a look; a missing hands or legs (an older save) is 0.
+static func _part(look: Dictionary, key: String) -> int:
+	return _whole(look.get(key, 0))
+
+
 static func _clean_look(look: Dictionary) -> Dictionary:
 	return {
 		"type": look["type"],
@@ -347,8 +354,8 @@ static func _clean_look(look: Dictionary) -> Dictionary:
 		"second": look["second"],
 		"head": _whole(look["head"]),
 		"body": _whole(look["body"]),
-		"hands": 0,
-		"legs": 0,
+		"hands": _part(look, "hands"),
+		"legs": _part(look, "legs"),
 	}
 
 

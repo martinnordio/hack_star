@@ -72,7 +72,7 @@ func test_wrong_fields_leave_the_fighter_out() -> void:
 	var bad_colour: Dictionary = _entry("custom-5")
 	bad_colour["look"]["main"] = "123456"
 	var bad_head: Dictionary = _entry("custom-6")
-	bad_head["look"]["head"] = 3
+	bad_head["look"]["head"] = 5
 	var bad_body: Dictionary = _entry("custom-7")
 	bad_body["look"]["body"] = 1.5
 	var no_look: Dictionary = {"id": "custom-8", "name": "Zap"}
