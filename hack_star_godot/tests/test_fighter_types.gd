@@ -13,6 +13,8 @@ const TEN: Dictionary = {
 	"sparky": "speedy",
 	"clank": "tank",
 	"kira": "sharpshooter",
+	"marina": "speedy",
+	"drako": "spreader",
 }
 ## The extra fighters take the type of the fighter they play like.
 const EXTRAS: Dictionary = {
@@ -99,8 +101,8 @@ func test_the_extra_fighters_take_the_type_of_the_fighter_they_play_like() -> vo
 		assert_eq(FighterTypes.of_fighter(fighter_id), FighterTypes.of_fighter(model), fighter_id)
 
 
-func test_all_15_catalogue_entries_have_one_of_the_five_types() -> void:
-	assert_eq(Fighters.ids().size(), 15)
+func test_all_17_catalogue_entries_have_one_of_the_five_types() -> void:
+	assert_eq(Fighters.ids().size(), 17)
 	for fighter_id: String in Fighters.ids():
 		assert_has(FighterTypes.IDS, FighterTypes.of_fighter(fighter_id), fighter_id)
 

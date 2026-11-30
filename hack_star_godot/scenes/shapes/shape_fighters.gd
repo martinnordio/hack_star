@@ -14,6 +14,8 @@ const MODELS: Dictionary[String, GDScript] = {
 	"sparky": preload("res://scenes/shapes/sparky_model.gd"),
 	"clank": preload("res://scenes/shapes/clank_model.gd"),
 	"kira": preload("res://scenes/shapes/kira_model.gd"),
+	"marina": preload("res://scenes/shapes/marina_model.gd"),
+	"drako": preload("res://scenes/shapes/drako_model.gd"),
 }
 
 
@@ -37,3 +39,14 @@ static func idea_parts(fighter_id: String) -> Array[String]:
 static func build(fighter_id: String, model: FighterModel, look: Dictionary) -> void:
 	var model_script: Variant = MODELS[fighter_id]
 	model_script.build(model, look)
+
+
+## Moves a fighter's own parts (wings, tail, hair, board…) on top of `FighterModel.animate`, when
+## its file has a static `animate(model, time, state)` (spec 15 D22); `state` is as for
+## `DrawnFighters.animate`. It only sets transforms of parts that `build` made: no allocation.
+static func animate(
+	fighter_id: String, model: FighterModel, time: float, state: Dictionary
+) -> void:
+	var model_script: Variant = MODELS.get(fighter_id)
+	if model_script != null and (model_script as GDScript).has_method("animate"):
+		model_script.animate(model, time, state)

@@ -83,7 +83,7 @@ func test_whole_takes_numbers_and_gives_the_fallback_for_anything_else() -> void
 
 
 func test_every_fighter_and_skin_goes_over_the_wire_and_back() -> void:
-	assert_eq(Fighters.ids().size(), 15)
+	assert_eq(Fighters.ids().size(), 17)
 	for fighter_id: String in Fighters.ids():
 		var fighter: Dictionary = Fighters.get_fighter(fighter_id)
 		for skin: Dictionary in fighter["skins"]:
@@ -134,10 +134,14 @@ func test_an_unknown_fighter_or_skin_comes_back_as_blaze_or_default() -> void:
 	assert_eq(bad_skin["fighter"], "luna")
 	assert_eq(bad_skin["skin"], "default")
 	var from_server: Dictionary = RoomProtocol.member_from_wire(
+		{"fighter": "nobody", "skin": "default", "power": 3.0}
+	)
+	assert_eq(from_server["fighter"], "blaze", "an id the game does not know")
+	assert_eq(from_server["skin"], "default")
+	var marina: Dictionary = RoomProtocol.member_from_wire(
 		{"fighter": "marina", "skin": "default", "power": 3.0}
 	)
-	assert_eq(from_server["fighter"], "blaze")
-	assert_eq(from_server["skin"], "default")
+	assert_eq(marina["fighter"], "marina", "a new fighter is known since spec 15")
 	var stand_in: Dictionary = RoomProtocol.member_from_wire(
 		{"fighter": "blaze", "skin": "nobody:default", "power": 3.0}
 	)

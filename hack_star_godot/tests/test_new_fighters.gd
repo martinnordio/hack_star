@@ -47,7 +47,7 @@ func _price(fighter_id: String) -> int:
 func test_the_first_ten_are_the_six_and_the_four_new_ones() -> void:
 	var ids: Array[String] = Fighters.ids()
 	assert_eq(ids.slice(0, 6), SIX)
-	assert_eq(ids.size(), 15, "the ten and the five extra fighters")
+	assert_eq(ids.size(), 17, "the ten, the five extra fighters and Marina and Drako")
 	for index: int in NEW.size():
 		var expected: Array = NEW[index]
 		var fighter: Dictionary = Fighters.LIST[6 + index]
@@ -56,7 +56,7 @@ func test_the_first_ten_are_the_six_and_the_four_new_ones() -> void:
 		assert_true(fighter["shapes"], "built by the shape registry")
 		assert_true(ShapeFighters.has(expected[0]))
 		assert_false(fighter.has("drawn") or fighter.has("cutout"), expected[0])
-	for fighter_id: String in Fighters.ids().slice(10):
+	for fighter_id: String in Fighters.ids().slice(10, 15):
 		assert_false(
 			Fighters.get_fighter(fighter_id).has("shapes"), "%s: an extra one" % fighter_id
 		)
@@ -191,4 +191,4 @@ func test_every_fighter_can_appear_among_the_bots_of_a_match() -> void:
 	for fighter_id: String in seen:
 		seen_ids.append(fighter_id)
 	seen_ids.sort()
-	assert_eq(seen_ids, all_ids, "over the seeded matches the pool covers all 15")
+	assert_eq(seen_ids, all_ids, "over the seeded matches the pool covers all 17")

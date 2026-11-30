@@ -459,6 +459,8 @@ func animate(time: float) -> void:
 		spinner.rotation.y = time * SPIN_SPEED
 	if DrawnFighters.has(fighter_id):
 		DrawnFighters.animate(fighter_id, self, time, {"running": running, "attack": recoil})
+	elif ShapeFighters.has(fighter_id):
+		ShapeFighters.animate(fighter_id, self, time, {"running": running, "attack": recoil})
 
 
 func _clear() -> void:

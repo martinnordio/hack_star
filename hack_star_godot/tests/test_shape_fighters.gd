@@ -23,7 +23,10 @@ func test_every_look_of_every_shape_fighter_builds_from_many_parts() -> void:
 	for fighter_id: String in ShapeFighters.MODELS:
 		var looks: Dictionary = ShapeFighters.looks(fighter_id)
 		assert_true(looks.has(Fighters.DEFAULT_SKIN), "%s has a Default look" % fighter_id)
-		assert_gte(looks.size(), 2, "%s has a Default and one more skin" % fighter_id)
+		var skins: Array = Fighters.get_fighter(fighter_id)["skins"]
+		assert_eq(
+			looks.size(), skins.size(), "%s: a look for every skin of the catalogue" % fighter_id
+		)
 		for skin_id: String in looks:
 			var model: FighterModel = _model(fighter_id, skin_id)
 			assert_eq(model.fighter_id, fighter_id, "not the Blaze fallback")
@@ -57,12 +60,12 @@ func test_a_skin_changes_the_main_colour() -> void:
 			)
 
 
-func test_no_main_colour_is_near_one_of_the_eleven_existing_fighters() -> void:
+func test_no_main_colour_is_near_one_of_the_existing_fighters() -> void:
 	var existing: Array[Color] = []
 	for fighter_id: String in Fighters.ids():
 		if not ShapeFighters.has(fighter_id):
 			existing.append(_model(fighter_id).main_color)
-	assert_eq(existing.size(), 11, "the 11 fighters of the catalogue")
+	assert_eq(existing.size(), 11, "the 11 fighters of the catalogue that are not shape fighters")
 	var own: Array[Color] = []
 	for fighter_id: String in ShapeFighters.MODELS:
 		var looks: Dictionary = ShapeFighters.looks(fighter_id)

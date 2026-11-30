@@ -27,19 +27,29 @@ static var _outline: ShaderMaterial
 static var _see_through: Dictionary[Material, Material] = {}
 
 
-## The cel-shaded material of a colour, with an optional glow and the dark outline.
+## The cel-shaded material of a colour, with an optional glow, the dark outline and an optional
+## `shine` (strength of the hard-edged highlight; 0 = none, the key and the material are then
+## exactly what they were without it, spec 15 D22).
 static func toon(
-	color: Color, glow: Color = Color.BLACK, glow_strength: float = 0.0, outlined: bool = true
+	color: Color,
+	glow: Color = Color.BLACK,
+	glow_strength: float = 0.0,
+	outlined: bool = true,
+	shine: float = 0.0
 ) -> ShaderMaterial:
 	if glow == Color.BLACK:
 		glow_strength = 0.0
 	var key: String = "%s/%s/%s/%s" % [color.to_html(), glow.to_html(), glow_strength, outlined]
+	if shine > 0.0:
+		key += "/shine/%s" % shine
 	if not _toons.has(key):
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = TOON_SHADER
 		material.set_shader_parameter("albedo", color)
 		material.set_shader_parameter("emission", glow)
 		material.set_shader_parameter("emission_energy", glow_strength)
+		if shine > 0.0:
+			material.set_shader_parameter("shine_strength", shine)
 		if outlined:
 			material.next_pass = outline()
 		_toons[key] = material

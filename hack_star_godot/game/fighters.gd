@@ -9,6 +9,8 @@ extends RefCounted
 ## `scenes/drawn/`, spec 09 D14), then the picture fighters (`"cutout": true`, one Default skin,
 ## the start numbers of the fighter they play like, their own rarity; shown as the author's
 ## pictures through `scenes/cutout/`, spec 09 D20, D21). Skins of rarity "" are the Default look.
+## The five new fighters of spec 15 (Marina, Drako, …) come last, `"shapes": true` too, with
+## their own type; Marina is unlocked at the start.
 ## The ten fighters have a `"type"` (`FighterTypes`); the others take the type of the fighter they
 ## play like.
 ## The fighters a player designed (`CreatedFighters`, spec 15 D13) are not in `LIST`: the current
@@ -214,6 +216,32 @@ const LIST: Array[Dictionary] = [
 		"unlocked": true,
 		"drawn": true,
 		"plays_like": "luna",
+		"skins":
+		[
+			{"id": "default", "name": "Default", "rarity": ""},
+		],
+	},
+	{
+		"id": "marina",
+		"name": "Marina",
+		"rarity": "Rare",
+		"idea": "Surfer girl who rides her own wave and splashes water",
+		"type": "speedy",
+		"unlocked": true,
+		"shapes": true,
+		"skins":
+		[
+			{"id": "default", "name": "Default", "rarity": ""},
+		],
+	},
+	{
+		"id": "drako",
+		"name": "Drako",
+		"rarity": "Epic",
+		"idea": "Baby dragon with shiny scales who breathes fire waves",
+		"type": "spreader",
+		"unlocked": false,
+		"shapes": true,
 		"skins":
 		[
 			{"id": "default", "name": "Default", "rarity": ""},

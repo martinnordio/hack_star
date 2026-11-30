@@ -20,6 +20,8 @@ const TROPHIES: Dictionary[String, int] = {
 	"echo": 0,
 	"magmax": 0,
 	"beatbolt2": 0,
+	"marina": 0,
+	"drako": 0,
 }
 const POWER_LEVELS: Dictionary[String, int] = {
 	"blaze": 7,
@@ -37,4 +39,6 @@ const POWER_LEVELS: Dictionary[String, int] = {
 	"echo": 1,
 	"magmax": 1,
 	"beatbolt2": 1,
+	"marina": 1,
+	"drako": 1,
 }
