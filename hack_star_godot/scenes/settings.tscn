@@ -4,6 +4,13 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/back_button.tscn" id="2_back"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="3_background"]
 
+[sub_resource type="StyleBoxFlat" id="Dialog_panel"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.16, 0.14, 0.3, 1)
+
 [node name="Settings" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -80,8 +87,32 @@ layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12
 
+[node name="LanguageHeading" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="LanguageRow" type="HFlowContainer" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="ResetButton" type="Button" parent="Margin/Column/ContentScroll/Rows"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ResetMessage" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+autowrap_mode = 3
+
 [node name="ChoiceLabel" type="Label" parent="Margin/Column"]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Easy · 3 bots"
 horizontal_alignment = 1
+
+[node name="ConfirmDialog" type="ConfirmationDialog" parent="."]
+theme_override_styles/panel = SubResource("Dialog_panel")
+dialog_autowrap = true

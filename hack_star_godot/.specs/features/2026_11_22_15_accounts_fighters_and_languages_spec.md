@@ -27,6 +27,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 10.23 M (179 k in · 9.98 M cached · 66 k out) | CHF 1.76 (210 credits) | Step 11 done (sub-agent `s15-step11` from 07:44) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.23 M (137 k in · 5.05 M cached · 39 k out) | CHF 1.03 (123 credits) | Step 12 done (sub-agent `s15-step12` from 08:05) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.82 M (166 k in · 7.59 M cached · 62 k out) | CHF 1.50 (179 credits) | Step 13 done (sub-agent `s15-step13` from 08:15) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.28 M (105 k in · 4.14 M cached · 33 k out) | CHF 0.84 (100 credits) | Step 14 done (sub-agent `s15-step14` from 08:30) |
 
 ---
 
@@ -282,7 +283,7 @@ _None._
 | **11** | Created fighters in the list, the fighter screen, the home screen and matches | ✅ Done | [→ Step 11](#step-11--created-fighters-in-the-list-the-fighter-screen-the-home-screen-and-matches) |
 | **12** | Created fighters in rooms | ✅ Done | [→ Step 12](#step-12--created-fighters-in-rooms) |
 | **13** | Accounts on the home screen | ✅ Done | [→ Step 13](#step-13--accounts-on-the-home-screen) |
-| **14** | Settings: language and reset | ⬜ Not started | [→ Step 14](#step-14--settings-language-and-reset) |
+| **14** | Settings: language and reset | ✅ Done | [→ Step 14](#step-14--settings-language-and-reset) |
 | **15** | QR password and the hack descriptions | ⬜ Not started | [→ Step 15](#step-15--qr-password-and-the-hack-descriptions) |
 | **16** | Shine, idle hook, Marina and Drako | ⬜ Not started | [→ Step 16](#step-16--shine-idle-hook-marina-and-drako) |
 | **17** | Spectra, Mecha Max, Zeus Jr. and the detail checks | ⬜ Not started | [→ Step 17](#step-17--spectra-mecha-max-zeus-jr-and-the-detail-checks) |
@@ -597,14 +598,16 @@ Started: 2026-11-30 08:15
 Settings lets the player choose one of the five languages, which changes every text of the open screen at once, and reset the current account's coins and trophies after a confirmation (S6, S18, S20, S21).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `settings.tscn` / `settings.gd`: a language row of five toggle buttons named `Languages.NAMES` (the current one pressed; a tap calls `Profile.set_language`), and **Reset coins and trophies** with a `ConfirmationDialog` ("Reset coins and trophies of {name}? Credits, trophies, fighters, power levels and skins go back to the start." with Cancel and "Yes, reset"); the confirm calls `Profile.reset_current` and shows a message; Cancel changes nothing. The screen follows `language_changed` and `progress_changed`. New texts go to the area `settings` (five languages); the bot-level and count texts that already exist are moved in Step 20.
-- [ ] A language change repaints the screens that are open: home, settings and the new screens already follow `language_changed` (D4); the check below proves it for Settings and the home account button.
-- [ ] `tests/test_settings_account.gd` (new file, D27) at the five sizes: the language buttons fit and each has its own name; a tap on `Deutsch` changes the Settings texts, the home screen after Back and `Strings.language` at once, without reloading; the language is the account's — after switching account it is the other's and the first one's again on return (S20); the language is kept after a reload; the reset: after Confirm credits 0, trophies 0 (no Prestige badge), only the start fighters, power 1, Default skins, while the name, language, hacks, created fighters (0 trophies) and settings stay and other accounts are unchanged; Cancel changes nothing (S6); touch and keyboard.
-- [ ] Check: `tools\test.ps1 -Select settings_account`, `-Select settings`, `-Select profile` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `settings.tscn` / `settings.gd`: a language row of five toggle buttons named `Languages.NAMES` (the current one pressed; a tap calls `Profile.set_language`), and **Reset coins and trophies** with a `ConfirmationDialog` ("Reset coins and trophies of {name}? Credits, trophies, fighters, power levels and skins go back to the start." with Cancel and "Yes, reset"); the confirm calls `Profile.reset_current` and shows a message; Cancel changes nothing. The screen follows `language_changed` and `progress_changed`. New texts go to the area `settings` (five languages); the bot-level and count texts that already exist are moved in Step 20.
+- [x] A language change repaints the screens that are open: home, settings and the new screens already follow `language_changed` (D4); the check below proves it for Settings and the home account button.
+- [x] `tests/test_settings_account.gd` (new file, D27) at the five sizes: the language buttons fit and each has its own name; a tap on `Deutsch` changes the Settings texts, the home screen after Back and `Strings.language` at once, without reloading; the language is the account's — after switching account it is the other's and the first one's again on return (S20); the language is kept after a reload; the reset: after Confirm credits 0, trophies 0 (no Prestige badge), only the start fighters, power 1, Default skins, while the name, language, hacks, created fighters (0 trophies) and settings stay and other accounts are unchanged; Cancel changes nothing (S6); touch and keyboard.
+- [x] Check: `tools\test.ps1 -Select settings_account`, `-Select settings`, `-Select profile` and `tools\lint.ps1` pass.
 
 ### Notes
 <!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
+Started: 2026-11-30 08:30
+**Done (2026-11-27 · ~8m · Claude Sonnet 5.5)** — Settings has a language row (`Language_<id>` toggle buttons named by `Languages.NAMES`, the account's language pressed, a tap calls `Profile.set_language`) and **Reset coins and trophies** (`ResetButton`) that opens a `ConfirmationDialog` (text with the account's name, Cancel / "Yes, reset", `dialog_autowrap` and `popup_centered_clamped` so it fits phones); Confirm calls `Profile.reset_current` and shows `ResetMessage` ("{name} is back at the start."), Cancel changes nothing. The screen follows `progress_changed` and `Profile.language_changed` through a new `_apply_texts()`. New area `game/i18n/settings.gd` (`settings.language`, `settings.reset`, `settings.reset.confirm`, `settings.reset.done`, five languages, registered in `Strings.AREAS`); the bot-level and count texts stay English until Step 20. Home, the accounts panel and the other screens already follow `language_changed`; the new test proves it for Settings and for the home account button after Back. Tests (headless: rectangles at the five sizes in all five languages, the dialog inside the screen, not screenshots): new `test_settings_account` (8: five buttons with own names, `Deutsch` repaints Settings, `Strings.language` and the home button after Back, repaint in every language, the language is the account's and kept after a reload, reset asks first and Cancel changes nothing, Confirm resets only this account and keeps name, language, hacks, settings and created fighters with 0 trophies, touch and keyboard, five sizes). Checks: `test.ps1 -Select settings_account` (8) / `settings` (45) / `profile` (33) / `strings` (11) / `test_home` (36) pass, `hardcoded` unchanged (1 risky = the intended ratchet state), `lint.ps1` OK. · 4.28 M · CHF 0.84
 
 ---
 
