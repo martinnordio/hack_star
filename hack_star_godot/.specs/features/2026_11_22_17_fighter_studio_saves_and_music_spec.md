@@ -20,6 +20,7 @@
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.21 M (101 k in · 3.08 M cached · 27 k out) | CHF 0.70 (83 credits) | Step 5 done (sub-agent `s17-step5` from 14:19) |
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 13.40 M (415 k in · 12.89 M cached · 88 k out) | CHF 2.69 (321 credits) | Step 6 done (sub-agent `s17-step6` from 14:28) |
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.09 M (89 k in · 3.97 M cached · 30 k out) | CHF 0.77 (92 credits) | Step 7 done (sub-agent `s17-step7` from 15:00) |
+| 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.88 M (98 k in · 2.76 M cached · 21 k out) | CHF 0.61 (73 credits) | Step 8 done (sub-agent `s17-step8` from 15:11) |
 
 ---
 
@@ -269,7 +270,7 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 | **5** | Wearing skins at home, in matches and in rooms | ✅ Done | [→ Step 5](#step-5--wearing-skins-at-home-in-matches-and-in-rooms) |
 | **6** | Skin screens | ✅ Done | [→ Step 6](#step-6--skin-screens) |
 | **7** | Keeping the data and the blocked notice | ✅ Done | [→ Step 7](#step-7--keeping-the-data-and-the-blocked-notice) |
-| **8** | Saved straight away and the account name | ⬜ Not started | [→ Step 8](#step-8--saved-straight-away-and-the-account-name) |
+| **8** | Saved straight away and the account name | ✅ Done | [→ Step 8](#step-8--saved-straight-away-and-the-account-name) |
 | **9** | Device settings in the save | ⬜ Not started | [→ Step 9](#step-9--device-settings-in-the-save) |
 | **10** | Local music folder and export | ⬜ Not started | [→ Step 10](#step-10--local-music-folder-and-export) |
 | **11** | Music rules and the music player | ⬜ Not started | [→ Step 11](#step-11--music-rules-and-the-music-player) |
@@ -480,14 +481,18 @@ Started: 2026-11-30 15:00
 A test proves that everything the player owns or chooses is saved at once and read back, that leaving a match early changes nothing, and that the home screen shows the right account after a rename or switch in any tab (S8, S9, S10, S11, S12, S13, S16).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `tests/test_saving_everything.gd` (new, D13): for each change — a hack, a bought skin, a created fighter and its parts, a skin and the worn skin, an unlock, an upgrade, credits earned, trophies, a bot level, a bot count, the language, a rename, a new account, a switch — make it through the public operation, then **without calling `save()` yourself** read the file back with a fresh `GameState.reset()` + `load_saved()` and compare (S10, S11); a save written by the spec 15 build (`save_files.gd` writes a v4 file with a created fighter of head 2, hands 0) loads with the same look and no skins (S12); a v1, v2 and v3 file still load (one existing helper per version).
-- [ ] `tests/test_match_unfinished.gd` (new, S16): start a match, leave it (Back) before the end and compare the save file's text before and after: equal; the credits and trophies are unchanged; a new `GameState.load_saved()` starts at home with no match resumed.
-- [ ] `tests/test_home_account_sync.gd` (new, S8, S9; the home tests are at the 20-test limit): a rename made in **another tab** (a stored book with the account renamed and a higher revision, then `sync_from_store`) shows the new name and tooltip on the open home screen; after a switch the home shows the credits, the trophies, the fighter and the **worn skin** (a created fighter with a skin) of the other account; adding an account shows its name and fighter at once; closing the accounts panel after a rename leaves the name shown. If a case fails, fix it in `home.gd` / `Profile` (the screen already listens to `progress_changed` and `account_changed`).
-- [ ] Check: `tools\test.ps1 -Select saving_everything`, `-Select match_unfinished`, `-Select home_account` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `tests/test_saving_everything.gd` (new, D13): for each change — a hack, a bought skin, a created fighter and its parts, a skin and the worn skin, an unlock, an upgrade, credits earned, trophies, a bot level, a bot count, the language, a rename, a new account, a switch — make it through the public operation, then **without calling `save()` yourself** read the file back with a fresh `GameState.reset()` + `load_saved()` and compare (S10, S11); a save written by the spec 15 build (`save_files.gd` writes a v4 file with a created fighter of head 2, hands 0) loads with the same look and no skins (S12); a v1, v2 and v3 file still load (one existing helper per version).
+- [x] `tests/test_match_unfinished.gd` (new, S16): start a match, leave it (Back) before the end and compare the save file's text before and after: equal; the credits and trophies are unchanged; a new `GameState.load_saved()` starts at home with no match resumed.
+- [x] `tests/test_home_account_sync.gd` (new, S8, S9; the home tests are at the 20-test limit): a rename made in **another tab** (a stored book with the account renamed and a higher revision, then `sync_from_store`) shows the new name and tooltip on the open home screen; after a switch the home shows the credits, the trophies, the fighter and the **worn skin** (a created fighter with a skin) of the other account; adding an account shows its name and fighter at once; closing the accounts panel after a rename leaves the name shown. If a case fails, fix it in `home.gd` / `Profile` (the screen already listens to `progress_changed` and `account_changed`).
+- [x] Check: `tools\test.ps1 -Select saving_everything`, `-Select match_unfinished`, `-Select home_account` and `tools\lint.ps1` pass.
 
 ### Notes
-Started:
+Started: 2026-11-30 15:11
+- Only tests were added; no game code changed (S8, S9, S10, S11, S12, S13, S16 already worked). `test_saving_everything.gd` makes each change through its public operation (hack, bought skin, chosen fighter and skin, unlock, upgrade, credits, trophies, created fighter and its parts, skins and the worn skin, the bot level and count through the Settings buttons, language, rename, new account, switch), then restarts with `reset()` + `load_saved()` without calling `save()`. A spec 15 file (`SaveFiles.write`, head 2, hands 0, no skins) keeps its look and its 16-character code; v1, v2 and v3 files load through the legacy path and are not changed. `test_match_unfinished.gd` compares the save file text before and after **Back**. `test_home_account_sync.gd` covers another tab's rename and new account (`sync_from_store`), a switch to an account with a created fighter wearing a skin, a new account and the panel closing after a rename.
+- Headless tests cannot render screenshots; the worn skin is checked through the stage model's fighter id, skin id and colour.
+- Checks: `-Select saving_everything` 13, `match_unfinished` 2, `home_account` 14 (8 old + 6 new) and lint OK.
+**Done (2026-11-30 · ~5 min · Claude Sonnet 5.5)** — three new test files (21 tests) proving that every change is saved at once, that leaving a match early changes nothing, and that the home screen follows any rename or switch; no code change was needed. Targeted checks above pass, lint OK · 2.88 M · CHF 0.61
 
 ---
 
