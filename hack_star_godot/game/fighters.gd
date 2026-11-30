@@ -247,6 +247,45 @@ const LIST: Array[Dictionary] = [
 			{"id": "default", "name": "Default", "rarity": ""},
 		],
 	},
+	{
+		"id": "spectra",
+		"name": "Spectra",
+		"rarity": "Epic",
+		"idea": "Ghost magician who throws glowing cards",
+		"type": "thrower",
+		"unlocked": false,
+		"shapes": true,
+		"skins":
+		[
+			{"id": "default", "name": "Default", "rarity": ""},
+		],
+	},
+	{
+		"id": "mecha",
+		"name": "Mecha Max",
+		"rarity": "Mythic",
+		"idea": "Kid piloting a giant robot suit",
+		"type": "tank",
+		"unlocked": false,
+		"shapes": true,
+		"skins":
+		[
+			{"id": "default", "name": "Default", "rarity": ""},
+		],
+	},
+	{
+		"id": "zeus",
+		"name": "Zeus Jr.",
+		"rarity": "Legendary",
+		"idea": "Little thunder god who shoots lightning bolts",
+		"type": "sharpshooter",
+		"unlocked": false,
+		"shapes": true,
+		"skins":
+		[
+			{"id": "default", "name": "Default", "rarity": ""},
+		],
+	},
 ]
 
 # The catalogue rows (`CreatedFighters.row`) of the current account's created fighters.

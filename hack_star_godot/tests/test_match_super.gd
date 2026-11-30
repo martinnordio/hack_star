@@ -99,9 +99,16 @@ func test_a_bot_does_not_use_the_super_before_it_is_full() -> void:
 	var arena: MatchArena = await _open(0)
 	var bot: Fighter = arena.bots()[0]
 	bot.meter.charge = 0.8
+	# A lucky shot of the bot (its brain depends on the seeded pool) must not fill the meter.
+	bot.meter.gain = 0.0
+	var fired: Array[bool] = []
+	arena.get_node("Shots").child_entered_tree.connect(
+		func(shot: Node) -> void: fired.append((shot as Shot).through_walls)
+	)
+	await wait_until(func() -> bool: return not fired.is_empty(), 5.0)
 	await wait_seconds(1.0)
-	for shot: Shot in _shots(arena):
-		assert_false(shot.through_walls, "only normal shots")
+	assert_false(fired.is_empty(), "the bot shoots")
+	assert_false(true in fired, "only normal shots")
 
 
 func test_medium_and_hard_bots_hypercharge_after_two_supers_easy_never() -> void:

@@ -16,6 +16,9 @@ const MODELS: Dictionary[String, GDScript] = {
 	"kira": preload("res://scenes/shapes/kira_model.gd"),
 	"marina": preload("res://scenes/shapes/marina_model.gd"),
 	"drako": preload("res://scenes/shapes/drako_model.gd"),
+	"spectra": preload("res://scenes/shapes/spectra_model.gd"),
+	"mecha": preload("res://scenes/shapes/mecha_model.gd"),
+	"zeus": preload("res://scenes/shapes/zeus_model.gd"),
 }
 
 

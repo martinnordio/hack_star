@@ -1,20 +1,45 @@
 extends GutTest
 ## The detail and the budget of the five new fighters (spec 15 S16, S17, D22–D24): the
 ## side-by-side list that stands in for a gallery page (headless runs have no renderer), so for
-## each new fighter built so far it prints and checks its parts, its shiny or glowing parts, its
-## moving parts and its materials against the largest of the ten fighters of spec 13, and the
-## budget that keeps a match smooth on an iPad. The new fighters are added to `NEW_IDS` as their
-## Steps are done (Marina and Drako in Step 16).
+## each new fighter it prints and checks its parts, its shiny or glowing parts, its moving parts
+## and its materials against the largest of the ten fighters of spec 13, and the budget that
+## keeps a match smooth on an iPad: meshes and materials per fighter, meshes in the worst match
+## (nine new fighters), no node made while animating, and whole matches with the new fighters
+## (the simulation of the rules and a built `MatchArena`). Smoothness on a real iPad is the
+## author's check at the Review.
 
 const MODEL_SCENE: PackedScene = preload("res://scenes/fighter_model.tscn")
-const NEW_IDS: Array[String] = ["marina", "drako"]
+const MATCH_SCENE: PackedScene = preload("res://scenes/match.tscn")
+const TEST_SAVE: String = "user://test/new_fighters_detail_save.json"
+const NEW_IDS: Array[String] = ["marina", "drako", "spectra", "mecha", "zeus"]
 ## The most meshes of the ten fighters of spec 13 (Kira, measured by `_largest_today`): the
 ## ceiling of a new fighter is three times it (D24).
 const MAX_MESHES: int = 114
 const MAX_MATERIALS: int = 24
+## The worst match: `RoomMatch.MAX_FIGHTERS` fighters, all of them new.
+const MAX_MATCH_MESHES: int = RoomMatch.MAX_FIGHTERS * MAX_MESHES
+const MATCH_BOTS: int = 8
 const MIN_SHINY_PARTS: int = 4
 const MIN_MOVING_PARTS: int = 3
 const NOT_MOVING: Array[String] = ["Rig", "Body", "Head"]
+
+var _player_save_path: String = ""
+
+
+func before_all() -> void:
+	_player_save_path = GameState.save_path
+
+
+func after_all() -> void:
+	DirAccess.remove_absolute(TEST_SAVE)
+	GameState.save_path = _player_save_path
+	GameState.reset()
+
+
+func before_each() -> void:
+	GameState.save_path = TEST_SAVE
+	DirAccess.remove_absolute(TEST_SAVE)
+	GameState.reset()
 
 
 func _model(fighter_id: String) -> FighterModel:
@@ -183,3 +208,78 @@ func test_each_turns_see_through_in_a_bush_and_back() -> void:
 		model.set_see_through(false)
 		for mesh: MeshInstance3D in _meshes(model):
 			assert_eq(mesh.material_override, solid[mesh], "%s is solid again" % mesh.name)
+
+
+func test_the_worst_match_of_nine_new_fighters_stays_within_the_mesh_budget() -> void:
+	var total: int = 0
+	for index: int in RoomMatch.MAX_FIGHTERS:
+		total += _meshes(_model(NEW_IDS[index % NEW_IDS.size()])).size()
+	gut.p("worst match: %d meshes in all (ceiling %d)" % [total, MAX_MATCH_MESHES])
+	assert_lte(total, MAX_MATCH_MESHES, "nine new fighters in one scene")
+	var today: int = _largest_today() * RoomMatch.MAX_FIGHTERS
+	assert_lte(total, 3 * today, "at most three times a match of the largest of today")
+
+
+func test_a_simulated_match_with_the_type_of_every_new_fighter_runs_to_the_end() -> void:
+	var types: Array[String] = []
+	for fighter_id: String in NEW_IDS:
+		types.append(FighterTypes.of_fighter(fighter_id))
+	assert_eq(types.size(), 5)
+	var settings: MatchSettings = MatchSettings.new()
+	settings.bot_level = "hard"
+	settings.match_seconds = 20.0
+	settings.overtime_seconds = 5.0
+	var played: Dictionary = BotMatchSim.run_match(types, 5, settings)
+	assert_lte(float(played["seconds"]), 25.0 + BotMatchSim.STEP_SECONDS, "it ends")
+	assert_eq((played["health"] as Array).size(), types.size())
+	ArenaLayout.use(Worlds.CANYON)
+
+
+## The seeds whose bots, together, include every new fighter (the player is Blaze).
+func _seeds_with_every_new_fighter() -> Array[int]:
+	var seeds: Array[int] = []
+	var missing: Array[String] = NEW_IDS.duplicate()
+	for seed_value: int in range(1, 80):
+		var arena: MatchArena = autofree(MATCH_SCENE.instantiate())
+		arena._player_fighter = "blaze"
+		arena._settings = MatchSettings.new()
+		arena._settings.bot_count = MATCH_BOTS
+		arena.rng.seed = seed_value
+		var gained: bool = false
+		for fighter_id: String in arena._bot_fighter_ids():
+			if fighter_id in missing:
+				missing.erase(fighter_id)
+				gained = true
+		if gained:
+			seeds.append(seed_value)
+		if missing.is_empty():
+			break
+	return seeds
+
+
+func test_a_built_match_with_every_new_fighter_among_the_bots_runs_to_the_end() -> void:
+	var seeds: Array[int] = _seeds_with_every_new_fighter()
+	assert_gt(seeds.size(), 0)
+	GameState.match_settings.bot_count = MATCH_BOTS
+	GameState.match_settings.countdown_seconds = 0
+	GameState.match_settings.match_seconds = 1.0
+	GameState.match_settings.overtime_seconds = 0.0
+	var seen: Dictionary = {}
+	for seed_value: int in seeds:
+		var arena: MatchArena = MATCH_SCENE.instantiate()
+		arena.rng.seed = seed_value
+		arena.read_player_input = false
+		add_child_autofree(arena)
+		await wait_physics_frames(2)
+		assert_eq(arena.fighters.size(), MATCH_BOTS + 1, "the player and eight bots")
+		for bot: Fighter in arena.bots():
+			seen[bot.model.fighter_id] = true
+		var frames: int = 0
+		while arena.match_state.phase != Match.Phase.OVER and frames < 400:
+			await wait_physics_frames(1)
+			frames += 1
+		assert_eq(arena.match_state.phase, Match.Phase.OVER, "seed %d runs to the end" % seed_value)
+		arena.queue_free()
+		await wait_process_frames(2)
+	for fighter_id: String in NEW_IDS:
+		assert_true(seen.has(fighter_id), "%s played among the bots" % fighter_id)

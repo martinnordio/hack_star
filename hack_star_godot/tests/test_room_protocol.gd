@@ -83,7 +83,7 @@ func test_whole_takes_numbers_and_gives_the_fallback_for_anything_else() -> void
 
 
 func test_every_fighter_and_skin_goes_over_the_wire_and_back() -> void:
-	assert_eq(Fighters.ids().size(), 17)
+	assert_eq(Fighters.ids().size(), 20)
 	for fighter_id: String in Fighters.ids():
 		var fighter: Dictionary = Fighters.get_fighter(fighter_id)
 		for skin: Dictionary in fighter["skins"]:

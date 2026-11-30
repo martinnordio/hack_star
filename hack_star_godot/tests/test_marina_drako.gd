@@ -28,7 +28,7 @@ func after_each() -> void:
 
 
 func test_their_rows_are_the_last_two_of_the_catalogue() -> void:
-	assert_eq(Fighters.ids().slice(15), IDS)
+	assert_eq(Fighters.ids().slice(15, 17), IDS)
 	var marina: Dictionary = Fighters.get_fighter("marina")
 	assert_eq([marina["name"], marina["rarity"], marina["type"]], ["Marina", "Rare", "speedy"])
 	assert_eq(marina["idea"], "Surfer girl who rides her own wave and splashes water")

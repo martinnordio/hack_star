@@ -47,7 +47,7 @@ func _price(fighter_id: String) -> int:
 func test_the_first_ten_are_the_six_and_the_four_new_ones() -> void:
 	var ids: Array[String] = Fighters.ids()
 	assert_eq(ids.slice(0, 6), SIX)
-	assert_eq(ids.size(), 17, "the ten, the five extra fighters and Marina and Drako")
+	assert_eq(ids.size(), 20, "the ten, the five extra fighters and the five new ones")
 	for index: int in NEW.size():
 		var expected: Array = NEW[index]
 		var fighter: Dictionary = Fighters.LIST[6 + index]
@@ -191,4 +191,4 @@ func test_every_fighter_can_appear_among_the_bots_of_a_match() -> void:
 	for fighter_id: String in seen:
 		seen_ids.append(fighter_id)
 	seen_ids.sort()
-	assert_eq(seen_ids, all_ids, "over the seeded matches the pool covers all 17")
+	assert_eq(seen_ids, all_ids, "over the seeded matches the pool covers all 20")
