@@ -1,10 +1,10 @@
 # Fighter Studio, Saves and Music Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ⬜ Requirements in progress
+> **Status:** ⬜ Not started — plan ready
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-21
-> **Branch:** `feature/fighter-studio-saves-and-music`
+> **Last updated:** 2026-11-27
+> **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
 > **Moved from:** [2026_11_14_1_fighter_studio_saves_and_music_spec.md](../../../.specs/features/done/2026_11_14_1_fighter_studio_saves_and_music_spec.md) (#19)
 
 ## Stage log
@@ -12,6 +12,7 @@
 | Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_14_1_fighter_studio_saves_and_music_spec.md (requirements only) |
+| 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.57 M (211 k in · 5.28 M cached · 71 k out) | CHF 1.48 (176 credits) | Part 2 written (sub-agent `p17-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 
 ---
 
@@ -250,4 +251,379 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 
 # Part 2 · Plan
 
-_Written by the plan stage once Part 1 is agreed._
+## 2 · Spec Overview
+
+| Step | Description | Status | Detail |
+|------|-------------|--------|--------|
+| **1** | Look parts in the rules and look codes | ⬜ Not started | [→ Step 1](#step-1--look-parts-in-the-rules-and-look-codes) |
+| **2** | Drawing the new parts | ⬜ Not started | [→ Step 2](#step-2--drawing-the-new-parts) |
+| **3** | Creator screen with more parts | ⬜ Not started | [→ Step 3](#step-3--creator-screen-with-more-parts) |
+| **4** | Skin rules and saving skins | ⬜ Not started | [→ Step 4](#step-4--skin-rules-and-saving-skins) |
+| **5** | Wearing skins at home, in matches and in rooms | ⬜ Not started | [→ Step 5](#step-5--wearing-skins-at-home-in-matches-and-in-rooms) |
+| **6** | Skin screens | ⬜ Not started | [→ Step 6](#step-6--skin-screens) |
+| **7** | Keeping the data and the blocked notice | ⬜ Not started | [→ Step 7](#step-7--keeping-the-data-and-the-blocked-notice) |
+| **8** | Saved straight away and the account name | ⬜ Not started | [→ Step 8](#step-8--saved-straight-away-and-the-account-name) |
+| **9** | Device settings in the save | ⬜ Not started | [→ Step 9](#step-9--device-settings-in-the-save) |
+| **10** | Local music folder and export | ⬜ Not started | [→ Step 10](#step-10--local-music-folder-and-export) |
+| **11** | Music rules and the music player | ⬜ Not started | [→ Step 11](#step-11--music-rules-and-the-music-player) |
+| **12** | Music and developer mode in Settings | ⬜ Not started | [→ Step 12](#step-12--music-and-developer-mode-in-settings) |
+| **13** | About panel | ⬜ Not started | [→ Step 13](#step-13--about-panel) |
+| **14** | Music tools and the request text | ⬜ Not started | [→ Step 14](#step-14--music-tools-and-the-request-text) |
+| **15** | Developer page | ⬜ Not started | [→ Step 15](#step-15--developer-page) |
+| **16** | Final check and documents | ⬜ Not started | [→ Step 16](#step-16--final-check-and-documents) |
+
+> **Step completion protocol (required):** every time a Step is finished, in the same edit:
+> 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
+> 2. Append a **`**Done (YYYY-MM-DD · ~<duration> · <model>)**`** line to that Step's
+>    **Notes**: date, time it took, the AI model that did the work, a one-line summary and
+>    the verifying test/command result, ending with `· ~<tokens> · ~<currency> <amount>` from
+>    the `usage` script.
+>
+> The table and the Step sections must **always agree**.
+
+> **Time tracking (required for every Step):** each Step's **first task** is
+> `Record the start time in Notes` (e.g. `Started: YYYY-MM-DD HH:MM`); the Done line records
+> the finish and the duration.
+
+### Decisions
+
+| # | Decision | Why |
+|---|----------|-----|
+| D1 | **S0 check done.** Every statement was checked against the Godot game as built (specs 01–16, 09–15 implemented) and none is revised. Already there: the creator with type, two colours, three heads and three bodies, hands and legs reserved as `0` (`CreatedFighters`, `CreatedModel`, `creator_screen.gd`); the 16- and 18-character look codes with the server's pattern (type ≤ 4, head and body ≤ 4, hands and legs ≤ 2 — so the codes for five heads, five bodies, three hands and three legs are already legal on the wire); the created entry's empty `skins` list (kept as `[]` by `CreatedFighters.read`); `Strings` with five languages and the empty `PENDING` list of `test_no_hardcoded_text.gd`; the QR password `M6D2` (`QrPassword`); `AccountsData` (save format 4) with accounts only; the account name refresh on the home screen (spec 15 Step 13: `Profile.account_changed` → `Home._refresh`, tests `test_a_rename_shows_at_once_on_the_home_button`, `test_adding_an_account_shows_its_name_at_once`, `test_two_taps_switch_the_account_and_home_shows_the_other_one`) — so **S8 and S9 work already** and Step 8 only adds the missing cases (another tab's rename, the fighter and skin shown after a switch). **S16 works already** (`test_back_goes_home_without_a_result`, `test_back_before_the_end_changes_nothing`); Step 8 adds one test that the save file is unchanged. Points that do not fit as written, handled WITHOUT changing Part 1: (a) **S24, S25** say "in this browser" and "address `/?dev`" — see D2 (Q1); (b) **S26** says the candidate list is "kept in the repository", which S36 replaced — the lists are local and git-ignored (D3); (c) **S20, S23** say the tracks "ship": they are shipped in the web export from the developer's own computer only (D14); (d) **S18** says the choice is "saved on this device for all its accounts" but the Settings saved so far (bots) are per account — D11 adds a device-level block to save format 4; (e) **S12** "new parts get a default that keeps that look": hands `0` and legs `0` are the drawing every created fighter has today (D6). | The plan stage's first check. |
+| D2 | **Q1 answered with the spec's suggestion: the music tools run only in a desktop run from the project folder** (`godot --path hack_star_godot`, the editor's Play, or the built-in run). `MusicTools.available()` is true when `not OS.has_feature("web")` **and** `FileAccess.file_exists("res://project.godot")` (an exported game has no `project.godot`; a web game and an iPad on the same Wi-Fi are web). Every action of the music tools (list, play, choose, unchoose, delete) goes through `MusicTools` and answers `{"ok": false, "reason": "tools"}` when it is not available (S37). The web export **has no music tools** but plays the tracks chosen on that computer (D14). "Developer mode in this browser" (S24) becomes "on this device": it is saved in the device block of the save (D11), so it is per browser in the web game (the save is in that browser's `localStorage`) and per computer on the desktop. The developer page's address `/?dev` (S25) is read in the web export from `location.search`; the desktop run has the same switch as the command-line argument `-- --dev`. In a web game the page opens, asks the code and shows the music section **read-only** with a notice that the tools work only in the desktop run from the project folder (the request text of S28 is still shown, it is only text). | Q1's own suggestion; Godot cannot write files from a web export and only imports music inside the project. |
+| D3 | **Local music folder, all git-ignored (`/assets/music/` is in `hack_star_godot/.gitignore`, spec 01 D13):** `assets/music/tracks.json` (the chosen tracks, an array of `{id, title, author, licence, source, file, credit?}`; the game reads it), `assets/music/<file>.mp3` (copies of the chosen tracks; Godot imports them), `assets/music/dev/candidates.json` (`{"tracks": [{… , "chosen": bool}]}`, up to 15 candidates, the format of the previous implementation's `candidates.local.json`) and `assets/music/dev/files/<file>.mp3` (the candidates, never imported: the folder has a `.gdignore` file, the page plays them from their bytes). No music, no list and no track name is committed (S36); the repository has no `tracks.json`. A missing folder or file is never an error: no music is silent. | S20, S26, S36; keeps the format the two developers already used, and keeps the candidates out of the import and the export (S20). |
+| D4 | **The existing files are copied once, by hand, into the git-ignored folder** (Step 10, not a committed script, so no repository file names the old paths or the tracks): `ui\dev\music\files\*.mp3` (15 candidates) → `assets\music\dev\files\`; `ui\dev\music\candidates.local.json` → `assets\music\dev\candidates.json`; `ui\public\assets\music\*.mp3` (the 5 chosen: battle-theme-a, deliciously-sour, funked-up, heavy-metal-riffs, tactical-pursuit) → `assets\music\`; `ui\src\lib\music\tracks.local.json` → `assets\music\tracks.json`; a `.gdignore` file in `assets\music\dev\`. Step 10 checks with `git check-ignore` and `git status` that nothing of it is tracked. The licences of these tracks were checked by the team in the previous implementation; the allowed set stays CC0, CC BY with its version and "Made for Hack star" (D16). | S36, S22; the user says the files are already available. |
+| D5 | **Parts and look codes (S1, S2, S12, S17):** `CreatedFighters.HEADS` and `BODIES` become `[0, 1, 2, 3, 4]`, new `HANDS` and `LEGS` `[0, 1, 2]`; `valid_look` accepts any of them (hands and legs are no longer reserved) and `_clean_look` keeps them. The **look code is unchanged**: the 16-character code while hands and legs are 0 and head and body are ≤ 2 (every old fighter keeps its code), the 18-character code otherwise (`_LONG_LIMITS` already allow 0–4, 0–4, 0–2, 0–2 and the server's pattern matches). A friend on the previous Godot version gets a code its `valid_look` refuses and so sees Blaze instead of an error (`CreatedModel.look_for` returns `{}`; spec 15 D16). Saves need no migration: a saved look has `hands` and `legs` 0 and a head and body ≤ 2, which stay valid. | S1, S2, S12, S17; no new format, only a wider range. |
+| D6 | **New parts (original, S3):** the new part `0` is always what is drawn today (head 0 round, body 0 round, hands 0 = the small dark spheres at the arm ends that the body shapes draw now, legs 0 = the two legs with feet), so no old fighter changes. New: head 3 **Antenna** (a box head with a small antenna and a visor band), head 4 **Cone** (a rounded cone with two small horns); body 3 **Barrel** (a wide cylinder with two bands), body 4 **Robot** (a boxy torso with a panel and rivets); hands 1 **Fists** (big blocks), hands 2 **Claws** (three small cones); legs 1 **Springs** (coils of tori), legs 2 **Wheels** (two wheels under short legs). Each is built from `FighterModel`'s blocks with `ToonMaterials`, like the existing parts; no asset, no imported model. A hand part is drawn at the end of the arm of the chosen body shape (a small table of hand positions per body shape in `CreatedModel`). | S3, S4; same building blocks as spec 15 D17. |
+| D7 | **Skin data (S5–S7, S13):** a created entry's `skins` is a list of up to 5 `{"id": "s1".."s5", "look": {"main", "second", "head", "body", "hands", "legs"}}` — **no type, no name**: a skin is only colours and parts (S7), its type is always the fighter's; the player sees "Skin 1" … "Skin 5" (`Strings`) and the picture. The id is the lowest free `s1`…`s5`. Making, changing and deleting a skin is free and bumps the entry's `rev`, so the union of tabs (`CreatedFighters.merge`: the higher `rev` wins per fighter, spec 16 D7) takes the newer list. Deleting a skin in one tab while another tab changed the same fighter at the same time keeps the higher `rev`: the known last-writer-wins limit of that design, not worse than a rename. | S5, S6, S7, S13. |
+| D8 | **The skin rules are in a new pure class `CreatedSkins` (`game/created_skins.gd`)**: `MAX_SKINS`, `NEW` (the `GameState.viewed_skin` value for a skin not made yet), `next_id`, `valid_look`, `read(saved)` (keeps up to 5 entries with an id `s1`–`s5` used once and a valid look; anything else is left out), `look_of(entry, skin_id)` (the entry's look with the skin's parts and colours and the fighter's type, the fighter's own look for `default` or an unknown id), `try_add`, `try_change`, `try_delete` over the created list returning `{ok, reason, id, created}` with the reasons `unknown`, `look`, `limit` — **not in `CreatedFighters`, which already has 19 public functions (gdlint's limit is 20)**. `CreatedFighters.read` calls `CreatedSkins.read`, `CreatedFighters.row` puts the skins into the catalogue row as `{"id", "name", "rarity", "look"}` (full look), so `Fighters.has_skin` and `Fighters.get_skin` answer for them. | S5, S6; the same split as `Shop`, `Economy`. |
+| D9 | **A created fighter's own skins are always owned:** `Hacks.is_skin_unlocked` adds `or (Fighters.is_created(fighter_id) and Fighters.has_skin(fighter_id, skin_id))`, so `GameState.owns_skin`, `select()` and `_keep_usable_skins()` accept them and never turn a worn skin back into Default; the `owned_skins` list never holds them (they are not bought) and `buy_skin` refuses them as `owned`. `SaveData._read_skins` keeps a chosen skin of a created fighter when it is one of that fighter's skins in the same progress (`read_progress` passes the created list). Deleting the worn skin puts `default` back (S6). | S6, S10, S12; one rule, no copy. |
+| D10 | **Wearing a skin (S6, S17):** the home screen, the arena, the match, the fighter list and the pictures already read `GameState.selected_skins[id]` and give it to `FighterModel.setup(fighter, skin)`; `CreatedModel.look_for(fighter, skin)` (and `FighterModel._setup_created`) learns the row's skin ids (`s1`…), so a created fighter wears its skin everywhere with no other change. In a room the seat carries **the look code of the worn skin's full look** as its `skin` (`RoomProtocol.member_for` passes the skin id to `_created_member`, which writes `CreatedFighters.look_code(CreatedSkins.look_of(...))`): friends see the same parts and colours, with no new field and no server change; a previous version shows Blaze for a code with new parts (D5). | S6, S17. |
+| D11 | **Device-level settings (S18, S24):** the v4 book `{"version": 4, "revision", "current", "accounts"}` gets an optional top-level field **`"device": {"music": {"on": true, "track": ""}, "developer": false, "rev": 0}`** (the **version stays 4**: a new version would make an older build drop the whole file as "newer", spec 10 D4; an older build ignores the field and drops it at its next save — acceptable). Everything in it belongs to the device, not to an account, so it survives an account switch and a reset. The pure class `DeviceSettings` (`game/device_settings.gd`) has `defaults()` (music on, no track chosen, developer off), `read(saved)` (checks every field; a wrong value gives the default for that field; a file without the block gives the defaults, so **music is on the first time**), `merge(local, stored)` (the higher `rev` wins, this tab's on a tie, so another tab's later choice is not overwritten by a tab that never touched it) and `with_music`, `with_developer` (each raises `rev`). `AccountsData.book` / `to_json` / `from_json` / `merge` carry the block; `GameState` holds it as the **variable** `device` (no new public method: it is at gdlint's 20), writes it in `save()`, lays it over in `load_saved` and `sync_from_store`, and `reset()` puts the defaults back. | S18, S24, S10; `AccountsData` is the only device-level storage there is. |
+| D12 | **Saving notice and request (S14, S15):** `SaveStore._set_item` writes through a small JavaScript helper defined once with `JavaScriptBridge.eval` (`window.hackStarSave = function (k, v) { try { localStorage.setItem(k, v); return true } catch (e) { return false } }`), because a blocked storage (private browsing, a full quota) throws, and returns **false** when it throws; `SaveStore.write` already returns that. `GameState.save()` keeps the result: a new signal `save_failed` and a variable `save_blocked` (no new public method). A new autoload **`SaveGuard`** (`scenes/autoload/save_guard.gd`) (1) at start, in the web export only, asks `navigator.storage.persist()` once (`JavaScriptBridge.eval`, fire and forget, errors ignored) so the browser keeps the data (S14), and (2) on `save_failed` shows **once per visit** a small notice panel on its own `CanvasLayer` (layer 100, so it sits over every screen and the arena) with the text `saving.blocked` and an **OK** button (S15). The pure rule "show it once" is `SaveGuard.notice_due(shown)` so it is tested without a scene. | S14, S15; the existing store already returns false but nothing reports it. |
+| D13 | **Everything is saved when it is changed (S10, S11):** the audit found every change already calls `GameState.save()` (`Profile` operations, `select`, `buy_skin`, `unlock`, `upgrade`, hacks, Settings taps, `award_trophies`); the new changes — skins, music, developer mode — save at once in the same way, and Step 8's test `test_saving_everything.gd` changes each thing, reads the save file back with a fresh `GameState.load_saved()` and compares, so nothing can be missed later. An unfinished match gives nothing and is not resumed (S16): no code, one test. | S10, S11, S16. |
+| D14 | **Music player (S18, S19):** a new autoload **`Music`** (`scenes/autoload/music.gd`) owns one `AudioStreamPlayer` (bus Master, looping, volume −6 dB). `Music.start()` plays the track `MusicLibrary.track_for(tracks, GameState.device.music.track)` when `device.music.on`; `Music.stop()` stops it; both do nothing without tracks. `Arena._ready` calls `start()` and `Arena._exit_tree` calls `stop()` — Training, the match against bots and a room (`MatchArena`, `GuestArena`) all extend `Arena`, so all four are covered; `MatchArena` and `GuestArena` also call `stop()` when the match is over, before the result screen. It pauses while the tab is hidden: in the web export a `visibilitychange` callback (like `GameState`'s) calls `Music.set_page_visible(visible)`, which sets `stream_paused` while a track is wanted; the pure rule is `MusicLibrary.should_play(on, tracks_present, in_match, page_visible)`. A stream is loaded by `ResourceLoader` when the imported file exists (the web export and the editor), else from the raw bytes of the file on disk (a desktop run before Godot imported a new file, never in the web), else none (silent). Browsers only start audio after a tap; the match is always started by a tap. `Music` never raises an error. | S18, S19; an autoload because the music outlives screens, like `RoomClient`. |
+| D15 | **Track data and rules are pure (`game/music_library.gd`, `MusicLibrary`)**, ported from the previous implementation's `candidates.ts` and `player.ts`: `MAX_CHOSEN` 10, `MAX_CANDIDATES` 15, `is_allowed_licence` (`CC0`, `CC0 1.0`, `CC BY 1.0–4.0`, `Made for Hack star`; never NC, ND or SA), `licence_url` (the official Creative Commons page, none for music made for the project), `parse_tracks` (the shipped list) and `parse_candidates`, `track_for(tracks, id)` (the chosen one, the first if it is gone, none for an empty list), `credit_line`, `choose`, `unchoose`, `remove` (a chosen track cannot be deleted, S27; at most 10 chosen; a licence that is not allowed is refused, S22), `shipped(candidates)`, `should_play`. | S20, S22, S27, S33; testable without audio or files. |
+| D16 | **Licence set:** CC0, CC BY with its version (credited), and "Made for Hack star"; the same check on the developer page (`choose`) and in `parse_tracks` (a track with another licence in `tracks.json` is not played or credited). This is a format check, not a licence review: the team reads the licence on the source page (S22, S36). | S22, S33, S36. |
+| D17 | **Settings (S18, S23, S24):** below the language row, a **Music** block: an on/off toggle button and one toggle button per shipped track (title from `tracks.json`, the first is used when none is chosen); with no track the block says `music.none` and the switch still saves the choice. A tap saves at once (`GameState.device` → `save()`) and starts or stops nothing outside a match. Then an **About** button (opens `Screens.ABOUT`) and a **Developer mode** toggle: turning it on opens the new reusable panel `DeveloperCode` (`scenes/ui/developer_code.tscn`, the QR page's password idea: a field, **OK**, **Cancel**, a message) that accepts the code through the pure `DeveloperMode.accepts(text)` (it calls `QrPassword.accepts`, so it is the same code `M6D2`, one place); a wrong code shows `dev.wrongCode`; the right one turns developer mode on and saves it. Turning it off needs no code. When developer mode is on, a **Developer page** button shows (`Screens.DEV`); a player never sees it. | S18, S23, S24, S25; one code, as S24 says. |
+| D18 | **About (S23):** `Screens.ABOUT` (`scenes/about.tscn`, `about.gd`), a scrolling screen with the game's name ("Hack star") and **version** (`application/config/version` in `project.godot`, new, `0.17.0`; the README says to raise it per release), the music credits, a note that the tracks are unchanged and not under the MIT licence, and the MIT licence with "© 2026 Martin Nordio and Mattia Nordio". The credit lines come from `tracks.json` through the pure `AboutCredits.lines(tracks)` (`{title, source, credit_or_author, licence, licence_url}`) and are shown in a `RichTextLabel` with BBCode links (`meta_clicked` → `OS.shell_open`), so the title links to its source and the licence to its Creative Commons page. The MIT text is a `Strings` key with the same English legal text in all five languages (a licence is kept as it is; the area `about`), so the no-hard-text test stays satisfied. With no tracks the credits section says `about.noMusic`. | S23, S29; the credits always match the tracks in the build because they are read from the same file. |
+| D19 | **Developer page (S25, S26–S28, S33):** `Screens.DEV` (`scenes/dev/dev_page.tscn`) with its own dark, scrolling background and one section per topic (a `SECTIONS` list: **Music** now; spec 2's Graphics adds one). The Music section: a header line (`Candidates n/15 · Chosen n/10`), one row per candidate with title, author, the source as a link, the licence as a link (`MusicLibrary.licence_url`), the credit the source asks for, a **Chosen** mark, **Play/Stop**, **Choose/Unchoose** and **Delete** (disabled for a chosen track), and the **request text** of S28 in a read-only `TextEdit` with a **Copy** button (`DisplayServer.clipboard_set`). Playing a candidate uses the page's own `AudioStreamPlayer`; it stops when the page closes. The page asks for the code first when developer mode is off and then turns it on (S25). It is **English only and exempt** from the no-hard-text test: the files of the page live in `scenes/dev/` and `game/dev/`, and `test_no_hardcoded_text.gd` gets those two folders in `SKIPPED_FOLDERS`; a new test `test_dev_folders.gd` lists their files (so a player-visible screen cannot hide in them), checks that no `Strings` area is under them and that only `Screens`, `SettingsScreen` and the entry check refer to the page. The code prompt is the shared `DeveloperCode` panel (translated, it is player-visible in Settings). The page is desktop-first (S30). | S25–S28, S29, S33. |
+| D20 | **`?dev` and `--dev` (S25):** `Screens` gets a variable `start_dev` set in its `_ready` from `location.search` (web: a `dev` parameter, removed from the address like `?hack=`) or from `OS.get_cmdline_user_args()` containing `--dev` (desktop); `Home._ready` goes to `Screens.DEV` when it is true and clears it, in the same way as for `GameState.start_code`. The Settings button is shown only in developer mode. | S25. |
+| D21 | **The request text (S28)** is the pure `MusicRequest.text(candidates)` in `game/dev/music_request.gd` (English): the moods of S21 (big-drum anthemic pop-rock, a funky dance groove, classic arcade or chiptune; styles only, no imitation of an artist or song), the allowed licences of S22 with the CC BY version and the exclusion of NC, ND and SA, "at most 15 candidates in total" and the number still free, the current titles to avoid duplicates, and the details to record for each track (title, author, source link, licence with version, the credit the source asks for). | S21, S22, S28. |
+| D22 | **Web export (S20, S36):** `export_presets.cfg` gets `assets/music/dev/*` in `exclude_filter` (so no candidate ever ships, even without the `.gdignore`) and `assets/music/tracks.json` in `include_filter`; the chosen `.mp3` files are imported resources and ship through `export_filter="all_resources"` when present. With no `assets/music/` folder the export works unchanged and the game is silent. `tools\export_web.ps1` already runs `--import` first. Step 16 exports **with** the folder and **without** it (the folder renamed for the second export and put back) and checks the `.pck` text for `assets/music/` entries. | S20, S36; "no music = silent, never an error". |
+| D23 | **Test isolation:** `tests/pre_run_hook.gd` calls `Music.stop()` and resets the music's test hooks (`Music.tracks_source`, `Music.page_visible`), `SaveGuard.reset()` and `Screens.start_dev = false` at each script boundary; `GameState.reset()` puts the device block back (D11). No test reads the real `assets/music/` (it is absent on a clean checkout): tests give a fake track list (`Music.tracks_source` returns `Array[Dictionary]`) and, for the files of the tools, a temporary folder under `user://test/music/` (`MusicTools.root`). The player's state is checked with `Music.is_playing()`, which is true while a track is wanted; headless Godot runs the dummy audio driver. | S19, S37; the lessons of spec 15 Step 24. |
+| D24 | **Strings:** new keys in the area `creator` (parts and skins), and new areas `saving` (the notice) and `music` (the Music block, developer mode, About, the credits headings and the MIT text), registered in `Strings.AREAS`; all in five languages (the Svelte game's German, Spanish, Italian and Swiss German are reused where its English is the same, as in spec 15). The developer page and the request text are English and not in `Strings` (D19). The new screens are tested at the five sizes in new test files; `test_screen_sizes.gd` and `test_home.gd` are at the 20-test limit. | S29, S30. |
+
+---
+
+## Step 1 — Look parts in the rules and look codes
+
+### Goal
+`CreatedFighters` accepts five heads, five bodies, three hands and three legs, keeps every old look and look code as it was, and writes and reads the new ones (S1, S2, S12, S17).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `CreatedFighters` (D5): `HEADS` and `BODIES` `[0..4]`, new `HANDS` and `LEGS` `[0..2]`; `default_look` unchanged; `valid_look` accepts them and no longer requires hands and legs to be 0; `_clean_look` keeps `hands` and `legs`; the class comment (the look, the code, "spec 17 adds more") and the comment above `HEADS` are updated. `look_code` and `parse_look_code` need no change (their limits already fit); check by test.
+- [ ] `tests/test_created_parts.gd` (a new file): every head 0–4, body 0–4, hands 0–2 and legs 0–2 is valid, 5 and −1 are not; an old look (head, body ≤ 2, hands 0, legs 0) is valid and its look code is still the **16 characters** it was; a look with a head 3, a body 4, hands 1 or legs 2 gives an **18-character** code that `parse_look_code` reads back to the same look (all 3 × … edge values, each part alone, so S2: changing one part keeps the others); a code the server would refuse (head 5, hands 3) is `{}`; `try_create` and `try_change` keep `hands` and `legs`; a saved entry with `hands` 1 is read back by `read` with it, and one with a head 7 is left out; an old saved entry (no `hands`, head 1) is read as hands 0, legs 0 (S12).
+- [ ] Update the lines of `tests/test_created_fighters.gd` that say hands and legs are reserved (a look with hands 1 was invalid) so they say it is valid now; no other old test changes.
+- [ ] Check: `hack_star_godot\tools\test.ps1 -Select created`, `-Select room_protocol`, `-Select save_data_created` and `hack_star_godot\tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 2 — Drawing the new parts
+
+### Goal
+`CreatedModel` draws the new heads, bodies, hands and legs, and still draws every old look exactly as before (S3, S4, S12).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `CreatedModel` (D6): heads 3 (Antenna) and 4 (Cone), bodies 3 (Barrel) and 4 (Robot); hands 0–2 and legs 0–2 as parts of their own — hands 0 and legs 0 draw what the body shapes and `_legs` draw today (nothing changes for any old look), hands 1 (Fists) and 2 (Claws) replace the small dark hand spheres at the arm ends (a table of hand positions per body shape), legs 1 (Springs) and 2 (Wheels) replace the legs and feet. Everything from `FighterModel`'s blocks and `ToonMaterials`, original shapes only (S3), the colours main / second / dark as now. The file comment lists the new shapes.
+- [ ] `tests/test_created_model_parts.gd` (a new file): every combination of one new part with the old ones builds without an error and has the `HeadShape`, `BodyShape` and `Accessory` groups; the model of an old look has **exactly the same part count and bounding box** as before this Step (record the numbers in the test from the old build); each new part adds meshes and changes the look (the head or body group differs from part 0); hands 1 and 2 remove the two hand spheres; the model stays inside the performance budget of the created fighter (the limit `test_new_fighters_detail.gd` uses for the other fighters: part count and `Mesh` count); the idle, run and attack animation and the see-through still work on a fighter with the new parts (`FighterModel.animate`, `_apply_see_through`).
+- [ ] Check: `tools\test.ps1 -Select created_model`, `-Select fighter_model`, `-Select new_fighters_detail` and `tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 3 — Creator screen with more parts
+
+### Goal
+The creator offers five heads, five bodies, three hands and three legs next to the colours, changing one part keeps the rest, and the preview turns while the player changes them; all text in five languages (S1, S2, S4, S29, S30).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `creator.tscn` / `creator_screen.gd`: two more rows, **Hands** and **Legs** (`HandsHeading` / `HandsRow`, `LegsHeading` / `LegsRow`, built like the head and body rows by `_build_shapes` from `CreatedFighters.HANDS` and `LEGS`), the head and body rows now have five buttons; `_on_shape_pressed` and `_show_choice` already change one key and press from `look`; every option button keeps the 76 px height and `custom_minimum_size.x` of the existing ones and the rows wrap (`HFlowContainer`). The scene comment says five heads and bodies, three hands and legs.
+- [ ] Strings (D24): the keys `creator.hands`, `creator.legs`, `creator.head.3`, `creator.head.4`, `creator.body.3`, `creator.body.4`, `creator.hands.0`–`2`, `creator.legs.0`–`2` and the changed text of `creator.problem.look` ("Pick a type, two colours and the parts.") in `game/i18n/creator.gd` in all five languages; `_apply_texts` sets them.
+- [ ] `tests/test_creator_parts.gd` (a new file): the five head buttons, five body buttons, three hands and three legs buttons exist; a tap on a hands button changes only `look["hands"]` (type, colours, head, body, legs stay, S2) and presses only that button; the preview's `FighterStage.model` follows each tap (its skin is the new look code, the model is the created one); a fighter saved with hands 2 and legs 1 reopens with those two buttons pressed; **Save changes** with the new parts calls `Profile.change_fighter` and the saved row has them; every new text exists in the five languages and differs from the key; the screen fits the five sizes with the two longer rows (44 px buttons and 14 px text, the helpers of `test_screen_sizes_super.gd`), with touch taps on a new button.
+- [ ] Check: `tools\test.ps1 -Select creator`, `-Select no_hardcoded`, `-Select strings` and `tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 4 — Skin rules and saving skins
+
+### Goal
+The rules for up to five skins of a created fighter exist as pure code, are saved in the progress, survive a reload and the union of tabs, and an old save with no skins loads as before (S5, S6, S7, S12, S13).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/created_skins.gd` (`CreatedSkins`, D7, D8): `MAX_SKINS` 5, `next_id`, `valid_look`, `read`, `look_of`, `try_add`, `try_change`, `try_delete` (free, `rev` raised, the fighter's own look, name, id and everything else untouched; a skin look is checked like `CreatedFighters.valid_look` without the type). `CreatedFighters.read` keeps the skins through `CreatedSkins.read` (and `_read_entry` / `try_create` give `"skins": []` as now), `CreatedFighters.row` puts them into `skins` (D8). `Hacks.is_skin_unlocked` (D9); `SaveData.read_progress` / `_read_skins` keep the chosen skin of a created fighter when it is one of its skins. Neither `CreatedFighters` nor `GameState` gets a new public function.
+- [ ] `FighterModel.setup` / `_setup_created` and `CreatedModel.look_for` (D10): a created fighter's skin id of the row (`s1`…) gives that skin's look; an unknown skin id gives the fighter's own look; a look code still wins (a friend's fighter).
+- [ ] `tests/test_created_skins.gd` (a new file): the lowest free id, a sixth skin refused as `limit`, an invalid look refused as `look`, an unknown fighter refused, a skin changed keeps its id and the others, a skin deleted frees its id, every change raises `rev` by one and changes nothing else (name, look, type), a skin has no type; `look_of` merges the fighter's type with the skin's parts; `read` leaves out a bad id, a duplicate, a sixth entry and a bad look; the catalogue row has the skins and `Fighters.has_skin("custom", "s1")` is true; `CreatedFighters.merge` takes the entry with the higher `rev` with its skins; **a saved entry without `skins` loads with none** and an old v3 / v4 file with a created fighter is unchanged (S12); `Hacks.is_skin_unlocked` is true for an own skin and false for another fighter's skin id; `SaveData` keeps `selected_skins["custom"] = "s2"` when `s2` exists and turns an unknown one into nothing; `test_created_model.gd`'s rule that a skin id that is not a code uses the row look still holds for `default` and unknown ids.
+- [ ] Check: `tools\test.ps1 -Select created`, `-Select save_data`, `-Select hacks`, `-Select fighter_model` and `tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 5 — Wearing skins at home, in matches and in rooms
+
+### Goal
+The player makes, changes, deletes and chooses a skin through `Profile`; the chosen skin is worn on the home screen, in matches and in rooms, deleting the worn skin puts the default look back, and friends see the same look (S5, S6, S7, S13, S17).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `Profile` (D7; it has 11 public functions): `add_skin(fighter_id, look)`, `change_skin(fighter_id, skin_id, look)` and `delete_skin(fighter_id, skin_id)` — each saves first (so another tab's fighters come in), calls `CreatedSkins.try_*`, on success takes the new list into `GameState.created`, calls `Fighters.use_created`, erases the fighter's cached pictures (like `_finish`), saves at once, emits `progress_changed` and `created_changed(id)` and returns `{ok, reason, id}`; `add_skin` does not wear the new skin, **choosing** is `GameState.select` (own skins are owned, D9); `delete_skin` of the worn skin sets `selected_skins[id]` to `default` before saving (S6). No credit is taken (S5).
+- [ ] `RoomProtocol` (D10): `member_for` passes the skin id on to `_created_member(fighter_id, skin_id, power, hyper)`, which writes the look code of `CreatedSkins.look_of(entry, skin_id)`; a created fighter with no skin or an unknown one sends its own look as today.
+- [ ] `FighterPictures` / the fighter list / the home screen need no change if they read `selected_skins` (check; a created fighter's skin pictures are rendered with `ensure_skins` when the fighter screen needs them, Step 6).
+- [ ] Tests, new files `tests/test_profile_skins.gd` and `tests/test_room_skins.gd`: add three skins, a fourth and a fifth, a sixth refused; the credits are unchanged and `try_change`'s 500 C is not asked (S5); `GameState.select("custom", "s1")` is true and the home screen shows it (`FighterStage.model.skin_id`, `stage.model.fighter_id`); a match and Training build the player with that skin (`MatchArena._player_skin`); a skin changed shows its new colours at once; delete the worn skin → `selected_skins` is `default` and the home shows the default look, delete another skin keeps the worn one (S6); type, power, trophies and the fighter's own look are the same before and after every skin action (S7); the save file read back by a fresh `GameState.load_saved()` has the skins and the chosen one; two tabs (`test_save_tabs.gd`'s way: `save_files.gd` and a second book): a skin made in tab B appears in tab A after `sync_from_store`, and the entry with the higher `rev` wins (S13); `member_for("custom", "s2", …)` has the 18-character look code of that skin's full look, `member_from_wire` reads it back with the same parts and colours and the fighter's name (S17), a friend's seat with new parts reads as Blaze under the old rule (`parse_look_code` is valid, `valid_look` is checked by the model).
+- [ ] Check: `tools\test.ps1 -Select profile`, `-Select game_state`, `-Select room`, `-Select save_tabs` and `tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 6 — Skin screens
+
+### Goal
+On a created fighter's screen the player sees the default look and up to five skins with their pictures, can wear one, and can make, change and delete a skin on the creator screen in skin mode (S5, S6, S29, S30).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `GameState.viewed_skin` (a variable, "" = no skin; `reset()` clears it) and `CreatedSkins.NEW` (D8). `fighter_screen.tscn` / `fighter_screen.gd`: for a created fighter the **Skins** label and the skin row are shown (they are hidden for it today): one `SkinButton` for **Default** and one per skin ("Skin 1" …, the picture rendered from the skin's look with `FighterPictures.ensure_skins`), the worn one marked, a tap previews and **Select** wears it (`GameState.select`), and two new buttons: **Make a skin** (hidden at 5 skins; sets `viewed_skin = ""` and opens `Screens.CREATOR` in skin mode) and **Change skin** (for a previewed own skin; sets `viewed_skin` and opens the same). The catalogue fighters' screen is unchanged.
+- [ ] `creator_screen.gd` skin mode (D10): when `GameState.viewed_skin` is not empty (`""` = the fighter itself, `CreatedSkins.NEW` = a new skin, `"s1"`… = that skin; **Make a skin** sets `NEW`, **Change skin** the skin's id), the name row, the type row, the price chip and the credits chip are hidden, the title is `creator.skinTitle` / `creator.skinChangeTitle`, the look starts from the fighter's look (new) or the skin's look (change), the preview shows the fighter's type with the skin's look code, **Save** is `creator.saveSkin` and calls `Profile.add_skin` / `Profile.change_skin` (free, always enabled when the look is valid) and goes back to the fighter's screen, and a **Delete skin** button (change only) asks first (`ConfirmationDialog`, `creator.deleteSkin.confirm`) and calls `Profile.delete_skin`. The fighter mode of the screen is unchanged.
+- [ ] Strings (D24), area `creator`: `creator.skins`, `creator.skin.n` ("Skin {n}"), `creator.makeSkin`, `creator.changeSkin`, `creator.skinTitle`, `creator.skinChangeTitle`, `creator.saveSkin`, `creator.deleteSkin`, `creator.deleteSkin.confirm`, `creator.skinLimit` — five languages.
+- [ ] Tests, new files `tests/test_fighter_screen_created_skins.gd` and `tests/test_creator_skin_mode.gd`: the skin row of a created fighter has the default and its skins, the catalogue fighters' has not changed; **Make a skin** opens skin mode with no name row and no price, a tap on a part changes only that part and the preview, **Save** adds a skin (credits unchanged) and the fighter screen shows it; **Change skin** reopens it with its parts pressed, saves the change, **Delete skin** with **Cancel** keeps it and with **OK** removes it (and puts `default` back when it was worn); **Make a skin** is not shown at 5 skins; touch taps work (`UiInput.touch`); every text in five languages; both screens fit the five sizes (44 px / 14 px checks).
+- [ ] Check: `tools\test.ps1 -Select creator_skin`, `-Select fighter_screen_created`, `-Select creator_parts` and `tools\lint.ps1` pass (precise names; not a broad `-Select screen`).
+
+### Notes
+Started:
+
+---
+
+## Step 7 — Keeping the data and the blocked notice
+
+### Goal
+The web game asks the browser to keep its saved data, and a visit in which saving is blocked shows a short notice once (S14, S15).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `SaveStore._set_item` (D12): writes through the JavaScript helper that catches the exception and returns whether it worked (defined once with `JavaScriptBridge.eval`; the `localStorage == null` case returns false as today); `write` returns that result. `GameState.save()` stores the result of `_store().write(...)` in `save_blocked` and emits `save_failed` when it is false (a signal and a variable only: no new public function).
+- [ ] `scenes/autoload/save_guard.gd` (`SaveGuard`, an autoload added to `project.godot` after `UiScaler`): in the web export `_ready` calls `navigator.storage.persist()` once (guarded: no `navigator.storage` gives nothing; the promise's error is ignored); it listens to `GameState.save_failed` and, when `SaveGuard.notice_due(shown)` says so, builds the notice on a `CanvasLayer` (layer 100): a `PanelContainer` at the bottom with the text `saving.blocked` and an **OK** button that closes it; a second failure in the same visit shows nothing; `reset()` for the tests. The text and **OK** are `Strings` keys (new area `saving`, five languages: "Your progress cannot be saved in this browser (for example in private browsing), so it will be lost when you close the game.").
+- [ ] Tests, new files `tests/test_save_store_blocked.gd` and `tests/test_save_guard.gd`: a `SaveStore` subclass whose `_set_item` returns false (the test overrides it, as `test_save_store.gd` does) makes `write` false; a `GameState.save()` with such a store sets `save_blocked` and emits `save_failed` once per save; a working store emits nothing; `SaveGuard.notice_due(false)` is true and `notice_due(true)` is false; the notice shows after the first failure, not after the second; **OK** hides it; it has the translated text and fits the five sizes; it is a layer above the current scene (`CanvasLayer.layer` 100); in a desktop run `_ready` does not call JavaScript (`OS.has_feature("web")` is false). The `persist()` call itself is a web-only manual check in Step 16.
+- [ ] Check: `tools\test.ps1 -Select save_store`, `-Select save_guard`, `-Select game_state_save`, `-Select strings` and `tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 8 — Saved straight away and the account name
+
+### Goal
+A test proves that everything the player owns or chooses is saved at once and read back, that leaving a match early changes nothing, and that the home screen shows the right account after a rename or switch in any tab (S8, S9, S10, S11, S12, S13, S16).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `tests/test_saving_everything.gd` (new, D13): for each change — a hack, a bought skin, a created fighter and its parts, a skin and the worn skin, an unlock, an upgrade, credits earned, trophies, a bot level, a bot count, the language, a rename, a new account, a switch — make it through the public operation, then **without calling `save()` yourself** read the file back with a fresh `GameState.reset()` + `load_saved()` and compare (S10, S11); a save written by the spec 15 build (`save_files.gd` writes a v4 file with a created fighter of head 2, hands 0) loads with the same look and no skins (S12); a v1, v2 and v3 file still load (one existing helper per version).
+- [ ] `tests/test_match_unfinished.gd` (new, S16): start a match, leave it (Back) before the end and compare the save file's text before and after: equal; the credits and trophies are unchanged; a new `GameState.load_saved()` starts at home with no match resumed.
+- [ ] `tests/test_home_account_sync.gd` (new, S8, S9; the home tests are at the 20-test limit): a rename made in **another tab** (a stored book with the account renamed and a higher revision, then `sync_from_store`) shows the new name and tooltip on the open home screen; after a switch the home shows the credits, the trophies, the fighter and the **worn skin** (a created fighter with a skin) of the other account; adding an account shows its name and fighter at once; closing the accounts panel after a rename leaves the name shown. If a case fails, fix it in `home.gd` / `Profile` (the screen already listens to `progress_changed` and `account_changed`).
+- [ ] Check: `tools\test.ps1 -Select saving_everything`, `-Select match_unfinished`, `-Select home_account` and `tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 9 — Device settings in the save
+
+### Goal
+The save has a device-level block that holds the music choice and developer mode, shared by every account of the browser, kept like everything else and merged between tabs (S10, S18, S24).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/device_settings.gd` (`DeviceSettings`, D11): `defaults`, `read`, `merge`, `with_music`, `with_developer`; the music track is a string of at most 40 characters of `a–z`, `0–9`, `-` or empty; every wrong field is the default for that field.
+- [ ] `AccountsData` (D11): `book` gets the `device` key (default `defaults()`), `to_json` writes `"device"`, `from_json` reads it with `DeviceSettings.read` (a file without it gives the defaults), `merge` joins the two blocks with `DeviceSettings.merge`; `from_legacy` gives the defaults; the class comment names the field and says the version stays 4.
+- [ ] `GameState` (D11): the variable `device` (`DeviceSettings.defaults()`), `reset()` puts the defaults back, `save()` writes it (inside the book), `load_saved` and `sync_from_store` take it (the stored block when its `rev` is higher; `progress_changed` is emitted by `sync_from_store` as today). No new public function.
+- [ ] `tests/pre_run_hook.gd` needs nothing for the device (it is reset by `GameState.reset()`).
+- [ ] Tests, new files `tests/test_device_settings.gd` and `tests/test_game_state_device.gd`: the defaults (music on, no track, developer off, `rev` 0); `read` of a wrong type, a track with a space or 41 characters, an unknown key, `rev` −1 and a float with a fraction gives the default of that field only; `with_music` / `with_developer` change one field and raise `rev`; `merge` takes the higher `rev` and this tab's on a tie; a book without `device` (every v4 file of spec 15) reads with the defaults and **no account is changed** (S12); a save and reload keeps the block; **a switch of account keeps it, a reset of the current account keeps it** (device-level, not per account); a stored block with a higher `rev` from another tab replaces this tab's after `sync_from_store`, a lower one does not; `AccountsData.to_json` of a book with the block reads back equal.
+- [ ] Check: `tools\test.ps1 -Select device`, `-Select accounts_data`, `-Select save_tabs`, `-Select game_state` and `tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 10 — Local music folder and export
+
+### Goal
+The existing tracks and their lists are in the git-ignored `assets/music/` on this computer, Git shows none of it, and the web export ships the chosen tracks when they are there and works without them (S20, S36).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] Copy once, with PowerShell commands run by this Step and **not saved as a script** (D3, D4): create `hack_star_godot\assets\music\dev\files\`; copy `ui\dev\music\files\*.mp3` there; copy `ui\dev\music\candidates.local.json` to `assets\music\dev\candidates.json`; copy `ui\public\assets\music\*.mp3` and then `ui\src\lib\music\tracks.local.json` (as `tracks.json`) to `assets\music\`; create the empty file `assets\music\dev\.gdignore`. If a source file is missing, say so in Notes and go on (the other developer's computer has none either).
+- [ ] Check the copy: 15 files in `dev\files`, 5 `.mp3` and `tracks.json` in `assets\music`, every `file` named in the two JSON files exists, the five `chosen` entries match the five top-level files; `git check-ignore -v hack_star_godot/assets/music/tracks.json hack_star_godot/assets/music/dev/files/<one file>` names `/assets/music/`; `git status --short hack_star_godot/assets` prints **nothing**; `git ls-files hack_star_godot/assets/music` prints nothing (S36). Stop and tell the author if any of it is tracked.
+- [ ] `export_presets.cfg` (D22): `include_filter="assets/music/tracks.json"` and `assets/music/dev/*` added to `exclude_filter` (the rest of the line stays as it is). `tools\check_tools.ps1` and `tools\export_web.ps1` need no change (it already imports first).
+- [ ] Check the editor sees the chosen tracks: run `godot --headless --path hack_star_godot --import` (via `tools\godot.ps1`'s `Find-Godot`) and check that `assets\music\*.mp3` got `.import` files and `assets\music\dev\` got none (the `.gdignore`). Those `.import` files are inside the ignored folder: `git status` stays empty.
+- [ ] Check: `tools\lint.ps1` passes; `tools\export_web.ps1` passes and `Select-String -Path hack_star_godot\build\web\*.pck -Pattern 'assets/music/' -SimpleMatch -List` shows the chosen tracks and `tracks.json` and **no** `assets/music/dev/` (the full with-and-without check is Step 16).
+
+### Notes
+Started:
+
+---
+
+## Step 11 — Music rules and the music player
+
+### Goal
+The music rules exist as pure code, and with music on the chosen track plays in every match, in Training and in rooms, stops when they end or the player leaves, pauses while the tab is hidden, and is silent with music off or with no tracks (S18, S19, S22).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/music_library.gd` (`MusicLibrary`, D15, D16): the constants, `is_allowed_licence`, `licence_url`, `parse_tracks`, `parse_candidates`, `track_for`, `credit_line`, `choose`, `unchoose`, `remove`, `shipped`, `should_play`; a file name must be `[\w-]+\.mp3`, an id `[a-z0-9-]{1,40}`.
+- [ ] `scenes/autoload/music.gd` (`Music`, D14), an autoload added to `project.godot` after `SaveGuard`: `tracks_source` (a `Callable` that gives the track list; the default reads `res://assets/music/tracks.json` with `FileAccess` and `MusicLibrary.parse_tracks`, an absent or broken file gives `[]`), `start()`, `stop()`, `is_playing()`, `current_track()`, `set_page_visible(visible)`, `refresh()` (called after a Settings change: starts the right track or stops while a match is wanted), the stream loading of D14, and in the web export a `visibilitychange` callback to `set_page_visible`. `Arena._ready` calls `Music.start()`, `Arena._exit_tree` calls `Music.stop()`, and `MatchArena` and `GuestArena` call `Music.stop()` when the match is decided (before they open the result). `tests/pre_run_hook.gd` calls `Music.stop()` and resets `Music.tracks_source` and the visibility at each boundary (D23).
+- [ ] Tests, new files `tests/test_music_library.gd` and `tests/test_music.gd`: the licence table (`CC0`, `CC0 1.0`, `CC BY 3.0`, `CC BY 4.0`, `Made for Hack star` allowed; `CC BY`, `CC BY-NC 4.0`, `CC BY-SA 3.0`, `CC BY-ND 4.0`, `CC BY 5.0`, `` refused) and `licence_url` for each; `parse_tracks` leaves out a bad file name, a bad id, a missing field and a licence not allowed; `track_for` (the chosen, the first when it is gone, none when empty); `choose` refuses an unknown id, a licence that is not allowed and an 11th track, `unchoose` and `remove` (a chosen track cannot be removed, S27); `should_play` for every combination; with a fake track list (`tracks_source`) and music on, `Arena` (Training) **starts** the player, leaving it **stops** it; the same for `MatchArena` and for a room's `GuestArena`; with `device.music.on` false nothing plays; with no tracks nothing plays and **no error is printed**; a chosen track that no longer exists plays the first; `set_page_visible(false)` pauses and `set_page_visible(true)` goes on **only** while a match is running, and does nothing after the match ended (S19); the music stops when the match is decided, before the result screen; `Music.refresh()` after turning the music off stops a running track. No test needs a real audio file: the fake tracks point to a missing file and the stream is built from a tiny generated `AudioStreamWAV` (a `stream_factory` hook) so `is_playing()` works headless.
+- [ ] Check: `tools\test.ps1 -Select music`, `-Select arena`, `-Select match_arena`, `-Select guest_arena` and `tools\lint.ps1` pass. Manual, not a test: with the copied tracks (Step 10), `godot --path hack_star_godot` plays the chosen track in Training and stops on Back; note it in Notes.
+
+### Notes
+Started:
+
+---
+
+## Step 12 — Music and developer mode in Settings
+
+### Goal
+Settings has the music switch and track choice, an **About** button, a **Developer mode** control that asks for the code, and — in developer mode only — a **Developer page** button; all text in five languages (S18, S24, S29, S30).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/developer_mode.gd` (`DeveloperMode`, pure): `accepts(text)` → `QrPassword.accepts(text)` (one code, S24). `scenes/ui/developer_code.tscn` / `developer_code.gd` (`DeveloperCode`, D17): a dimmed overlay panel with the intro, a `LineEdit` (secret off, as the QR page), **OK**, **Cancel** and a message label; signals `accepted` and `cancelled`; a wrong code shows `dev.wrongCode` and clears the field; Enter submits; texts are `Strings` keys.
+- [ ] `settings.tscn` / `settings.gd` (D17): the **Music** block (`MusicHeading`, `MusicSwitch`, `MusicTracksRow` of toggle buttons from `Music.tracks_source`, `MusicNone` label), **About** (`AboutButton` → `Screens.ABOUT`), **Developer mode** (`DeveloperSwitch`, a toggle) and `DeveloperPageButton` (visible only when `GameState.device["developer"]`; → `Screens.DEV`); a tap on the music switch or a track sets `GameState.device` with `DeviceSettings.with_music`, saves at once and calls `Music.refresh()`; turning developer mode on opens `DeveloperCode` and only `accepted` sets it (`with_developer(true)`) and saves, `cancelled` puts the switch back; turning it off sets it with no code. The buttons follow `progress_changed` (another tab) and the texts follow `language_changed`. New constants `Screens.ABOUT` and `Screens.DEV` (the scenes come in Steps 13 and 15; the buttons are tested with the constants).
+- [ ] Strings (D24), new area `music` (registered): `music.title`, `music.on`, `music.off`, `music.track`, `music.none`, `dev.mode`, `dev.codeIntro`, `dev.wrongCode`, `dev.page`, `settings.about`; OK and Cancel reuse `common.ok` and `common.cancel` — five languages.
+- [ ] Tests, new files `tests/test_settings_music.gd`, `tests/test_developer_code.gd` and `tests/test_settings_developer.gd`: music is **on the first time** and the switch shows it; a tap on the switch turns it off and the save file read back by a fresh `GameState.load_saved()` has it off; the choice is the same after **switching account** (device-level, S18); a track button saves the track and `Music` plays it in the next match; with no track the block says `music.none`; **About** has a button that calls `Screens.go_to(Screens.ABOUT)` (checked with the constant only); the **Developer mode** toggle opens `DeveloperCode`, a wrong code (`m6d2`, ` M6D2`, `""`) shows the message and leaves it off, `M6D2` turns it on, saves it and shows **Developer page**, **Cancel** puts the switch back, turning it off hides the button without a code; a player who never turned it on has no **Developer page** button anywhere in the settings tree; the same code is the QR page's (`QrPassword.PASSWORD`); every text in five languages; Settings fits the five sizes with the new rows (44 px / 14 px, touch taps, the scroll reaches the last button).
+- [ ] Check: `tools\test.ps1 -Select settings`, `-Select developer`, `-Select music`, `-Select strings`, `-Select no_hardcoded` and `tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 13 — About panel
+
+### Goal
+Settings opens an **About** screen with the game's name and version, the credits of every shipped track read from the local track list, the tracks note and the MIT licence with its copyright line (S23, S29, S30).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `project.godot`: `config/version="0.17.0"` (D18). `game/about_credits.gd` (`AboutCredits`, pure): `lines(tracks)` → `[{title, source, credit, licence, licence_url}]` (`credit` is the track's `credit` when it has one, else its `author`; `licence_url` from `MusicLibrary.licence_url`, empty for music made for the project) and `bbcode(lines)` (the title as `[url=source]`, the licence as `[url=licence_url]` when there is one); `version()` reads `application/config/version`.
+- [ ] `scenes/about.tscn` / `about.gd` (`Screens.ABOUT` exists from Step 12): `MenuBackground`, header with Back and the title, a scrolling column: the name and version (`about.version` "Version {version}"), the **Music** credits in a `RichTextLabel` (BBCode, `meta_clicked` → `OS.shell_open`; `about.noMusic` when there are none), the note `about.tracksNote` (the tracks are unchanged and not under the MIT licence), and the licence heading with `about.mit` (the MIT text, "© 2026 Martin Nordio and Mattia Nordio" in its first line; the text is the same legal English in the five languages, D18). The credits read `Music.tracks_source`, so they always match the tracks in the build.
+- [ ] Strings (D24), area `music`: `about.title`, `about.version`, `about.music`, `about.noMusic`, `about.tracksNote`, `about.licence`, `about.mit`; the existing `test_strings.gd` font test checks the characters of `©`.
+- [ ] Tests, new files `tests/test_about_credits.gd` and `tests/test_about_screen.gd`: `lines` for a track with a `credit` (the credit, not the author), one without, a CC0 track (a licence link to the CC0 page), a "Made for Hack star" track (no link) and a bad track (not listed); the BBCode has the source and licence URLs; the screen shows the name "Hack star" and the version from `ProjectSettings`, one credits entry per fake track with its links, the note, and the MIT text with "© 2026 Martin Nordio and Mattia Nordio" and "Permission is hereby granted"; with no tracks it shows `about.noMusic` and the licence; Back goes home (`Screens.HOME`); the credits follow `tracks_source` (a different fake list gives different lines); the texts follow the language; it fits the five sizes (a long credit wraps, 14 px text) and scrolls.
+- [ ] Check: `tools\test.ps1 -Select about`, `-Select strings`, `-Select no_hardcoded` and `tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 14 — Music tools and the request text
+
+### Goal
+The pure and file parts of the developer page's music tools exist and refuse to work anywhere but the desktop run from the project folder, and the ready-to-copy request for the AI assistant is built from the rules (S20, S21, S22, S26, S27, S28, S37).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/dev/music_tools.gd` (`MusicTools`, `extends RefCounted`, D2, D3): `root` (default `res://assets/music`; a test gives a folder under `user://test/music/`), `allowed_override` (a test variable; null = the real rule), `available()` (D2), `list()` → `{ok, candidates}` from `dev/candidates.json` (`MusicLibrary.parse_candidates`), `stream_for(id)` → `{ok, stream}` (an `AudioStreamMP3` from the bytes of `dev/files/<file>`, looping), `choose(id)` (`MusicLibrary.choose`, then copies `dev/files/<file>` to `<root>/<file>` and rewrites `tracks.json` with `MusicLibrary.shipped`), `unchoose(id)` (deletes the copy, rewrites `tracks.json`), `delete(id)` (`MusicLibrary.remove`, then deletes `dev/files/<file>` and rewrites `candidates.json`). Every function starts with `if not available(): return {"ok": false, "reason": "tools"}` (S37). A failed write leaves both JSON files and the files as they were (write to the lists last, delete files last); the file name is checked with `MusicLibrary` so no path leaves the folder. No error for a missing folder: `list` gives `[]`.
+- [ ] `game/dev/music_request.gd` (`MusicRequest.text(candidates)`, D21): English text, deterministic. These two files are in `game/dev/`, which D19 exempts from the no-hard-text test: add `res://game/dev` and `res://scenes/dev` to `SKIPPED_FOLDERS` in `tests/test_no_hardcoded_text.gd` (the comment says why: the developer page is English only, S29) and create `tests/test_dev_folders.gd` (D19) — the list of files in the two folders, no `Strings` area in them, and only `Screens`, `settings.gd` and `home.gd` mention `scenes/dev/dev_page.tscn` or `Screens.DEV`.
+- [ ] Tests, new files `tests/test_music_tools.gd` and `tests/test_music_request.gd` (all in a temporary `user://test/music/` folder with tiny fake `.mp3` byte files and a fake JSON list; nothing touches `res://assets/music`): with `allowed_override` false **every** action — `list`, `stream_for`, `choose`, `unchoose`, `delete` — returns `{ok: false, reason: "tools"}` and changes no file (S37); with it true: `list` shows the candidates and their `chosen` flags, `choose` copies the file and writes `tracks.json` with the track without `chosen`, an 11th choose and a licence not allowed are refused with their reason and no copy is made, `unchoose` removes the copy and the entry, `delete` of a chosen track is refused and the file stays, `delete` of an unchosen one removes the entry and the file (S27), a bad file name (`..\x.mp3`) is refused, a missing folder lists nothing and breaks nothing; `available()` is false when `OS.has_feature("web")` is simulated (a `web_override` variable) and when `project.godot` is missing (a `project_file` variable); the request text names the three moods, all allowed licences and the NC / ND / SA exclusion, "15", the number still free, the existing titles and the fields to record (S28); it is the same text twice (deterministic).
+- [ ] Check: `tools\test.ps1 -Select music_tools`, `-Select music_request`, `-Select dev_folders`, `-Select no_hardcoded` and `tools\lint.ps1` pass.
+
+### Notes
+Started:
+
+---
+
+## Step 15 — Developer page
+
+### Goal
+The developer page opens by `?dev` (or `-- --dev`) and, in developer mode, from Settings; it asks the code first when developer mode is off, and its Music section lists the candidates and lets the developer play, choose up to ten, delete one and copy the request — on the developer's own computer only (S24, S25, S26, S27, S28, S33, S37).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `Screens.start_dev` (D20): set in `Screens._ready` from `location.search` (web, the `dev` parameter removed from the address with `history.replaceState`, as `GameState._take_start_code` does for `?hack=`) or `OS.get_cmdline_user_args()` (`--dev`); `Home._ready` goes to `Screens.DEV` with `call_deferred` and clears it, next to the existing `start_code` and `start_room` checks. `tests/pre_run_hook.gd` resets it (D23).
+- [ ] `scenes/dev/dev_page.tscn` / `dev_page.gd` and `scenes/dev/music_section.gd` (+ one row scene or a code-built row, `scenes/dev/music_row.gd`) (D19; English only, desktop-first, all in `scenes/dev/`): its own dark scrolling background; a `SECTIONS` list with **Music**; the code prompt first when developer mode is off (the shared `DeveloperCode`, accepted → developer mode on and saved), a **Back** button; the Music section from `MusicTools` (`list`, `stream_for`, `choose`, `unchoose`, `delete`): the counts, one row per candidate with the title, author, the source as a `LinkButton`, the licence as a link (`MusicLibrary.licence_url`), the credit the source asks for, the **Chosen** mark, **Play/Stop** (one track at a time, on the page's own `AudioStreamPlayer`, stopped when the page closes or `Music` starts), **Choose/Unchoose** and **Delete** (disabled for a chosen track, asks first), the reason of a refused action in a message line, and the **request** in a read-only `TextEdit` with **Copy** (`DisplayServer.clipboard_set`). When `MusicTools.available()` is false the section shows "Music tools work only in the desktop run from the project folder on your computer." and read-only rows (no buttons but Copy). After **Choose** or **Unchoose** it calls `Music.refresh()` so Settings shows the new list.
+- [ ] Tests, new file `tests/test_dev_page.gd` (a `MusicTools` with a temporary root and `allowed_override`; the rest as in Step 14): the page asks the code when developer mode is off and shows the Music section after `M6D2`; with developer mode on it opens straight to the section; a wrong code shows a message and no section; with tools allowed the rows show the title, author, source, licence and credit of each fake candidate and a chosen mark for the chosen ones; Choose on an 11th and on a refused licence shows the reason; Delete is disabled for a chosen track and asks first for another; Play starts a stream and Stop stops it; Copy puts the request on the clipboard; with tools not allowed (web or elsewhere) there are no Play, Choose or Delete buttons and the notice shows; `Screens.start_dev` true takes `Home` to the page and clears it; the Settings button leads to it only in developer mode (Step 12); the page fits the 1280 × 720 and 1920 × 1080 sizes (desktop-first) and scrolls with 15 candidates.
+- [ ] Check: `tools\test.ps1 -Select dev_page`, `-Select home_dev`, `-Select dev_folders`, `-Select music_tools` and `tools\lint.ps1` pass. Manual, not a test: a desktop run `godot --path hack_star_godot -- --dev` shows the 15 copied candidates, plays one, and a choose and unchoose changes only the git-ignored folder (`git status` stays empty); note it in Notes.
+
+### Notes
+Started:
+
+---
+
+## Step 16 — Final check and documents
+
+### Goal
+What worked before still works, the whole game is checked and exported with and without music, and the documents describe the new parts, skins, saving, music, the About panel, developer mode and the developer page (S10, S29, S30, S35, S36).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `hack_star_godot/README.md` (S35, S36): a section **Create a fighter** gains the parts and skins; a new section **Music and the developer page** (where the git-ignored folder is `assets/music/` and its layout D3, that the repository has no music and every developer adds their own, the recommended licences — CC0 and CC BY with its version, never NC, ND or SA — and what each needs, how a new track is checked: read the licence on its source page, keep a dated copy of that page, and whoever adds a track is responsible for it; Settings' Music and About; developer mode and the code; how to run the page, `godot --path hack_star_godot -- --dev` or Settings in developer mode; that the tools work only in the desktop run from the project folder; that the web export plays the tracks chosen on that computer and is silent without them); **Resources outside the folder** updated (the Music row is no longer "later"); a line on saving (saved at once, the browser is asked to keep the data, the one-time notice) and on `config/version`. **Art** sentence on music: "Music is made for the project or uses a free licence (CC0 or CC BY, credited in the game's About panel)."
+- [ ] `hack_star_godot/docs/architecture.md` (S35): *Layout* and *Screens* (the creator's new rows and skin mode, the fighter screen's skin row, About, the developer page, the Settings rows, `SaveGuard`'s notice layer), *Game rules* (`CreatedSkins`, `DeviceSettings`, `MusicLibrary`, `AboutCredits`, `DeveloperMode`, `game/dev/` with `MusicTools` and `MusicRequest`, the changed `CreatedFighters` parts and `Hacks.is_skin_unlocked`), *Saved progress* (the created entry's `skins`, the `device` block and its merge, the blocked-save signal), *Server, hack codes and rooms* (the skin look code), the new autoloads `SaveGuard` and `Music` (*Layout*), *Languages* (the areas `saving` and `music`; the dev folders exempt), *Art and licences* (music: none in the repository, D3), *Tests and checks* (the new test files) and the "Spec order" mark.
+- [ ] `hack_star_godot/LICENSES.md`: a **Music** section that names **no track**: the repository has no music; the git-ignored local folder; the recommended licences and what each needs; the rule that whoever adds a track checks its licence on its source page and is responsible for it; the About panel credits the local list (S36).
+- [ ] Info: `Vocabulary` gets "Skin" updated (a created fighter can have up to 5 of your own skins, free) and "Music" and "About" if the page's list has room (the count in `test_vocabulary.gd` follows); `ControlsHelp.how_to_play()` gets a short **Music** line in the Settings text and a sentence in "Create a fighter" about hands, legs and skins (numbers from `CreatedFighters` / `CreatedSkins`); `test_vocabulary.gd` and `test_controls_help.gd` are extended; the texts in five languages (areas `vocab` and `help`).
+- [ ] `hack_star_godot/.specs/features/README.md`: this spec's row is `implemented`.
+- [ ] Check: the whole `hack_star_godot\tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass. Then the export **without** music: rename `assets\music` to `assets\music_off`, run `tools\export_web.ps1` (it passes, no warning about music), rename it back, and check the first `.pck` has the chosen tracks and `tracks.json` and no `assets/music/dev/` while the second has no `assets/music/` entry; `git status --short hack_star_godot/assets` is empty. Manual play-test on a desktop run (note it in Notes): the Music switch and the track choice persist after closing; the track plays in Training, a bot match and a room; About lists the five credits with working links; a created fighter with new parts and a skin shows at home, in a match and (second tab or device) in a room; in the web export (`tools\serve_web.ps1`) the persistence request is made (`navigator.storage.persisted()` in the browser console) and the notice shows once in a private window that blocks storage.
+
+### Notes
+Started:
+
+---
+
+## Deferred Items
+
+| Task | Reason | Target Spec |
+|------|--------|-------------|
+| The Graphics section of the developer page | S25 says spec 2 adds it; the page has a `SECTIONS` list to add it to | the graphics review spec |
+| A volume slider, sound effects, a track per world | Not asked; one looping track at a fixed volume is enough | none |
+| Names for skins, more than five skins, sharing a skin with friends | S5 says five; a skin has no name (D7) | none |
+| Merging the skins of two tabs one by one | The entry with the higher `rev` wins as for every created fighter (D7, spec 16 D7) | none |
+| Music tools in the web export, a music folder picker | Godot cannot write files from a web export (D2, Q1) | none |
+| A committed copy script for the tracks | The repository must name no track and no old path (D4, S36) | none |
+| Music on an iPad before the first tap | Browsers start audio only after a tap; matches always start with one | none |
+| Skins for fighters of the catalogue made by the player | S5 is about created fighters only | none |
+
+---
+
+## Review Log
+
+| Date | Reviewer | Scope | Outcome | Findings |
+|------|----------|-------|---------|----------|
+| _YYYY-MM-DD_ | _AI assistant (model) / person_ | _requirements / plan / diff_ | _Approve / Request changes_ | _notes_ |
+
+---
+
+## Definition of Done
+
+- [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
+- [x] Plan · Part 2 written; every Step has a goal and tasks
+- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [ ] Review · review page written; no Blocking finding open
+- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted
