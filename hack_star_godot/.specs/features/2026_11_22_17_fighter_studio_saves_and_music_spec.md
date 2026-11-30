@@ -15,6 +15,7 @@
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.57 M (211 k in · 5.28 M cached · 71 k out) | CHF 1.48 (176 credits) | Part 2 written (sub-agent `p17-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.71 M (50 k in · 1.65 M cached · 13 k out) | CHF 0.36 (42 credits) | Step 1 done (sub-agent `s17-step1` from 13:49) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.16 M (80 k in · 2.05 M cached · 33 k out) | CHF 0.61 (73 credits) | Step 2 done (sub-agent `s17-step2` from 13:58) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.28 M (77 k in · 2.18 M cached · 22 k out) | CHF 0.53 (63 credits) | Step 3 done (sub-agent `s17-step3` from 14:06) |
 
 ---
 
@@ -259,7 +260,7 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 |------|-------------|--------|--------|
 | **1** | Look parts in the rules and look codes | ✅ Done | [→ Step 1](#step-1--look-parts-in-the-rules-and-look-codes) |
 | **2** | Drawing the new parts | ✅ Done | [→ Step 2](#step-2--drawing-the-new-parts) |
-| **3** | Creator screen with more parts | ⬜ Not started | [→ Step 3](#step-3--creator-screen-with-more-parts) |
+| **3** | Creator screen with more parts | ✅ Done | [→ Step 3](#step-3--creator-screen-with-more-parts) |
 | **4** | Skin rules and saving skins | ⬜ Not started | [→ Step 4](#step-4--skin-rules-and-saving-skins) |
 | **5** | Wearing skins at home, in matches and in rooms | ⬜ Not started | [→ Step 5](#step-5--wearing-skins-at-home-in-matches-and-in-rooms) |
 | **6** | Skin screens | ⬜ Not started | [→ Step 6](#step-6--skin-screens) |
@@ -365,14 +366,19 @@ Started: 2026-11-30 13:58
 The creator offers five heads, five bodies, three hands and three legs next to the colours, changing one part keeps the rest, and the preview turns while the player changes them; all text in five languages (S1, S2, S4, S29, S30).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `creator.tscn` / `creator_screen.gd`: two more rows, **Hands** and **Legs** (`HandsHeading` / `HandsRow`, `LegsHeading` / `LegsRow`, built like the head and body rows by `_build_shapes` from `CreatedFighters.HANDS` and `LEGS`), the head and body rows now have five buttons; `_on_shape_pressed` and `_show_choice` already change one key and press from `look`; every option button keeps the 76 px height and `custom_minimum_size.x` of the existing ones and the rows wrap (`HFlowContainer`). The scene comment says five heads and bodies, three hands and legs.
-- [ ] Strings (D24): the keys `creator.hands`, `creator.legs`, `creator.head.3`, `creator.head.4`, `creator.body.3`, `creator.body.4`, `creator.hands.0`–`2`, `creator.legs.0`–`2` and the changed text of `creator.problem.look` ("Pick a type, two colours and the parts.") in `game/i18n/creator.gd` in all five languages; `_apply_texts` sets them.
-- [ ] `tests/test_creator_parts.gd` (a new file): the five head buttons, five body buttons, three hands and three legs buttons exist; a tap on a hands button changes only `look["hands"]` (type, colours, head, body, legs stay, S2) and presses only that button; the preview's `FighterStage.model` follows each tap (its skin is the new look code, the model is the created one); a fighter saved with hands 2 and legs 1 reopens with those two buttons pressed; **Save changes** with the new parts calls `Profile.change_fighter` and the saved row has them; every new text exists in the five languages and differs from the key; the screen fits the five sizes with the two longer rows (44 px buttons and 14 px text, the helpers of `test_screen_sizes_super.gd`), with touch taps on a new button.
-- [ ] Check: `tools\test.ps1 -Select creator`, `-Select no_hardcoded`, `-Select strings` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `creator.tscn` / `creator_screen.gd`: two more rows, **Hands** and **Legs** (`HandsHeading` / `HandsRow`, `LegsHeading` / `LegsRow`, built like the head and body rows by `_build_shapes` from `CreatedFighters.HANDS` and `LEGS`), the head and body rows now have five buttons; `_on_shape_pressed` and `_show_choice` already change one key and press from `look`; every option button keeps the 76 px height and `custom_minimum_size.x` of the existing ones and the rows wrap (`HFlowContainer`). The scene comment says five heads and bodies, three hands and legs.
+- [x] Strings (D24): the keys `creator.hands`, `creator.legs`, `creator.head.3`, `creator.head.4`, `creator.body.3`, `creator.body.4`, `creator.hands.0`–`2`, `creator.legs.0`–`2` and the changed text of `creator.problem.look` ("Pick a type, two colours and the parts.") in `game/i18n/creator.gd` in all five languages; `_apply_texts` sets them.
+- [x] `tests/test_creator_parts.gd` (a new file): the five head buttons, five body buttons, three hands and three legs buttons exist; a tap on a hands button changes only `look["hands"]` (type, colours, head, body, legs stay, S2) and presses only that button; the preview's `FighterStage.model` follows each tap (its skin is the new look code, the model is the created one); a fighter saved with hands 2 and legs 1 reopens with those two buttons pressed; **Save changes** with the new parts calls `Profile.change_fighter` and the saved row has them; every new text exists in the five languages and differs from the key; the screen fits the five sizes with the two longer rows (44 px buttons and 14 px text, the helpers of `test_screen_sizes_super.gd`), with touch taps on a new button.
+- [x] Check: `tools\test.ps1 -Select creator`, `-Select no_hardcoded`, `-Select strings` and `tools\lint.ps1` pass.
 
 ### Notes
-Started:
+Started: 2026-11-30 14:06
+- A `.tscn` cannot hold a comment, so the "five heads and bodies, three hands and legs" comment is the class comment of `creator_screen.gd`. The two new rows are built like the others (`_build_shapes`, 76 px × 130 px buttons, `HFlowContainer`); `_show_choice` reads `look.get("hands", 0)` so an old look still presses the first button.
+- New texts: `creator.hands.0` is "Round" (the small dark spheres) and `creator.legs.0` "Feet" (the legs drawn today); the other keys follow the spec. `creator.problem.look` now reads "Pick a type, two colours and the parts." in all five languages.
+- Headless runs cannot render a screenshot: the five sizes are checked with rectangles (rows inside the width, 44 px touch height, 14 px text, the last Legs button reachable by scrolling, a phone in landscape scrolls) and two phone sizes in all five languages. Touch taps on the new buttons run in the 1280×720 root window (`UiInput.touch`).
+- Checks: `-Select creator` 24 tests (15 old + 9 new), `-Select created` 126, `-Select no_hardcoded` 2, `-Select strings` 11, `-Select new_screens_languages` 3, lint OK.
+**Done (2026-11-27 · ~5 min · Claude Sonnet 5.5)** — the creator has Hands and Legs rows, five heads and bodies, all texts in five languages; new `tests/test_creator_parts.gd` (9 tests). `-Select creator` 24 passing, lint OK · 2.28 M · CHF 0.53
 
 ---
 

@@ -142,6 +142,24 @@ layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 
+[node name="HandsHeading" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="HandsRow" type="HFlowContainer" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="LegsHeading" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="LegsRow" type="HFlowContainer" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
 [node name="Footer" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
 theme_override_constants/separation = 16

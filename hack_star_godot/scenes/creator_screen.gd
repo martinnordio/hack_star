@@ -1,8 +1,9 @@
 class_name CreatorScreen
 extends Control
-## The creator screen (spec 15 D18; S8, S21, S24, S25, S27, S34): the player designs a fighter —
-## a name, one of the 5 types, a main and a second colour of 8, 3 heads and 3 bodies — with a live
-## 3D preview. `GameState.viewed_fighter` says what it does: a created fighter's id changes that
+## The creator screen (spec 15 D18, spec 17 D6; S1, S8, S21, S24, S25, S27, S34): the player designs
+## a fighter — a name, one of the 5 types, a main and a second colour of 8, 5 heads, 5 bodies, 3
+## hands and 3 legs — with a live 3D preview. `GameState.viewed_fighter` says what it does: a
+## created fighter's id changes that
 ## fighter, anything else creates a new one. The title, the price and the button all come from
 ## `CreatedFighters` (`mode`, `cost`, `try_create` / `try_change`), so they never disagree.
 ## **Create** and **Save changes** call `Profile` and then open the Fighters list. Every text is a
@@ -36,7 +37,8 @@ var _main_buttons: Array[Button] = []
 var _second_buttons: Array[Button] = []
 var _head_buttons: Array[Button] = []
 var _body_buttons: Array[Button] = []
-
+var _hands_buttons: Array[Button] = []
+var _legs_buttons: Array[Button] = []
 @onready var _title: Label = $Margin/Column/Header/Title
 @onready var _credits_chip: IconChip = $Margin/Column/Header/CreditsChip
 @onready var _body: BoxContainer = $Margin/Column/Body
@@ -54,6 +56,10 @@ var _body_buttons: Array[Button] = []
 @onready var _head_row: HFlowContainer = $Margin/Column/Body/Scroll/Rows/HeadRow
 @onready var _body_heading: Label = $Margin/Column/Body/Scroll/Rows/BodyHeading
 @onready var _body_row: HFlowContainer = $Margin/Column/Body/Scroll/Rows/BodyRow
+@onready var _hands_heading: Label = $Margin/Column/Body/Scroll/Rows/HandsHeading
+@onready var _hands_row: HFlowContainer = $Margin/Column/Body/Scroll/Rows/HandsRow
+@onready var _legs_heading: Label = $Margin/Column/Body/Scroll/Rows/LegsHeading
+@onready var _legs_row: HFlowContainer = $Margin/Column/Body/Scroll/Rows/LegsRow
 @onready var _price_chip: IconChip = $Margin/Column/Footer/PriceChip
 @onready var _save_button: Button = $Margin/Column/Footer/SaveButton
 
@@ -128,6 +134,8 @@ func _build_options() -> void:
 	_build_swatches(_second_row, _second_buttons, "Second", "second")
 	_build_shapes(_head_row, _head_buttons, "Head", "head", CreatedFighters.HEADS)
 	_build_shapes(_body_row, _body_buttons, "Body", "body", CreatedFighters.BODIES)
+	_build_shapes(_hands_row, _hands_buttons, "Hands", "hands", CreatedFighters.HANDS)
+	_build_shapes(_legs_row, _legs_buttons, "Legs", "legs", CreatedFighters.LEGS)
 
 
 func _build_swatches(
@@ -194,6 +202,8 @@ func _apply_texts() -> void:
 	_second_heading.text = Strings.t("creator.secondColor")
 	_head_heading.text = Strings.t("creator.head")
 	_body_heading.text = Strings.t("creator.body")
+	_hands_heading.text = Strings.t("creator.hands")
+	_legs_heading.text = Strings.t("creator.legs")
 	for type_id: String in _type_buttons:
 		_type_buttons[type_id].text = FighterTypes.name_of(type_id)
 	for buttons: Array[Button] in [_main_buttons, _second_buttons]:
@@ -203,6 +213,10 @@ func _apply_texts() -> void:
 		_head_buttons[index].text = Strings.t("creator.head.%d" % index)
 	for index: int in _body_buttons.size():
 		_body_buttons[index].text = Strings.t("creator.body.%d" % index)
+	for index: int in _hands_buttons.size():
+		_hands_buttons[index].text = Strings.t("creator.hands.%d" % index)
+	for index: int in _legs_buttons.size():
+		_legs_buttons[index].text = Strings.t("creator.legs.%d" % index)
 	_refresh()
 
 
@@ -245,6 +259,14 @@ func _show_choice() -> void:
 		_head_buttons[index].set_pressed_no_signal(CreatedFighters.HEADS[index] == look["head"])
 	for index: int in _body_buttons.size():
 		_body_buttons[index].set_pressed_no_signal(CreatedFighters.BODIES[index] == look["body"])
+	for index: int in _hands_buttons.size():
+		_hands_buttons[index].set_pressed_no_signal(
+			CreatedFighters.HANDS[index] == look.get("hands", 0)
+		)
+	for index: int in _legs_buttons.size():
+		_legs_buttons[index].set_pressed_no_signal(
+			CreatedFighters.LEGS[index] == look.get("legs", 0)
+		)
 
 
 # The fighter in 3D in the look being designed; the look code is the skin (spec 15 D16). Only the
