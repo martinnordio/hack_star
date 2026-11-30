@@ -19,10 +19,15 @@ static func lineup_text(bot_count: int, people: int) -> String:
 	var count: int = fighter_count(bot_count, people)
 	var bots: int = count - people
 	var friends: int = people - 1
-	var who: String = "you"
+	var who: String = Strings.t("lobby.lineup.you")
 	if friends > 0:
-		who += ", %d friend%s" % [friends, "" if friends == 1 else "s"]
-	return "%d fighters: %s and %d bot%s" % [count, who, bots, "" if bots == 1 else "s"]
+		who = Strings.t(
+			"lobby.lineup.withFriends",
+			{"you": who, "friends": Strings.count("lobby.friends", friends)}
+		)
+	return Strings.t(
+		"lobby.lineup", {"count": count, "who": who, "bots": Strings.count("common.bots", bots)}
+	)
 
 
 ## The host's `start` message. `members` are the people (`RoomProtocol.member_from_wire` with a

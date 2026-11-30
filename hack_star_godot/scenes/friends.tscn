@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/friends_screen.gd" id="1_friends"]
 [ext_resource type="PackedScene" path="res://scenes/ui/back_button.tscn" id="2_back"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="3_background"]
+[ext_resource type="Script" path="res://scenes/ui/screen_header.gd" id="4_header"]
 
 [node name="FriendsScreen" type="Control"]
 layout_mode = 3
@@ -34,6 +35,7 @@ theme_override_constants/separation = 16
 
 [node name="Header" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
+script = ExtResource("4_header")
 
 [node name="BackButton" parent="Margin/Column/Header" instance=ExtResource("2_back")]
 layout_mode = 2
@@ -42,7 +44,6 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HeadingLabel"
-text = "Friends"
 horizontal_alignment = 1
 
 [node name="Balance" type="Control" parent="Margin/Column/Header"]
@@ -64,12 +65,10 @@ theme_override_constants/separation = 20
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 theme_type_variation = &"GreenButton"
-text = "Create a room"
 
 [node name="CodeTitle" type="Label" parent="Margin/Column/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "Have a code?"
 horizontal_alignment = 1
 
 [node name="CodeRow" type="HBoxContainer" parent="Margin/Column/Scroll/Content"]
@@ -80,7 +79,6 @@ theme_override_constants/separation = 16
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "Room code"
 alignment = 1
 max_length = 4
 
@@ -89,18 +87,15 @@ custom_minimum_size = Vector2(200, 80)
 layout_mode = 2
 theme_type_variation = &"BlueButton"
 disabled = true
-text = "Join"
 
 [node name="ScanButton" type="Button" parent="Margin/Column/Scroll/Content"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 theme_type_variation = &"BlueButton"
-text = "Scan QR code"
 
 [node name="ScanHint" type="Label" parent="Margin/Column/Scroll/Content"]
 visible = false
 layout_mode = 2
-text = "Camera scanning works in the browser version — type the code here"
 horizontal_alignment = 1
 autowrap_mode = 3
 

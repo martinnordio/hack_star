@@ -65,7 +65,7 @@ func countdown_text() -> String:
 	if phase == Phase.COUNTDOWN:
 		return str(ceili(_settings.countdown_seconds - _elapsed))
 	if phase == Phase.FIGHT and _fight_seconds() < FIGHT_TEXT_SECONDS:
-		return "FIGHT!"
+		return Strings.t("match.fight")
 	return ""
 
 
@@ -83,7 +83,7 @@ func cover_gone() -> bool:
 func overtime_banner_text() -> String:
 	if phase == Phase.FIGHT and in_overtime:
 		if _fight_seconds() - _settings.match_seconds < OVERTIME_BANNER_SECONDS:
-			return "OVERTIME!"
+			return Strings.t("match.overtime")
 	return ""
 
 
@@ -165,7 +165,8 @@ func restore(state: Dictionary) -> void:
 			_alive[i] = _whole(flags[i], 1) != 0
 
 
-## 1 -> "1st", 2 -> "2nd", 3 -> "3rd", 4 -> "4th", 11 -> "11th", 21 -> "21st".
+## In English 1 -> "1st", 2 -> "2nd", 3 -> "3rd", 4 -> "4th", 11 -> "11th", 21 -> "21st"; the other
+## languages write the number with their own mark (`match.ordinal.*`).
 static func ordinal(n: int) -> String:
 	var suffix: String = "th"
 	if n % 100 < 11 or n % 100 > 13:
@@ -176,7 +177,7 @@ static func ordinal(n: int) -> String:
 				suffix = "nd"
 			3:
 				suffix = "rd"
-	return "%d%s" % [n, suffix]
+	return Strings.t("match.ordinal." + suffix, {"n": n})
 
 
 func _people_left() -> bool:

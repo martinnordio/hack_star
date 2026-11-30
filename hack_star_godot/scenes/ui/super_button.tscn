@@ -27,6 +27,5 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"HudLabel"
 theme_override_font_sizes/font_size = 20
-text = "SUPER"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -38,13 +38,11 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 96
-text = "Victory!"
 horizontal_alignment = 1
 
 [node name="Line" type="Label" parent="Margin/Column"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "You are the last one standing!"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -53,7 +51,6 @@ visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 icon_name = "coin"
-text = "+0 C"
 
 [node name="TrophyPanel" type="PanelContainer" parent="Margin/Column"]
 layout_mode = 2
@@ -66,7 +63,6 @@ theme_override_constants/separation = 6
 [node name="ChangeLabel" type="Label" parent="Margin/Column/TrophyPanel/Trophies"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "+0 trophies"
 horizontal_alignment = 1
 
 [node name="CountLabel" type="Label" parent="Margin/Column/TrophyPanel/Trophies"]
@@ -89,7 +85,6 @@ alignment = 1
 [node name="PrestigeLabel" type="Label" parent="Margin/Column/TrophyPanel/Trophies/Celebration"]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-text = "PRESTIGE 1!"
 
 [node name="PrestigeBadge" parent="Margin/Column/TrophyPanel/Trophies/Celebration" instance=ExtResource("3_badge")]
 layout_mode = 2
@@ -141,11 +136,9 @@ custom_minimum_size = Vector2(320, 120)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"PlayButton"
-text = "Play again"
 
 [node name="HomeButton" type="Button" parent="Margin/Column/Body/Controls"]
 custom_minimum_size = Vector2(260, 80)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"BlueButton"
-text = "Home"

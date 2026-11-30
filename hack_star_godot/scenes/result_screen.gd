@@ -18,6 +18,8 @@ const LOSS_COLOR: Color = Color(1.0, 0.5, 0.5)
 var _reward: Dictionary = {}
 var _count_tween: Tween
 var _celebrated: bool = false
+# The trophies the count shows now.
+var _shown: int = 0
 
 @onready var _heading: Label = $Margin/Column/Heading
 @onready var _line: Label = $Margin/Column/Line
@@ -52,6 +54,7 @@ func _ready() -> void:
 	resized.connect(_arrange)
 	_arrange()
 	_show_result(result)
+	Profile.language_changed.connect(_apply_texts)
 
 
 # Wide: the fighter on the left, the buttons on the right. Tall: one column.
@@ -68,28 +71,42 @@ func _arrange() -> void:
 
 
 func _show_result(result: Dictionary) -> void:
+	match result["outcome"]:
+		Match.Result.VICTORY:
+			_heading.add_theme_color_override("font_color", VICTORY_COLOR)
+		Match.Result.DEFEAT:
+			_heading.add_theme_color_override("font_color", DEFEAT_COLOR)
+	_stage.show_fighter(result["fighter"], result["skin"])
+	_credits_chip.visible = result.has("credits")
+	_show_trophies(result.get("reward", {}))
+	_apply_texts()
+
+
+# Writes every text of this screen in the current language (also when the language changes).
+func _apply_texts() -> void:
+	var result: Dictionary = GameState.last_result
+	if result.is_empty():
+		return
 	var team: bool = result.get("team_size", 1) > 1
 	match result["outcome"]:
 		Match.Result.VICTORY:
-			_heading.text = "Victory!"
-			_heading.add_theme_color_override("font_color", VICTORY_COLOR)
-			_line.text = (
-				"Your team is the last one standing!" if team else "You are the last one standing!"
-			)
+			_heading.text = Strings.t("match.victory")
+			_line.text = Strings.t("match.teamWon" if team else "match.youWon")
 		Match.Result.DEFEAT:
-			_heading.text = "Defeat"
-			_heading.add_theme_color_override("font_color", DEFEAT_COLOR)
-			_line.text = (
-				("Your team finished %s" if team else "You finished %s")
-				% Match.ordinal(result["place"])
+			_heading.text = Strings.t("match.defeat")
+			_line.text = Strings.t(
+				"match.teamFinished" if team else "match.youFinished",
+				{"place": Match.ordinal(result["place"])}
 			)
 		_:
-			_heading.text = "Time's up!"
-			_line.text = "It's a draw"
-	_stage.show_fighter(result["fighter"], result["skin"])
-	_credits_chip.visible = result.has("credits")
-	_credits_chip.text = "+%d C" % result.get("credits", 0)
-	_show_trophies(result.get("reward", {}))
+			_heading.text = Strings.t("match.timeUp")
+			_line.text = Strings.t("match.draw")
+	_credits_chip.text = Strings.t("match.credits", {"credits": result.get("credits", 0)})
+	_play_again_button.text = Strings.t("match.playAgain")
+	_home_button.text = Strings.t("match.home")
+	if not _reward.is_empty():
+		_prestige_label.text = Strings.t("match.prestige", {"level": _reward["prestige_after"]})
+		_write_change()
 
 
 func _show_trophies(reward: Dictionary) -> void:
@@ -100,7 +117,6 @@ func _show_trophies(reward: Dictionary) -> void:
 	var after: int = reward["after"]
 	_bar.min_value = Prestige.floor_of(after)
 	_bar.max_value = Prestige.next_at(after)
-	_prestige_label.text = "PRESTIGE %d!" % reward["prestige_after"]
 	_badge.show_for_trophies(after)
 	_apply_count(0.0)
 	_count_tween = create_tween()
@@ -120,8 +136,9 @@ func finish_count() -> void:
 func _apply_count(progress: float) -> void:
 	var before: int = _reward["before"]
 	var after: int = _reward["after"]
-	var shown: int = roundi(lerpf(before, after, progress))
-	_change_label.text = "%+d trophies" % (shown - before)
+	_shown = roundi(lerpf(before, after, progress))
+	var shown: int = _shown
+	_write_change()
 	var change_color: Color = Color.WHITE
 	if shown > before:
 		change_color = GAIN_COLOR
@@ -133,6 +150,12 @@ func _apply_count(progress: float) -> void:
 	if not _celebrated and _reward["prestige_after"] > _reward["prestige_before"]:
 		if shown >= Prestige.floor_of(after):
 			_celebrate()
+
+
+func _write_change() -> void:
+	_change_label.text = Strings.t(
+		"match.trophies", {"change": "%+d" % (_shown - int(_reward["before"]))}
+	)
 
 
 func _celebrate() -> void:

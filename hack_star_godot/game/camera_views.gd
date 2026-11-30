@@ -25,10 +25,9 @@ const CINEMATIC: String = "cinematic"
 ## stands `distance` metres from the fighter, its yaw swinging `swing_degrees` to and fro around
 ## north every `swing_seconds`.
 const LIST: Array[Dictionary] = [
-	{"id": CLASSIC, "name": "Classic", "pitch_degrees": 55.0, "yaw_degrees": 0.0},
+	{"id": CLASSIC, "pitch_degrees": 55.0, "yaw_degrees": 0.0},
 	{
 		"id": CLOSE,
-		"name": "Close",
 		"pitch_degrees": 55.0,
 		"yaw_degrees": 0.0,
 		"distance_share": 0.6,
@@ -36,16 +35,14 @@ const LIST: Array[Dictionary] = [
 	},
 	{
 		"id": BEHIND,
-		"name": "Behind",
 		"pitch_degrees": 28.0,
 		"yaw_degrees": 0.0,
 		"distance": 6.0,
 		"look_ahead": 4.0,
 	},
-	{"id": OVERVIEW, "name": "Overview", "pitch_degrees": 78.0, "yaw_degrees": 0.0},
+	{"id": OVERVIEW, "pitch_degrees": 78.0, "yaw_degrees": 0.0},
 	{
 		"id": LOW,
-		"name": "Low",
 		"pitch_degrees": 5.0,
 		"yaw_degrees": 0.0,
 		"height": 2.2,
@@ -53,11 +50,10 @@ const LIST: Array[Dictionary] = [
 		"look_height": 1.0,
 		"look_ahead": 8.0,
 	},
-	{"id": SIDE, "name": "Side", "pitch_degrees": 40.0, "yaw_degrees": 90.0, "distance": 11.0},
-	{"id": DIAGONAL, "name": "Diagonal", "pitch_degrees": 58.0, "yaw_degrees": 45.0},
+	{"id": SIDE, "pitch_degrees": 40.0, "yaw_degrees": 90.0, "distance": 11.0},
+	{"id": DIAGONAL, "pitch_degrees": 58.0, "yaw_degrees": 45.0},
 	{
 		"id": CINEMATIC,
-		"name": "Cinematic",
 		"pitch_degrees": 35.0,
 		"yaw_degrees": 0.0,
 		"distance": 9.0,
@@ -89,9 +85,9 @@ static func next(view_id: String) -> String:
 	return all[(all.find(view_id) + 1) % all.size()]
 
 
-## The view's name as the player sees it.
+## The view's name in the current language (`toasts.view.<id>`).
 static func view_name(view_id: String) -> String:
-	return get_view(view_id)["name"]
+	return Strings.t("toasts.view." + String(get_view(view_id)["id"]))
 
 
 ## The yaw of the view (degrees) `seconds` after the game started: its `yaw_degrees`, swinging by

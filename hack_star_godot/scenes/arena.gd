@@ -59,8 +59,6 @@ const DUMMY_SCENE: PackedScene = preload("res://scenes/target_dummy.tscn")
 const DUST_INTERVAL: float = 0.25
 const DUST_COLOR: Color = Color(1.0, 0.98, 0.9, 0.85)
 const SPARK_COLOR: Color = Color(1.0, 0.95, 0.7)
-## The toast of a Hypercharge Super.
-const HYPERCHARGE_TEXT: String = "HYPERCHARGE!"
 
 ## Only the Training arena places the target dummies.
 @export var training: bool = true
@@ -496,7 +494,7 @@ func _play_super_burst(fighter: Fighter, hyper: bool) -> void:
 		for step: int in flashes:
 			_effects.play(ArenaEffects.FLASH, muzzle + Vector3.UP * 0.3 * step, SuperMeter.CYAN)
 		if fighter == _fighter:
-			_toast.show_text(HYPERCHARGE_TEXT)
+			_toast.show_text(Strings.t("match.hypercharge"))
 
 
 func _on_normal_shot_hit(_target: Object, shooter: Object, share: float) -> void:
@@ -747,4 +745,4 @@ func _box_inside(allowed: Rect2, center: Vector3, half_size: Vector2 = VIEW_HALF
 
 
 func _update_fps_label() -> void:
-	_fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+	_fps_label.text = Strings.t("toasts.fps", {"fps": Engine.get_frames_per_second()})

@@ -11,10 +11,10 @@ const GLOW_NIGHT: String = "glow_night"
 ## The variation a game starts with (H1).
 const DEFAULT: String = GLIMMER
 const LIST: Array[Dictionary] = [
-	{"id": ORIGINAL, "name": "Original"},
-	{"id": GLIMMER, "name": "Glimmer"},
-	{"id": LAGOON, "name": "Lagoon"},
-	{"id": GLOW_NIGHT, "name": "Glow night"},
+	{"id": ORIGINAL},
+	{"id": GLIMMER},
+	{"id": LAGOON},
+	{"id": GLOW_NIGHT},
 ]
 
 
@@ -42,11 +42,13 @@ static func number(variation_id: String) -> int:
 	return ids().find(variation_id) + 1
 
 
-## The variation's name as the player sees it.
+## The variation's name in the current language (`toasts.colours.<id>`).
 static func variation_name(variation_id: String) -> String:
-	return LIST[ids().find(variation_id)]["name"]
+	return Strings.t("toasts.colours." + String(LIST[ids().find(variation_id)]["id"]))
 
 
 ## What the toast says after `C` (H5): "Colours 2: Glimmer".
 static func title(variation_id: String) -> String:
-	return "Colours %d: %s" % [number(variation_id), variation_name(variation_id)]
+	return Strings.t(
+		"toasts.colours.title", {"n": number(variation_id), "name": variation_name(variation_id)}
+	)

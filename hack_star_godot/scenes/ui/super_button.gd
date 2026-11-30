@@ -30,8 +30,8 @@ var _hyper_active: bool = false
 
 func _ready() -> void:
 	visible = DisplayServer.is_touchscreen_available()
-	set_process(false)
 	_show_text()
+	Profile.language_changed.connect(_show_text)
 
 
 func _process(_delta: float) -> void:
@@ -136,4 +136,4 @@ func _ring_color() -> Color:
 
 func _show_text() -> void:
 	if _label != null:
-		_label.text = "HYPER" if _hyper_ready or _hyper_active else "SUPER"
+		_label.text = Strings.t("match.hyper" if _hyper_ready or _hyper_active else "match.super")

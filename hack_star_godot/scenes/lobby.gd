@@ -10,7 +10,8 @@ const ERROR_COLOR: Color = Color(1.0, 0.55, 0.5)
 const POWER_COLOR: Color = Color(1.0, 0.6, 0.15)
 const CHIP: PackedScene = preload("res://scenes/ui/icon_chip.tscn")
 const PICTURE_SIZE: Vector2 = Vector2(96.0, 120.0)
-const WAITING_TEXT: String = "Waiting for the host to start…"
+## The reason shown when the room is gone and the server gave none (`RoomProtocol.error_text`).
+const NOT_IN_ROOM: String = "not-in-room"
 
 ## How a screen is opened; a test replaces it to stay on this screen.
 var go_to: Callable = Screens.go_to
@@ -22,9 +23,11 @@ var _reason: String = ""
 var _pictures: Dictionary[int, TextureRect] = {}
 
 @onready var _back_button: Button = $Margin/Column/Header/BackButton
+@onready var _title: Label = $Margin/Column/Header/Title
 @onready var _scroll: ScrollContainer = $Margin/Column/Scroll
 @onready var _code_label: Label = $Margin/Column/Scroll/Content/CodeLabel
 @onready var _qr_picture: TextureRect = $Margin/Column/Scroll/Content/QrPicture
+@onready var _qr_hint: Label = $Margin/Column/Scroll/Content/QrHint
 @onready var _address_label: Label = $Margin/Column/Scroll/Content/AddressLabel
 @onready var _members: VBoxContainer = $Margin/Column/Scroll/Content/Members
 @onready var _settings_label: Label = $Margin/Column/Scroll/Content/SettingsLabel
@@ -43,7 +46,8 @@ func _ready() -> void:
 	_address_label.text = QrPage.game_address()
 	RoomClient.room_changed.connect(_refresh)
 	RoomClient.message_received.connect(_on_message)
-	_refresh()
+	Profile.language_changed.connect(_apply_texts)
+	_apply_texts()
 	# The host may have started a new match while this friend was still on the result screen.
 	var waiting: Dictionary = RoomClient.pending_start
 	if not waiting.is_empty() and RoomClient.state.status == RoomState.Status.IN_ROOM:
@@ -100,6 +104,15 @@ func _enter_guest(start: Dictionary) -> void:
 	go_to.call(Screens.GUEST)
 
 
+# Writes every text of this screen in the current language (D4).
+func _apply_texts() -> void:
+	_title.text = Strings.t("lobby.title")
+	_qr_hint.text = Strings.t("lobby.qrHint")
+	_start_button.text = Strings.t("lobby.start")
+	_home_button.text = Strings.t("match.home")
+	_refresh()
+
+
 func _refresh() -> void:
 	var state: RoomState = RoomClient.state
 	var in_room: bool = state.status == RoomState.Status.IN_ROOM
@@ -112,10 +125,10 @@ func _refresh() -> void:
 	_status_label.visible = not host
 	if not in_room:
 		var reason: String = _reason if not _reason.is_empty() else state.error
-		_status_label.text = RoomProtocol.error_text("not-in-room" if reason.is_empty() else reason)
+		_status_label.text = RoomProtocol.error_text(NOT_IN_ROOM if reason.is_empty() else reason)
 		_status_label.add_theme_color_override("font_color", ERROR_COLOR)
 		return
-	_status_label.text = WAITING_TEXT
+	_status_label.text = Strings.t("lobby.waiting")
 	_status_label.add_theme_color_override("font_color", MESSAGE_COLOR)
 	_code_label.text = state.code
 	if state.code != _shown_code:
@@ -182,10 +195,10 @@ func _member_row(member: Dictionary) -> Control:
 
 func _who_text(slot: int) -> String:
 	if slot == RoomClient.state.slot:
-		return "You"
+		return Strings.t("lobby.you")
 	if slot == 0:
-		return "Host"
-	return "Friend %d" % slot
+		return Strings.t("lobby.host")
+	return Strings.t("lobby.friend", {"n": slot})
 
 
 # Renders the pictures the cache does not have yet (none in a run without a renderer).

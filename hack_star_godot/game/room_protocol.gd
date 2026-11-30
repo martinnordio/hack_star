@@ -222,26 +222,26 @@ static func type_of(entry: Dictionary) -> String:
 static func error_text(reason: String) -> String:
 	match reason:
 		"no-room":
-			return "No room with that code"
+			return Strings.t("room.error.noRoom")
 		"full":
-			return "The room is full"
+			return Strings.t("room.error.full")
 		"started":
-			return "The match has already started"
+			return Strings.t("room.error.started")
 		"bad-member":
-			return "The server did not accept your fighter"
+			return Strings.t("room.error.badMember")
 		"too-many-rooms":
-			return "The server has too many rooms. Try again in a minute"
+			return Strings.t("room.error.tooManyRooms")
 		"too-big", "bad-message":
-			return "The server did not understand the message"
+			return Strings.t("room.error.badMessage")
 		"not-in-room":
-			return "You are not in a room"
+			return Strings.t("room.error.notInRoom")
 		"disconnected":
-			return "Can't reach the room server. Is the game's server running?"
+			return Strings.t("room.error.disconnected")
 		"closed":
-			return "The host left, the room is closed"
+			return Strings.t("room.error.closed")
 		"version":
-			return "This room is from another version of the game"
-	return "Something went wrong with the room"
+			return Strings.t("room.error.version")
+	return Strings.t("room.error.other")
 
 
 ## The member as it is sent: the four fields the server knows, and `name` for a created fighter.

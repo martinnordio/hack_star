@@ -6,12 +6,12 @@ extends Control
 
 const MESSAGE_COLOR: Color = Color(0.94, 0.95, 1.0)
 const ERROR_COLOR: Color = Color(1.0, 0.55, 0.5)
-## The camera messages, by the reason `QrScanner` gives (the same as the hack screen's).
+## The `Strings` key of the camera messages, by the reason `QrScanner` gives (the hack screen's).
 const CAMERA_MESSAGES: Dictionary[String, String] = {
-	QrScanner.NOT_WEB: "Camera not available — type the code",
-	QrScanner.NO_CAMERA: "Camera not available — type the code",
-	QrScanner.DENIED: "Camera permission refused — type the code",
-	QrScanner.NEEDS_HTTPS: "The camera needs https:// — type the code",
+	QrScanner.NOT_WEB: "hackScreen.noCamera",
+	QrScanner.NO_CAMERA: "hackScreen.noCamera",
+	QrScanner.DENIED: "hackScreen.cameraDenied",
+	QrScanner.NEEDS_HTTPS: "hackScreen.needsHttps",
 }
 
 ## True while a room is being opened.
@@ -24,7 +24,14 @@ var can_scan: bool = QrScanner.can_scan()
 var go_to: Callable = Screens.go_to
 
 var _entered: bool = false
+# What the message line says: a `Strings` key, or the reason of a room error, so a language
+# switch rewrites it.
+var _message_key: String = ""
+var _message_params: Dictionary = {}
+var _message_is_room_error: bool = false
 
+@onready var _title: Label = $Margin/Column/Header/Title
+@onready var _code_title: Label = $Margin/Column/Scroll/Content/CodeTitle
 @onready var _create_button: Button = $Margin/Column/Scroll/Content/CreateButton
 @onready var _code_edit: LineEdit = $Margin/Column/Scroll/Content/CodeRow/CodeEdit
 @onready var _join_button: Button = $Margin/Column/Scroll/Content/CodeRow/JoinButton
@@ -50,6 +57,8 @@ func _ready() -> void:
 	_scan_hint.visible = not can_scan
 	_scan_hint.add_theme_color_override("font_color", MESSAGE_COLOR)
 	_scan_button.disabled = not can_scan
+	Profile.language_changed.connect(_apply_texts)
+	_apply_texts()
 	RoomClient.room_changed.connect(_on_room_changed)
 	# A game opened from a room link (`?room=`) joins at once.
 	if not RoomClient.start_room.is_empty():
@@ -80,7 +89,7 @@ func join(text: String) -> void:
 		return
 	var code: String = RoomLink.normalize(text)
 	if not RoomLink.is_complete(code):
-		_show_message("A room code has 4 letters", ERROR_COLOR)
+		_show_message("friends.codeLength", ERROR_COLOR, {"n": RoomProtocol.CODE_LENGTH})
 		return
 	_set_busy(true)
 	RoomClient.join_room(code, _member())
@@ -118,7 +127,7 @@ func _on_scanned(text: String) -> void:
 		_code_edit.text = code
 		join(code)
 	else:
-		_show_message("That is not a room code", ERROR_COLOR)
+		_show_message("friends.notCode", ERROR_COLOR)
 
 
 func _on_scan_failed(reason: String) -> void:
@@ -144,10 +153,10 @@ func _on_room_changed() -> void:
 			_show_message("", MESSAGE_COLOR)
 			go_to.call(Screens.LOBBY)
 		RoomState.Status.CONNECTING:
-			_show_message("Connecting…", MESSAGE_COLOR)
+			_show_message("friends.connecting", MESSAGE_COLOR)
 		RoomState.Status.FAILED, RoomState.Status.CLOSED:
 			_set_busy(false)
-			_show_message(RoomProtocol.error_text(RoomClient.state.error), ERROR_COLOR)
+			_show_room_error(RoomClient.state.error)
 
 
 func _set_busy(value: bool) -> void:
@@ -157,9 +166,42 @@ func _set_busy(value: bool) -> void:
 	_scan_button.disabled = value or not can_scan
 	_join_button.disabled = value or not RoomLink.is_complete(_code_edit.text.to_upper())
 	if value:
-		_show_message("Connecting…", MESSAGE_COLOR)
+		_show_message("friends.connecting", MESSAGE_COLOR)
 
 
-func _show_message(text: String, color: Color) -> void:
-	_message.text = text
+# Writes every text of this screen in the current language (D4).
+func _apply_texts() -> void:
+	_title.text = Strings.t("friends.title")
+	_create_button.text = Strings.t("friends.create")
+	_code_title.text = Strings.t("friends.haveCode")
+	_code_edit.placeholder_text = Strings.t("friends.codePlaceholder")
+	_join_button.text = Strings.t("friends.join")
+	_scan_button.text = Strings.t("hackScreen.scan")
+	_scan_hint.text = Strings.t("hackScreen.scanHint")
+	_write_message()
+
+
+# Shows `key` (a `Strings` key, "" for none).
+func _show_message(key: String, color: Color, params: Dictionary = {}) -> void:
+	_message_key = key
+	_message_params = params
+	_message_is_room_error = false
+	_write_message()
 	_message.add_theme_color_override("font_color", color)
+
+
+# Shows the words of the room error `reason`.
+func _show_room_error(reason: String) -> void:
+	_message_key = reason
+	_message_is_room_error = true
+	_write_message()
+	_message.add_theme_color_override("font_color", ERROR_COLOR)
+
+
+func _write_message() -> void:
+	if _message_is_room_error:
+		_message.text = RoomProtocol.error_text(_message_key)
+	elif _message_key.is_empty():
+		_message.text = ""
+	else:
+		_message.text = Strings.t(_message_key, _message_params)

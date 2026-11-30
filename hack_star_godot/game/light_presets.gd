@@ -25,7 +25,6 @@ const WORLD_SHARE: float = 0.3
 const LIST: Array[Dictionary] = [
 	{
 		"id": BRIGHT_DAY,
-		"name": "Bright day",
 		"sun_color": Color("fff4e0"),
 		"sun_energy": 0.85,
 		"sun_pitch_degrees": 62.0,
@@ -42,7 +41,6 @@ const LIST: Array[Dictionary] = [
 	},
 	{
 		"id": GOLDEN_SUNSET,
-		"name": "Golden sunset",
 		"sun_color": Color("ffae5c"),
 		"sun_energy": 1.0,
 		"sun_pitch_degrees": 30.0,
@@ -58,7 +56,6 @@ const LIST: Array[Dictionary] = [
 	},
 	{
 		"id": NEON_NIGHT,
-		"name": "Neon night",
 		"sun_color": Color("6f7dff"),
 		"sun_energy": 0.45,
 		"sun_pitch_degrees": 50.0,
@@ -74,7 +71,6 @@ const LIST: Array[Dictionary] = [
 	},
 	{
 		"id": CANDY_POP,
-		"name": "Candy pop",
 		"sun_color": Color("ffe8f6"),
 		"sun_energy": 0.85,
 		"sun_pitch_degrees": 58.0,
@@ -90,7 +86,6 @@ const LIST: Array[Dictionary] = [
 	},
 	{
 		"id": CLASSIC,
-		"name": "Classic",
 		"brightness": 1.0,
 		"contrast": 1.0,
 		"saturation": 1.0,
@@ -121,9 +116,9 @@ static func next(preset_id: String) -> String:
 	return all[(all.find(preset_id) + 1) % all.size()]
 
 
-## The preset's name as the player sees it.
+## The preset's name in the current language (`toasts.light.<id>`).
 static func preset_name(preset_id: String) -> String:
-	return get_preset(preset_id)["name"]
+	return Strings.t("toasts.light." + String(get_preset(preset_id)["id"]))
 
 
 ## Whether the preset keeps the world's own light (Classic).
@@ -139,4 +134,4 @@ static func saturation(preset_id: String, boost: bool) -> float:
 
 ## What the toast says after `K`.
 static func boost_text(boost: bool) -> String:
-	return "Saturation boost on" if boost else "Saturation boost off"
+	return Strings.t("toasts.boost.on" if boost else "toasts.boost.off")
