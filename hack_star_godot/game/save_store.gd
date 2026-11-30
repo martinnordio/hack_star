@@ -9,6 +9,13 @@ extends RefCounted
 const WEB_KEY: String = "hack_star_save"
 ## The key of the accounts store, save format 4 (spec 15 D6).
 const ACCOUNTS_KEY: String = "hack_star_accounts"
+## The page's write helper: 1 when the item was written, 0 when the browser refused.
+const WRITE_HELPER: String = (
+	"window.hackStarSave=function(k,v){"
+	+ "try{localStorage.setItem(k,v);return 1}catch(e){return 0}}"
+)
+
+static var _helper_defined: bool = false
 
 var path: String
 var web: bool
@@ -67,11 +74,17 @@ func _get_item(key: String) -> Variant:
 	return storage.getItem(key)
 
 
-# Writes the `localStorage` item (a test overrides this).
+# Writes the `localStorage` item and tells whether it worked (a test overrides this). A blocked
+# storage (private browsing, a full quota) throws, so the page's helper catches it (spec 17 D12).
 func _set_item(key: String, text: String) -> bool:
 	var storage: JavaScriptObject = JavaScriptBridge.get_interface("localStorage")
 	if storage == null:
 		push_warning("Could not save: no localStorage")
 		return false
-	storage.setItem(key, text)
-	return true
+	if not _helper_defined:
+		JavaScriptBridge.eval(WRITE_HELPER, true)
+		_helper_defined = true
+	var window: JavaScriptObject = JavaScriptBridge.get_interface("window")
+	if window == null:
+		return false
+	return window.hackStarSave(key, text) == 1

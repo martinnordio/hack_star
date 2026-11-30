@@ -12,6 +12,10 @@ extends Node
 ## when credits, unlocked fighters or power levels changed (`unlock`, `upgrade`, `earn_credits`).
 signal progress_changed
 
+## Emitted when a save could not be written (the browser blocks saving, spec 17 S15, D12);
+## `SaveGuard` shows the notice.
+signal save_failed
+
 ## The `reason` of a refused `unlock` / `upgrade` besides `Economy.REASON_CREDITS` and
 ## `Economy.REASON_MAX_POWER`.
 const REASON_UNKNOWN: String = "unknown"
@@ -74,6 +78,11 @@ var save_path: String = "user://hack_star_accounts.json"
 ## never changed (S5). Empty means none: only the running game's first read sets it (`_ready`), so
 ## a developer's own old save never changes what a test sees.
 var legacy_save_path: String = ""
+## Whether the last `save()` could not be written (spec 17 D12).
+var save_blocked: bool = false
+## A test sets a store here to use it instead of the platform's (a failing one, for example);
+## `reset()` clears it.
+var store_override: SaveStore = null
 ## Every account of the device, `Accounts.entry` each; the current one is up to date after `save()`.
 var accounts: Array[Dictionary] = []
 ## The id of the current account; empty after `reset()` until a save is loaded (the file's
@@ -148,6 +157,8 @@ func reset() -> void:
 	accounts = [Accounts.entry(Accounts.FIRST_ID, Accounts.FIRST_NAME, language, Progress.sample())]
 	current_account = ""
 	replace_on_save = []
+	save_blocked = false
+	store_override = null
 	_revision = 0
 	_credits_base = credits
 	clock = Time.get_unix_time_from_system
@@ -378,6 +389,8 @@ func _page_is_visible() -> bool:
 
 
 func _store() -> SaveStore:
+	if store_override != null:
+		return store_override
 	return SaveStore.for_this_platform(save_path, SaveStore.ACCOUNTS_KEY)
 
 
@@ -500,7 +513,12 @@ func save() -> void:
 	replace_on_save = []
 	_revision += 1
 	_credits_base = credits
-	_store().write(AccountsData.to_json(AccountsData.book(accounts, id, _revision)))
+	var written: bool = _store().write(
+		AccountsData.to_json(AccountsData.book(accounts, id, _revision))
+	)
+	save_blocked = not written
+	if not written:
+		save_failed.emit()
 	if merged:
 		progress_changed.emit()
 

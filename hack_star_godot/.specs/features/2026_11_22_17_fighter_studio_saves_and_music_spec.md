@@ -19,6 +19,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.55 M (84 k in · 2.44 M cached · 23 k out) | CHF 0.58 (69 credits) | Step 4 done (sub-agent `s17-step4` from 14:12) |
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.21 M (101 k in · 3.08 M cached · 27 k out) | CHF 0.70 (83 credits) | Step 5 done (sub-agent `s17-step5` from 14:19) |
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 13.40 M (415 k in · 12.89 M cached · 88 k out) | CHF 2.69 (321 credits) | Step 6 done (sub-agent `s17-step6` from 14:28) |
+| 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.09 M (89 k in · 3.97 M cached · 30 k out) | CHF 0.77 (92 credits) | Step 7 done (sub-agent `s17-step7` from 15:00) |
 
 ---
 
@@ -267,7 +268,7 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 | **4** | Skin rules and saving skins | ✅ Done | [→ Step 4](#step-4--skin-rules-and-saving-skins) |
 | **5** | Wearing skins at home, in matches and in rooms | ✅ Done | [→ Step 5](#step-5--wearing-skins-at-home-in-matches-and-in-rooms) |
 | **6** | Skin screens | ✅ Done | [→ Step 6](#step-6--skin-screens) |
-| **7** | Keeping the data and the blocked notice | ⬜ Not started | [→ Step 7](#step-7--keeping-the-data-and-the-blocked-notice) |
+| **7** | Keeping the data and the blocked notice | ✅ Done | [→ Step 7](#step-7--keeping-the-data-and-the-blocked-notice) |
 | **8** | Saved straight away and the account name | ⬜ Not started | [→ Step 8](#step-8--saved-straight-away-and-the-account-name) |
 | **9** | Device settings in the save | ⬜ Not started | [→ Step 9](#step-9--device-settings-in-the-save) |
 | **10** | Local music folder and export | ⬜ Not started | [→ Step 10](#step-10--local-music-folder-and-export) |
@@ -458,14 +459,18 @@ Started: 2026-11-30 14:28
 The web game asks the browser to keep its saved data, and a visit in which saving is blocked shows a short notice once (S14, S15).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `SaveStore._set_item` (D12): writes through the JavaScript helper that catches the exception and returns whether it worked (defined once with `JavaScriptBridge.eval`; the `localStorage == null` case returns false as today); `write` returns that result. `GameState.save()` stores the result of `_store().write(...)` in `save_blocked` and emits `save_failed` when it is false (a signal and a variable only: no new public function).
-- [ ] `scenes/autoload/save_guard.gd` (`SaveGuard`, an autoload added to `project.godot` after `UiScaler`): in the web export `_ready` calls `navigator.storage.persist()` once (guarded: no `navigator.storage` gives nothing; the promise's error is ignored); it listens to `GameState.save_failed` and, when `SaveGuard.notice_due(shown)` says so, builds the notice on a `CanvasLayer` (layer 100): a `PanelContainer` at the bottom with the text `saving.blocked` and an **OK** button that closes it; a second failure in the same visit shows nothing; `reset()` for the tests. The text and **OK** are `Strings` keys (new area `saving`, five languages: "Your progress cannot be saved in this browser (for example in private browsing), so it will be lost when you close the game.").
-- [ ] Tests, new files `tests/test_save_store_blocked.gd` and `tests/test_save_guard.gd`: a `SaveStore` subclass whose `_set_item` returns false (the test overrides it, as `test_save_store.gd` does) makes `write` false; a `GameState.save()` with such a store sets `save_blocked` and emits `save_failed` once per save; a working store emits nothing; `SaveGuard.notice_due(false)` is true and `notice_due(true)` is false; the notice shows after the first failure, not after the second; **OK** hides it; it has the translated text and fits the five sizes; it is a layer above the current scene (`CanvasLayer.layer` 100); in a desktop run `_ready` does not call JavaScript (`OS.has_feature("web")` is false). The `persist()` call itself is a web-only manual check in Step 16.
-- [ ] Check: `tools\test.ps1 -Select save_store`, `-Select save_guard`, `-Select game_state_save`, `-Select strings` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `SaveStore._set_item` (D12): writes through the JavaScript helper that catches the exception and returns whether it worked (defined once with `JavaScriptBridge.eval`; the `localStorage == null` case returns false as today); `write` returns that result. `GameState.save()` stores the result of `_store().write(...)` in `save_blocked` and emits `save_failed` when it is false (a signal and a variable only: no new public function).
+- [x] `scenes/autoload/save_guard.gd` (`SaveGuard`, an autoload added to `project.godot` after `UiScaler`): in the web export `_ready` calls `navigator.storage.persist()` once (guarded: no `navigator.storage` gives nothing; the promise's error is ignored); it listens to `GameState.save_failed` and, when `SaveGuard.notice_due(shown)` says so, builds the notice on a `CanvasLayer` (layer 100): a `PanelContainer` at the bottom with the text `saving.blocked` and an **OK** button that closes it; a second failure in the same visit shows nothing; `reset()` for the tests. The text and **OK** are `Strings` keys (new area `saving`, five languages: "Your progress cannot be saved in this browser (for example in private browsing), so it will be lost when you close the game.").
+- [x] Tests, new files `tests/test_save_store_blocked.gd` and `tests/test_save_guard.gd`: a `SaveStore` subclass whose `_set_item` returns false (the test overrides it, as `test_save_store.gd` does) makes `write` false; a `GameState.save()` with such a store sets `save_blocked` and emits `save_failed` once per save; a working store emits nothing; `SaveGuard.notice_due(false)` is true and `notice_due(true)` is false; the notice shows after the first failure, not after the second; **OK** hides it; it has the translated text and fits the five sizes; it is a layer above the current scene (`CanvasLayer.layer` 100); in a desktop run `_ready` does not call JavaScript (`OS.has_feature("web")` is false). The `persist()` call itself is a web-only manual check in Step 16.
+- [x] Check: `tools\test.ps1 -Select save_store`, `-Select save_guard`, `-Select game_state_save`, `-Select strings` and `tools\lint.ps1` pass.
 
 ### Notes
-Started:
+Started: 2026-11-30 15:00
+- `SaveStore._set_item` defines `window.hackStarSave` once (`WRITE_HELPER`, a static flag) and returns whether it wrote (1/0 from the helper; the JavaScript has no spaces so `test_no_hardcoded_text.gd` does not take it for a text). `GameState` got the signal `save_failed`, the variables `save_blocked` and `store_override` (a test's store used instead of the platform's; `reset()` clears both) and no public function (still 20). `SaveGuard` is the autoload after `UiScaler`; its `notice_due`, `build_notice` (the panel, also used by the size test), `reset`, and the variables `persist_request` (a replaceable callable, called only in the web export), `layer` and `notice` are public. New area `saving` (`saving.blocked`, `saving.ok`) in five languages.
+- Headless tests cannot run the web code: `_set_item`'s JavaScript was checked with node only (the helper returns 1 and 0 as expected); `persist()` and a real blocked `localStorage` stay the manual check of Step 16. The five sizes are checked with rectangles (inside the window, OK 44 px, text 14 px, at the bottom) in a `SubViewport`.
+- Checks: `-Select save_store` 10 (3 old + 7 new), `save_guard` 8, `game_state_save` 11, `strings` 11, `no_hardcoded` 2, `test_game_state.gd` 11, `save_tabs` 13, `test_save_data` 47, `translated` 46, lint OK and `tools\export_web.ps1` OK.
+**Done (2026-11-30 · ~10 min · Claude Sonnet 5.5)** — saves report success (`SaveStore` helper, `GameState.save_blocked` / `save_failed`), `SaveGuard` autoload asks the browser to keep the data and shows the blocked notice once per visit in five languages; 15 new tests. Targeted checks above pass, lint and web export OK · 4.09 M · CHF 0.77
 
 ---
 
