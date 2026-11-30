@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/settings.gd" id="1_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/back_button.tscn" id="2_back"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="3_background"]
+[ext_resource type="Script" path="res://scenes/ui/screen_header.gd" id="9_header"]
 
 [sub_resource type="StyleBoxFlat" id="Dialog_panel"]
 content_margin_left = 16.0
@@ -41,6 +42,7 @@ theme_override_constants/separation = 16
 
 [node name="Header" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
+script = ExtResource("9_header")
 
 [node name="BackButton" parent="Margin/Column/Header" instance=ExtResource("2_back")]
 layout_mode = 2
@@ -49,7 +51,6 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HeadingLabel"
-text = "Settings"
 horizontal_alignment = 1
 
 [node name="Balance" type="Control" parent="Margin/Column/Header"]
@@ -70,7 +71,6 @@ theme_override_constants/separation = 16
 [node name="LevelHeading" type="Label" parent="Margin/Column/ContentScroll/Rows"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "Bot level"
 
 [node name="LevelRow" type="HFlowContainer" parent="Margin/Column/ContentScroll/Rows"]
 layout_mode = 2
@@ -80,7 +80,6 @@ theme_override_constants/v_separation = 12
 [node name="CountHeading" type="Label" parent="Margin/Column/ContentScroll/Rows"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "Number of bots"
 
 [node name="CountRow" type="HFlowContainer" parent="Margin/Column/ContentScroll/Rows"]
 layout_mode = 2
@@ -110,7 +109,6 @@ autowrap_mode = 3
 [node name="ChoiceLabel" type="Label" parent="Margin/Column"]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
-text = "Easy · 3 bots"
 horizontal_alignment = 1
 
 [node name="ConfirmDialog" type="ConfirmationDialog" parent="."]

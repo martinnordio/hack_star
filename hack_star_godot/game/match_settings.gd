@@ -160,10 +160,20 @@ static func level_ids() -> Array[String]:
 	return ids
 
 
-## The choice as a short text, for example "Hard · 3 bots" or "Easy · 1 bot".
+## The choice as a short text in the current language, for example "Hard · 3 bots" or
+## "Easy · 1 bot".
 func summary() -> String:
-	var noun: String = "bot" if bot_count == 1 else "bots"
-	return "%s · %d %s" % [bot_level.capitalize(), bot_count, noun]
+	var level_id: String = bot_level if LEVELS.has(bot_level) else BOT_LEVEL
+	return (
+		Strings
+		. t(
+			"settings.choice",
+			{
+				"level": Strings.t("settings.level.%s" % level_id),
+				"bots": Strings.count("common.bots", bot_count),
+			}
+		)
+	)
 
 
 ## The part of the settings that is saved on the device.

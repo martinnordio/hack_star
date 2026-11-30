@@ -49,7 +49,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 size_flags_vertical = 4
-text = "Player 1"
 
 [node name="Spacer" type="Control" parent="Margin/Column/TopBar"]
 layout_mode = 2
@@ -61,7 +60,6 @@ custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"TealButton"
-text = "Canyon"
 
 [node name="SpacerRight" type="Control" parent="Margin/Column/TopBar"]
 layout_mode = 2
@@ -72,7 +70,6 @@ mouse_filter = 2
 custom_minimum_size = Vector2(88, 76)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "Play with friends"
 theme_type_variation = &"BlueButton"
 
 [node name="CreditsChip" parent="Margin/Column/TopBar" instance=ExtResource("5_chip")]
@@ -116,6 +113,7 @@ size_flags_vertical = 3
 [node name="Controls" type="VBoxContainer" parent="Margin/Column/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
 theme_override_constants/separation = 16
 alignment = 2
 
@@ -127,7 +125,6 @@ alignment = 1
 [node name="NameLabel" type="Label" parent="Margin/Column/Body/Controls/NameRow"]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-text = "Blaze"
 
 [node name="PrestigeBadge" parent="Margin/Column/Body/Controls/NameRow" instance=ExtResource("3_badge")]
 layout_mode = 2
@@ -143,42 +140,35 @@ alignment = 1
 custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 theme_type_variation = &"PinkButton"
-text = "Training"
 
 [node name="FightersButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
 custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 theme_type_variation = &"BlueButton"
-text = "Fighters"
 
 [node name="SettingsButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
 custom_minimum_size = Vector2(88, 84)
 layout_mode = 2
-tooltip_text = "Settings"
 
 [node name="ShopButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
 custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 theme_type_variation = &"TealButton"
-text = "Shop"
 
 [node name="InfoButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
 custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
-text = "Info"
 
 [node name="HackButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
 custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 theme_type_variation = &"GreenButton"
-text = "Hack"
 
 [node name="PlayButton" type="Button" parent="Margin/Column/Body/Controls"]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
 size_flags_horizontal = 8
 theme_type_variation = &"PlayButton"
-text = "Play"
 
 [node name="WorldChoice" parent="." instance=ExtResource("6_world")]
 layout_mode = 1
@@ -211,6 +201,5 @@ offset_right = 120.0
 offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
-text = "Tap to skip"
 horizontal_alignment = 1
 vertical_alignment = 1

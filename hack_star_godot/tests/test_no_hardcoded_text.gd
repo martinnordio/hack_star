@@ -20,8 +20,8 @@ const SCENE_TEXT_PROPERTIES: Array[String] = [
 	"ok_button_text",
 	"cancel_button_text",
 ]
-## Text that is the same in every language.
-const ALLOWED: Array[String] = ["Hack star", "C", "OK", "FPS", "Super Rare"]
+## Text that is the same in every language ("Hack" and "star" are the two halves of the title).
+const ALLOWED: Array[String] = ["Hack star", "Hack", "star", "C", "OK", "FPS", "Super Rare"]
 ## Lines with these never hold shown text: loading, node paths, groups, logs, assertions, the
 ## web page's JavaScript.
 const SKIPPED_LINE_PARTS: Array[String] = [
@@ -76,7 +76,6 @@ const PENDING: Array[String] = [
 	"game/controls_help.gd",
 	"game/fighter_types.gd",
 	"game/fighters.gd",
-	"game/hacks.gd",
 	"game/light_presets.gd",
 	"game/room_match.gd",
 	"game/room_protocol.gd",
@@ -89,21 +88,14 @@ const PENDING: Array[String] = [
 	"scenes/fighter_screen.tscn",
 	"scenes/friends.tscn",
 	"scenes/friends_screen.gd",
-	"scenes/hack_screen.gd",
-	"scenes/hack_screen.tscn",
-	"scenes/home.tscn",
 	"scenes/info.gd",
 	"scenes/info.tscn",
 	"scenes/lobby.gd",
 	"scenes/lobby.tscn",
 	"scenes/match.tscn",
-	"scenes/qr_page.gd",
-	"scenes/qr_page.tscn",
 	"scenes/result_screen.gd",
 	"scenes/result_screen.tscn",
-	"scenes/settings.tscn",
 	"scenes/shop.tscn",
-	"scenes/ui/back_button.tscn",
 	"scenes/ui/fighter_card.tscn",
 	"scenes/ui/prestige_badge.gd",
 	"scenes/ui/prestige_badge.tscn",
@@ -112,13 +104,12 @@ const PENDING: Array[String] = [
 	"scenes/ui/skin_button.tscn",
 	"scenes/ui/super_button.gd",
 	"scenes/ui/super_button.tscn",
-	"scenes/ui/world_choice.tscn",
 ]
 
 var _literal: RegEx = RegEx.create_from_string('"((?:[^"\\\\]|\\\\.)*)"')
 var _letter: RegEx = RegEx.create_from_string("\\p{L}")
 # A `Strings` key (`creator.title`, `creator.head.%d`) is not text.
-var _key: RegEx = RegEx.create_from_string("^[a-z]+(\\.[A-Za-z0-9%]+)+$")
+var _key: RegEx = RegEx.create_from_string("^[a-z][A-Za-z]*(\\.[A-Za-z0-9%]+)+$")
 var _sentence: RegEx = RegEx.create_from_string("\\p{L}+[ ]+\\p{L}+")
 var _format: RegEx = RegEx.create_from_string("%[-+0-9.]*[sdfxX]")
 var _scene_property: RegEx = RegEx.create_from_string(

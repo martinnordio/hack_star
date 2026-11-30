@@ -74,26 +74,22 @@ static func is_expired(until: int, now: int) -> bool:
 
 
 ## "Lasts for ever", "2 days 5 hours left", "1 day left", "5 hours left" or "Less than 1 hour
-## left"; whole hours, rounded down.
+## left" (in the current language); whole hours, rounded down.
 @warning_ignore("integer_division")
 static func time_left_text(until: int, now: int) -> String:
 	if until == FOREVER:
-		return "Lasts for ever"
+		return Strings.t("hackScreen.time.forever")
 	var hours: int = maxi(until - now, 0) / HOUR_SECONDS
 	var days: int = hours / 24
 	hours %= 24
 	if days == 0 and hours == 0:
-		return "Less than 1 hour left"
+		return Strings.t("hackScreen.time.lessThanHour")
 	var parts: PackedStringArray = []
 	if days > 0:
-		parts.append(_count(days, "day"))
+		parts.append(Strings.count("hackScreen.time.day", days))
 	if hours > 0:
-		parts.append(_count(hours, "hour"))
-	return "%s left" % " ".join(parts)
-
-
-static func _count(amount: int, unit: String) -> String:
-	return "%d %s%s" % [amount, unit, "" if amount == 1 else "s"]
+		parts.append(Strings.count("hackScreen.time.hour", hours))
+	return Strings.t("hackScreen.time.left", {"time": " ".join(parts)})
 
 
 ## A typed code as the server expects it: no surrounding spaces, upper case.

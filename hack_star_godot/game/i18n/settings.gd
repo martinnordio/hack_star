@@ -1,7 +1,8 @@
 extends RefCounted
-## The Settings screen's language and reset (spec 15 D2, area `settings`; Step 14). The bot-level
-## and bot-count texts that exist are moved here in Step 20. The button words are `common.cancel`
-## and `common.yesReset`; the language names are `Languages.NAMES`, never translated.
+## The Settings screen's texts (spec 15 D2, area `settings`; Steps 14 and 20): the title, the bot
+## level and count, the language and the reset. The button words are `common.cancel` and
+## `common.yesReset`; the bot count is `common.bots`; the language names are `Languages.NAMES`,
+## never translated.
 
 const EN: Dictionary[String, String] = {
 	"settings.language": "Language",
@@ -12,6 +13,13 @@ const EN: Dictionary[String, String] = {
 		+ "Credits, trophies, fighters, power levels and skins go back to the start."
 	),
 	"settings.reset.done": "{name} is back at the start.",
+	"settings.title": "Settings",
+	"settings.botLevel": "Bot level",
+	"settings.botCount": "Number of bots",
+	"settings.level.easy": "Easy",
+	"settings.level.medium": "Medium",
+	"settings.level.hard": "Hard",
+	"settings.choice": "{level} · {bots}",
 }
 
 const DE: Dictionary[String, String] = {
@@ -23,6 +31,13 @@ const DE: Dictionary[String, String] = {
 		+ "Credits, Trophäen, Kämpfer, Power-Stufen und Skins gehen zurück auf den Anfang."
 	),
 	"settings.reset.done": "{name} ist wieder am Anfang.",
+	"settings.title": "Einstellungen",
+	"settings.botLevel": "Bot-Stufe",
+	"settings.botCount": "Anzahl Bots",
+	"settings.level.easy": "Leicht",
+	"settings.level.medium": "Mittel",
+	"settings.level.hard": "Schwer",
+	"settings.choice": "{level} · {bots}",
 }
 
 const GSW: Dictionary[String, String] = {
@@ -34,6 +49,13 @@ const GSW: Dictionary[String, String] = {
 		+ "Credits, Trophäe, Kämpfer, Power-Stufe und Skins gönd zrugg uf Afang."
 	),
 	"settings.reset.done": "{name} isch wieder am Afang.",
+	"settings.title": "Iistellige",
+	"settings.botLevel": "Bot-Stufe",
+	"settings.botCount": "Aazahl Bots",
+	"settings.level.easy": "Liicht",
+	"settings.level.medium": "Mittel",
+	"settings.level.hard": "Schwär",
+	"settings.choice": "{level} · {bots}",
 }
 
 const ES: Dictionary[String, String] = {
@@ -45,6 +67,13 @@ const ES: Dictionary[String, String] = {
 		+ "Los créditos, trofeos, luchadores, niveles de poder y skins vuelven al principio."
 	),
 	"settings.reset.done": "{name} vuelve a empezar.",
+	"settings.title": "Ajustes",
+	"settings.botLevel": "Nivel de los bots",
+	"settings.botCount": "Número de bots",
+	"settings.level.easy": "Fácil",
+	"settings.level.medium": "Normal",
+	"settings.level.hard": "Difícil",
+	"settings.choice": "{level} · {bots}",
 }
 
 const IT: Dictionary[String, String] = {
@@ -56,4 +85,11 @@ const IT: Dictionary[String, String] = {
 		+ "Crediti, trofei, combattenti, livelli di potenza e skin tornano all'inizio."
 	),
 	"settings.reset.done": "{name} ricomincia da capo.",
+	"settings.title": "Impostazioni",
+	"settings.botLevel": "Livello dei bot",
+	"settings.botCount": "Numero di bot",
+	"settings.level.easy": "Facile",
+	"settings.level.medium": "Medio",
+	"settings.level.hard": "Difficile",
+	"settings.choice": "{level} · {bots}",
 }

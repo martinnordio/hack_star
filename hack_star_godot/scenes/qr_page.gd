@@ -13,7 +13,10 @@ const LOCAL_GAME_ADDRESS: String = "http://localhost:8060/"
 var save_folder: String = "user://"
 
 var _codes_shown: bool = false
+# The key of the message on screen, so a language change rewrites it.
+var _message_key: String = ""
 
+@onready var _title: Label = $Margin/Column/Header/Title
 @onready var _password: VBoxContainer = $Margin/Column/Password
 @onready var _intro: Label = $Margin/Column/Password/Intro
 @onready var _password_edit: LineEdit = $Margin/Column/Password/PasswordEdit
@@ -56,29 +59,37 @@ func submit_password(text: String) -> bool:
 
 
 func _apply_texts() -> void:
+	_title.text = Strings.t("qr.title")
 	_intro.text = Strings.t("qr.passwordIntro")
 	_password_edit.placeholder_text = Strings.t("qr.passwordLabel")
 	_ok_button.text = Strings.t("common.ok")
 	if not _password_message.text.is_empty():
 		_password_message.text = Strings.t("qr.wrongPassword")
+	_write_message()
 	for row: Node in _rows.get_children():
 		_apply_row_texts(row)
 
 
+# The page's message in the current language (`_message_key` is "" until the list is asked for).
+func _write_message() -> void:
+	_message.text = Strings.t(_message_key) if not _message_key.is_empty() else ""
+
+
+func _show_message(key: String, color: Color) -> void:
+	_message_key = key
+	_write_message()
+	_message.add_theme_color_override("font_color", color)
+
+
 func _load_codes() -> void:
-	_message.text = "Loading…"
-	_message.add_theme_color_override("font_color", MESSAGE_COLOR)
+	_show_message("common.loading", MESSAGE_COLOR)
 	var result: Dictionary = await HackServer.list_hacks()
 	if not is_inside_tree():
 		return
 	if result["status"] != HackServer.STATUS_OK:
-		_message.text = "Can't reach the hack server. Try again later."
-		_message.add_theme_color_override("font_color", ERROR_COLOR)
+		_show_message("hackScreen.serverDown", ERROR_COLOR)
 		return
-	_message.text = (
-		"Scan a code with the camera, or save its image. "
-		+ "To use it on a phone, open this page at the Wi-Fi address, not localhost."
-	)
+	_show_message("qr.intro", MESSAGE_COLOR)
 	var hacks: Array[Dictionary] = []
 	hacks.assign(result["hacks"])
 	for hack: Dictionary in hacks:
@@ -149,7 +160,6 @@ func _build_row(hack: Dictionary) -> Control:
 	column.add_child(picture)
 	var save: Button = Button.new()
 	save.name = "SaveButton"
-	save.text = "Save image"
 	save.custom_minimum_size = Vector2(0, 80)
 	save.theme_type_variation = &"BlueButton"
 	column.add_child(save)
@@ -176,16 +186,24 @@ func _apply_row_texts(row: Node) -> void:
 	var description: Label = row.get_node("Column/Description")
 	description.text = Hacks.description(hack_id)
 	description.visible = not description.text.is_empty()
+	(row.get_node("Column/SaveButton") as Button).text = Strings.t("qr.save")
+	var saved: Label = row.get_node("Column/Saved")
+	var saved_key: String = saved.get_meta("key", "")
+	if not saved_key.is_empty():
+		saved.text = Strings.t(saved_key, saved.get_meta("params", {}))
 
 
 func _on_save_pressed(code: String, saved: Label) -> void:
 	var path: String = save_image(code)
-	saved.visible = true
+	var key: String = "qr.savedTo"
 	if QrImage.image_for(Hacks.link(game_address(), code)) == null:
-		saved.text = "Could not save the image."
+		key = "qr.saveFailed"
 	elif OS.has_feature("web"):
-		saved.text = "Image downloaded."
+		key = "qr.downloaded"
 	elif path.is_empty():
-		saved.text = "Could not save the image."
-	else:
-		saved.text = "Saved to %s" % ProjectSettings.globalize_path(path)
+		key = "qr.saveFailed"
+	var params: Dictionary = {"path": ProjectSettings.globalize_path(path)}
+	saved.set_meta("key", key)
+	saved.set_meta("params", params)
+	saved.text = Strings.t(key, params)
+	saved.visible = true

@@ -39,7 +39,6 @@ theme_override_constants/separation = 16
 [node name="Title" type="Label" parent="Panel/Column"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "Choose a world"
 horizontal_alignment = 1
 
 [node name="Worlds" type="VBoxContainer" parent="Panel/Column"]

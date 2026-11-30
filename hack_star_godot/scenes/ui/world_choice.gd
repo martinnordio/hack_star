@@ -10,11 +10,14 @@ signal chosen(world_id: String)
 const BUTTON_SIZE: Vector2 = Vector2(400, 84)
 
 @onready var _dim: ColorRect = $Dim
+@onready var _title: Label = $Panel/Column/Title
 @onready var _list: VBoxContainer = $Panel/Column/Worlds
 
 
 func _ready() -> void:
 	_dim.gui_input.connect(_on_dim_input)
+	Profile.language_changed.connect(_apply_texts)
+	_apply_texts()
 	for world: Dictionary in Worlds.LIST:
 		var button: Button = Button.new()
 		button.name = button_name(world["id"])
@@ -42,6 +45,10 @@ func choose(world_id: String) -> void:
 		GameState.world = world_id
 	hide()
 	chosen.emit(GameState.world)
+
+
+func _apply_texts() -> void:
+	_title.text = Strings.t("home.chooseWorld")
 
 
 func _mark() -> void:

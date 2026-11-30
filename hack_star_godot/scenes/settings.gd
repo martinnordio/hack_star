@@ -16,7 +16,10 @@ var _language_buttons: Dictionary[String, Button] = {}
 ## The name of the account that was just reset (the message names it); "" while no message shows.
 var _reset_name: String = ""
 
+@onready var _title: Label = $Margin/Column/Header/Title
+@onready var _level_heading: Label = $Margin/Column/ContentScroll/Rows/LevelHeading
 @onready var _level_row: HFlowContainer = $Margin/Column/ContentScroll/Rows/LevelRow
+@onready var _count_heading: Label = $Margin/Column/ContentScroll/Rows/CountHeading
 @onready var _count_row: HFlowContainer = $Margin/Column/ContentScroll/Rows/CountRow
 @onready var _language_heading: Label = $Margin/Column/ContentScroll/Rows/LanguageHeading
 @onready var _language_row: HFlowContainer = $Margin/Column/ContentScroll/Rows/LanguageRow
@@ -29,9 +32,7 @@ var _reset_name: String = ""
 func _ready() -> void:
 	var level_group: ButtonGroup = ButtonGroup.new()
 	for level_id: String in MatchSettings.level_ids():
-		var button: Button = _toggle(
-			"%sButton" % level_id.capitalize(), level_id.capitalize(), level_group
-		)
+		var button: Button = _toggle("%sButton" % level_id.capitalize(), "", level_group)
 		button.custom_minimum_size.x = 150.0
 		button.pressed.connect(_on_level_pressed.bind(level_id))
 		_level_row.add_child(button)
@@ -90,6 +91,11 @@ func _on_reset_confirmed() -> void:
 
 # Writes every text of this screen that has a `Strings` key, in the current language.
 func _apply_texts() -> void:
+	_title.text = Strings.t("settings.title")
+	_level_heading.text = Strings.t("settings.botLevel")
+	_count_heading.text = Strings.t("settings.botCount")
+	for level_id: String in _level_buttons:
+		_level_buttons[level_id].text = Strings.t("settings.level.%s" % level_id)
 	_language_heading.text = Strings.t("settings.language")
 	_reset_button.text = Strings.t("settings.reset")
 	_confirm.title = Strings.t("settings.reset")

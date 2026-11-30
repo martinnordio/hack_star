@@ -152,8 +152,18 @@ func _refresh() -> void:
 	_apply_texts()
 
 
-# The account button shows the current account's name; its tooltip is a translated sentence.
+# Writes every text of this screen that has a `Strings` key, in the current language; the account
+# button shows the current account's name and its tooltip is a translated sentence.
 func _apply_texts() -> void:
+	_play_button.text = Strings.t("home.play")
+	_training_button.text = Strings.t("home.training")
+	_fighters_button.text = Strings.t("home.fighters")
+	_shop_button.text = Strings.t("home.shop")
+	_info_button.text = Strings.t("home.info")
+	_hack_button.text = Strings.t("home.hack")
+	_settings_button.tooltip_text = Strings.t("home.settings")
+	_friends_button.tooltip_text = Strings.t("home.friends")
+	_skip_hint.text = Strings.t("home.tapToSkip")
 	_account_button.text = Profile.current_name()
 	_account_button.tooltip_text = Strings.t("accounts.change", {"name": Profile.current_name()})
 	_fit_account_button()
