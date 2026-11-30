@@ -7,7 +7,9 @@ extends Control
 ## owned **Buy · N C** replaces **Select** (disabled with "Unlock <fighter> first" for a locked
 ## fighter); an unlocked fighter has **Upgrade** to the next power level.
 ## Health and damage show the counting power level with the fighter type's factors, and the
-## type's name and what it does show under the rarity (spec 13). The fighter comes from
+## type's name and what it does show under the rarity (spec 13). A created fighter (spec 15) has no
+## skins and no **Unlock**; **Change** opens the creator, and while an extra one waits for CREATOR
+## it is disabled with a line that says when it is active again. The fighter comes from
 ## `GameState.viewed_fighter`. An animated
 ## picture fighter turns with a drag over it and shoots with a tap (spec 09, M9).
 
@@ -22,6 +24,7 @@ const COMPACT_HEIGHT: float = 700.0
 var _fighter_id: String = ""
 var _skin_id: String = ""
 var _type_id: String = ""
+var _created: bool = false
 var _celebration: Celebration = Celebration.new()
 
 @onready var _title: Label = $Margin/Column/Header/Title
@@ -42,6 +45,9 @@ var _celebration: Celebration = Celebration.new()
 @onready var _upgrade_button: Button = $Margin/Column/Body/Details/UpgradeButton
 @onready var _select_button: Button = $Margin/Column/Body/Details/SelectButton
 @onready var _buy_skin_button: Button = $Margin/Column/Body/Details/BuySkinButton
+@onready var _change_button: Button = $Margin/Column/Body/Details/ChangeButton
+@onready var _inactive_label: Label = $Margin/Column/Body/Details/InactiveLabel
+@onready var _skins_label: Label = $Margin/Column/Body/Details/SkinsLabel
 
 
 func _ready() -> void:
@@ -49,23 +55,30 @@ func _ready() -> void:
 	_skin_id = GameState.selected_skins[_fighter_id]
 	_type_id = FighterTypes.of_fighter(_fighter_id)
 	var fighter: Dictionary = Fighters.get_fighter(_fighter_id)
+	_created = fighter.get("created", false)
 	_title.text = fighter["name"]
 	_rarity_label.text = fighter["rarity"]
 	_rarity_label.add_theme_color_override("font_color", Rarity.color(fighter["rarity"]))
 	_show_type()
-	_build_skin_buttons(fighter["skins"])
+	_skins_label.visible = not _created
+	_skin_row.visible = not _created
+	if not _created:
+		_build_skin_buttons(fighter["skins"])
 	_stage.interactive = true
 	_stage.show_fighter(_fighter_id, _skin_id)
 	_select_button.pressed.connect(_on_select_pressed)
 	_buy_skin_button.pressed.connect(_on_buy_skin_pressed)
 	_unlock_button.pressed.connect(_on_unlock_pressed)
 	_upgrade_button.pressed.connect(_on_upgrade_pressed)
+	_change_button.pressed.connect(_on_change_pressed)
 	_unlock_button.icon = Icons.get_icon("coin")
 	_upgrade_button.icon = Icons.get_icon("coin")
 	for chip: IconChip in [_trophies_chip, _power_chip, _health_chip, _damage_chip]:
 		chip.get_node("Row/Label").add_theme_font_size_override("font_size", CHIP_FONT_SIZE)
 		chip.get_node("Row/Icon").custom_minimum_size = Vector2.ONE * CHIP_ICON_SIZE
 	GameState.progress_changed.connect(_refresh)
+	Profile.language_changed.connect(_apply_texts)
+	_apply_texts()
 	_refresh()
 	resized.connect(_arrange)
 	_arrange()
@@ -90,11 +103,14 @@ func _refresh() -> void:
 	_select_button.disabled = not unlocked
 	_select_button.text = "Select" if unlocked else "Locked"
 	_select_button.icon = Icons.get_icon("check" if unlocked else "lock")
-	_unlock_button.visible = not unlocked
+	_unlock_button.visible = not unlocked and not _created
 	_upgrade_button.visible = unlocked
+	_change_button.visible = _created
+	_change_button.disabled = not unlocked
+	_inactive_label.visible = _created and not unlocked
 	if unlocked:
 		_refresh_upgrade()
-	else:
+	elif not _created:
 		_refresh_unlock()
 	_refresh_skins()
 
@@ -212,6 +228,17 @@ func _on_unlock_pressed() -> void:
 
 func _on_upgrade_pressed() -> void:
 	GameState.upgrade(_fighter_id)
+
+
+# Opens the creator in change mode (`GameState.viewed_fighter` is this fighter).
+func _on_change_pressed() -> void:
+	if GameState.is_unlocked(_fighter_id):
+		Screens.go_to(Screens.CREATOR)
+
+
+func _apply_texts() -> void:
+	_change_button.text = Strings.t("creator.change")
+	_inactive_label.text = Strings.t("creator.inactive")
 
 
 # "UNLOCKED!" or "NEW SKIN!" pops with a burst of stars (the hack screen's celebration) and goes

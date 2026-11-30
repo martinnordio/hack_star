@@ -107,7 +107,7 @@ func test_the_fighter_list_has_15_cards_and_the_new_ones_fit_at_every_size() -> 
 		var shown: Array = await _show_in_viewport(LIST_SCENE, size)
 		var screen: Control = shown[1]
 		var grid: GridContainer = screen.get_node(GRID)
-		assert_eq(grid.get_child_count(), 15, "%s: 15 cards" % label)
+		assert_eq(grid.get_child_count(), 16, "%s: 15 cards and the Create card" % label)
 		var scroll: ScrollContainer = screen.get_node("Margin/Column/Scroll")
 		assert_lte(grid.size.x, scroll.size.x + 0.5, "%s grid is not wider than the screen" % label)
 		for expected: Array in NEW:

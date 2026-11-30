@@ -29,6 +29,8 @@ func after_each() -> void:
 
 
 func _show_list() -> Control:
+	# Everything unlocked keeps the catalogue order, with the animated fighters at the end.
+	GameState.unlocked.assign(Fighters.ids())
 	var screen: Control = autofree(LIST.instantiate())
 	add_child(screen)
 	await wait_process_frames(2)
@@ -51,7 +53,10 @@ func _progress(card: FighterCard) -> float:
 
 func test_only_the_animated_fighters_cards_live() -> void:
 	var screen: Control = await _show_list()
-	for card: FighterCard in screen.get_node(GRID_PATH).get_children():
+	for child: Node in screen.get_node(GRID_PATH).get_children():
+		if not child is FighterCard:
+			continue
+		var card: FighterCard = child
 		var animated: bool = CutoutFighters.has(card.fighter_id)
 		assert_eq(card.is_living(), animated, card.fighter_id)
 		assert_eq(card.get_figure() != null, animated, "%s: a figure" % card.fighter_id)
@@ -137,8 +142,9 @@ func test_only_cards_in_the_visible_part_of_the_list_animate() -> void:
 
 
 func test_a_locked_card_stays_grey_and_still() -> void:
-	GameState.unlocked.erase("echo")
 	var screen: Control = await _show_list()
+	GameState.unlocked.erase("echo")
+	GameState.progress_changed.emit()
 	var card: FighterCard = _card(screen, "echo")
 	assert_false(card.is_living())
 	assert_false(card.is_processing(), "nothing runs")

@@ -5,6 +5,8 @@ extends RefCounted
 ## where its English is the same.
 
 const EN: Dictionary[String, String] = {
+	"creator.change": "Change",
+	"creator.enterCreator": "Enter CREATOR to use it",
 	"creator.title": "Create a fighter",
 	"creator.changeTitle": "Change your fighter",
 	"creator.name": "Name",
@@ -31,6 +33,8 @@ const EN: Dictionary[String, String] = {
 }
 
 const DE: Dictionary[String, String] = {
+	"creator.change": "Ändern",
+	"creator.enterCreator": "Gib CREATOR ein, um ihn zu nutzen",
 	"creator.title": "Kämpfer erstellen",
 	"creator.changeTitle": "Kämpfer ändern",
 	"creator.name": "Name",
@@ -57,6 +61,8 @@ const DE: Dictionary[String, String] = {
 }
 
 const GSW: Dictionary[String, String] = {
+	"creator.change": "Ändere",
+	"creator.enterCreator": "Gib CREATOR ii, zum en z bruuche",
 	"creator.title": "Kämpfer mache",
 	"creator.changeTitle": "Kämpfer ändere",
 	"creator.name": "Name",
@@ -83,6 +89,8 @@ const GSW: Dictionary[String, String] = {
 }
 
 const ES: Dictionary[String, String] = {
+	"creator.change": "Cambiar",
+	"creator.enterCreator": "Introduce CREATOR para usarlo",
 	"creator.title": "Crear un luchador",
 	"creator.changeTitle": "Cambiar tu luchador",
 	"creator.name": "Nombre",
@@ -109,6 +117,8 @@ const ES: Dictionary[String, String] = {
 }
 
 const IT: Dictionary[String, String] = {
+	"creator.change": "Cambia",
+	"creator.enterCreator": "Inserisci CREATOR per usarlo",
 	"creator.title": "Crea un combattente",
 	"creator.changeTitle": "Cambia il tuo combattente",
 	"creator.name": "Nome",

@@ -90,9 +90,12 @@ func test_every_card_of_the_list_shows_its_type_at_every_size() -> void:
 		var shown: Array = await _show_in_viewport(LIST_SCENE, size)
 		var screen: Control = shown[1]
 		var grid: GridContainer = screen.get_node(GRID)
-		assert_eq(grid.get_child_count(), 15, "%s: 15 cards" % label)
+		assert_eq(grid.get_child_count(), 16, "%s: 15 cards and the Create card" % label)
 		var visible_rect: Rect2 = _visible_rect(size)
-		for card: FighterCard in grid.get_children():
+		for child: Node in grid.get_children():
+			if not child is FighterCard:
+				continue
+			var card: FighterCard = child
 			var expected: String = FighterTypes.name_of(FighterTypes.of_fighter(card.fighter_id))
 			var type_label: Label = card.get_node("Column/TypeLabel")
 			assert_eq(type_label.text, expected, "%s %s" % [label, card.fighter_id])

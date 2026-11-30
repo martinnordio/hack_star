@@ -4,7 +4,9 @@ extends PanelContainer
 ## rarity, Prestige badge, and trophies and power as icon chips. A locked fighter has a grey
 ## backdrop, a grey picture with a lock icon and a lock chip with its unlock price. Pressing the
 ## card emits `opened`
-## (a button over the card, so a drag that scrolls the list does not open it). An unlocked animated
+## (a button over the card, so a drag that scrolls the list does not open it). A created fighter
+## (spec 15) looks like any unlocked card; an extra one that waits for CREATOR has the locked look
+## and the chip "Enter CREATOR to use it" instead of a price. An unlocked animated
 ## picture fighter's card lives (M10, D40): its figure idles and walks at the bottom right of its
 ## picture and a light sweep in the rarity's colour crosses the picture every few seconds — only
 ## while the card is in the visible part of the list.
@@ -14,6 +16,8 @@ signal opened(fighter_id: String)
 const LOCKED_BACKDROP: Color = Color(0.36, 0.36, 0.42)
 const CHIP_FONT_SIZE: int = 26
 const CHIP_ICON_SIZE: float = 30.0
+## The width (px) of the wrapped lock text of an inactive created fighter.
+const LOCK_TEXT_WIDTH: float = 190.0
 ## The figure's height as a share of the picture's, and its room from the card's edges (px).
 const FIGURE_SHARE: float = 0.6
 const FIGURE_MARGIN: Vector2 = Vector2(8.0, 6.0)
@@ -83,7 +87,11 @@ func setup(new_fighter_id: String) -> void:
 	var unlocked: bool = GameState.is_unlocked(fighter_id)
 	_lock_icon.visible = not unlocked
 	_lock_chip.visible = not unlocked
-	_lock_chip.text = _price_text(Fighters.get_fighter(fighter_id)["rarity"])
+	if fighter.get("created", false):
+		_lock_chip.text = Strings.t("creator.enterCreator")
+	else:
+		_lock_chip.text = _price_text(fighter["rarity"])
+	_wrap_lock_text(fighter.get("created", false))
 	var backdrop: StyleBoxFlat = _backdrop.get_theme_stylebox("panel")
 	backdrop.bg_color = Rarity.color(fighter["rarity"]) if unlocked else LOCKED_BACKDROP
 	(_picture.material as ShaderMaterial).set_shader_parameter("grey", not unlocked)
@@ -141,6 +149,13 @@ func _process(delta: float) -> void:
 	if is_on_screen():
 		_time += delta
 		_animate(_time)
+
+
+# The sentence of an inactive created fighter is long, so its chip wraps inside the card.
+func _wrap_lock_text(wrap: bool) -> void:
+	var label: Label = _lock_chip.get_node("Row/Label")
+	label.autowrap_mode = (TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF)
+	label.custom_minimum_size.x = LOCK_TEXT_WIDTH if wrap else 0.0
 
 
 # "160 C", or "free" while the unlimited-credits hack is on.

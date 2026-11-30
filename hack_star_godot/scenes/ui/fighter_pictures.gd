@@ -27,10 +27,11 @@ static func cached_skin(fighter_id: String, skin_id: String) -> Texture2D:
 	return GameState.pictures.get(key(fighter_id, skin_id))
 
 
-## Renders the pictures of every fighter in its chosen skin that are not cached yet.
+## Renders the pictures of every fighter (the account's created ones too) in its chosen skin that
+## are not cached yet.
 static func ensure(host: Node) -> void:
 	var pairs: Array[PackedStringArray] = []
-	for fighter_id: String in Fighters.ids():
+	for fighter_id: String in Fighters.all_ids():
 		pairs.append(PackedStringArray([fighter_id, GameState.selected_skins[fighter_id]]))
 	await _render(host, pairs)
 

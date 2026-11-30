@@ -18,12 +18,17 @@ func _card(screen: Control, fighter_id: String) -> FighterCard:
 	return screen.get_node(GRID_PATH).get_node(fighter_id.capitalize())
 
 
-func test_has_a_card_per_fighter_in_catalogue_order() -> void:
+func test_has_a_card_per_fighter_in_list_order() -> void:
 	var screen: Control = _show_list()
 	var ids: Array[String] = []
-	for card: FighterCard in screen.get_node(GRID_PATH).get_children():
-		ids.append(card.fighter_id)
-	assert_eq(ids, Fighters.ids())
+	for card: Node in screen.get_node(GRID_PATH).get_children():
+		if card is FighterCard:
+			ids.append(card.fighter_id)
+	var order: Array[String] = CreatedFighters.list_order(
+		Fighters.ids(), GameState.created, GameState.unlocked, GameState.active_hacks
+	)
+	assert_eq(ids, order, "the unlocked fighters come before the locked ones")
+	assert_eq(ids.size(), Fighters.ids().size())
 	var extra: int = DrawnFighters.MODELS.size() + CutoutFighters.FIGHTERS.size()
 	assert_eq(ids.size(), 10 + extra, "the ten, the drawn and the picture fighters")
 
