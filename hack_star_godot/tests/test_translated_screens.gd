@@ -8,6 +8,8 @@ const HOME: PackedScene = preload("res://scenes/home.tscn")
 const SETTINGS: PackedScene = preload("res://scenes/settings.tscn")
 const HACK_SCREEN: PackedScene = preload("res://scenes/hack_screen.tscn")
 const QR_PAGE: PackedScene = preload("res://scenes/qr_page.tscn")
+const INFO: PackedScene = preload("res://scenes/info.tscn")
+const INFO_ROWS: String = "Margin/Column/Scroll/Rows"
 const TEST_SAVE: String = "user://test/translated_screens.json"
 const START: int = 1_764_000_000
 const OTHER_LANGUAGES: Array[String] = ["de", "gsw", "es", "it"]
@@ -329,6 +331,77 @@ func test_the_qr_page_fits_every_size_in_every_language() -> void:
 			Profile.set_language(language_id)
 			await wait_process_frames(2)
 			_assert_fits(page, size, "QR codes %s %s" % [label, language_id], false)
+		Profile.set_language("en")
+
+
+func test_no_english_text_is_left_on_the_info_page_in_the_other_languages() -> void:
+	for language_id: String in OTHER_LANGUAGES:
+		Profile.set_language(language_id)
+		var info: Control = await _open(INFO)
+		var texts: Array[String] = TextAudit.collect(info)
+		assert_gt(texts.size(), 70, "%s: the sections and the words are audited" % language_id)
+		_assert_translated(info, language_id, "info")
+		info.queue_free()
+		await wait_process_frames(1)
+
+
+func test_a_language_switch_rewrites_the_open_info_page() -> void:
+	var info: Control = await _open(INFO)
+	var rows: Node = info.get_node(INFO_ROWS)
+	var count: int = rows.get_child_count()
+	assert_eq((rows.get_child(0) as Label).text, "How to play")
+	assert_eq(info.get_node("Margin/Column/FpsSwitch").text, "Show FPS (play-test)")
+	Profile.set_language("de")
+	assert_eq(rows.get_child_count(), count, "the old rows are gone")
+	assert_eq((rows.get_child(0) as Label).text, "So wird gespielt")
+	assert_eq(rows.get_child(1).get_node("Word").text, "Steuerung")
+	assert_true(rows.get_child(1).get_node("Meaning").text.begins_with("Tastatur: "))
+	assert_eq(info.get_node("Margin/Column/FpsSwitch").text, "FPS anzeigen (Spieltest)")
+	assert_eq(rows.get_child(12).get_node("Word").text, "Brawler / Kämpfer")
+	Profile.set_language("it")
+	assert_eq((rows.get_child(0) as Label).text, "Come si gioca")
+	assert_eq(rows.get_child(1).get_node("Word").text, "Comandi")
+	Profile.set_language("en")
+	assert_eq(rows.get_child(1).get_node("Word").text, "Controls")
+	assert_eq(rows.get_child_count(), count)
+
+
+func test_the_numbers_on_the_info_page_stay_those_of_the_rules_in_every_language() -> void:
+	for language_id: String in Languages.IDS:
+		Profile.set_language(language_id)
+		var info: Control = await _open(INFO)
+		var text: String = " ".join(TextAudit.collect(info))
+		assert_false(text.contains("{"), "%s: every placeholder is filled" % language_id)
+		for number: int in [
+			int(Combat.SHOT_RANGE),
+			MatchSettings.TROPHIES_PER_WIN,
+			Economy.unlock_price("Legendary"),
+			RoomProtocol.CODE_LENGTH,
+			Prestige.TROPHIES_PER_LEVEL,
+		]:
+			assert_true(text.contains(str(number)), "%s mentions %d" % [language_id, number])
+		info.queue_free()
+		await wait_process_frames(1)
+
+
+func test_the_info_page_fits_and_scrolls_at_every_size_in_every_language() -> void:
+	for label: String in SIZES:
+		var size: Vector2i = SIZES[label]
+		var info: Control = await _open_sized(INFO, size)
+		for language_id: String in Languages.IDS:
+			Profile.set_language(language_id)
+			await wait_process_frames(2)
+			_assert_fits(info, size, "info %s %s" % [label, language_id], true)
+			var scroll: ScrollContainer = info.get_node("Margin/Column/Scroll")
+			var rows: Control = scroll.get_node("Rows")
+			assert_lte(
+				rows.size.x, scroll.size.x + 0.5, "%s %s: no sideways scroll" % [label, language_id]
+			)
+			assert_gt(
+				scroll.get_v_scroll_bar().max_value,
+				scroll.size.y,
+				"%s %s: the long page scrolls" % [label, language_id]
+			)
 		Profile.set_language("en")
 
 

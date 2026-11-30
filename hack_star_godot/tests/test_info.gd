@@ -17,7 +17,8 @@ func _show_info() -> Control:
 func test_how_to_play_comes_first_then_one_row_per_word_in_order() -> void:
 	var rows: Node = _show_info().get_node(ROWS_PATH)
 	var sections: Array[Dictionary] = ControlsHelp.how_to_play()
-	assert_eq(rows.get_child_count(), sections.size() + Vocabulary.LIST.size() + 2)
+	var words: Array[Dictionary] = Vocabulary.list()
+	assert_eq(rows.get_child_count(), sections.size() + words.size() + 2)
 	assert_eq((rows.get_child(0) as Label).text, "How to play")
 	for index: int in sections.size():
 		var row: Node = rows.get_child(1 + index)
@@ -25,9 +26,9 @@ func test_how_to_play_comes_first_then_one_row_per_word_in_order() -> void:
 		assert_eq(row.get_node("Meaning").text, sections[index]["text"])
 	var words_at: int = sections.size() + 1
 	assert_eq((rows.get_child(words_at) as Label).text, "Words")
-	for index: int in Vocabulary.LIST.size():
+	for index: int in words.size():
 		var row: Node = rows.get_child(words_at + 1 + index)
-		var entry: Dictionary = Vocabulary.LIST[index]
+		var entry: Dictionary = words[index]
 		assert_eq(row.get_node("Word").text, entry["word"])
 		assert_eq(row.get_node("Meaning").text, entry["meaning"])
 

@@ -25,28 +25,30 @@ func test_the_controls_name_the_keys_and_the_sticks() -> void:
 	var controls: String = ControlsHelp.how_to_play()[0]["text"]
 	for word: String in ["WASD", "arrow keys", "Space", "left stick", "right stick"]:
 		assert_true(controls.contains(word), word)
-	for hint: String in [ControlsHelp.KEYBOARD_HINT, ControlsHelp.TOUCH_HINT]:
+	for hint: String in [ControlsHelp.keyboard_hint(), ControlsHelp.touch_hint()]:
 		assert_false(hint.is_empty())
-	assert_true(ControlsHelp.KEYBOARD_HINT.contains("WASD"))
-	assert_true(ControlsHelp.KEYBOARD_HINT.contains("Space"))
+	assert_true(ControlsHelp.keyboard_hint().contains("WASD"))
+	assert_true(ControlsHelp.keyboard_hint().contains("Space"))
 	assert_true(
-		ControlsHelp.KEYBOARD_HINT.contains("Super: E or right mouse button"), "the Super keys"
+		ControlsHelp.keyboard_hint().contains("Super: E or right mouse button"), "the Super keys"
 	)
-	assert_true(ControlsHelp.KEYBOARD_HINT.contains("View: V or 1-8"), "the view keys (X8)")
+	assert_true(ControlsHelp.keyboard_hint().contains("View: V or 1-8"), "the view keys (X8)")
 	assert_true(controls.contains("V switches the camera view, 1 to 8"), "the view keys (X8)")
 	for view_id: String in CameraViews.ids():
 		assert_true(controls.contains(CameraViews.view_name(view_id)), view_id)
-	assert_true(ControlsHelp.KEYBOARD_HINT.contains("light: L and K"), "the light keys (L3, L4)")
+	assert_true(ControlsHelp.keyboard_hint().contains("light: L and K"), "the light keys (L3, L4)")
 	assert_true(controls.contains("L switches the lighting"), "the light keys (L3)")
 	assert_true(controls.contains("K a saturation boost"), "the boost key (L4)")
 	for preset_id: String in LightPresets.ids():
 		assert_true(controls.contains(LightPresets.preset_name(preset_id)), preset_id)
-	assert_true(ControlsHelp.KEYBOARD_HINT.contains("colours: C"), "the colour key (H8)")
+	assert_true(ControlsHelp.keyboard_hint().contains("colours: C"), "the colour key (H8)")
 	assert_true(controls.contains("C switches the colours"), "the colour key (H8)")
 	for variation_id: String in ColourVariations.ids():
 		assert_true(controls.contains(ColourVariations.variation_name(variation_id)), variation_id)
-	assert_true(ControlsHelp.TOUCH_HINT.contains("stick"))
-	assert_true(ControlsHelp.TOUCH_HINT.contains("Super: the button above it"), "the Super button")
+	assert_true(ControlsHelp.touch_hint().contains("stick"))
+	assert_true(
+		ControlsHelp.touch_hint().contains("Super: the button above it"), "the Super button"
+	)
 
 
 func test_the_numbers_match_the_rules() -> void:
@@ -149,3 +151,61 @@ func test_the_shop_text_matches_the_shop_rules() -> void:
 		titles.append(section["title"])
 	assert_true(titles.has("Shop"))
 	assert_lt(titles.find("Credits and power"), titles.find("Shop"))
+
+
+func test_every_language_has_the_ten_sections_with_the_numbers_of_the_rules() -> void:
+	var english: Array[Dictionary] = ControlsHelp.how_to_play()
+	for language_id: String in ["de", "gsw", "es", "it"]:
+		Strings.use(language_id)
+		var sections: Array[Dictionary] = ControlsHelp.how_to_play()
+		assert_eq(sections.size(), english.size(), language_id)
+		var text: String = _all_text()
+		assert_false(text.contains("{"), "%s: every placeholder is filled" % language_id)
+		assert_false(text.contains("help."), "%s: every key exists" % language_id)
+		for index: int in sections.size():
+			assert_ne(
+				sections[index]["text"], english[index]["text"], "%s %d" % [language_id, index]
+			)
+		for number: int in [
+			int(Combat.SHOT_RANGE),
+			int(MatchSettings.MATCH_SECONDS),
+			int(MatchSettings.OVERTIME_SECONDS),
+			ArenaLayout.DUMMIES.size(),
+			MatchSettings.TROPHIES_PER_WIN,
+			Prestige.TROPHIES_PER_LEVEL,
+			Economy.unlock_price("Legendary"),
+			Shop.price("Legendary"),
+			RoomProtocol.CODE_LENGTH,
+			RoomProtocol.MAX_FRIENDS,
+		]:
+			assert_true(text.contains(str(number)), "%s mentions %d" % [language_id, number])
+	Strings.use("en")
+
+
+func test_the_types_section_names_every_type_in_every_language() -> void:
+	for language_id: String in ["de", "gsw", "es", "it"]:
+		Strings.use(language_id)
+		var text: String = ControlsHelp.how_to_play()[3]["text"]
+		for type_id: String in FighterTypes.IDS:
+			assert_true(
+				text.contains(FighterTypes.name_of(type_id)), "%s %s" % [language_id, type_id]
+			)
+			var numbers: Dictionary = FighterTypes.numbers(type_id)
+			assert_true(text.contains(String.num(numbers["attack"]["range"])), type_id)
+		assert_false(text.contains("Range"), "%s: the sentence is translated" % language_id)
+	Strings.use("de")
+	assert_true(ControlsHelp.how_to_play()[3]["text"].contains("Kurze Reichweite"), "no lower case")
+	Strings.use("en")
+
+
+func test_the_start_hints_follow_the_language() -> void:
+	var english_keys: String = ControlsHelp.keyboard_hint()
+	var english_touch: String = ControlsHelp.touch_hint()
+	for language_id: String in ["de", "gsw", "es", "it"]:
+		Strings.use(language_id)
+		assert_ne(ControlsHelp.keyboard_hint(), english_keys, language_id)
+		assert_ne(ControlsHelp.touch_hint(), english_touch, language_id)
+		assert_ne(ControlsHelp.more_in_info(), "More in Info", language_id)
+		assert_true(ControlsHelp.keyboard_hint().contains("WASD"), "the keys stay")
+		assert_true(ControlsHelp.keyboard_hint().contains("\n"), "two or more lines")
+	Strings.use("en")

@@ -185,12 +185,12 @@ func _show_controls_hint() -> void:
 		# The sticks stand at the bottom corners; the hint goes above their height. Only the
 		# sticks are named and the box grows upwards to its text, so the hint stays small
 		# enough to clear the countdown.
-		lines.append(ControlsHelp.TOUCH_HINT)
+		lines.append(ControlsHelp.touch_hint())
 		_controls_hint.offset_bottom = -HINT_ABOVE_STICKS
 		_controls_hint.offset_top = _controls_hint.offset_bottom
 	else:
-		lines.append(ControlsHelp.KEYBOARD_HINT)
-		lines.append(ControlsHelp.MORE_IN_INFO)
+		lines.append(ControlsHelp.keyboard_hint())
+		lines.append(ControlsHelp.more_in_info())
 	_controls_hint_label.text = "\n".join(lines)
 	($Hud/ControlsHint/Row/Icon as TextureRect).texture = Icons.get_icon("info")
 	_controls_hint.modulate.a = 1.0

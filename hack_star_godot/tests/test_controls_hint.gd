@@ -68,8 +68,8 @@ func test_training_shows_the_keyboard_hint_and_hides_it_after_the_time() -> void
 	assert_true(hint.visible)
 	assert_eq(hint.modulate.a, 1.0, "fully visible at first")
 	var text: String = _hint_text(arena).text
-	assert_true(text.begins_with(ControlsHelp.KEYBOARD_HINT), "the keyboard text")
-	assert_true(text.ends_with(ControlsHelp.MORE_IN_INFO), "More in Info")
+	assert_true(text.begins_with(ControlsHelp.keyboard_hint()), "the keyboard text")
+	assert_true(text.ends_with(ControlsHelp.more_in_info()), "More in Info")
 	assert_eq(hint.theme_type_variation, &"ChipPanel", "on a dark rounded backing")
 	assert_not_null(arena.get_node("Hud/ControlsHint/Row/Icon").texture, "with an icon")
 	for part: Control in [hint] + hint.find_children("*", "Control", true, false):
@@ -82,7 +82,7 @@ func test_a_match_shows_the_hint_over_the_countdown() -> void:
 	var arena: Node = await _show_in_viewport(MATCH_SCENE, Vector2i(1280, 720))
 	var hint: Control = _hint(arena)
 	assert_true(hint.visible)
-	assert_true(_hint_text(arena).text.begins_with(ControlsHelp.KEYBOARD_HINT))
+	assert_true(_hint_text(arena).text.begins_with(ControlsHelp.keyboard_hint()))
 	assert_eq(hint.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_true(arena.get_node("Hud/MatchHud/CountdownLabel").visible, "the countdown runs")
 
@@ -118,7 +118,7 @@ func test_the_hint_is_clear_of_the_other_controls_at_every_size() -> void:
 func test_touch_shows_only_the_sticks() -> void:
 	var arena: Node = await _show_in_viewport(ARENA_SCENE, Vector2i(844, 390), true)
 	var text: String = _hint_text(arena).text
-	assert_true(text.begins_with(ControlsHelp.TOUCH_HINT), "the sticks")
+	assert_true(text.begins_with(ControlsHelp.touch_hint()), "the sticks")
 	assert_false(text.contains("WASD"), "no keyboard text on a touch screen")
 
 
