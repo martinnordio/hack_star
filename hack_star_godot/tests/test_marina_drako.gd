@@ -39,7 +39,9 @@ func test_their_rows_are_the_last_two_of_the_catalogue() -> void:
 	assert_false(drako["unlocked"])
 	for fighter_id: String in IDS:
 		assert_true(ShapeFighters.has(fighter_id), fighter_id)
-		assert_eq(Fighters.get_fighter(fighter_id)["skins"].size(), 1, "a Default skin only")
+		assert_eq(
+			Fighters.get_fighter(fighter_id)["skins"].size(), 4, "a Default skin and three more"
+		)
 		assert_eq(SampleProgress.TROPHIES[fighter_id], 0)
 		assert_eq(SampleProgress.POWER_LEVELS[fighter_id], 1)
 		assert_eq(FighterTypes.of_fighter(fighter_id), Fighters.get_fighter(fighter_id)["type"])

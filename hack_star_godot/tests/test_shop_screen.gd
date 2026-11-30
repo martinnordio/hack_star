@@ -8,9 +8,9 @@ const SAVE_FILE: String = "user://test/shop_screen.json"
 const DAILY_BOX: String = "Margin/Column/Scroll/Content/DailyBox"
 const GRID: String = "Margin/Column/Scroll/Content/Grid"
 const CREDITS_CHIP: String = "Margin/Column/Header/CreditsChip"
-# 2025-11-08 16:00 UTC: with no time zone offset the skin of the day is Blaze Lava (Epic): the local
-# day number 20400 is a multiple of the 30 skins of the Shop.
-const START: int = 1_762_617_600
+# 2025-11-14 16:00 UTC: with no time zone offset the skin of the day is Blaze Lava (Epic): the local
+# day number 20406 is a multiple of the 57 skins of the Shop.
+const START: int = 1_763_136_000
 const LEGENDARY: Array[String] = [
 	"blaze:phoenix",
 	"turbo:golden",
@@ -20,6 +20,13 @@ const LEGENDARY: Array[String] = [
 	"pixel:gold_bot",
 	"clank:dragon",
 	"kira:sakura",
+	"coco:king",
+	"clank:royal",
+	"marina:mermaid",
+	"drako:gold_dragon",
+	"spectra:rainbow",
+	"mecha:golden_mech",
+	"zeus:sun_god",
 ]
 
 var _player_save_path: String = ""
@@ -64,12 +71,12 @@ func _all_cards(screen: Control) -> Array[ShopCard]:
 	return cards
 
 
-func test_there_is_one_card_for_each_of_the_thirty_skins_and_none_twice() -> void:
+func test_there_is_one_card_for_each_of_the_fifty_seven_skins_and_none_twice() -> void:
 	var screen: Control = _show()
 	var keys: Array[String] = []
 	for card: ShopCard in _all_cards(screen):
 		keys.append(Fighters.skin_key(card.fighter_id, card.skin_id))
-	assert_eq(keys.size(), 30)
+	assert_eq(keys.size(), 57)
 	for skin: Dictionary in Shop.skins():
 		var key: String = Fighters.skin_key(skin["fighter_id"], skin["skin_id"])
 		assert_eq(keys.count(key), 1, key)
@@ -85,7 +92,7 @@ func test_the_skin_of_the_day_is_alone_and_first_with_its_ribbon_and_discount() 
 	assert_true(daily.has_ribbon())
 	assert_eq(daily.discount_text(), "30% off · was 300 C")
 	assert_eq(daily.status_text(), "Buy · 210 C")
-	assert_eq(screen.get_node(GRID).get_child_count(), 29)
+	assert_eq(screen.get_node(GRID).get_child_count(), 56)
 	for card: ShopCard in screen.get_node(GRID).get_children():
 		assert_false(card.has_ribbon())
 		assert_eq(card.discount_text(), "")

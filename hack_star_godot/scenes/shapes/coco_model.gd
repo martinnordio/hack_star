@@ -24,6 +24,43 @@ const LOOKS: Dictionary = {
 		"stripes": Color("f4f1e8"),
 		"bandana": Color("c62828"),
 	},
+	"astro":
+	{
+		"main": Color("f0f4fa"),
+		"fur": Color("c9ced6"),
+		"face": Color("ffe9c9"),
+		"coconut": Color("8aa0b8"),
+		"dark": Color("1a2a40"),
+		"extra": "antenna",
+		"extra_color": Color("ffffff"),
+		"extra_trim": Color("ff4040"),
+		"extra_at": Vector3(0.0, 2.15, 0.0),
+	},
+	"king":
+	{
+		"main": Color("f2c200"),
+		"fur": Color("c07a1e"),
+		"face": Color("ffe2a8"),
+		"coconut": Color("f2c200"),
+		"dark": Color("3a1a0a"),
+		"halo": Color("ffd23f"),
+		"extra": "crown",
+		"extra_color": Color("ffd23f"),
+		"extra_trim": Color("e8322b"),
+		"extra_at": Vector3(0.0, 2.15, 0.0),
+		"extra_r": 0.42,
+	},
+	"banana":
+	{
+		"main": Color("fff176"),
+		"fur": Color("f4d03f"),
+		"face": Color("fff3b0"),
+		"coconut": Color("7a9a1e"),
+		"dark": Color("5a3a10"),
+		"extra": "star_badge",
+		"extra_color": Color("6b4a1e"),
+		"extra_trim": Color("ffffff"),
+	},
 }
 ## The named parts that make the monkey recognisable (checked by `test_shape_fighters.gd`).
 const IDEA_PARTS: Array[String] = ["Ears", "Tail", "Coconut"]

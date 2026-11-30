@@ -1,8 +1,9 @@
 extends GutTest
 ## The shape fighters of `ShapeFighters` (spec 13, D5): the looks of the new fighters, built from
 ## primitive meshes by their own files in `scenes/shapes/`. Every test runs for every fighter in
-## the registry, so adding one needs no change here. The colours are compared with the 11 other
-## fighters of the catalogue (the new four are in `Fighters.LIST` since Step 3).
+## the registry, so adding one needs no change here. The Default colours are compared with the 11
+## other fighters of the catalogue (the new four are in `Fighters.LIST` since Step 3), a skin's with
+## the other looks of its own fighter.
 
 const MODEL_SCENE: PackedScene = preload("res://scenes/fighter_model.tscn")
 
@@ -66,17 +67,24 @@ func test_no_main_colour_is_near_one_of_the_existing_fighters() -> void:
 		if not ShapeFighters.has(fighter_id):
 			existing.append(_model(fighter_id).main_color)
 	assert_eq(existing.size(), 11, "the 11 fighters of the catalogue that are not shape fighters")
-	var own: Array[Color] = []
+	var defaults: Array[Color] = []
 	for fighter_id: String in ShapeFighters.MODELS:
 		var looks: Dictionary = ShapeFighters.looks(fighter_id)
+		defaults.append(looks[Fighters.DEFAULT_SKIN]["main"])
+		var mains: Array[Color] = []
 		for skin_id: String in looks:
-			own.append(looks[skin_id]["main"])
-	for color: Color in own:
+			mains.append(looks[skin_id]["main"])
+		for first: int in mains.size():
+			for second: int in range(first + 1, mains.size()):
+				assert_gt(
+					_distance(mains[first], mains[second]), 0.1, "%s's looks differ" % fighter_id
+				)
+	for color: Color in defaults:
 		for other: Color in existing:
 			assert_gt(_distance(color, other), 0.1, "%s is not near %s" % [color, other])
-	for first: int in own.size():
-		for second: int in range(first + 1, own.size()):
-			assert_gt(_distance(own[first], own[second]), 0.1, "the new looks differ")
+	for first: int in defaults.size():
+		for second: int in range(first + 1, defaults.size()):
+			assert_gt(_distance(defaults[first], defaults[second]), 0.1, "the new looks differ")
 
 
 func test_setup_again_replaces_the_previous_fighter() -> void:
@@ -92,11 +100,10 @@ func test_setup_again_replaces_the_previous_fighter() -> void:
 
 
 func test_only_legendary_skins_glow() -> void:
-	var legendary: Array[String] = ["kira/sakura", "clank/dragon"]
 	for fighter_id: String in ShapeFighters.MODELS:
 		for skin_id: String in ShapeFighters.looks(fighter_id):
 			var model: FighterModel = _model(fighter_id, skin_id)
-			var glows: bool = legendary.has("%s/%s" % [fighter_id, skin_id])
+			var glows: bool = Fighters.get_skin(fighter_id, skin_id)["rarity"] == "Legendary"
 			var label: String = "%s %s" % [fighter_id, skin_id]
 			assert_eq(model.find_child("LegendaryHalo", true, false) != null, glows, label)
 			assert_eq(model.find_child("Sparkles", true, false) != null, glows, label)

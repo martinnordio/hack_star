@@ -23,6 +23,45 @@ const LOOKS: Dictionary = {
 		"dark": Color("2a1d0a"),
 		"glow": Color("ffb000"),
 	},
+	"ice_dog":
+	{
+		"main": Color("8fd8ff"),
+		"accent": Color("ffffff"),
+		"frame": Color("3a6a9a"),
+		"snout": Color("e6f6ff"),
+		"dark": Color("10243a"),
+		"glow": Color("5fc8ff"),
+		"extra": "scarf",
+		"extra_color": Color("3a8ae0"),
+		"extra_trim": Color("ffffff"),
+		"extra_d": 0.3,
+	},
+	"hot_dog":
+	{
+		"main": Color("ff6a2a"),
+		"accent": Color("ffd23f"),
+		"frame": Color("7a2a1a"),
+		"snout": Color("ffd9b0"),
+		"dark": Color("2a0f0a"),
+		"extra": "ribbon",
+		"extra_color": Color("ffe14a"),
+		"extra_trim": Color("ff2a2a"),
+		"extra_d": 0.3,
+	},
+	"cyber":
+	{
+		"main": Color("7a2aff"),
+		"accent": Color("3dffb0"),
+		"frame": Color("1a1030"),
+		"snout": Color("8a7ab8"),
+		"dark": Color("0a0618"),
+		"glow": Color("9d4dff"),
+		"extra": "wings",
+		"extra_color": Color("3dffb0"),
+		"extra_trim": Color("7a2aff"),
+		"extra_glow": Color("3dffb0"),
+		"extra_d": 0.3,
+	},
 }
 ## The named parts that make the robot dog recognisable (checked by `test_shape_fighters.gd`).
 const IDEA_PARTS: Array[String] = ["Snout", "Tail", "Bolt"]

@@ -1,7 +1,7 @@
 extends GutTest
 ## The four new fighters on the screens that show fighters (spec 13, S8, D17): the fighter list
 ## with 15 cards, the fighter screen of each new fighter (locked, with its Unlock price and its
-## skin buttons), home with a new fighter chosen and the Shop with 30 cards, at desktop, iPad and
+## skin buttons), home with a new fighter chosen and the Shop with 57 cards, at desktop, iPad and
 ## phone sizes with the minimum size of touch targets and text. Headless runs cannot take a
 ## screenshot: these are layout and state checks.
 
@@ -12,9 +12,9 @@ const SHOP_SCENE: PackedScene = preload("res://scenes/shop.tscn")
 const SAVE_FILE: String = "user://test/new_fighters_screens.json"
 const MIN_BUTTON_HEIGHT: float = 44.0
 const MIN_TEXT_SIZE: float = 14.0
-# 2025-11-08 16:00 UTC: the skin of the day is Blaze Lava, so no skin of these fighters has the
+# 2025-11-14 16:00 UTC: the skin of the day is Blaze Lava, so no skin of these fighters has the
 # daily price.
-const START: int = 1_762_617_600
+const START: int = 1_763_136_000
 const SIZES: Dictionary = {
 	"desktop 1280x720": Vector2i(1280, 720),
 	"iPad landscape 1180x820": Vector2i(1180, 820),
@@ -198,7 +198,7 @@ func test_home_shows_a_chosen_new_fighter_at_every_size() -> void:
 			shown[0].queue_free()
 
 
-func test_the_shop_has_30_cards_and_the_new_legendary_skins_glow_at_every_size() -> void:
+func test_the_shop_has_57_cards_and_the_new_legendary_skins_glow_at_every_size() -> void:
 	for label: String in SIZES:
 		var size: Vector2i = SIZES[label]
 		var shown: Array = await _show_in_viewport(SHOP_SCENE, size)
@@ -206,7 +206,7 @@ func test_the_shop_has_30_cards_and_the_new_legendary_skins_glow_at_every_size()
 		var content: Control = screen.get_node("Margin/Column/Scroll/Content")
 		var cards: Array[Node] = content.get_node("Grid").get_children()
 		cards.append_array(content.get_node("DailyBox").get_children())
-		assert_eq(cards.size(), 30, "%s: 30 cards" % label)
+		assert_eq(cards.size(), 57, "%s: 57 cards" % label)
 		var visible_rect: Rect2 = _visible_rect(size)
 		var found: int = 0
 		for card: ShopCard in cards:
@@ -215,14 +215,13 @@ func test_the_shop_has_30_cards_and_the_new_legendary_skins_glow_at_every_size()
 				rect.position.x >= -0.5 and rect.end.x <= visible_rect.end.x + 0.5,
 				"%s card %s fits the width" % [label, card.name]
 			)
+			assert_eq(
+				card.has_glow(),
+				Fighters.get_skin(card.fighter_id, card.skin_id)["rarity"] == "Legendary"
+			)
 			for expected: Array in NEW:
-				if card.fighter_id == expected[0]:
+				if card.fighter_id == expected[0] and card.skin_id == expected[2].to_lower():
 					found += 1
-					assert_eq(card.skin_id, expected[2].to_lower())
-					assert_eq(
-						card.has_glow(),
-						Fighters.get_skin(card.fighter_id, card.skin_id)["rarity"] == "Legendary"
-					)
 		assert_eq(found, 4, "%s: a card for each new skin" % label)
 		_assert_minimums(screen, _scale(size), "%s shop" % label)
 		shown[0].queue_free()

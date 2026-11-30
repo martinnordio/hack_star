@@ -131,6 +131,9 @@ const LIST: Array[Dictionary] = [
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "pirate", "name": "Pirate", "rarity": "Epic"},
+			{"id": "astro", "name": "Astro", "rarity": "Epic"},
+			{"id": "king", "name": "King", "rarity": "Legendary"},
+			{"id": "banana", "name": "Banana", "rarity": "Rare"},
 		],
 	},
 	{
@@ -145,6 +148,9 @@ const LIST: Array[Dictionary] = [
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "gold", "name": "Gold", "rarity": "Mythic"},
+			{"id": "ice_dog", "name": "Ice Dog", "rarity": "Epic"},
+			{"id": "hot_dog", "name": "Hot Dog", "rarity": "Rare"},
+			{"id": "cyber", "name": "Cyber", "rarity": "Mythic"},
 		],
 	},
 	{
@@ -159,6 +165,9 @@ const LIST: Array[Dictionary] = [
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "dragon", "name": "Dragon Knight", "rarity": "Legendary"},
+			{"id": "paladin", "name": "Paladin", "rarity": "Epic"},
+			{"id": "dark_knight", "name": "Dark Knight", "rarity": "Mythic"},
+			{"id": "royal", "name": "Royal", "rarity": "Legendary"},
 		],
 	},
 	{
@@ -173,6 +182,9 @@ const LIST: Array[Dictionary] = [
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
 			{"id": "sakura", "name": "Sakura", "rarity": "Legendary"},
+			{"id": "storm", "name": "Storm", "rarity": "Epic"},
+			{"id": "samurai", "name": "Samurai", "rarity": "Mythic"},
+			{"id": "ghost", "name": "Ghost", "rarity": "Rare"},
 		],
 	},
 	{
@@ -251,6 +263,9 @@ const LIST: Array[Dictionary] = [
 		"skins":
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
+			{"id": "lava_surf", "name": "Lava Surf", "rarity": "Epic"},
+			{"id": "tropical", "name": "Tropical", "rarity": "Rare"},
+			{"id": "mermaid", "name": "Mermaid", "rarity": "Legendary"},
 		],
 	},
 	{
@@ -264,6 +279,9 @@ const LIST: Array[Dictionary] = [
 		"skins":
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
+			{"id": "ice_dragon", "name": "Ice Dragon", "rarity": "Epic"},
+			{"id": "gold_dragon", "name": "Gold Dragon", "rarity": "Legendary"},
+			{"id": "shadow_dragon", "name": "Shadow Dragon", "rarity": "Mythic"},
 		],
 	},
 	{
@@ -277,6 +295,9 @@ const LIST: Array[Dictionary] = [
 		"skins":
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
+			{"id": "pumpkin", "name": "Pumpkin", "rarity": "Epic"},
+			{"id": "snow_ghost", "name": "Snow Ghost", "rarity": "Rare"},
+			{"id": "rainbow", "name": "Rainbow", "rarity": "Legendary"},
 		],
 	},
 	{
@@ -290,6 +311,9 @@ const LIST: Array[Dictionary] = [
 		"skins":
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
+			{"id": "red_mech", "name": "Red Mech", "rarity": "Rare"},
+			{"id": "camo", "name": "Camo", "rarity": "Epic"},
+			{"id": "golden_mech", "name": "Golden Mech", "rarity": "Legendary"},
 		],
 	},
 	{
@@ -303,6 +327,9 @@ const LIST: Array[Dictionary] = [
 		"skins":
 		[
 			{"id": "default", "name": "Default", "rarity": ""},
+			{"id": "poseidon", "name": "Poseidon", "rarity": "Epic"},
+			{"id": "hades", "name": "Hades", "rarity": "Mythic"},
+			{"id": "sun_god", "name": "Sun God", "rarity": "Legendary"},
 		],
 	},
 ]

@@ -28,6 +28,48 @@ const LOOKS: Dictionary = {
 		"petal": Color("ffd6e6"),
 		"halo": Color("ff9cc4"),
 	},
+	"storm":
+	{
+		"main": Color("5a7ad0"),
+		"cloth": Color("2a3d8a"),
+		"skin": Color("f0c896"),
+		"scarf": Color("ffe14a"),
+		"wood": Color("6a6a8a"),
+		"string": Color("cfe8ff"),
+		"dark": Color("10143a"),
+		"extra": "halo_ring",
+		"extra_color": Color("4fc3ff"),
+		"extra_trim": Color("ffe14a"),
+		"extra_glow": Color("4fc3ff"),
+		"extra_at": Vector3(0.0, 2.2, 0.0),
+	},
+	"samurai":
+	{
+		"main": Color("8a1f1f"),
+		"cloth": Color("5a1010"),
+		"skin": Color("f0c896"),
+		"scarf": Color("d4af37"),
+		"wood": Color("2a1a10"),
+		"string": Color("d4af37"),
+		"dark": Color("1a0808"),
+		"extra": "horns",
+		"extra_color": Color("d4af37"),
+		"extra_trim": Color("8a1f1f"),
+		"extra_at": Vector3(0.0, 2.2, 0.0),
+	},
+	"ghost":
+	{
+		"main": Color("e8f0ff"),
+		"cloth": Color("b8c4e0"),
+		"skin": Color("e8eaf8"),
+		"scarf": Color("9fb4ff"),
+		"wood": Color("8a8ab8"),
+		"string": Color("ffffff"),
+		"dark": Color("3a3f5a"),
+		"extra": "star_badge",
+		"extra_color": Color("9fb4ff"),
+		"extra_trim": Color("ffffff"),
+	},
 }
 ## The named parts that make the ninja recognisable (checked by `test_shape_fighters.gd`).
 const IDEA_PARTS: Array[String] = ["Hood", "Scarf", "Bow"]

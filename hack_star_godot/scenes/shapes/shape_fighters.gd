@@ -26,10 +26,19 @@ static func has(fighter_id: String) -> bool:
 	return MODELS.has(fighter_id)
 
 
-## The looks of a fighter per skin id, like `FighterModel.LOOKS[fighter_id]`.
+## The looks of a fighter per skin id, like `FighterModel.LOOKS[fighter_id]`. A skin's table in the
+## model file may name only what differs from the fighter's Default look (spec 15 D25): the rest is
+## taken from the Default, so the 27 skins of Step 19 stay short.
 static func looks(fighter_id: String) -> Dictionary:
 	var model_script: Variant = MODELS[fighter_id]
-	return model_script.LOOKS
+	var table: Dictionary = model_script.LOOKS
+	var base: Dictionary = table[Fighters.DEFAULT_SKIN]
+	var result: Dictionary = {}
+	for skin_id: String in table:
+		var look: Dictionary = base.duplicate()
+		look.merge(table[skin_id], true)
+		result[skin_id] = look
+	return result
 
 
 ## The names of the parts that make the fighter recognisable.

@@ -50,7 +50,7 @@ func test_their_rows_are_the_last_three_of_the_catalogue_and_locked() -> void:
 		assert_eq(fighter["idea"], row[4])
 		assert_false(fighter["unlocked"], row[0])
 		assert_false(GameState.is_unlocked(row[0]), row[0])
-		assert_eq(fighter["skins"].size(), 1, "a Default skin only")
+		assert_eq(fighter["skins"].size(), 4, "a Default skin and three more")
 		assert_true(ShapeFighters.has(row[0]), row[0])
 		assert_eq(SampleProgress.TROPHIES[row[0]], 0)
 		assert_eq(SampleProgress.POWER_LEVELS[row[0]], 1)

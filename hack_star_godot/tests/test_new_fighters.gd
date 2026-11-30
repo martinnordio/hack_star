@@ -62,10 +62,10 @@ func test_the_first_ten_are_the_six_and_the_four_new_ones() -> void:
 		)
 
 
-func test_each_has_a_default_and_one_epic_mythic_or_legendary_skin() -> void:
+func test_each_has_a_default_its_own_skin_and_three_more() -> void:
 	for expected: Array in NEW:
 		var fighter: Dictionary = Fighters.get_fighter(expected[0])
-		assert_eq(fighter["skins"].size(), 2, expected[0])
+		assert_eq(fighter["skins"].size(), 5, expected[0])
 		assert_eq(fighter["skins"][0], {"id": "default", "name": "Default", "rarity": ""})
 		var skin: Dictionary = Fighters.get_skin(expected[0], expected[3])
 		assert_eq(skin["rarity"], expected[4], "%s has its skin" % expected[0])

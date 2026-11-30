@@ -3,9 +3,9 @@ extends GutTest
 ## D7): saved at once, kept when a hack ends.
 
 const TEST_SAVE: String = "user://test/game_state_shop.json"
-# 2025-11-08 16:00 UTC: with no time zone offset the local day number is 20400, so the skin of
-# the day is the first of the 30 (Blaze Lava, Epic).
-const START: int = 1_762_617_600
+# 2025-11-14 16:00 UTC: with no time zone offset the local day number is 20406, so the skin of
+# the day is the first of the 57 (Blaze Lava, Epic).
+const START: int = 1_763_136_000
 
 var _now: int = START
 var _player_save_path: String = ""

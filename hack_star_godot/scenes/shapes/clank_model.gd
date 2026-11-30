@@ -27,6 +27,49 @@ const LOOKS: Dictionary = {
 		"horn": Color("f3e6c0"),
 		"halo": Color("ffb030"),
 	},
+	"paladin":
+	{
+		"main": Color("f2f2f6"),
+		"plate": Color("cfd6e0"),
+		"trim": Color("ffd23f"),
+		"plume": Color("2f6fe0"),
+		"dark": Color("22304a"),
+		"eyes": Color("ffe9a0"),
+		"extra": "cape",
+		"extra_color": Color("2f6fe0"),
+		"extra_trim": Color("ffd23f"),
+		"extra_r": 0.48,
+		"extra_d": 0.33,
+	},
+	"dark_knight":
+	{
+		"main": Color("2a2a36"),
+		"plate": Color("4a4a5c"),
+		"trim": Color("8a2be2"),
+		"plume": Color("7a1fd0"),
+		"dark": Color("08080e"),
+		"eyes": Color("ff3030"),
+		"extra": "horns",
+		"extra_color": Color("2a2a36"),
+		"extra_trim": Color("ff3030"),
+		"extra_at": Vector3(0.0, 2.2, 0.0),
+		"extra_r": 0.56,
+	},
+	"royal":
+	{
+		"main": Color("6a1fa8"),
+		"plate": Color("d4a017"),
+		"trim": Color("ffe680"),
+		"plume": Color("ffffff"),
+		"dark": Color("2a0f3a"),
+		"eyes": Color("ffe680"),
+		"halo": Color("ffd23f"),
+		"extra": "crown",
+		"extra_color": Color("ffd23f"),
+		"extra_trim": Color("e8322b"),
+		"extra_at": Vector3(0.0, 2.25, 0.0),
+		"extra_r": 0.5,
+	},
 }
 ## The named parts that make the knight recognisable (checked by `test_shape_fighters.gd`).
 const IDEA_PARTS: Array[String] = ["Helmet", "Shield", "Sword"]

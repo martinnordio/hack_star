@@ -10,9 +10,9 @@ const LAYER: String = "Celebration"
 const PANEL: String = "Celebration/Center/Panel"
 const WEAR: String = "Celebration/Center/Panel/Column/Buttons/WearButton"
 const LATER: String = "Celebration/Center/Panel/Column/Buttons/LaterButton"
-# 2025-11-08 16:00 UTC: with no time zone offset the skin of the day is Blaze Lava: the local day
-# number 20400 is a multiple of the 30 skins of the Shop.
-const START: int = 1_762_617_600
+# 2025-11-14 16:00 UTC: with no time zone offset the skin of the day is Blaze Lava: the local day
+# number 20406 is a multiple of the 57 skins of the Shop.
+const START: int = 1_763_136_000
 
 var _player_save_path: String = ""
 
