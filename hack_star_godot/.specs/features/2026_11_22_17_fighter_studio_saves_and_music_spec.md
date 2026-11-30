@@ -14,6 +14,7 @@
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_14_1_fighter_studio_saves_and_music_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.57 M (211 k in · 5.28 M cached · 71 k out) | CHF 1.48 (176 credits) | Part 2 written (sub-agent `p17-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.71 M (50 k in · 1.65 M cached · 13 k out) | CHF 0.36 (42 credits) | Step 1 done (sub-agent `s17-step1` from 13:49) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.16 M (80 k in · 2.05 M cached · 33 k out) | CHF 0.61 (73 credits) | Step 2 done (sub-agent `s17-step2` from 13:58) |
 
 ---
 
@@ -257,7 +258,7 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
 | **1** | Look parts in the rules and look codes | ✅ Done | [→ Step 1](#step-1--look-parts-in-the-rules-and-look-codes) |
-| **2** | Drawing the new parts | ⬜ Not started | [→ Step 2](#step-2--drawing-the-new-parts) |
+| **2** | Drawing the new parts | ✅ Done | [→ Step 2](#step-2--drawing-the-new-parts) |
 | **3** | Creator screen with more parts | ⬜ Not started | [→ Step 3](#step-3--creator-screen-with-more-parts) |
 | **4** | Skin rules and saving skins | ⬜ Not started | [→ Step 4](#step-4--skin-rules-and-saving-skins) |
 | **5** | Wearing skins at home, in matches and in rooms | ⬜ Not started | [→ Step 5](#step-5--wearing-skins-at-home-in-matches-and-in-rooms) |
@@ -344,13 +345,17 @@ Started: 2026-11-30 13:49
 `CreatedModel` draws the new heads, bodies, hands and legs, and still draws every old look exactly as before (S3, S4, S12).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `CreatedModel` (D6): heads 3 (Antenna) and 4 (Cone), bodies 3 (Barrel) and 4 (Robot); hands 0–2 and legs 0–2 as parts of their own — hands 0 and legs 0 draw what the body shapes and `_legs` draw today (nothing changes for any old look), hands 1 (Fists) and 2 (Claws) replace the small dark hand spheres at the arm ends (a table of hand positions per body shape), legs 1 (Springs) and 2 (Wheels) replace the legs and feet. Everything from `FighterModel`'s blocks and `ToonMaterials`, original shapes only (S3), the colours main / second / dark as now. The file comment lists the new shapes.
-- [ ] `tests/test_created_model_parts.gd` (a new file): every combination of one new part with the old ones builds without an error and has the `HeadShape`, `BodyShape` and `Accessory` groups; the model of an old look has **exactly the same part count and bounding box** as before this Step (record the numbers in the test from the old build); each new part adds meshes and changes the look (the head or body group differs from part 0); hands 1 and 2 remove the two hand spheres; the model stays inside the performance budget of the created fighter (the limit `test_new_fighters_detail.gd` uses for the other fighters: part count and `Mesh` count); the idle, run and attack animation and the see-through still work on a fighter with the new parts (`FighterModel.animate`, `_apply_see_through`).
-- [ ] Check: `tools\test.ps1 -Select created_model`, `-Select fighter_model`, `-Select new_fighters_detail` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `CreatedModel` (D6): heads 3 (Antenna) and 4 (Cone), bodies 3 (Barrel) and 4 (Robot); hands 0–2 and legs 0–2 as parts of their own — hands 0 and legs 0 draw what the body shapes and `_legs` draw today (nothing changes for any old look), hands 1 (Fists) and 2 (Claws) replace the small dark hand spheres at the arm ends (a table of hand positions per body shape), legs 1 (Springs) and 2 (Wheels) replace the legs and feet. Everything from `FighterModel`'s blocks and `ToonMaterials`, original shapes only (S3), the colours main / second / dark as now. The file comment lists the new shapes.
+- [x] `tests/test_created_model_parts.gd` (a new file): every combination of one new part with the old ones builds without an error and has the `HeadShape`, `BodyShape` and `Accessory` groups; the model of an old look has **exactly the same part count and bounding box** as before this Step (record the numbers in the test from the old build); each new part adds meshes and changes the look (the head or body group differs from part 0); hands 1 and 2 remove the two hand spheres; the model stays inside the performance budget of the created fighter (the limit `test_new_fighters_detail.gd` uses for the other fighters: part count and `Mesh` count); the idle, run and attack animation and the see-through still work on a fighter with the new parts (`FighterModel.animate`, `_apply_see_through`).
+- [x] Check: `tools\test.ps1 -Select created_model`, `-Select fighter_model`, `-Select new_fighters_detail` and `tools\lint.ps1` pass.
 
 ### Notes
-Started:
+Started: 2026-11-30 13:58
+- Old looks are unchanged: part 0 of each kind keeps its child order and places; the test records the mesh count and box of nine Tank looks and a hash of the signatures of all 45 old looks (5 types × 3 heads × 3 bodies), measured on the old build before the change. The hand of part 0 is named `Hand` (a ball, or a block on the blocky and robot bodies); hands 1 and 2 are named `Fist`/`FistBand` and `ClawPalm`/`Claw`; legs 1 and 2 are in a new group `LegShape` (legs 0 stay in the rig as before).
+- The heaviest look has 45 meshes and 7 materials (ceiling 114 and 24 of `test_new_fighters_detail`).
+- Headless runs cannot render a picture, so the look of the new parts is checked by parts, places, heights and the box, not by a screenshot; the author sees them at the Review (Step 3 shows them in the creator).
+**Done (2026-11-27 · ~8 min · Claude Sonnet 5.5)** — `CreatedModel` draws heads Antenna and Cone, bodies Barrel and Robot, hands Fists and Claws and legs Springs and Wheels; every old look is drawn as before; new `tests/test_created_model_parts.gd` (10 tests). `-Select created_model` 23, `fighter_model` 17, `new_fighters_detail` 11, `creator` 15 passing, lint OK · 2.16 M · CHF 0.61
 
 ---
 
