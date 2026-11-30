@@ -7,10 +7,12 @@ extends Control
 ## owned **Buy · N C** replaces **Select** (disabled with "Unlock <fighter> first" for a locked
 ## fighter); an unlocked fighter has **Upgrade** to the next power level.
 ## Health and damage show the counting power level with the fighter type's factors, and the
-## type's name and what it does show under the rarity (spec 13). A created fighter (spec 15) has no
-## skins and no **Unlock**; **Change** opens the creator, and while an extra one waits for CREATOR
-## it is disabled with a line that says when it is active again. The fighter comes from
-## `GameState.viewed_fighter`. An animated
+## type's name and what it does show under the rarity (spec 13). A created fighter (spec 15, 17) has
+## no **Unlock**; its skin row has Default and the player's own skins ("Skin 1" …, all owned),
+## **Make a skin** (until there are five) and **Change skin** (for a previewed own skin) open the
+## creator in skin mode (`GameState.viewed_skin`); **Change** opens it for the fighter, and while
+## an extra one waits for CREATOR it is disabled with a line that says when it is active again. The
+## fighter comes from `GameState.viewed_fighter`. An animated
 ## picture fighter turns with a drag over it and shoots with a tap (spec 09, M9).
 
 const SKIN_BUTTON: PackedScene = preload("res://scenes/ui/skin_button.tscn")
@@ -41,15 +43,19 @@ var _celebration: Celebration = Celebration.new()
 @onready var _health_chip: IconChip = $Margin/Column/Body/Details/Stats/HealthChip
 @onready var _damage_chip: IconChip = $Margin/Column/Body/Details/Stats/DamageChip
 @onready var _badge: PrestigeBadge = $Margin/Column/Body/Details/Stats/PrestigeBadge
-@onready var _skin_scroll: Control = $Margin/Column/Body/Details/SkinScroll
 @onready var _skin_row: Container = $Margin/Column/Body/Details/SkinScroll/SkinRow
 @onready var _unlock_button: Button = $Margin/Column/Body/Details/UnlockButton
 @onready var _upgrade_button: Button = $Margin/Column/Body/Details/UpgradeButton
 @onready var _select_button: Button = $Margin/Column/Body/Details/SelectButton
 @onready var _buy_skin_button: Button = $Margin/Column/Body/Details/BuySkinButton
-@onready var _change_button: Button = $Margin/Column/Body/Details/ChangeButton
+@onready var _change_button: Button = $Margin/Column/Body/Details/SkinActions/ChangeButton
 @onready var _inactive_label: Label = $Margin/Column/Body/Details/InactiveLabel
 @onready var _skins_label: Label = $Margin/Column/Body/Details/SkinsLabel
+@onready var _skin_actions: Container = $Margin/Column/Body/Details/SkinActions
+@onready var _make_skin_button: Button = $Margin/Column/Body/Details/SkinActions/MakeSkinButton
+@onready var _change_skin_button: Button = $Margin/Column/Body/Details/SkinActions/ChangeSkinButton
+@onready var _margin: MarginContainer = $Margin
+@onready var _column: VBoxContainer = $Margin/Column
 
 
 func _ready() -> void:
@@ -58,17 +64,19 @@ func _ready() -> void:
 	_type_id = FighterTypes.of_fighter(_fighter_id)
 	var fighter: Dictionary = Fighters.get_fighter(_fighter_id)
 	_created = fighter.get("created", false)
+	if _created and Fighters.has_skin(_fighter_id, GameState.viewed_skin):
+		_skin_id = GameState.viewed_skin
+	GameState.viewed_skin = ""
 	_title.text = fighter["name"]
 	_rarity_label.add_theme_color_override("font_color", Rarity.color(fighter["rarity"]))
 	_show_type()
-	_skins_label.visible = not _created
-	_skin_scroll.visible = not _created
-	if not _created:
-		_build_skin_buttons(fighter["skins"])
+	_build_skin_buttons(fighter["skins"])
 	_stage.interactive = true
 	_stage.show_fighter(_fighter_id, _skin_id)
 	_select_button.pressed.connect(_on_select_pressed)
 	_buy_skin_button.pressed.connect(_on_buy_skin_pressed)
+	_make_skin_button.pressed.connect(_on_skin_editor_pressed.bind(CreatedSkins.NEW))
+	_change_skin_button.pressed.connect(_on_change_skin_pressed)
 	_unlock_button.pressed.connect(_on_unlock_pressed)
 	_upgrade_button.pressed.connect(_on_upgrade_pressed)
 	_change_button.pressed.connect(_on_change_pressed)
@@ -118,6 +126,7 @@ func _refresh() -> void:
 # The lock and price of the skins not owned, and **Buy** in place of **Select** while the
 # previewed skin is not owned (spec 10, D12).
 func _refresh_skins() -> void:
+	_refresh_skin_actions()
 	for button: SkinButton in _skin_row.get_children():
 		if GameState.owns_skin(_fighter_id, button.skin_id):
 			button.set_lock("")
@@ -176,6 +185,18 @@ func _action_text(price_key: String, result: Dictionary) -> String:
 func _arrange() -> void:
 	_body.vertical = size.x <= size.y
 	_show_type()
+	# A created fighter's screen has one more row of buttons; on a short wide screen the margins
+	# shrink so it still fits.
+	var tight: bool = _created and _is_compact()
+	_margin.add_theme_constant_override("margin_top", 8 if tight else 24)
+	_margin.add_theme_constant_override("margin_bottom", 8 if tight else 16)
+	_column.add_theme_constant_override("separation", 6 if tight else 12)
+	_refresh_skin_actions()
+
+
+# A wide screen that is not tall: a phone held sideways.
+func _is_compact() -> bool:
+	return size.x > size.y and size.y < COMPACT_HEIGHT
 
 
 # The type's name and what it does under the rarity; on a short wide screen (a phone held
@@ -196,9 +217,42 @@ func _build_skin_buttons(skins: Array) -> void:
 		var button: SkinButton = SKIN_BUTTON.instantiate()
 		button.name = String(skin["id"]).capitalize().replace(" ", "")
 		_skin_row.add_child(button)
-		button.setup(skin, group)
+		var shown: Dictionary = skin.duplicate()
+		var own_name: String = _own_skin_name(skin["id"])
+		if not own_name.is_empty():
+			shown["name"] = own_name
+		button.setup(shown, group)
 		button.button_pressed = skin["id"] == _skin_id
 		button.pressed.connect(_on_skin_pressed.bind(skin["id"]))
+
+
+# "Skin N" in the current language for an own skin of a created fighter, else an empty text (the
+# Default skin and the catalogue's skins keep their names).
+func _own_skin_name(skin_id: String) -> String:
+	if not _created or not CreatedSkins.is_skin_id(skin_id):
+		return ""
+	return Strings.t("creator.skin.n", {"n": skin_id.trim_prefix(CreatedSkins.ID_PREFIX)})
+
+
+# **Make a skin** until the fighter has five, then a line says so; **Change skin** for the
+# previewed own skin. Only a fighter that can be used is edited, like **Change**.
+func _refresh_skin_actions() -> void:
+	var editable: bool = _created and GameState.is_unlocked(_fighter_id)
+	var own: int = Fighters.get_fighter(_fighter_id)["skins"].size() - 1
+	var full: bool = own >= CreatedSkins.MAX_SKINS
+	_make_skin_button.visible = editable and not full
+	_change_skin_button.visible = editable and CreatedSkins.is_skin_id(_skin_id)
+	_skin_actions.visible = (
+		_make_skin_button.visible or _change_skin_button.visible or _change_button.visible
+	)
+	# The heading says why there is no **Make a skin**; a short wide screen has no room for it.
+	var compact: bool = _created and _is_compact()
+	_skins_label.visible = not compact
+	var heading: String = "creator.skins" if _created else "fighters.skins"
+	if editable and full:
+		_skins_label.text = Strings.t("creator.skinLimit", {"max": CreatedSkins.MAX_SKINS})
+	else:
+		_skins_label.text = Strings.t(heading)
 
 
 func _show_skin_pictures() -> void:
@@ -234,17 +288,33 @@ func _on_upgrade_pressed() -> void:
 # Opens the creator in change mode (`GameState.viewed_fighter` is this fighter).
 func _on_change_pressed() -> void:
 	if GameState.is_unlocked(_fighter_id):
+		GameState.viewed_skin = ""
 		Screens.go_to(Screens.CREATOR)
+
+
+# Opens the creator in skin mode: a new skin (`CreatedSkins.NEW`) or the skin `skin_id`.
+func _on_skin_editor_pressed(skin_id: String) -> void:
+	if GameState.is_unlocked(_fighter_id):
+		GameState.viewed_skin = skin_id
+		Screens.go_to(Screens.CREATOR)
+
+
+func _on_change_skin_pressed() -> void:
+	_on_skin_editor_pressed(_skin_id)
 
 
 func _apply_texts() -> void:
 	_change_button.text = Strings.t("creator.change")
+	_make_skin_button.text = Strings.t("creator.makeSkin")
+	_change_skin_button.text = Strings.t("creator.changeSkin")
 	_inactive_label.text = Strings.t("creator.inactive")
-	_skins_label.text = Strings.t("fighters.skins")
 	if not _celebration_key.is_empty():
 		_unlocked_label.text = Strings.t(_celebration_key)
 	_show_type()
 	for button: SkinButton in _skin_row.get_children():
+		var own_name: String = _own_skin_name(button.skin_id)
+		if not own_name.is_empty():
+			button.rename(own_name)
 		button.update_texts()
 	_refresh()
 

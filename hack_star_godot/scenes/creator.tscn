@@ -6,6 +6,13 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="4_background"]
 [ext_resource type="PackedScene" path="res://scenes/ui/icon_chip.tscn" id="5_chip"]
 
+[sub_resource type="StyleBoxFlat" id="Dialog_panel"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.16, 0.14, 0.3, 1)
+
 [node name="Creator" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -178,3 +185,14 @@ size_flags_horizontal = 3
 theme_type_variation = &"GreenButton"
 theme_override_constants/icon_max_width = 32
 theme_override_font_sizes/font_size = 28
+
+[node name="DeleteSkinButton" type="Button" parent="Margin/Column/Footer"]
+visible = false
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_font_sizes/font_size = 24
+
+[node name="ConfirmDialog" type="ConfirmationDialog" parent="."]
+theme_override_styles/panel = SubResource("Dialog_panel")
+dialog_autowrap = true

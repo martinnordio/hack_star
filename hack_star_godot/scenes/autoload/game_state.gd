@@ -39,6 +39,9 @@ var selected_skins: Dictionary[String, String] = {}
 var created: Array[Dictionary] = []
 ## The fighter the fighter screen shows (set by the list before it opens the screen).
 var viewed_fighter: String = ""
+## The skin of a created fighter the creator screen works on (spec 17 D8): "" = the fighter itself,
+## `CreatedSkins.NEW` = a skin not made yet, "s1" … = that skin. Not saved.
+var viewed_skin: String = ""
 var entrance_played: bool = false
 ## The arena's FPS label is shown (the info screen's play-test switch, spec 09 D8); kept while
 ## the game is open, not saved.
@@ -125,6 +128,7 @@ func _ready() -> void:
 func reset() -> void:
 	_clear_progress()
 	viewed_fighter = selected_fighter
+	viewed_skin = ""
 	entrance_played = false
 	show_fps = false
 	world = Worlds.CANYON

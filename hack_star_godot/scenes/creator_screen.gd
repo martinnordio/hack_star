@@ -8,12 +8,18 @@ extends Control
 ## `CreatedFighters` (`mode`, `cost`, `try_create` / `try_change`), so they never disagree.
 ## **Create** and **Save changes** call `Profile` and then open the Fighters list. Every text is a
 ## `Strings` key, painted again at a language change.
+## Skin mode (spec 17 Step 6, D8; S5, S6, S7): when `GameState.viewed_skin` is not empty and the
+## viewed fighter is a created one, the screen designs a skin of it — colours and parts only, so the
+## name, type, price and credits are hidden. `CreatedSkins.NEW` makes a skin, "s1" … changes that
+## one; **Save skin** is free, **Delete skin** (change only) asks first, and both go back to the
+## fighter screen.
 
 const SWATCH_SIZE: float = 76.0
 const OPTION_HEIGHT: float = 76.0
 const SWATCH_BORDER: float = 4.0
 const SWATCH_CORNER: int = 12
 const FOCUS_COLOR: Color = Color(1.0, 0.85, 0.3)
+const DIALOG_WIDTH: int = 560
 ## Reasons of a refused creation or change that the notice (not the button) explains.
 const NOTICE_KEYS: Dictionary[String, String] = {
 	CreatedFighters.REASON_NAME: "creator.problem.name",
@@ -29,6 +35,9 @@ var look: Dictionary = {}
 
 # The id of the fighter being changed, "" when a new one is created.
 var _fighter_id: String = ""
+# Skin mode: a skin of the created fighter `_fighter_id` is designed (`_skin_id` "" = a new one).
+var _skin_mode: bool = false
+var _skin_id: String = ""
 # The name problem is shown only after the player typed a name or tried to save.
 var _name_touched: bool = false
 var _preview_shown: bool = false
@@ -62,12 +71,19 @@ var _legs_buttons: Array[Button] = []
 @onready var _legs_row: HFlowContainer = $Margin/Column/Body/Scroll/Rows/LegsRow
 @onready var _price_chip: IconChip = $Margin/Column/Footer/PriceChip
 @onready var _save_button: Button = $Margin/Column/Footer/SaveButton
+@onready var _delete_skin_button: Button = $Margin/Column/Footer/DeleteSkinButton
+@onready var _confirm: ConfirmationDialog = $ConfirmDialog
 
 
 func _ready() -> void:
 	_fighter_id = _opened_fighter()
 	var row: Dictionary = _row_of(_fighter_id)
+	_skin_mode = not _fighter_id.is_empty() and not GameState.viewed_skin.is_empty()
 	var opened_look: Dictionary = row.get("look", CreatedFighters.default_look())
+	if _skin_mode:
+		_skin_id = _opened_skin(row)
+		if not _skin_id.is_empty():
+			opened_look = CreatedSkins.look_of(row, _skin_id)
 	look = opened_look.duplicate()
 	var opened_name: String = row.get("name", "")
 	_name_edit.text = opened_name
@@ -76,6 +92,11 @@ func _ready() -> void:
 	_name_edit.text_submitted.connect(_on_name_submitted)
 	_save_button.pressed.connect(_on_save_pressed)
 	_save_button.icon = Icons.get_icon("check")
+	_delete_skin_button.pressed.connect(_on_delete_skin_pressed)
+	_confirm.confirmed.connect(_on_delete_skin_confirmed)
+	for hidden: Control in _fighter_only_controls():
+		hidden.visible = not _skin_mode
+	_delete_skin_button.visible = _skin_mode and not _skin_id.is_empty()
 	GameState.progress_changed.connect(_refresh)
 	Profile.language_changed.connect(_apply_texts)
 	resized.connect(_arrange)
@@ -86,8 +107,17 @@ func _ready() -> void:
 
 ## The result `Create` or `Save changes` would give now, without doing it (`CreatedFighters`'
 ## `try_create` / `try_change`: `ok`, `reason`, `cost`, `missing`). A new fighter that the account
-## may not add (no CREATOR, or 15 already) is refused for that first, before the name.
+## may not add (no CREATOR, or 15 already) is refused for that first, before the name. In skin mode
+## it is free and only the look is checked.
 func check() -> Dictionary:
+	if _skin_mode:
+		var valid: bool = CreatedSkins.valid_look(look)
+		return {
+			"ok": valid,
+			"reason": "" if valid else CreatedFighters.REASON_LOOK,
+			"cost": 0,
+			"missing": 0
+		}
 	if _fighter_id.is_empty():
 		if not CreatedFighters.can_add(GameState.created, GameState.active_hacks):
 			var full: bool = GameState.created.size() >= CreatedFighters.MAX_CREATED
@@ -120,6 +150,19 @@ func _row_of(fighter_id: String) -> Dictionary:
 		if entry["id"] == fighter_id:
 			return entry
 	return {}
+
+
+# The skin to change ("s1" …) when the viewed skin is one of the fighter's, else "" (a new skin).
+func _opened_skin(row: Dictionary) -> String:
+	for skin: Dictionary in row.get("skins", []):
+		if skin["id"] == GameState.viewed_skin:
+			return skin["id"]
+	return ""
+
+
+# What a skin does not have: a name, a type, a price and the credits.
+func _fighter_only_controls() -> Array[Control]:
+	return [_name_heading, _name_edit, _type_heading, _type_row, _price_chip, _credits_chip]
 
 
 func _build_options() -> void:
@@ -204,6 +247,11 @@ func _apply_texts() -> void:
 	_body_heading.text = Strings.t("creator.body")
 	_hands_heading.text = Strings.t("creator.hands")
 	_legs_heading.text = Strings.t("creator.legs")
+	_delete_skin_button.text = Strings.t("creator.deleteSkin")
+	_confirm.title = Strings.t("creator.deleteSkin")
+	_confirm.dialog_text = Strings.t("creator.deleteSkin.confirm")
+	_confirm.ok_button_text = Strings.t("common.ok")
+	_confirm.cancel_button_text = Strings.t("common.cancel")
 	for type_id: String in _type_buttons:
 		_type_buttons[type_id].text = FighterTypes.name_of(type_id)
 	for buttons: Array[Button] in [_main_buttons, _second_buttons]:
@@ -224,6 +272,10 @@ func _apply_texts() -> void:
 func _refresh() -> void:
 	var changing: bool = not _fighter_id.is_empty()
 	_title.text = Strings.t("creator.changeTitle" if changing else "creator.title")
+	if _skin_mode:
+		_title.text = Strings.t(
+			"creator.skinChangeTitle" if not _skin_id.is_empty() else "creator.skinTitle"
+		)
 	_credits_chip.text = Hacks.credits_amount(GameState.credits, GameState.active_hacks)
 	var price: int = CreatedFighters.cost(GameState.created, _fighter_id, GameState.active_hacks)
 	_price_chip.text = Strings.t(
@@ -232,6 +284,8 @@ func _refresh() -> void:
 	var result: Dictionary = check()
 	_save_button.disabled = not result["ok"]
 	_save_button.text = Strings.t("creator.saveChanges" if changing else "creator.create")
+	if _skin_mode:
+		_save_button.text = Strings.t("creator.saveSkin")
 	if result["reason"] == CreatedFighters.REASON_CREDITS:
 		_save_button.text = Strings.t("common.needMore", {"credits": result["missing"]})
 	var notice: String = ""
@@ -318,6 +372,9 @@ func _on_name_submitted(_text: String) -> void:
 
 
 func _on_save_pressed() -> void:
+	if _skin_mode:
+		_save_skin()
+		return
 	_name_touched = true
 	var result: Dictionary = check()
 	if result["ok"]:
@@ -329,3 +386,32 @@ func _on_save_pressed() -> void:
 		Screens.go_to(Screens.FIGHTERS)
 	else:
 		_refresh()
+
+
+# Saves the skin (free) and goes back to the fighter screen, which shows it. The player may have
+# five skins already from another tab: then the notice says so.
+func _save_skin() -> void:
+	var result: Dictionary = check()
+	if result["ok"]:
+		if _skin_id.is_empty():
+			result = Profile.add_skin(_fighter_id, look)
+		else:
+			result = Profile.change_skin(_fighter_id, _skin_id, look)
+	if result["ok"]:
+		GameState.viewed_skin = result["id"]
+		Screens.go_to(Screens.FIGHTER)
+		return
+	_refresh()
+	if result["reason"] == CreatedSkins.REASON_LIMIT:
+		_notice.text = Strings.t("creator.skinLimit", {"max": CreatedSkins.MAX_SKINS})
+		_notice.visible = true
+
+
+func _on_delete_skin_pressed() -> void:
+	_confirm.popup_centered_clamped(Vector2i(DIALOG_WIDTH, 0), 0.9)
+
+
+func _on_delete_skin_confirmed() -> void:
+	if Profile.delete_skin(_fighter_id, _skin_id)["ok"]:
+		GameState.viewed_skin = ""
+		Screens.go_to(Screens.FIGHTER)

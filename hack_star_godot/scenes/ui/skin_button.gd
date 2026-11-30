@@ -49,6 +49,12 @@ func update_texts() -> void:
 	text = _base_text
 
 
+## The skin's name again (a created fighter's skins are named in the current language); call
+## `update_texts` after it.
+func rename(skin_name: String) -> void:
+	_skin["name"] = skin_name
+
+
 ## The colour of the frame around the picture.
 func frame_color() -> Color:
 	return (get_theme_stylebox("normal") as StyleBoxFlat).border_color

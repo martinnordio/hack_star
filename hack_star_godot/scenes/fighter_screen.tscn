@@ -141,6 +141,34 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 14
 alignment = 1
 
+[node name="SkinActions" type="HFlowContainer" parent="Margin/Column/Body/Details"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+alignment = 1
+
+[node name="ChangeButton" type="Button" parent="Margin/Column/Body/Details/SkinActions"]
+visible = false
+custom_minimum_size = Vector2(200, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="MakeSkinButton" type="Button" parent="Margin/Column/Body/Details/SkinActions"]
+visible = false
+custom_minimum_size = Vector2(200, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_font_sizes/font_size = 24
+
+[node name="ChangeSkinButton" type="Button" parent="Margin/Column/Body/Details/SkinActions"]
+visible = false
+custom_minimum_size = Vector2(200, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_font_sizes/font_size = 24
+
 [node name="UnlockButton" type="Button" parent="Margin/Column/Body/Details"]
 visible = false
 custom_minimum_size = Vector2(320, 76)
@@ -167,15 +195,6 @@ theme_override_constants/icon_max_width = 32
 theme_override_font_sizes/font_size = 28
 
 [node name="BuySkinButton" type="Button" parent="Margin/Column/Body/Details"]
-visible = false
-custom_minimum_size = Vector2(320, 76)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_type_variation = &"BlueButton"
-theme_override_constants/icon_max_width = 32
-theme_override_font_sizes/font_size = 28
-
-[node name="ChangeButton" type="Button" parent="Margin/Column/Body/Details"]
 visible = false
 custom_minimum_size = Vector2(320, 76)
 layout_mode = 2

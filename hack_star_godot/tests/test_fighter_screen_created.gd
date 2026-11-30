@@ -70,16 +70,19 @@ func _show(fighter_id: String) -> Control:
 
 
 func _button(screen: Control, button_name: String) -> Button:
-	return screen.get_node(DETAILS + button_name)
+	var path: String = "SkinActions/ChangeButton" if button_name == "ChangeButton" else button_name
+	return screen.get_node(DETAILS + path)
 
 
-func test_a_usable_created_fighter_has_change_select_and_upgrade_but_no_skins_or_unlock() -> void:
+func test_a_usable_created_fighter_has_change_select_and_upgrade_and_only_the_default_skin(
+) -> void:
 	var id: String = _create("Zap")
 	var screen: Control = _show(id)
 	assert_eq(screen.get_node("Margin/Column/Header/Title").text, "Zap")
 	assert_eq(screen.get_node(DETAILS + "RarityLabel").text.begins_with("Epic"), true)
-	assert_false(screen.get_node(DETAILS + "SkinScroll").visible, "no skins")
-	assert_false(screen.get_node(DETAILS + "SkinsLabel").visible)
+	assert_true(screen.get_node(DETAILS + "SkinScroll").visible, "the skin row shows (spec 17)")
+	assert_true(screen.get_node(DETAILS + "SkinsLabel").visible)
+	assert_eq(screen.get_node(DETAILS + "SkinScroll/SkinRow").get_child_count(), 1, "Default only")
 	assert_false(_button(screen, "UnlockButton").visible, "no Unlock")
 	assert_true(_button(screen, "ChangeButton").visible)
 	assert_false(_button(screen, "ChangeButton").disabled)

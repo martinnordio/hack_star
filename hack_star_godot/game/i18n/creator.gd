@@ -42,6 +42,16 @@ const EN: Dictionary[String, String] = {
 	"creator.problem.limit": "You can create up to {max} fighters.",
 	"creator.problem.creator": "Enter CREATOR to create more fighters.",
 	"creator.inactive": "Active again when you enter the CREATOR code",
+	"creator.skins": "Skins",
+	"creator.skin.n": "Skin {n}",
+	"creator.makeSkin": "Make a skin",
+	"creator.changeSkin": "Change skin",
+	"creator.skinTitle": "Make a skin",
+	"creator.skinChangeTitle": "Change a skin",
+	"creator.saveSkin": "Save skin",
+	"creator.deleteSkin": "Delete skin",
+	"creator.deleteSkin.confirm": "Delete this skin?",
+	"creator.skinLimit": "A fighter can have up to {max} skins.",
 }
 
 const DE: Dictionary[String, String] = {
@@ -82,6 +92,16 @@ const DE: Dictionary[String, String] = {
 	"creator.problem.limit": "Du kannst höchstens {max} Kämpfer erstellen.",
 	"creator.problem.creator": "Gib CREATOR ein, um weitere Kämpfer zu erstellen.",
 	"creator.inactive": "Wieder aktiv, wenn du den CREATOR-Code eingibst",
+	"creator.skins": "Skins",
+	"creator.skin.n": "Skin {n}",
+	"creator.makeSkin": "Skin erstellen",
+	"creator.changeSkin": "Skin ändern",
+	"creator.skinTitle": "Skin erstellen",
+	"creator.skinChangeTitle": "Skin ändern",
+	"creator.saveSkin": "Skin speichern",
+	"creator.deleteSkin": "Skin löschen",
+	"creator.deleteSkin.confirm": "Diesen Skin löschen?",
+	"creator.skinLimit": "Ein Kämpfer kann bis zu {max} Skins haben.",
 }
 
 const GSW: Dictionary[String, String] = {
@@ -122,6 +142,16 @@ const GSW: Dictionary[String, String] = {
 	"creator.problem.limit": "Du chasch höchstens {max} Kämpfer mache.",
 	"creator.problem.creator": "Gib CREATOR ii, zum wiiteri Kämpfer z mache.",
 	"creator.inactive": "Wider aktiv, wenn du de CREATOR-Code iigisch",
+	"creator.skins": "Skins",
+	"creator.skin.n": "Skin {n}",
+	"creator.makeSkin": "Skin mache",
+	"creator.changeSkin": "Skin ändere",
+	"creator.skinTitle": "Skin mache",
+	"creator.skinChangeTitle": "Skin ändere",
+	"creator.saveSkin": "Skin speichere",
+	"creator.deleteSkin": "Skin lösche",
+	"creator.deleteSkin.confirm": "Dä Skin lösche?",
+	"creator.skinLimit": "Ä Kämpfer cha bis zu {max} Skins ha.",
 }
 
 const ES: Dictionary[String, String] = {
@@ -162,6 +192,16 @@ const ES: Dictionary[String, String] = {
 	"creator.problem.limit": "Puedes crear hasta {max} luchadores.",
 	"creator.problem.creator": "Introduce CREATOR para crear más luchadores.",
 	"creator.inactive": "Se activa de nuevo al introducir el código CREATOR",
+	"creator.skins": "Skins",
+	"creator.skin.n": "Skin {n}",
+	"creator.makeSkin": "Crear una skin",
+	"creator.changeSkin": "Cambiar skin",
+	"creator.skinTitle": "Crear una skin",
+	"creator.skinChangeTitle": "Cambiar una skin",
+	"creator.saveSkin": "Guardar skin",
+	"creator.deleteSkin": "Borrar skin",
+	"creator.deleteSkin.confirm": "¿Borrar esta skin?",
+	"creator.skinLimit": "Un luchador puede tener hasta {max} skins.",
 }
 
 const IT: Dictionary[String, String] = {
@@ -202,4 +242,14 @@ const IT: Dictionary[String, String] = {
 	"creator.problem.limit": "Puoi creare fino a {max} combattenti.",
 	"creator.problem.creator": "Inserisci CREATOR per creare altri combattenti.",
 	"creator.inactive": "Torna attivo quando inserisci il codice CREATOR",
+	"creator.skins": "Skin",
+	"creator.skin.n": "Skin {n}",
+	"creator.makeSkin": "Crea una skin",
+	"creator.changeSkin": "Cambia skin",
+	"creator.skinTitle": "Crea una skin",
+	"creator.skinChangeTitle": "Cambia una skin",
+	"creator.saveSkin": "Salva skin",
+	"creator.deleteSkin": "Elimina skin",
+	"creator.deleteSkin.confirm": "Eliminare questa skin?",
+	"creator.skinLimit": "Un combattente può avere fino a {max} skin.",
 }
