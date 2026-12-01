@@ -14,6 +14,7 @@
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_16_worlds_and_world_coins_spec.md on the branch feature/worlds-and-world-coins (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 4.62 M (218 k in · 4.33 M cached · 73 k out) | CHF 1.44 (171 credits) | Part 2 written (sub-agent `p18-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.65 M (321 k in · 7.27 M cached · 59 k out) | CHF 1.78 (212 credits) | Step 1 done (sub-agent `s18-step1` from 13:01) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.09 M (112 k in · 5.92 M cached · 64 k out) | CHF 1.27 (151 credits) | Step 2 done (sub-agent `s18-step2` from 13:23) |
 
 ---
 
@@ -178,7 +179,7 @@ _None — answered on 2026-11-16._
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
 | **1** | The 13 worlds, the three sizes and `ArenaLayout.use(world, size)` | ✅ Done | [→ Step 1](#step-1--the-13-worlds-the-three-sizes-and-arenalayoutuseworld-size) |
-| **2** | Layout generator (engine, three patterns, checks) | ⬜ Not started | [→ Step 2](#step-2--layout-generator-engine-three-patterns-checks) |
+| **2** | Layout generator (engine, three patterns, checks) | ✅ Done | [→ Step 2](#step-2--layout-generator-engine-three-patterns-checks) |
 | **3** | Layout recipes of all 13 worlds, 39 layouts proven | ⬜ Not started | [→ Step 3](#step-3--layout-recipes-of-all-13-worlds-39-layouts-proven) |
 | **4** | Canyon in three sizes: scenery, camera and overtime on a bigger arena | ⬜ Not started | [→ Step 4](#step-4--canyon-in-three-sizes-scenery-camera-and-overtime-on-a-bigger-arena) |
 | **5** | `WorldStyle` data, the generic `WorldBuilder` and Jungle Ruins | ⬜ Not started | [→ Step 5](#step-5--worldstyle-data-the-generic-worldbuilder-and-jungle-ruins) |
@@ -268,15 +269,17 @@ Tests run headless and cannot render screenshots: the Small scenery being unchan
 A pure, seeded generator makes a valid layout of a given size from a recipe, with the checks that prove it (S5, S6; D4, D5).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/world_layout_check.gd` (`WorldLayoutCheck`): functions on a layout dictionary `{size, walls, border_count, bushes, decoration, dummies, starts}` — `problems(layout) -> Array[String]` (empty when valid): everything inside the bounds, no overlapping walls or bushes touching walls, every start free (radius 0.4) and out of cover, starts ≥ 4 m apart, dummies free (radius 0.6), decoration free, **one connected free space** on a 0.25 m grid (every start, dummy and bush reachable from the player's start), `ground_ratio` and the cover count.
-- [ ] `game/world_layout_gen.gd` (`WorldLayoutGen`): `generate(recipe, size_id) -> Dictionary` per D4/D5: the border (4 walls as the canyon's, scaled), the scaled starts and dummies with clear zones, the cover count `ceil(small_count × COVER_SHARE)`, the patterns `scatter`, `lanes` and `ring`, the decoration spots, the retry with sub-seeds and the final fallback (drop a piece), deterministic for a recipe and size.
-- [ ] `ArenaLayout` can take a layout dictionary (`use_layout(world_id, size_id, layout)` used by `use` from Step 4 on); `remove_cover()` works on it exactly as on the constants.
-- [ ] Tests: new `tests/test_world_layout_gen.gd`: the checker finds each kind of problem on hand-made bad layouts; for three test recipes (one per pattern) × 3 sizes the result has no problems, is the same twice, differs with the seed, has 1.0 / 1.5 / 2.0 × cover, keeps 9 starts and 3 dummies, and `remove_cover()` leaves only the border and makes every cover centre free.
-- [ ] Check: `tools\test.ps1 -Select world_layout` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/world_layout_check.gd` (`WorldLayoutCheck`): functions on a layout dictionary `{size, walls, border_count, bushes, decoration, dummies, starts}` — `problems(layout) -> Array[String]` (empty when valid): everything inside the bounds, no overlapping walls or bushes touching walls, every start free (radius 0.4) and out of cover, starts ≥ 4 m apart, dummies free (radius 0.6), decoration free, **one connected free space** on a 0.25 m grid (every start, dummy and bush reachable from the player's start), `ground_ratio` and the cover count.
+- [x] `game/world_layout_gen.gd` (`WorldLayoutGen`): `generate(recipe, size_id) -> Dictionary` per D4/D5: the border (4 walls as the canyon's, scaled), the scaled starts and dummies with clear zones, the cover count `ceil(small_count × COVER_SHARE)`, the patterns `scatter`, `lanes` and `ring`, the decoration spots, the retry with sub-seeds and the final fallback (drop a piece), deterministic for a recipe and size.
+- [x] `ArenaLayout` can take a layout dictionary (`use_layout(world_id, size_id, layout)` used by `use` from Step 4 on); `remove_cover()` works on it exactly as on the constants.
+- [x] Tests: new `tests/test_world_layout_gen.gd`: the checker finds each kind of problem on hand-made bad layouts; for three test recipes (one per pattern) × 3 sizes the result has no problems, is the same twice, differs with the seed, has 1.0 / 1.5 / 2.0 × cover, keeps 9 starts and 3 dummies, and `remove_cover()` leaves only the border and makes every cover centre free.
+- [x] Check: `tools\test.ps1 -Select world_layout` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-12-01 13:23
+Tests run headless and cannot render screenshots; this Step is pure data and rules, so none is needed. Decisions made inside the Step: the border walls of a layout are the first four walls (`WorldLayoutGen.BORDER_COUNT`); a rock may stand against the border (as in the canyon) but keeps `ROCK_GAP` 1.6 m from other rocks; bushes keep 0.5 m from walls and each other and 1 m from start points and dummies; the generator places every piece on a 0.5 m grid with integer random draws, 150 tries per piece, 50 attempts, then drops pieces (bushes first) until `WorldLayoutCheck.problems` is empty; the `ring` pattern widens its band on later tries because the nine start points and three dummies cross a fixed ring; a recipe asking for more cover than fits (for example 8 long rocks in Small with 9 starts) loses pieces, so Step 3's recipes must be tried against the tests. `ArenaLayout.use_layout` copies the arrays, falls back to the canyon for an unknown size or a layout missing a key, and `use` now shares a private `_apply` with it. Extra helpers: `WorldLayoutGen.border(size)`, `starts_for(size_id)`, `dummies_for(size_id)`. New: `game/world_layout_check.gd`, `game/world_layout_gen.gd`, `tests/test_world_layout_gen.gd` (18 tests; the checker is also proven on the canyon's and Sky Islands' real layouts). Targeted runs that pass: `world_layout` (30 tests in two scripts), `arena_layout` 8, `glimmer` 20, `cover_removal` 14, `bot_match_sim` 9, `match_overtime_cover` 10; `lint.ps1` OK; no full run (not the last Step).
+**Done (2026-11-27 · ~16m · Claude Sonnet 5.5)** — `WorldLayoutCheck` (problems, ground ratio, cover count, 0.25 m walk check), seeded `WorldLayoutGen` with the patterns scatter, lanes and ring, retry and drop fallback, and `ArenaLayout.use_layout`. `test.ps1 -Select world_layout` 30 passed (+ the related scripts above) · `lint.ps1` OK · 6.09 M · CHF 1.27
 
 ---
 

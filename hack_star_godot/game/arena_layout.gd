@@ -6,7 +6,8 @@ extends RefCounted
 ## reads the active layout, not the constants); Sky Islands has its own (`GlimmerIslesLayout`).
 ## `use` sets the active world (spec 09, D9; spec 18, D3) in a size, and the functions and
 ## accessors (`walls()`, `bushes()`, `starts()`, `size()`, ...) read the active layout, so the
-## rules are the same in every world. The active layout is static state: it stays after an arena
+## rules are the same in every world. `use_layout` takes a generated layout (`WorldLayoutGen`) the
+## same way. The active layout is static state: it stays after an arena
 ## closes, and `GameState.reset()` sets it back to the canyon in Small.
 
 ## Width (x) and depth (z) of the canyon's arena in metres, centred on the origin.
@@ -81,23 +82,61 @@ static var _starts: Array[Vector2] = STARTS
 ## cannot play yet (`Worlds.is_built`) gives the canyon in Small.
 static func use(world_id: String, size_id: String = WorldSizes.SMALL) -> void:
 	if world_id == Worlds.SKY_ISLANDS and Worlds.is_built(world_id, size_id):
-		_world = world_id
-		_size_id = size_id
-		_walls = GlimmerIslesLayout.WALLS
-		_border_count = GlimmerIslesLayout.BORDER_COUNT
-		_bushes = GlimmerIslesLayout.BUSHES
-		_decoration = GlimmerIslesLayout.DECORATION
-		_dummies = GlimmerIslesLayout.DUMMIES
-		_starts = GlimmerIslesLayout.STARTS
+		_apply(
+			world_id,
+			size_id,
+			GlimmerIslesLayout.WALLS,
+			GlimmerIslesLayout.BORDER_COUNT,
+			GlimmerIslesLayout.BUSHES,
+			GlimmerIslesLayout.DECORATION,
+			GlimmerIslesLayout.DUMMIES,
+			GlimmerIslesLayout.STARTS
+		)
 		return
-	_world = Worlds.CANYON
-	_size_id = WorldSizes.SMALL
-	_walls = WALLS
-	_border_count = BORDER_COUNT
-	_bushes = BUSHES
-	_decoration = DECORATION
-	_dummies = DUMMIES
-	_starts = STARTS
+	_apply(
+		Worlds.CANYON, WorldSizes.SMALL, WALLS, BORDER_COUNT, BUSHES, DECORATION, DUMMIES, STARTS
+	)
+
+
+## Makes a generated layout (`WorldLayoutGen.generate`, the keys of `WorldLayoutCheck`) the
+## active one for `world_id` in `size_id`. An unknown size or a layout with a key missing gives the
+## canyon in Small. `remove_cover` works on it as on the constants.
+static func use_layout(world_id: String, size_id: String, layout: Dictionary) -> void:
+	for key: String in WorldLayoutCheck.KEYS:
+		if not layout.has(key):
+			use(Worlds.CANYON)
+			return
+	if not WorldSizes.is_size(size_id):
+		use(Worlds.CANYON)
+		return
+	var walls: Array[Rect2] = (layout["walls"] as Array[Rect2]).duplicate()
+	var bushes: Array[Rect2] = (layout["bushes"] as Array[Rect2]).duplicate()
+	var decoration: Array[Dictionary] = (layout["decoration"] as Array[Dictionary]).duplicate()
+	var dummies: Array[Vector2] = (layout["dummies"] as Array[Vector2]).duplicate()
+	var starts: Array[Vector2] = (layout["starts"] as Array[Vector2]).duplicate()
+	_apply(
+		world_id, size_id, walls, int(layout["border_count"]), bushes, decoration, dummies, starts
+	)
+
+
+static func _apply(
+	world_id: String,
+	size_id: String,
+	walls: Array[Rect2],
+	border_count: int,
+	bushes: Array[Rect2],
+	decoration: Array[Dictionary],
+	dummies: Array[Vector2],
+	starts: Array[Vector2]
+) -> void:
+	_world = world_id
+	_size_id = size_id
+	_walls = walls
+	_border_count = border_count
+	_bushes = bushes
+	_decoration = decoration
+	_dummies = dummies
+	_starts = starts
 
 
 ## The id of the active world.
