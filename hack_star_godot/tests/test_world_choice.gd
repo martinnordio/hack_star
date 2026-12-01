@@ -63,7 +63,7 @@ func test_the_world_button_opens_the_choice_with_the_current_world_marked() -> v
 	var isles: Button = choice.get_node("Panel/Column/Worlds/SkyIslandsButton")
 	assert_eq(canyon.text, "Canyon")
 	assert_eq(isles.text, "Sky Islands")
-	assert_eq(choice.get_node("Panel/Column/Worlds").get_child_count(), 2, "only built worlds")
+	assert_eq(choice.get_node("Panel/Column/Worlds").get_child_count(), 3, "only built worlds")
 	assert_eq(canyon.theme_type_variation, &"GreenButton", "the current world is marked")
 	assert_eq(canyon.icon, Icons.get_icon("check"))
 	assert_eq(isles.theme_type_variation, &"", "the other is not")

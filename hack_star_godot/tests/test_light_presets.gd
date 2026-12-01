@@ -167,10 +167,11 @@ func test_classic_brings_back_the_worlds_own_light() -> void:
 		GameState.light_preset = LightPresets.CLASSIC
 		var arena: Arena = await _show(ARENA_SCENE, world)
 		var own: Dictionary = _look(arena)
-		# Only a world with its own colour balance (Glimmer Isles in the pack's light) keeps one.
+		# Only a world lit by the pack's environment (Glimmer Isles and the worlds of
+		# `WorldBuilder`) keeps a colour balance; the canyon's own light has none.
 		assert_eq(
 			_environment(arena).adjustment_enabled,
-			world == Worlds.SKY_ISLANDS,
+			world != Worlds.CANYON,
 			"a colour balance pass in Classic only from the world's own light"
 		)
 		arena.set_light_preset(LightPresets.NEON_NIGHT)

@@ -1,0 +1,212 @@
+class_name WorldProps
+extends RefCounted
+## The shapes of the worlds drawn by `WorldBuilder` (spec 18, D6): the props of the shared
+## catalogue (each two to five primitive meshes with colour roles of the world's style), the
+## border walls and cover blocks, the plant mesh and the outside scenery. Own art from primitive
+## meshes in the cartoon look of the fighters; nothing is imported. A mesh is a `MeshInstance3D`
+## with the `role` metadata of its colour role.
+
+const SEGMENTS: int = 8
+## Outside scenery: the transform of one instance is lifted by `lift` times its scale.
+const OUTSIDE_PARTS: Dictionary[String, Array] = {
+	"boulders": [{"name": "OutsideBoulders", "role": "scenery", "lift": 0.0}],
+	"trees":
+	[
+		{"name": "OutsideTrunks", "role": "scenery_alt", "lift": 1.0},
+		{"name": "OutsideCrowns", "role": "scenery", "lift": 2.6},
+	],
+}
+## How tall a plant is: the instance is lifted by half of it so it stands on the ground.
+const PLANT_HEIGHT: float = 0.7
+
+
+## Builds the prop `kind` as a `Node3D` named after it, a child of `parent`, standing on the
+## ground at its origin. An unknown kind gives an empty node.
+static func build(kind: String, style: Dictionary, parent: Node3D) -> Node3D:
+	var item: Node3D = Node3D.new()
+	item.name = kind.to_pascal_case()
+	parent.add_child(item)
+	match kind:
+		"pillar_stump":
+			part(item, "Base", _cylinder(0.5, 0.55, 0.6), "block", style, Vector3(0, 0.3, 0))
+			part(item, "Moss", _cylinder(0.52, 0.5, 0.14), "block_top", style, Vector3(0, 0.64, 0))
+			var chip: MeshInstance3D = part(
+				item, "Chip", _box(Vector3(0.3, 0.3, 0.3)), "block", style, Vector3(0.6, 0.15, 0.2)
+			)
+			chip.rotation.y = 0.6
+		"statue_head":
+			part(item, "Plinth", _box(Vector3(0.8, 0.3, 0.8)), "block", style, Vector3(0, 0.15, 0))
+			part(item, "Head", _sphere(0.38), "border", style, Vector3(0, 0.68, 0))
+			part(
+				item,
+				"Brow",
+				_box(Vector3(0.52, 0.1, 0.3)),
+				"border_band",
+				style,
+				Vector3(0, 0.82, 0.22)
+			)
+			for x: float in [-0.14, 0.14]:
+				var eye: MeshInstance3D = part(
+					item,
+					"Eye",
+					_box(Vector3(0.1, 0.08, 0.06)),
+					"accent_3",
+					style,
+					Vector3(x, 0.72, 0.36),
+					false
+				)
+				eye.rotation.z = -signf(x) * 0.15
+		"vine_pot":
+			part(item, "Pot", _cylinder(0.32, 0.22, 0.5), "accent_1", style, Vector3(0, 0.25, 0))
+			var leaf: MeshInstance3D = part(
+				item, "LeafA", _cylinder(0.0, 0.2, 0.7), "plant", style, Vector3(0, 0.8, 0)
+			)
+			leaf.rotation.z = 0.2
+			var other: MeshInstance3D = part(
+				item,
+				"LeafB",
+				_cylinder(0.0, 0.16, 0.55),
+				"plant_alt",
+				style,
+				Vector3(0.12, 0.7, 0.1)
+			)
+			other.rotation.z = -0.45
+		"lantern_stone":
+			part(item, "Base", _box(Vector3(0.5, 0.25, 0.5)), "block", style, Vector3(0, 0.125, 0))
+			part(item, "Post", _box(Vector3(0.24, 0.7, 0.24)), "border", style, Vector3(0, 0.6, 0))
+			part(
+				item,
+				"Light",
+				_box(Vector3(0.4, 0.34, 0.4)),
+				"accent_3",
+				style,
+				Vector3(0, 1.12, 0),
+				false
+			)
+			part(item, "Cap", _cylinder(0.0, 0.42, 0.26), "block_top", style, Vector3(0, 1.42, 0))
+		"fern_tuft":
+			for index: int in 3:
+				var role: String = "plant" if index != 1 else "plant_alt"
+				var frond: MeshInstance3D = part(
+					item,
+					"Frond%d" % index,
+					_cylinder(0.0, 0.18, 0.8),
+					role,
+					style,
+					Vector3(0.1 * (index - 1), 0.4, 0.0)
+				)
+				frond.rotation = Vector3(0.0, index * 2.1, (index - 1) * 0.5)
+	return item
+
+
+## Adds a mesh to `parent` coloured by the colour role `role` of the style (the role is kept in
+## the `role` metadata).
+static func part(
+	parent: Node,
+	node_name: String,
+	mesh: Mesh,
+	role: String,
+	style: Dictionary,
+	at: Vector3,
+	outlined: bool = true
+) -> MeshInstance3D:
+	var instance: MeshInstance3D = MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.material_override = WorldLooks.material(style, role, outlined)
+	instance.set_meta("role", role)
+	instance.position = at
+	parent.add_child(instance, true)
+	return instance
+
+
+## Draws a border wall of `size` into `body` in the style's `border_shape`: a block, a band
+## round its foot and a cap on top.
+static func border(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
+	_slab(body, size, style, "border", "border_top")
+
+
+## Draws a cover block of `size` into `body` in the style's `block_shape`: `slab` is a block with
+## a band and a cap, `mossy` a block with a thick, wide cap of moss and a drip of moss down one
+## long side.
+static func block(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
+	if style["block_shape"] != "mossy":
+		_slab(body, size, style, "block", "block_top")
+		return
+	part(body, "Mesh", _box(size), "block", style, Vector3.ZERO)
+	var cap: Vector3 = Vector3(size.x + 0.2, 0.34, size.z + 0.2)
+	part(body, "Top", _box(cap), "block_top", style, Vector3(0.0, size.y / 2.0, 0.0))
+	var across: bool = size.x >= size.z
+	var drip: Vector3 = Vector3(size.x * 0.5, size.y * 0.55, 0.08)
+	var at: Vector3 = Vector3(0.0, size.y * 0.1, size.z / 2.0 + 0.02)
+	if not across:
+		drip = Vector3(0.08, size.y * 0.55, size.z * 0.5)
+		at = Vector3(size.x / 2.0 + 0.02, size.y * 0.1, 0.0)
+	part(body, "Drip", _box(drip), "block_top", style, at)
+
+
+## The mesh of one plant of a `plant_shape`, centred on its own middle (it stands `PLANT_HEIGHT`
+## / 2 above the ground).
+static func plant_mesh(shape: String) -> Mesh:
+	match shape:
+		"fern":
+			return _cylinder(0.0, 0.34, PLANT_HEIGHT, 6)
+	return _cylinder(0.0, 0.3, PLANT_HEIGHT, 6)
+
+
+## The meshes of the outside scenery of a kind: a list of `{name, mesh, role, lift}`, one
+## MultiMesh each (a unit-sized mesh; the instance scale makes it big).
+static func outside_parts(kind: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for entry: Dictionary in OUTSIDE_PARTS.get(kind, OUTSIDE_PARTS["boulders"]):
+		var found: Dictionary = entry.duplicate()
+		found["mesh"] = _outside_mesh(String(entry["name"]))
+		result.append(found)
+	return result
+
+
+static func _outside_mesh(part_name: String) -> Mesh:
+	match part_name:
+		"OutsideTrunks":
+			return _cylinder(0.14, 0.2, 2.0, 6)
+		"OutsideCrowns":
+			return _sphere(0.9, 7, 4)
+	return _sphere(0.5, 7, 3)
+
+
+static func _slab(
+	body: StaticBody3D, size: Vector3, style: Dictionary, wall_role: String, top_role: String
+) -> void:
+	part(body, "Mesh", _box(size), wall_role, style, Vector3.ZERO)
+	var band: Vector3 = size + Vector3(0.08, 0.0, 0.08)
+	band.y = size.y * 0.16
+	part(body, "Band", _box(band), "border_band", style, Vector3(0.0, -size.y * 0.12, 0.0))
+	var cap: Vector3 = Vector3(size.x + 0.14, 0.2, size.z + 0.14)
+	part(body, "Top", _box(cap), top_role, style, Vector3(0.0, size.y / 2.0, 0.0))
+
+
+static func _box(size: Vector3) -> BoxMesh:
+	var box: BoxMesh = BoxMesh.new()
+	box.size = size
+	return box
+
+
+static func _cylinder(
+	top_radius: float, bottom_radius: float, height: float, segments: int = SEGMENTS
+) -> CylinderMesh:
+	var cylinder: CylinderMesh = CylinderMesh.new()
+	cylinder.top_radius = top_radius
+	cylinder.bottom_radius = bottom_radius
+	cylinder.height = height
+	cylinder.radial_segments = segments
+	cylinder.rings = 1
+	return cylinder
+
+
+static func _sphere(radius: float, segments: int = 10, rings: int = 5) -> SphereMesh:
+	var sphere: SphereMesh = SphereMesh.new()
+	sphere.radius = radius
+	sphere.height = radius * 2.0
+	sphere.radial_segments = segments
+	sphere.rings = rings
+	return sphere

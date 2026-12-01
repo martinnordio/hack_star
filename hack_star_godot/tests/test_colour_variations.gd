@@ -6,6 +6,8 @@ extends GutTest
 
 const ARENA_SCENE: PackedScene = preload("res://scenes/arena.tscn")
 const MATCH_SCENE: PackedScene = preload("res://scenes/match.tscn")
+## The worlds that have colour variations (`C`); a `WorldBuilder` world ignores it (spec 18 D7).
+const VARIATION_WORLDS: Array[String] = [Worlds.CANYON, Worlds.SKY_ISLANDS]
 ## The canyon before this reopening (spec 09 Step 38's notes), role by role.
 const CANYON_BEFORE: Dictionary[String, Color] = {
 	"sand": Color("d6ad7e"),
@@ -213,7 +215,7 @@ func test_the_canyon_looks_the_same_in_original_and_glimmer() -> void:
 
 
 func test_a_switch_gives_the_same_look_as_a_world_built_in_that_variation() -> void:
-	for world: String in Worlds.built_ids():
+	for world: String in VARIATION_WORLDS:
 		for variation: String in [ColourVariations.ORIGINAL, ColourVariations.GLIMMER]:
 			for preset_id: String in [LightPresets.CLASSIC, LightPresets.NEON_NIGHT]:
 				GameState.light_preset = preset_id
@@ -324,7 +326,7 @@ func test_c_is_bound_to_nothing_else() -> void:
 
 
 func test_lagoon_and_glow_night_differ_from_the_others_in_both_worlds() -> void:
-	for world: String in Worlds.built_ids():
+	for world: String in VARIATION_WORLDS:
 		var looks: Dictionary = {}
 		for variation: String in ColourVariations.ids():
 			GameState.colour_variation = variation
@@ -396,7 +398,7 @@ func test_every_colour_of_the_new_variations_is_from_the_pack() -> void:
 
 func test_lagoon_and_glow_night_have_their_own_sky_and_glow_night_glows() -> void:
 	GameState.light_preset = LightPresets.CLASSIC
-	for world: String in Worlds.built_ids():
+	for world: String in VARIATION_WORLDS:
 		for variation: String in [ColourVariations.LAGOON, ColourVariations.GLOW_NIGHT]:
 			GameState.colour_variation = variation
 			var arena: Arena = await _show(ARENA_SCENE, world)

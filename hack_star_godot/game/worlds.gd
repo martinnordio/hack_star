@@ -41,6 +41,9 @@ const BUILT: Array[Dictionary] = [
 	{"world": CANYON, "size": WorldSizes.MEDIUM},
 	{"world": CANYON, "size": WorldSizes.LARGE},
 	{"world": SKY_ISLANDS, "size": WorldSizes.SMALL},
+	{"world": JUNGLE_RUINS, "size": WorldSizes.SMALL},
+	{"world": JUNGLE_RUINS, "size": WorldSizes.MEDIUM},
+	{"world": JUNGLE_RUINS, "size": WorldSizes.LARGE},
 ]
 
 

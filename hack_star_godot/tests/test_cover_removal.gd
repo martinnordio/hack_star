@@ -143,7 +143,9 @@ func test_inside_any_grows_the_rects_by_the_margin() -> void:
 
 
 func test_decoration_and_border_are_never_inside_a_removed_rect() -> void:
-	for world_id: String in Worlds.built_ids():
+	# The two hand-built scenes; a prop of `WorldBuilder` may stand on a patch and is hidden with it
+	# (`test_world_builder.gd`).
+	for world_id: String in MARGINS:
 		ArenaLayout.use(world_id)
 		var border: Array[Rect2] = ArenaLayout.walls().slice(0, ArenaLayout.border_count())
 		var decoration: Array[Dictionary] = ArenaLayout.decoration()

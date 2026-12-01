@@ -1,7 +1,8 @@
 class_name Arena
 extends Node3D
-## The arena: the chosen world and size (`GameState.world`: the canyon, `Canyon`, or Sky Islands,
-## `GlimmerIsles`, each built from its `ArenaLayout`), one fighter, a camera above
+## The arena: the chosen world and size (`GameState.world`: the canyon, `Canyon`, Sky Islands in
+## Small, `GlimmerIsles`, or another world drawn by `WorldBuilder`, each built from its
+## `ArenaLayout`), one fighter, a camera above
 ## and behind it, and the HUD. With `training` (the Training arena) the three target dummies
 ## stand in it; `MatchArena` (`match.tscn`) inherits the scene for a match.
 ## Keyboard and touch joystick feed the same movement rule (`game/movement.gd`), turned from the
@@ -109,8 +110,9 @@ func _notification(what: int) -> void:
 		_use_world()
 
 
-## Makes the chosen world and size (`GameState.world`, `world_size`) the active layout and, for Sky
-## Islands, puts `GlimmerIsles` in place of the scene's `Canyon`, on the same floor and walls.
+## Makes the chosen world and size (`GameState.world`, `world_size`) the active layout and, for any
+## world but the canyon, puts its own scenery in place of the scene's `Canyon`, on the same floor
+## and walls: `GlimmerIsles` for Sky Islands in Small, a `WorldBuilder` (node `World`) otherwise.
 func _use_world() -> void:
 	ArenaLayout.use(GameState.world, GameState.world_size)
 	if has_node("Canyon"):
@@ -119,13 +121,23 @@ func _use_world() -> void:
 	if ArenaLayout.world() == Worlds.CANYON or not has_node("Canyon"):
 		return
 	var canyon: Node = get_node("Canyon")
-	var isles: GlimmerIsles = GlimmerIsles.new()
-	isles.name = "GlimmerIsles"
-	isles.variation = GameState.colour_variation
-	isles.floor_body = get_node("Floor")
-	isles.walls = get_node("Walls")
-	add_child(isles)
-	move_child(isles, canyon.get_index())
+	var built: Node3D
+	if ArenaLayout.world() == Worlds.SKY_ISLANDS and ArenaLayout.size_id() == WorldSizes.SMALL:
+		var isles: GlimmerIsles = GlimmerIsles.new()
+		isles.name = "GlimmerIsles"
+		isles.variation = GameState.colour_variation
+		isles.floor_body = get_node("Floor")
+		isles.walls = get_node("Walls")
+		built = isles
+	else:
+		var builder: WorldBuilder = WorldBuilder.new()
+		builder.name = "World"
+		builder.world_id = ArenaLayout.world()
+		builder.floor_body = get_node("Floor")
+		builder.walls = get_node("Walls")
+		built = builder
+	add_child(built)
+	move_child(built, canyon.get_index())
 	remove_child(canyon)
 	canyon.free()
 
@@ -294,19 +306,22 @@ func set_saturation_boost(boost: bool) -> void:
 	_toast.show_text(LightPresets.boost_text(boost))
 
 
-## The world built in the arena (`Canyon` or `GlimmerIsles`).
+## The world built in the arena (`Canyon`, `GlimmerIsles` or a `WorldBuilder` named `World`).
 func world() -> Node3D:
 	if has_node("GlimmerIsles"):
 		return get_node("GlimmerIsles")
+	if has_node("World"):
+		return get_node("World")
 	return get_node("Canyon")
 
 
 ## Gives the world the colour variation `variation_id` (spec 09 H1–H6, D48), kept for the next
 ## match and Training, and names it in the toast: the world repaints itself and lights the arena
 ## with its own light again, then the lighting preset and the boost apply on top as before; the
-## view and the camera stay.
+## view and the camera stay. A world with no colour variations (`WorldBuilder`, spec 18 D7)
+## ignores it: nothing changes and nothing is said.
 func set_colour_variation(variation_id: String) -> void:
-	if not ColourVariations.has(variation_id):
+	if not ColourVariations.has(variation_id) or not world().has_method("apply_variation"):
 		return
 	world().call("apply_variation", variation_id)
 	GameState.colour_variation = variation_id
