@@ -66,10 +66,11 @@ func test_thirteen_worlds_three_free_in_s4_order() -> void:
 		assert_eq(Worlds.world_name(ids[index]), ENGLISH_NAMES[index])
 
 
-func test_built_is_canyon_and_sky_islands_in_small() -> void:
-	assert_true(Worlds.is_built(Worlds.CANYON, WorldSizes.SMALL))
+func test_built_is_the_canyon_in_three_sizes_and_sky_islands_in_small() -> void:
+	for size_id: String in WorldSizes.ids():
+		assert_true(Worlds.is_built(Worlds.CANYON, size_id), size_id)
 	assert_true(Worlds.is_built(Worlds.SKY_ISLANDS, WorldSizes.SMALL))
-	assert_false(Worlds.is_built(Worlds.CANYON, WorldSizes.MEDIUM))
+	assert_false(Worlds.is_built(Worlds.SKY_ISLANDS, WorldSizes.MEDIUM))
 	assert_false(Worlds.is_built(Worlds.JUNGLE_RUINS, WorldSizes.SMALL))
 	assert_eq(Worlds.built_ids(), [Worlds.CANYON, Worlds.SKY_ISLANDS])
 	for built: Dictionary in Worlds.BUILT:

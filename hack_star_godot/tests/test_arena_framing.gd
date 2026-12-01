@@ -23,6 +23,14 @@ func after_each() -> void:
 	GameState.reset()
 
 
+func _built_sizes(world_id: String) -> Array[String]:
+	var sizes: Array[String] = []
+	for size_id: String in WorldSizes.ids():
+		if Worlds.is_built(world_id, size_id):
+			sizes.append(size_id)
+	return sizes
+
+
 func _content_size(window_size: Vector2i) -> Vector2:
 	var base: Vector2 = Vector2(
 		ProjectSettings.get_setting("display/window/size/viewport_width"),
@@ -61,28 +69,37 @@ func _near_wall_share(arena: Arena, view: Vector2) -> float:
 func test_the_near_wall_covers_at_most_a_tenth_of_the_screen_at_the_start() -> void:
 	for world_id: String in Worlds.built_ids():
 		GameState.world = world_id
-		for scene: PackedScene in [ARENA_SCENE, MATCH_SCENE]:
-			for label: String in SIZES:
-				var size: Vector2i = SIZES[label]
-				var arena: Arena = await _show_in_viewport(scene, size)
-				assert_eq(ArenaLayout.world(), world_id, "the arena uses the chosen world")
-				var share: float = _near_wall_share(arena, _content_size(size))
-				var where: String = "%s %s %s" % [world_id, scene.resource_path.get_file(), label]
-				assert_lte(share, MAX_SHARE, "%s: near wall covers %.1f %%" % [where, share * 100])
-				arena.get_parent().queue_free()
+		for size_id: String in _built_sizes(world_id):
+			GameState.world_size = size_id
+			for scene: PackedScene in [ARENA_SCENE, MATCH_SCENE]:
+				for label: String in SIZES:
+					var size: Vector2i = SIZES[label]
+					var arena: Arena = await _show_in_viewport(scene, size)
+					assert_eq(ArenaLayout.world(), world_id, "the arena uses the chosen world")
+					assert_eq(ArenaLayout.size_id(), size_id, "and the chosen size")
+					var share: float = _near_wall_share(arena, _content_size(size))
+					var where: String = (
+						"%s %s %s %s" % [world_id, size_id, scene.resource_path.get_file(), label]
+					)
+					assert_lte(
+						share, MAX_SHARE, "%s: near wall covers %.1f %%" % [where, share * 100]
+					)
+					arena.get_parent().queue_free()
 
 
 func test_the_player_is_in_view_and_above_the_near_wall_at_the_start() -> void:
 	for world_id: String in Worlds.built_ids():
 		GameState.world = world_id
-		for label: String in SIZES:
-			var size: Vector2i = SIZES[label]
-			var arena: Arena = await _show_in_viewport(MATCH_SCENE, size)
-			var view: Vector2 = _content_size(size)
-			var camera: Camera3D = arena.get_node("Camera")
-			var fighter: Fighter = arena.get_node("Fighter")
-			var feet: Vector2 = camera.unproject_position(fighter.global_position)
-			var where: String = "%s %s" % [world_id, label]
-			assert_true(Rect2(Vector2.ZERO, view).has_point(feet), "%s feet %s" % [where, feet])
-			assert_lt(feet.y, view.y * (1.0 - MAX_SHARE), "%s above the near wall" % where)
-			arena.get_parent().queue_free()
+		for size_id: String in _built_sizes(world_id):
+			GameState.world_size = size_id
+			for label: String in SIZES:
+				var size: Vector2i = SIZES[label]
+				var arena: Arena = await _show_in_viewport(MATCH_SCENE, size)
+				var view: Vector2 = _content_size(size)
+				var camera: Camera3D = arena.get_node("Camera")
+				var fighter: Fighter = arena.get_node("Fighter")
+				var feet: Vector2 = camera.unproject_position(fighter.global_position)
+				var where: String = "%s %s %s" % [world_id, size_id, label]
+				assert_true(Rect2(Vector2.ZERO, view).has_point(feet), "%s feet %s" % [where, feet])
+				assert_lt(feet.y, view.y * (1.0 - MAX_SHARE), "%s above the near wall" % where)
+				arena.get_parent().queue_free()

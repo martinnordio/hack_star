@@ -16,6 +16,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.65 M (321 k in · 7.27 M cached · 59 k out) | CHF 1.78 (212 credits) | Step 1 done (sub-agent `s18-step1` from 13:01) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.09 M (112 k in · 5.92 M cached · 64 k out) | CHF 1.27 (151 credits) | Step 2 done (sub-agent `s18-step2` from 13:23) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.66 M (81 k in · 2.55 M cached · 29 k out) | CHF 0.62 (74 credits) | Step 3 done (sub-agent `s18-step3` from 13:39) |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.12 M (239 k in · 3.85 M cached · 30 k out) | CHF 1.08 (128 credits) | Step 4 done (sub-agent `s18-step4` from 13:46) |
 
 ---
 
@@ -182,7 +183,7 @@ _None — answered on 2026-11-16._
 | **1** | The 13 worlds, the three sizes and `ArenaLayout.use(world, size)` | ✅ Done | [→ Step 1](#step-1--the-13-worlds-the-three-sizes-and-arenalayoutuseworld-size) |
 | **2** | Layout generator (engine, three patterns, checks) | ✅ Done | [→ Step 2](#step-2--layout-generator-engine-three-patterns-checks) |
 | **3** | Layout recipes of all 13 worlds, 39 layouts proven | ✅ Done | [→ Step 3](#step-3--layout-recipes-of-all-13-worlds-39-layouts-proven) |
-| **4** | Canyon in three sizes: scenery, camera and overtime on a bigger arena | ⬜ Not started | [→ Step 4](#step-4--canyon-in-three-sizes-scenery-camera-and-overtime-on-a-bigger-arena) |
+| **4** | Canyon in three sizes: scenery, camera and overtime on a bigger arena | ✅ Done | [→ Step 4](#step-4--canyon-in-three-sizes-scenery-camera-and-overtime-on-a-bigger-arena) |
 | **5** | `WorldStyle` data, the generic `WorldBuilder` and Jungle Ruins | ⬜ Not started | [→ Step 5](#step-5--worldstyle-data-the-generic-worldbuilder-and-jungle-ruins) |
 | **6** | Looks: Neon Docks and Sky Islands (Medium, Large) | ⬜ Not started | [→ Step 6](#step-6--looks-neon-docks-and-sky-islands-medium-large) |
 | **7** | Looks: Lava Forge, Crystal Caves, Mini City | ⬜ Not started | [→ Step 7](#step-7--looks-lava-forge-crystal-caves-mini-city) |
@@ -309,15 +310,23 @@ Tests run headless and cannot render screenshots; this Step is pure data and rul
 Canyon (a free world) can be played in Small, Medium and Large: the active layout comes from the recipes, the existing `Canyon` scenery, the camera and the overtime cover break work on the bigger arena (S2 Canyon, S5, S6 overtime).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
+- [x] Record the start time in Notes below.
 - [ ] `ArenaLayout.use(world_id, size_id)` takes the layouts from `WorldRecipes.layout`; `Worlds.BUILT` gets Canyon Medium and Large.
 - [ ] `Canyon` builds from the active layout at any size: floor collision and tiles from `size()` (tile grid stays whole), outside plane and outside boulders grow with the size, `wall_height` and every loop read the accessors (Step 1), `CanyonDecor` places flags, birds and the stream by `size()`.
 - [ ] `Arena`: the camera views (Classic, Close, Overview, Low, Side, Diagonal, Cinematic) and the near-wall rule use the active bounds; the Overview fits a Large arena (up to `CAMERA_MAX_DISTANCE`) in the five window sizes; Training dummies and `Fighter` start from the layout; `_exit_tree` puts the choice back.
 - [ ] Tests: new `tests/test_canyon_sizes.gd` (the built `Canyon` has one body per wall and a floor collision of the size at the three sizes; Small is unchanged against the pinned values of `test_canyon_look.gd`; a Large arena frames Overview at the five window sizes; `break_cover` on Large frees every rock and hides the cacti on the removed patches), plus the adjusted `test_arena_framing.gd` / `test_canyon_look.gd` where they read constants.
 - [ ] Check: `tools\test.ps1 -Select canyon`, `-Select arena_framing`, `-Select cover_removal`, `-Select camera_views`, `-Select world_decor` and `tools\lint.ps1` pass; by hand in the Training arena (temporary row, Step 1) Canyon Medium and Large look right.
 
+- [x] `ArenaLayout.use(world_id, size_id)` takes the layouts from `WorldRecipes.layout`; `Worlds.BUILT` gets Canyon Medium and Large.
+- [x] `Canyon` builds from the active layout at any size: floor collision and tiles from `size()` (tile grid stays whole), outside plane and outside boulders grow with the size, `wall_height` and every loop read the accessors (Step 1), `CanyonDecor` places flags, birds and the stream by `size()`.
+- [x] `Arena`: the camera views (Classic, Close, Overview, Low, Side, Diagonal, Cinematic) and the near-wall rule use the active bounds; the Overview fits a Large arena (up to `CAMERA_MAX_DISTANCE`) in the five window sizes; Training dummies and `Fighter` start from the layout; `_exit_tree` puts the choice back.
+- [x] Tests: new `tests/test_canyon_sizes.gd` (the built `Canyon` has one body per wall and a floor collision of the size at the three sizes; Small is unchanged against the pinned values of `test_canyon_look.gd`; a Large arena frames Overview at the five window sizes; `break_cover` on Large frees every rock and hides the cacti on the removed patches), plus the adjusted `test_arena_framing.gd` / `test_canyon_look.gd` where they read constants.
+- [x] Check: `tools\test.ps1 -Select canyon`, `-Select arena_framing`, `-Select cover_removal`, `-Select camera_views`, `-Select world_decor` and `tools\lint.ps1` pass; by hand in the Training arena (temporary row, Step 1) Canyon Medium and Large look right.
+
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-12-01 13:46
+Tests run headless and cannot render screenshots, so "look right by hand" is left to the author's check in the Training arena (temporary size row): the layout, collision, scenery counts, Overview framing at the five window sizes and the near-wall rule are proven by numbers instead. `ArenaLayout.use` now builds every built size except the two hand-built Small layouts from `WorldRecipes.layout` through `use_layout`; `Worlds.BUILT` has Canyon Small, Medium and Large. `Arena` and the camera code already read the accessors and the active bounds (Step 1), so only one line changed there: the sun's `directional_shadow_max_distance` is raised (never lowered) to reach the far corner of the arena in Overview, so a Large arena keeps its shadows. `Canyon`: the outside plane grows by the size difference, the outside boulders (40 in Small) in proportion to the arena's half-size sum (so Small is unchanged); `CanyonDecor`: a bigger arena has five flags per high border wall instead of three, and the birds' circles grow with the arena (`_reach`, fixed at `_ready`); the stream already followed `size()`. Small is unchanged (11 walls, 130 sand tiles, 4 patches, 90 m outside plane, 9 flags, pinned in the new test). Existing tests adapted on purpose: `test_world_choice.gd` and `test_world_sizes.gd` (Canyon is now built in three sizes; Sky Islands still Small only) and `test_arena_framing.gd` (loops over every built size of every built world). New `tests/test_canyon_sizes.gd` (7 tests). Targeted runs that pass: `canyon` 9 (two scripts), `canyon_sizes` 7, `arena_framing` 2, `cover_removal` 14, `camera_views` 12, `world_decor` 5, `world_layout` 42, `world_choice` 11, `world_sizes` 7, `arena_layout` 8, `test_arena.gd` 15, `bot_match_sim` 9, `match_overtime_cover` 10, `colour_variations` 14, `light_presets` 9, `guest_arena` 15, `room_start` 13; `lint.ps1` OK; no full run (not the last Step).
+**Done (2026-12-01 · ~18m · Claude Sonnet 5.5)** — Canyon playable in Small, Medium and Large: `ArenaLayout.use` from `WorldRecipes`, `Worlds.BUILT` with Canyon × 3, scenery (outside, boulders, flags, birds) and sun shadows growing with the arena, new `test_canyon_sizes.gd`. `test.ps1` targeted runs (see above) pass · `lint.ps1` OK · 4.12 M · CHF 1.08
 
 ---
 

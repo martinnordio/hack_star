@@ -685,6 +685,11 @@ func _frame_camera() -> void:
 		near_wall_z() - _near_wall_offset(view_size.y, close["pitch_degrees"], _close_distance())
 	)
 	_frame_overview(view_size)
+	# The sun's shadows reach the far corner of the arena in Overview, also in a Large arena.
+	var sun: DirectionalLight3D = $Sun
+	sun.directional_shadow_max_distance = maxf(
+		sun.directional_shadow_max_distance, _overview_distance + ArenaLayout.size().length() / 2.0
+	)
 	_place_camera()
 
 

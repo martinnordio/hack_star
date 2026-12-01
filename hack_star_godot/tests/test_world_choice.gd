@@ -94,6 +94,16 @@ func test_the_size_row_shows_the_built_sizes_of_the_current_world() -> void:
 	assert_true(small.visible, "Small is built")
 	assert_eq(small.text, "Small")
 	assert_eq(small.theme_type_variation, &"GreenButton", "the current size is marked")
+	for size_id: String in WorldSizes.ids():
+		var button: Button = choice.get_node(
+			"Panel/Column/Sizes/" + WorldChoice.size_button_name(size_id)
+		)
+		assert_true(button.visible, "%s of the canyon is built" % size_id)
+	choice.choose_size(WorldSizes.LARGE)
+	assert_eq(GameState.world_size, WorldSizes.LARGE, "the canyon can be chosen in Large")
+	choice.choose(Worlds.SKY_ISLANDS)
+	assert_eq(GameState.world_size, WorldSizes.SMALL, "Sky Islands is built in Small only")
+	choice.open()
 	for size_id: String in [WorldSizes.MEDIUM, WorldSizes.LARGE]:
 		var button: Button = choice.get_node(
 			"Panel/Column/Sizes/" + WorldChoice.size_button_name(size_id)

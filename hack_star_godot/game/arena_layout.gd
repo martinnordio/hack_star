@@ -78,10 +78,11 @@ static var _dummies: Array[Vector2] = DUMMIES
 static var _starts: Array[Vector2] = STARTS
 
 
-## Makes the layout of `world_id` in `size_id` the active one. A world or size that the game
+## Makes the layout of `world_id` in `size_id` the active one: the constants for the canyon and Sky
+## Islands in Small, `WorldRecipes.layout` for every other built size. A world or size that the game
 ## cannot play yet (`Worlds.is_built`) gives the canyon in Small.
 static func use(world_id: String, size_id: String = WorldSizes.SMALL) -> void:
-	if world_id == Worlds.SKY_ISLANDS and Worlds.is_built(world_id, size_id):
+	if world_id == Worlds.SKY_ISLANDS and size_id == WorldSizes.SMALL:
 		_apply(
 			world_id,
 			size_id,
@@ -92,6 +93,9 @@ static func use(world_id: String, size_id: String = WorldSizes.SMALL) -> void:
 			GlimmerIslesLayout.DUMMIES,
 			GlimmerIslesLayout.STARTS
 		)
+		return
+	if Worlds.is_built(world_id, size_id) and not _is_hand_built(world_id, size_id):
+		use_layout(world_id, size_id, WorldRecipes.layout(world_id, size_id))
 		return
 	_apply(
 		Worlds.CANYON, WorldSizes.SMALL, WALLS, BORDER_COUNT, BUSHES, DECORATION, DUMMIES, STARTS
@@ -117,6 +121,13 @@ static func use_layout(world_id: String, size_id: String, layout: Dictionary) ->
 	_apply(
 		world_id, size_id, walls, int(layout["border_count"]), bushes, decoration, dummies, starts
 	)
+
+
+# The two layouts that are constants (the canyon in Small and Sky Islands in Small).
+static func _is_hand_built(world_id: String, size_id: String) -> bool:
+	if size_id != WorldSizes.SMALL:
+		return false
+	return world_id == Worlds.CANYON or world_id == Worlds.SKY_ISLANDS
 
 
 static func _apply(

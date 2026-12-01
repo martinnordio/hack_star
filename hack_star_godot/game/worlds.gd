@@ -38,6 +38,8 @@ const LIST: Array[Dictionary] = [
 ## The worlds and sizes the game can play now (`{world, size}`).
 const BUILT: Array[Dictionary] = [
 	{"world": CANYON, "size": WorldSizes.SMALL},
+	{"world": CANYON, "size": WorldSizes.MEDIUM},
+	{"world": CANYON, "size": WorldSizes.LARGE},
 	{"world": SKY_ISLANDS, "size": WorldSizes.SMALL},
 ]
 

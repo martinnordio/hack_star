@@ -17,6 +17,7 @@ const ROCK_HEIGHT: float = 1.4
 const FLOOR_THICKNESS: float = 0.2
 const TILE_SIZE: float = 2.0
 const OUTSIDE_SIZE: float = 90.0
+const OUTSIDE_BOULDERS: int = 40
 const CACTUS_SPACING: float = 0.85
 ## The same canyon every time; the decoration added in the reopening has its own seed, so the
 ## older pieces keep their places.
@@ -157,7 +158,7 @@ func _build_floor() -> void:
 	floor_body.add_child(shape)
 	_mesh(floor_body, "Mesh", _box(box.size), "sand", Vector3.ZERO, false)
 	var outside: PlaneMesh = PlaneMesh.new()
-	outside.size = Vector2(OUTSIDE_SIZE, OUTSIDE_SIZE)
+	outside.size = Vector2(OUTSIDE_SIZE, OUTSIDE_SIZE) + size - WorldSizes.size_of(WorldSizes.SMALL)
 	_mesh(self, "Outside", outside, "outside", Vector3(0.0, -0.15, 0.0), false)
 	_build_sand_tiles(size)
 	for bush: Rect2 in ArenaLayout.bushes():
@@ -231,10 +232,13 @@ func _stack_boulders(rect: Rect2, height: float) -> void:
 		_add_boulder(Vector3(at.x, height + 0.05, at.y), radius)
 
 
-## Big boulders just outside the arena, so the canyon goes on beyond the walls.
+## Big boulders just outside the arena, so the canyon goes on beyond the walls: 40 round a Small
+## arena, more round a bigger one (in proportion to its border).
 func _build_outside_boulders() -> void:
 	var half: Vector2 = ArenaLayout.size() / 2.0
-	for step: int in 40:
+	var small: Vector2 = WorldSizes.size_of(WorldSizes.SMALL)
+	var count: int = roundi(OUTSIDE_BOULDERS * (half.x + half.y) / ((small.x + small.y) / 2.0))
+	for step: int in count:
 		var side: int = step % 4
 		var along: float = _rng.randf_range(-1.0, 1.0)
 		var out: float = _rng.randf_range(0.8, 5.0)
