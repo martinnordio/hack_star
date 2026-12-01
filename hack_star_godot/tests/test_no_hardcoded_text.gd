@@ -21,12 +21,23 @@ const SCENE_TEXT_PROPERTIES: Array[String] = [
 	"cancel_button_text",
 ]
 ## Text that is the same in every language ("Hack" and "star" are the two halves of the title; `\n`
-## is a line break between two texts).
-const ALLOWED: Array[String] = ["Hack star", "Hack", "star", "C", "OK", "FPS", "Super Rare", "\\n"]
+## is a line break between two texts; "Made for Hack star" is a licence name in the track list).
+const ALLOWED: Array[String] = [
+	"Hack star",
+	"Hack",
+	"star",
+	"C",
+	"OK",
+	"FPS",
+	"Super Rare",
+	"\\n",
+	"Made for Hack star",
+]
 ## Lines with these never hold shown text: loading, node paths, groups, logs, assertions, the
-## web page's JavaScript.
+## web page's JavaScript and regular-expression patterns.
 const SKIPPED_LINE_PARTS: Array[String] = [
 	"eval(",
+	"_compile(",
 	"function",
 	"preload(",
 	"load(",

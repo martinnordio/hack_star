@@ -17,6 +17,9 @@ const FRIENDS: String = "res://scenes/friends.tscn"
 const LOBBY: String = "res://scenes/lobby.tscn"
 const GUEST: String = "res://scenes/guest_match.tscn"
 const CREATOR: String = "res://scenes/creator.tscn"
+## Both scenes come in later Steps of spec 17 (About in 13, the developer page in 15).
+const ABOUT: String = "res://scenes/about.tscn"
+const DEV: String = "res://scenes/dev/dev_page.tscn"
 
 
 func go_to(path: String) -> Error:

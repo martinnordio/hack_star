@@ -95,6 +95,47 @@ layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12
 
+[node name="MusicHeading" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="MusicSwitch" type="Button" parent="Margin/Column/ContentScroll/Rows"]
+custom_minimum_size = Vector2(190, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+toggle_mode = true
+
+[node name="MusicTrackHeading" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+
+[node name="MusicTracksRow" type="HFlowContainer" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="MusicNone" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+autowrap_mode = 3
+
+[node name="AboutButton" type="Button" parent="Margin/Column/ContentScroll/Rows"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="DeveloperSwitch" type="Button" parent="Margin/Column/ContentScroll/Rows"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+toggle_mode = true
+
+[node name="DeveloperPageButton" type="Button" parent="Margin/Column/ContentScroll/Rows"]
+visible = false
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+
 [node name="ResetButton" type="Button" parent="Margin/Column/ContentScroll/Rows"]
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
