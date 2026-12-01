@@ -18,6 +18,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.66 M (81 k in · 2.55 M cached · 29 k out) | CHF 0.62 (74 credits) | Step 3 done (sub-agent `s18-step3` from 13:39) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.12 M (239 k in · 3.85 M cached · 30 k out) | CHF 1.08 (128 credits) | Step 4 done (sub-agent `s18-step4` from 13:46) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 8.21 M (505 k in · 7.64 M cached · 70 k out) | CHF 2.29 (273 credits) | Step 5 done (sub-agent `s18-step5` from 14:05) |
+| 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.50 M (390 k in · 5.06 M cached · 46 k out) | CHF 1.63 (194 credits) | Step 6 done (sub-agent `s18-step6` from 15:18) |
 
 ---
 
@@ -186,7 +187,7 @@ _None — answered on 2026-11-16._
 | **3** | Layout recipes of all 13 worlds, 39 layouts proven | ✅ Done | [→ Step 3](#step-3--layout-recipes-of-all-13-worlds-39-layouts-proven) |
 | **4** | Canyon in three sizes: scenery, camera and overtime on a bigger arena | ✅ Done | [→ Step 4](#step-4--canyon-in-three-sizes-scenery-camera-and-overtime-on-a-bigger-arena) |
 | **5** | `WorldStyle` data, the generic `WorldBuilder` and Jungle Ruins | ✅ Done | [→ Step 5](#step-5--worldstyle-data-the-generic-worldbuilder-and-jungle-ruins) |
-| **6** | Looks: Neon Docks and Sky Islands (Medium, Large) | ⬜ Not started | [→ Step 6](#step-6--looks-neon-docks-and-sky-islands-medium-large) |
+| **6** | Looks: Neon Docks and Sky Islands (Medium, Large) | ✅ Done | [→ Step 6](#step-6--looks-neon-docks-and-sky-islands-medium-large) |
 | **7** | Looks: Lava Forge, Crystal Caves, Mini City | ⬜ Not started | [→ Step 7](#step-7--looks-lava-forge-crystal-caves-mini-city) |
 | **8** | Looks: Kata Jungle, Candy Factory, Robot Workshop | ⬜ Not started | [→ Step 8](#step-8--looks-kata-jungle-candy-factory-robot-workshop) |
 | **9** | Looks: Pirate Cove, Moon Base, Desert Oasis | ⬜ Not started | [→ Step 9](#step-9--looks-pirate-cove-moon-base-desert-oasis) |
@@ -359,15 +360,17 @@ Tests run headless and cannot render screenshots, so "by hand in Training" is le
 The second free world, Neon Docks, and Sky Islands Medium and Large are built in their own look (S2, S4, S5; D2).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] Styles in `game/world_styles.gd` (or the next `world_styles_*.gd` file when it nears 1000 lines): **Neon Docks** (night harbour: dark planks and steel, glowing signs; container blocks, crane posts, barrels, lamps, cones; light with glow) and **Sky Islands** for Medium and Large only (Glimmer palette: violet ground, teal and gold accents; crystal ridges, glow ferns, mushrooms, crystal clusters). Small keeps the baked scene.
-- [ ] New prop and shape kinds in `WorldProps` for these two (container, lamp, barrel, cone, crane_post, crystal, mushroom, glow fern).
-- [ ] `Arena._use_world`: Sky Islands Small → `GlimmerIsles`; Sky Islands Medium / Large → `WorldBuilder`; `Worlds.BUILT` gets Neon Docks × 3 and Sky Islands Medium and Large.
-- [ ] Tests: the data-driven tests of Step 5 pick the new worlds up (`missing` empty, distinct palettes, builds at every built size, break_cover); add a check that Sky Islands Small still uses `GlimmerIsles` and its own colour variations, and that Medium / Large ignore `C`.
-- [ ] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles`, `-Select glimmer`, `-Select colour_variations` and `tools\lint.ps1` pass; by hand both worlds at every built size.
+- [x] Record the start time in Notes below.
+- [x] Styles in `game/world_styles.gd` (or the next `world_styles_*.gd` file when it nears 1000 lines): **Neon Docks** (night harbour: dark planks and steel, glowing signs; container blocks, crane posts, barrels, lamps, cones; light with glow) and **Sky Islands** for Medium and Large only (Glimmer palette: violet ground, teal and gold accents; crystal ridges, glow ferns, mushrooms, crystal clusters). Small keeps the baked scene.
+- [x] New prop and shape kinds in `WorldProps` for these two (container, lamp, barrel, cone, crane_post, crystal, mushroom, glow fern).
+- [x] `Arena._use_world`: Sky Islands Small → `GlimmerIsles`; Sky Islands Medium / Large → `WorldBuilder`; `Worlds.BUILT` gets Neon Docks × 3 and Sky Islands Medium and Large.
+- [x] Tests: the data-driven tests of Step 5 pick the new worlds up (`missing` empty, distinct palettes, builds at every built size, break_cover); add a check that Sky Islands Small still uses `GlimmerIsles` and its own colour variations, and that Medium / Large ignore `C`.
+- [x] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles`, `-Select glimmer`, `-Select colour_variations` and `tools\lint.ps1` pass; by hand both worlds at every built size.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-12-01 15:18
+Tests run headless and cannot render screenshots, so "by hand at every built size" is left to the author's check (temporary size row of the world choice); the two worlds are proven by structure at every built size (one body per wall, floor collision, tiles, plants only on bush patches, nothing on start points or dummies, shared toon materials, mesh / node / MultiMesh budgets — Neon Docks Large 149 meshes, 214 nodes, 401 instances; Sky Islands Large 157, 226, 429 — overtime `break_cover`, own light). Decisions made inside the Step: the styles live in `game/world_styles.gd` (still ~330 lines); new shapes: border `neon` (a glowing strip along the steel wall), blocks `container` (lid and glowing sign strip) and `crystal` (glowing cap and two spikes), plants `reed` and `glow_fern` (the glow fern is a plant shape, so no prop of that name), outside kinds `pylons` and `crystals`; new props `container`, `barrel`, `lamp`, `cone`, `crane_post` (Neon Docks; the recipe's `crate` is shown as a `cone`, the corners carry a `crane_post`) and `crystal`, `mushroom` (Sky Islands; the corners carry a `crystal`). Neon Docks has light steel walls (a dark wall was too near Jungle Ruins' and Sky Islands' walls for the palette test) with a cyan rail and a night sky with glow; Sky Islands Medium / Large use the Glimmer palette and a glowing night-violet light. `Arena._use_world` already built every world but Canyon and Sky Islands Small with `WorldBuilder`, so only `Worlds.BUILT` changed there. Existing tests adapted on purpose: `test_world_sizes.gd` and `test_world_choice.gd` (Neon Docks is built, Sky Islands in three sizes: four buttons, the size stays), `test_world_layouts.gd` (Lava Forge is the "not built" world), `test_world_styles.gd` (Sky Islands' style is compared with the others, not with the Glimmer palette of the same world), and `test_world_builder.gd` now loops over every world and size the builder draws (`_cases()`), plus a check that Sky Islands Small stays `GlimmerIsles` with `apply_variation`, Medium is a `WorldBuilder`, and `C` changes nothing in the builder worlds. Targeted runs that pass: `world_builder` 15, `world_styles` 6, `world_sizes` 7, `world_choice` 11, `world_layouts` 24 (two scripts), `glimmer_isles` 4, `colour_variations` 14, `light_presets` 9, `arena_framing` 2, `camera_views` 12, `cover_removal` 14, `world_decor` 5, `match_overtime_cover` 10, `test_home` (six scripts); `lint.ps1` OK; no full run (not the last Step).
+**Done (2026-12-01 · ~49m · Claude Sonnet 5.5)** — styles for Neon Docks and Sky Islands (Medium, Large), new shapes and props in `WorldProps`, `Worlds.BUILT` with Neon Docks × 3 and Sky Islands Medium / Large; the data-driven builder tests loop over every built world. `test.ps1` targeted runs (see above) pass · `lint.ps1` OK · 5.50 M · CHF 1.63
 
 ---
 

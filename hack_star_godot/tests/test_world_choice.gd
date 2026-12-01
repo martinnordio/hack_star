@@ -63,7 +63,7 @@ func test_the_world_button_opens_the_choice_with_the_current_world_marked() -> v
 	var isles: Button = choice.get_node("Panel/Column/Worlds/SkyIslandsButton")
 	assert_eq(canyon.text, "Canyon")
 	assert_eq(isles.text, "Sky Islands")
-	assert_eq(choice.get_node("Panel/Column/Worlds").get_child_count(), 3, "only built worlds")
+	assert_eq(choice.get_node("Panel/Column/Worlds").get_child_count(), 4, "only built worlds")
 	assert_eq(canyon.theme_type_variation, &"GreenButton", "the current world is marked")
 	assert_eq(canyon.icon, Icons.get_icon("check"))
 	assert_eq(isles.theme_type_variation, &"", "the other is not")
@@ -102,15 +102,16 @@ func test_the_size_row_shows_the_built_sizes_of_the_current_world() -> void:
 	choice.choose_size(WorldSizes.LARGE)
 	assert_eq(GameState.world_size, WorldSizes.LARGE, "the canyon can be chosen in Large")
 	choice.choose(Worlds.SKY_ISLANDS)
-	assert_eq(GameState.world_size, WorldSizes.SMALL, "Sky Islands is built in Small only")
+	assert_eq(GameState.world_size, WorldSizes.LARGE, "the size stays: Sky Islands is built in it")
+	choice.choose(Worlds.LAVA_FORGE)
+	assert_eq(GameState.world, Worlds.SKY_ISLANDS, "a world that is not built is refused")
+	choice.choose_size(WorldSizes.SMALL)
 	choice.open()
-	for size_id: String in [WorldSizes.MEDIUM, WorldSizes.LARGE]:
+	for size_id: String in WorldSizes.ids():
 		var button: Button = choice.get_node(
 			"Panel/Column/Sizes/" + WorldChoice.size_button_name(size_id)
 		)
-		assert_false(button.visible, "%s is not built yet" % size_id)
-	choice.choose_size(WorldSizes.LARGE)
-	assert_eq(GameState.world_size, WorldSizes.SMALL, "a size that is not built is refused")
+		assert_true(button.visible, "%s of Sky Islands is built" % size_id)
 	choice.choose_size(WorldSizes.SMALL)
 	assert_false(choice.visible, "the choice closes")
 

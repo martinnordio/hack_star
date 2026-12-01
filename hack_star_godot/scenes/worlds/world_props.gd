@@ -15,6 +15,8 @@ const OUTSIDE_PARTS: Dictionary[String, Array] = {
 		{"name": "OutsideTrunks", "role": "scenery_alt", "lift": 1.0},
 		{"name": "OutsideCrowns", "role": "scenery", "lift": 2.6},
 	],
+	"pylons": [{"name": "OutsidePylons", "role": "scenery", "lift": 2.0}],
+	"crystals": [{"name": "OutsideCrystals", "role": "scenery", "lift": 1.5}],
 }
 ## How tall a plant is: the instance is lifted by half of it so it stands on the ground.
 const PLANT_HEIGHT: float = 0.7
@@ -96,6 +98,64 @@ static func build(kind: String, style: Dictionary, parent: Node3D) -> Node3D:
 					Vector3(0.1 * (index - 1), 0.4, 0.0)
 				)
 				frond.rotation = Vector3(0.0, index * 2.1, (index - 1) * 0.5)
+		"container":
+			part(item, "Body", _box(Vector3(1.5, 0.9, 0.8)), "accent_1", style, Vector3(0, 0.45, 0))
+			part(
+				item,
+				"Lid",
+				_box(Vector3(1.56, 0.08, 0.86)),
+				"border_band",
+				style,
+				Vector3(0, 0.94, 0)
+			)
+			part(
+				item,
+				"Door",
+				_box(Vector3(0.06, 0.62, 0.62)),
+				"accent_2",
+				style,
+				Vector3(0.76, 0.45, 0)
+			)
+		"barrel":
+			part(item, "Body", _cylinder(0.3, 0.3, 0.8), "accent_2", style, Vector3(0, 0.4, 0))
+			part(item, "Band", _cylinder(0.33, 0.33, 0.1), "border_band", style, Vector3(0, 0.4, 0))
+			part(item, "Lid", _cylinder(0.27, 0.27, 0.06), "block_top", style, Vector3(0, 0.82, 0))
+		"lamp":
+			part(item, "Base", _cylinder(0.2, 0.26, 0.2), "block", style, Vector3(0, 0.1, 0))
+			part(item, "Post", _cylinder(0.07, 0.09, 1.9), "border", style, Vector3(0, 1.15, 0))
+			part(
+				item, "Arm", _box(Vector3(0.5, 0.07, 0.07)), "border", style, Vector3(0.2, 2.08, 0)
+			)
+			part(item, "Bulb", _sphere(0.17), "accent_3", style, Vector3(0.4, 2.0, 0), false)
+		"cone":
+			part(item, "Base", _box(Vector3(0.5, 0.06, 0.5)), "block", style, Vector3(0, 0.03, 0))
+			part(item, "Cone", _cylinder(0.04, 0.2, 0.6), "accent_1", style, Vector3(0, 0.36, 0))
+			part(
+				item,
+				"Stripe",
+				_cylinder(0.11, 0.14, 0.09),
+				"border_band",
+				style,
+				Vector3(0, 0.36, 0)
+			)
+		"crane_post":
+			part(item, "Base", _box(Vector3(0.7, 0.3, 0.7)), "block", style, Vector3(0, 0.15, 0))
+			part(item, "Mast", _box(Vector3(0.22, 2.6, 0.22)), "border", style, Vector3(0, 1.5, 0))
+			part(
+				item, "Jib", _box(Vector3(1.4, 0.16, 0.16)), "accent_2", style, Vector3(0.5, 2.7, 0)
+			)
+			part(item, "Light", _sphere(0.14), "accent_3", style, Vector3(-0.2, 2.9, 0), false)
+		"crystal":
+			part(item, "Core", _cylinder(0.0, 0.3, 1.2, 5), "accent_3", style, Vector3(0, 0.6, 0))
+			var side: MeshInstance3D = part(
+				item, "Side", _cylinder(0.0, 0.2, 0.8, 5), "accent_1", style, Vector3(0.3, 0.4, 0.1)
+			)
+			side.rotation.z = -0.35
+			part(item, "Base", _cylinder(0.4, 0.46, 0.14, 6), "block", style, Vector3(0, 0.07, 0))
+		"mushroom":
+			part(item, "Stem", _cylinder(0.12, 0.16, 0.6), "border_band", style, Vector3(0, 0.3, 0))
+			part(item, "Cap", _sphere(0.42, 10, 4), "accent_1", style, Vector3(0, 0.66, 0))
+			part(item, "Spot", _sphere(0.1, 6, 3), "accent_2", style, Vector3(0.1, 1.0, 0.1), false)
 	return item
 
 
@@ -121,28 +181,41 @@ static func part(
 
 
 ## Draws a border wall of `size` into `body` in the style's `border_shape`: a block, a band
-## round its foot and a cap on top.
+## round its foot and a cap on top; `neon` adds a glowing strip along the wall.
 static func border(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
 	_slab(body, size, style, "border", "border_top")
+	if style["border_shape"] == "neon":
+		var strip: Vector3 = Vector3(size.x + 0.04, 0.12, size.z + 0.04)
+		part(body, "Strip", _box(strip), "accent_3", style, Vector3(0.0, size.y * 0.2, 0.0), false)
 
 
 ## Draws a cover block of `size` into `body` in the style's `block_shape`: `slab` is a block with
 ## a band and a cap, `mossy` a block with a thick, wide cap of moss and a drip of moss down one
-## long side.
+## long side, `container` a shipping container with a lid and a glowing sign strip, `crystal` a
+## block with a glowing cap and two crystal spikes.
 static func block(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
-	if style["block_shape"] != "mossy":
-		_slab(body, size, style, "block", "block_top")
-		return
-	part(body, "Mesh", _box(size), "block", style, Vector3.ZERO)
-	var cap: Vector3 = Vector3(size.x + 0.2, 0.34, size.z + 0.2)
-	part(body, "Top", _box(cap), "block_top", style, Vector3(0.0, size.y / 2.0, 0.0))
-	var across: bool = size.x >= size.z
-	var drip: Vector3 = Vector3(size.x * 0.5, size.y * 0.55, 0.08)
-	var at: Vector3 = Vector3(0.0, size.y * 0.1, size.z / 2.0 + 0.02)
-	if not across:
-		drip = Vector3(0.08, size.y * 0.55, size.z * 0.5)
-		at = Vector3(size.x / 2.0 + 0.02, size.y * 0.1, 0.0)
-	part(body, "Drip", _box(drip), "block_top", style, at)
+	match style["block_shape"]:
+		"mossy":
+			_mossy(body, size, style)
+		"container":
+			part(body, "Mesh", _box(size), "block", style, Vector3.ZERO)
+			var lid: Vector3 = Vector3(size.x + 0.1, 0.1, size.z + 0.1)
+			part(body, "Top", _box(lid), "block_top", style, Vector3(0.0, size.y / 2.0, 0.0))
+			var sign_size: Vector3 = Vector3(size.x * 0.8, 0.14, size.z + 0.04)
+			var sign_at: Vector3 = Vector3(0.0, size.y * 0.25, 0.0)
+			part(body, "Sign", _box(sign_size), "accent_3", style, sign_at, false)
+		"crystal":
+			part(body, "Mesh", _box(size), "block", style, Vector3.ZERO)
+			var cap: Vector3 = Vector3(size.x + 0.1, 0.2, size.z + 0.1)
+			part(body, "Top", _box(cap), "block_top", style, Vector3(0.0, size.y / 2.0, 0.0))
+			var spike: CylinderMesh = _cylinder(0.0, 0.28, 0.9, 5)
+			var along: float = size.x / 2.0 - 0.5 if size.x >= size.z else 0.0
+			var depth: float = 0.0 if size.x >= size.z else size.z / 2.0 - 0.5
+			var high: float = size.y / 2.0 + 0.55
+			part(body, "SpikeA", spike, "block_top", style, Vector3(-along, high, -depth), false)
+			part(body, "SpikeB", spike, "block_top", style, Vector3(along, high, depth), false)
+		_:
+			_slab(body, size, style, "block", "block_top")
 
 
 ## The mesh of one plant of a `plant_shape`, centred on its own middle (it stands `PLANT_HEIGHT`
@@ -151,6 +224,10 @@ static func plant_mesh(shape: String) -> Mesh:
 	match shape:
 		"fern":
 			return _cylinder(0.0, 0.34, PLANT_HEIGHT, 6)
+		"reed":
+			return _cylinder(0.05, 0.12, PLANT_HEIGHT, 5)
+		"glow_fern":
+			return _cylinder(0.0, 0.26, PLANT_HEIGHT, 4)
 	return _cylinder(0.0, 0.3, PLANT_HEIGHT, 6)
 
 
@@ -165,12 +242,29 @@ static func outside_parts(kind: String) -> Array[Dictionary]:
 	return result
 
 
+static func _mossy(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
+	part(body, "Mesh", _box(size), "block", style, Vector3.ZERO)
+	var cap: Vector3 = Vector3(size.x + 0.2, 0.34, size.z + 0.2)
+	part(body, "Top", _box(cap), "block_top", style, Vector3(0.0, size.y / 2.0, 0.0))
+	var across: bool = size.x >= size.z
+	var drip: Vector3 = Vector3(size.x * 0.5, size.y * 0.55, 0.08)
+	var at: Vector3 = Vector3(0.0, size.y * 0.1, size.z / 2.0 + 0.02)
+	if not across:
+		drip = Vector3(0.08, size.y * 0.55, size.z * 0.5)
+		at = Vector3(size.x / 2.0 + 0.02, size.y * 0.1, 0.0)
+	part(body, "Drip", _box(drip), "block_top", style, at)
+
+
 static func _outside_mesh(part_name: String) -> Mesh:
 	match part_name:
 		"OutsideTrunks":
 			return _cylinder(0.14, 0.2, 2.0, 6)
 		"OutsideCrowns":
 			return _sphere(0.9, 7, 4)
+		"OutsidePylons":
+			return _cylinder(0.1, 0.18, 4.0, 6)
+		"OutsideCrystals":
+			return _cylinder(0.0, 0.6, 3.0, 5)
 	return _sphere(0.5, 7, 3)
 
 

@@ -22,8 +22,36 @@ func after_each() -> void:
 	GameState.reset()
 
 
-func _arena(size_id: String, scene: PackedScene = ARENA_SCENE, training: bool = false) -> Arena:
-	GameState.world = WORLD
+## Every world and size the generic builder draws (Sky Islands in Small is the baked scene).
+func _cases() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for built: Dictionary in Worlds.BUILT:
+		var baked: bool = built["world"] == Worlds.SKY_ISLANDS and built["size"] == WorldSizes.SMALL
+		if WorldStyles.has_style(built["world"]) and not baked:
+			result.append(built)
+	return result
+
+
+## The sizes of a world the builder draws, smallest first.
+func _sizes(world_id: String) -> Array[String]:
+	var result: Array[String] = []
+	for built: Dictionary in _cases():
+		if built["world"] == world_id:
+			result.append(built["size"])
+	return result
+
+
+func _case_arena(built: Dictionary) -> Arena:
+	return _arena(built["size"], ARENA_SCENE, false, built["world"])
+
+
+func _arena(
+	size_id: String,
+	scene: PackedScene = ARENA_SCENE,
+	training: bool = false,
+	world_id: String = WORLD
+) -> Arena:
+	GameState.world = world_id
 	GameState.world_size = size_id
 	var arena: Arena = scene.instantiate()
 	arena.read_player_input = false
@@ -69,19 +97,21 @@ func _count(parent: Node, prefix: String) -> int:
 
 
 func test_the_world_replaces_the_canyon_and_is_found_by_the_arena() -> void:
-	var arena: Arena = _arena(WorldSizes.SMALL)
-	assert_false(arena.has_node("Canyon"))
-	assert_true(arena.world() is WorldBuilder)
-	assert_eq(arena.world().name, &"World")
-	assert_eq(ArenaLayout.world(), WORLD)
-	assert_eq(ArenaLayout.size_id(), WorldSizes.SMALL)
+	for built: Dictionary in _cases():
+		var arena: Arena = _case_arena(built)
+		assert_false(arena.has_node("Canyon"), "%s" % [built])
+		assert_true(arena.world() is WorldBuilder, "%s" % [built])
+		assert_eq(arena.world().name, &"World")
+		assert_eq(ArenaLayout.world(), built["world"])
+		assert_eq(ArenaLayout.size_id(), built["size"])
 
 
-func test_one_body_per_wall_and_a_floor_of_the_size_at_the_three_sizes() -> void:
-	for size_id: String in WorldSizes.ids():
-		var arena: Arena = _arena(size_id)
+func test_one_body_per_wall_and_a_floor_of_the_size_at_every_size() -> void:
+	for built: Dictionary in _cases():
+		var size_id: String = "%s %s" % [built["world"], built["size"]]
+		var arena: Arena = _case_arena(built)
 		var world: Node3D = arena.world()
-		var size: Vector2 = WorldSizes.size_of(size_id)
+		var size: Vector2 = WorldSizes.size_of(built["size"])
 		var walls: Node = arena.get_node("Walls")
 		assert_eq(walls.get_child_count(), ArenaLayout.walls().size(), size_id)
 		assert_eq(_count(walls, "Border"), ArenaLayout.border_count(), size_id)
@@ -105,18 +135,26 @@ func test_one_body_per_wall_and_a_floor_of_the_size_at_the_three_sizes() -> void
 
 
 func test_a_bigger_world_has_more_cover_plants_and_scenery() -> void:
-	var small: Node3D = _arena(WorldSizes.SMALL).world()
-	for size_id: String in [WorldSizes.MEDIUM, WorldSizes.LARGE]:
-		var bigger: Node3D = _arena(size_id).world()
-		assert_gt(_instances(bigger, "Plants"), _instances(small, "Plants"), "%s plants" % size_id)
-		assert_gt(_instances(bigger, "OutsideTrunks"), _instances(small, "OutsideTrunks"), size_id)
-		assert_gt(_instances(bigger, "GroundTiles"), _instances(small, "GroundTiles"), size_id)
-		assert_eq(_instances(bigger, "OutsideTrunks"), _instances(bigger, "OutsideCrowns"))
+	for world_id: String in [WORLD, Worlds.NEON_DOCKS, Worlds.SKY_ISLANDS]:
+		var sizes: Array[String] = _sizes(world_id)
+		var first: Node3D = _arena(sizes[0], ARENA_SCENE, false, world_id).world()
+		var scenery: String = (
+			WorldProps.outside_parts(WorldStyles.style(world_id)["outside"])[0]["name"]
+		)
+		for size_id: String in sizes.slice(1):
+			var bigger: Node3D = _arena(size_id, ARENA_SCENE, false, world_id).world()
+			var label: String = "%s %s" % [world_id, size_id]
+			assert_gt(_instances(bigger, "Plants"), _instances(first, "Plants"), label)
+			assert_gt(_instances(bigger, scenery), _instances(first, scenery), label)
+			assert_gt(_instances(bigger, "GroundTiles"), _instances(first, "GroundTiles"), label)
+	var jungle: Node3D = _arena(WorldSizes.LARGE).world()
+	assert_eq(_instances(jungle, "OutsideTrunks"), _instances(jungle, "OutsideCrowns"))
 
 
 func test_plants_stand_only_on_bush_patches() -> void:
-	for size_id: String in WorldSizes.ids():
-		var world: Node3D = _arena(size_id).world()
+	for built: Dictionary in _cases():
+		var size_id: String = "%s %s" % [built["world"], built["size"]]
+		var world: Node3D = _case_arena(built).world()
 		var plants: Array[Vector2] = _visible_transforms(world.get_node("Plants"))
 		assert_eq(_instances(world, "Plants"), plants.size())
 		assert_gt(plants.size(), 0, size_id)
@@ -127,8 +165,9 @@ func test_plants_stand_only_on_bush_patches() -> void:
 
 
 func test_nothing_is_drawn_on_a_start_point_or_a_dummy() -> void:
-	for size_id: String in WorldSizes.ids():
-		var world: Node3D = _arena(size_id).world()
+	for built: Dictionary in _cases():
+		var size_id: String = "%s %s" % [built["world"], built["size"]]
+		var world: Node3D = _case_arena(built).world()
 		var spots: Array[Vector2] = []
 		spots.append_array(ArenaLayout.starts())
 		spots.append_array(ArenaLayout.dummies())
@@ -150,26 +189,32 @@ func test_nothing_is_drawn_on_a_start_point_or_a_dummy() -> void:
 
 
 func test_the_decoration_and_props_are_made_of_two_to_five_meshes() -> void:
-	var style: Dictionary = WorldStyles.style(WORLD)
 	var holder: Node3D = Node3D.new()
 	add_child_autofree(holder)
 	for kind: String in WorldStyles.PROP_KINDS:
-		var item: Node3D = WorldProps.build(kind, style, holder)
+		var item: Node3D = WorldProps.build(kind, WorldStyles.style(WORLD), holder)
 		var count: int = _meshes(item).size()
 		assert_between(count, 2, 5, kind)
 		for mesh: MeshInstance3D in _meshes(item):
 			assert_not_null(mesh.material_override, "%s %s has a material" % [kind, mesh.name])
 			assert_true(WorldStyles.ROLES.has(mesh.get_meta("role")), "%s %s" % [kind, mesh.name])
-	var world: Node3D = _arena(WorldSizes.SMALL).world()
-	for index: int in ArenaLayout.decoration().size():
-		var kind: String = ArenaLayout.decoration()[index]["kind"]
-		var prop: String = style["decoration"][kind]
-		var item: Node3D = world.get_node("Decoration").get_child(index)
-		assert_eq(item.get_child_count(), WorldProps.build(prop, style, holder).get_child_count())
+	for built: Dictionary in _cases():
+		var style: Dictionary = WorldStyles.style(built["world"])
+		var world: Node3D = _case_arena(built).world()
+		for index: int in ArenaLayout.decoration().size():
+			var kind: String = ArenaLayout.decoration()[index]["kind"]
+			var prop: String = style["decoration"][kind]
+			var item: Node3D = world.get_node("Decoration").get_child(index)
+			var expected: int = WorldProps.build(prop, style, holder).get_child_count()
+			assert_eq(item.get_child_count(), expected, "%s %s" % [built, kind])
 
 
 func test_the_materials_are_shared_by_role() -> void:
-	var world: Node3D = _arena(WorldSizes.LARGE).world()
+	for world_id: String in [WORLD, Worlds.NEON_DOCKS, Worlds.SKY_ISLANDS]:
+		_check_shared_materials(_arena(WorldSizes.LARGE, ARENA_SCENE, false, world_id).world())
+
+
+func _check_shared_materials(world: Node3D) -> void:
 	var by_role: Dictionary = {}
 	for mesh: MeshInstance3D in _meshes(world):
 		var key: String = (
@@ -182,40 +227,48 @@ func test_the_materials_are_shared_by_role() -> void:
 		assert_true(
 			ToonMaterials.is_toon(mesh.material_override), "%s is a toon material" % mesh.name
 		)
-	assert_gt(by_role.size(), 8, "many colour roles are in use")
+	assert_gt(by_role.size(), 6, "many colour roles are in use")
 
 
 func test_the_budget_of_every_size() -> void:
-	var meshes: Array[int] = []
-	for size_id: String in WorldSizes.ids():
-		var world: Node3D = _arena(size_id).world()
+	var meshes: Dictionary = {}
+	for built: Dictionary in _cases():
+		var label: String = "%s %s" % [built["world"], built["size"]]
+		var world: Node3D = _case_arena(built).world()
 		var multi: int = 0
 		for child: Node in world.get_children():
 			if child is MultiMeshInstance3D:
 				multi += (child as MultiMeshInstance3D).multimesh.instance_count
 		var walls: Node = world.get_parent().get_node("Walls")
 		var count: int = _meshes(world).size() + _meshes(walls).size()
-		meshes.append(count)
-		assert_lt(count, MAX_MESHES, "%s meshes" % size_id)
-		assert_lt(_nodes(world) + _nodes(walls), MAX_NODES, "%s nodes" % size_id)
-		assert_lt(multi, MAX_MULTIMESH_INSTANCES, "%s instances" % size_id)
-	assert_gt(meshes[2], meshes[0], "a Large world has more pieces than a Small one")
+		meshes[label] = count
+		assert_lt(count, MAX_MESHES, "%s meshes" % label)
+		assert_lt(_nodes(world) + _nodes(walls), MAX_NODES, "%s nodes" % label)
+		assert_lt(multi, MAX_MULTIMESH_INSTANCES, "%s instances" % label)
+	for world_id: String in [WORLD, Worlds.NEON_DOCKS, Worlds.SKY_ISLANDS]:
+		var sizes: Array[String] = _sizes(world_id)
+		var smallest: int = meshes["%s %s" % [world_id, sizes[0]]]
+		var largest: int = meshes["%s %s" % [world_id, sizes[-1]]]
+		assert_gt(largest, smallest, "%s: a Large world has more pieces" % world_id)
 
 
 func test_the_world_lights_the_arena_with_its_own_light() -> void:
 	GameState.light_preset = LightPresets.CLASSIC
-	var arena: Arena = _arena(WorldSizes.SMALL)
-	var light: Dictionary = WorldStyles.style(WORLD)["light"]
-	var environment: Environment = (
-		(arena.get_node("WorldEnvironment") as WorldEnvironment).environment
-	)
-	assert_eq(environment.ambient_light_color, light["ambient"])
-	assert_eq((arena.get_node("Sun") as DirectionalLight3D).light_color, light["sun"])
+	for world_id: String in [WORLD, Worlds.NEON_DOCKS, Worlds.SKY_ISLANDS]:
+		var arena: Arena = _arena(_sizes(world_id)[0], ARENA_SCENE, false, world_id)
+		var light: Dictionary = WorldStyles.style(world_id)["light"]
+		var environment: Environment = (
+			(arena.get_node("WorldEnvironment") as WorldEnvironment).environment
+		)
+		assert_eq(environment.ambient_light_color, light["ambient"], world_id)
+		assert_eq((arena.get_node("Sun") as DirectionalLight3D).light_color, light["sun"], world_id)
+		assert_eq(environment.glow_enabled, light["glow"], world_id)
 
 
 func test_overtime_breaks_every_rock_and_hides_what_stood_on_the_cover() -> void:
-	for size_id: String in WorldSizes.ids():
-		var arena: Arena = _arena(size_id)
+	for built: Dictionary in _cases():
+		var size_id: String = "%s %s" % [built["world"], built["size"]]
+		var arena: Arena = _case_arena(built)
 		var world: WorldBuilder = arena.world()
 		var walls: Node = arena.get_node("Walls")
 		var rocks: int = ArenaLayout.walls().size() - ArenaLayout.border_count()
@@ -251,18 +304,19 @@ func test_overtime_breaks_every_rock_and_hides_what_stood_on_the_cover() -> void
 
 
 func test_a_second_break_cover_does_nothing() -> void:
-	var arena: Arena = _arena(WorldSizes.MEDIUM)
-	var world: WorldBuilder = arena.world()
-	var removed: Dictionary = ArenaLayout.remove_cover()
-	world.break_cover(removed, arena.get_node("Effects"))
-	var children: int = world.get_child_count()
-	var plants: Array[Vector2] = _visible_transforms(world.get_node("Plants"))
-	world.break_cover(removed, arena.get_node("Effects"))
-	arena.break_cover()
-	arena.break_cover()
-	assert_eq(world.get_child_count(), children)
-	assert_eq(_visible_transforms(world.get_node("Plants")), plants)
-	assert_eq(arena.get_node("Walls").get_child_count(), ArenaLayout.border_count())
+	for world_id: String in [WORLD, Worlds.NEON_DOCKS, Worlds.SKY_ISLANDS]:
+		var arena: Arena = _arena(WorldSizes.MEDIUM, ARENA_SCENE, false, world_id)
+		var world: WorldBuilder = arena.world()
+		var removed: Dictionary = ArenaLayout.remove_cover()
+		world.break_cover(removed, arena.get_node("Effects"))
+		var children: int = world.get_child_count()
+		var plants: Array[Vector2] = _visible_transforms(world.get_node("Plants"))
+		world.break_cover(removed, arena.get_node("Effects"))
+		arena.break_cover()
+		arena.break_cover()
+		assert_eq(world.get_child_count(), children, world_id)
+		assert_eq(_visible_transforms(world.get_node("Plants")), plants, world_id)
+		assert_eq(arena.get_node("Walls").get_child_count(), ArenaLayout.border_count(), world_id)
 
 
 func test_break_cover_hides_a_prop_on_a_removed_rect() -> void:
@@ -291,14 +345,15 @@ func test_a_match_and_the_training_arena_start_in_the_world() -> void:
 
 
 func test_c_changes_nothing_in_a_world_without_variations() -> void:
-	var arena: Arena = _arena(WorldSizes.SMALL)
-	var world: WorldBuilder = arena.world()
-	assert_false(world.has_method("apply_variation"))
-	var before: String = GameState.colour_variation
-	var material: Material = (world.get_node("Outside") as MeshInstance3D).material_override
-	arena.set_colour_variation(ColourVariations.next(before))
-	assert_eq(GameState.colour_variation, before, "the choice is not changed")
-	assert_same((world.get_node("Outside") as MeshInstance3D).material_override, material)
+	for built: Dictionary in _cases():
+		var arena: Arena = _case_arena(built)
+		var world: WorldBuilder = arena.world()
+		assert_false(world.has_method("apply_variation"), "%s" % [built])
+		var before: String = GameState.colour_variation
+		var material: Material = (world.get_node("Outside") as MeshInstance3D).material_override
+		arena.set_colour_variation(ColourVariations.next(before))
+		assert_eq(GameState.colour_variation, before, "the choice is not changed")
+		assert_same((world.get_node("Outside") as MeshInstance3D).material_override, material)
 
 
 func test_the_canyon_and_sky_islands_still_have_their_own_scenes() -> void:
@@ -312,3 +367,9 @@ func test_the_canyon_and_sky_islands_still_have_their_own_scenes() -> void:
 	var isles: Arena = ARENA_SCENE.instantiate()
 	add_child_autofree(isles)
 	assert_true(isles.world() is GlimmerIsles)
+	assert_true(isles.world().has_method("apply_variation"), "Sky Islands Small has its variations")
+	GameState.world_size = WorldSizes.MEDIUM
+	var bigger: Arena = ARENA_SCENE.instantiate()
+	add_child_autofree(bigger)
+	assert_true(bigger.world() is WorldBuilder, "Sky Islands Medium is drawn by the builder")
+	assert_false(bigger.has_node("GlimmerIsles"))

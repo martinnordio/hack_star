@@ -9,7 +9,7 @@ extends RefCounted
 ## decoration kind of the world's recipe (`WorldRecipes`); `corner_prop` stands on the far
 ## corners of the border; `light` is the format of `WorldLighting.use_pack_light` (sky: top,
 ## horizon, ground below, ground at the horizon; ambient, sun, fog, glow). Canyon and Sky Islands in
-## Small have their own scenes and no style here (D2, D6).
+## Small have their own scenes (Sky Islands has a style for Medium and Large only) (D2, D6).
 
 ## Every colour role of a style: the ground in two shades, the ground outside the arena, the
 ## border wall with its band and top, a cover block with its top, the ground of a bush patch, the
@@ -32,17 +32,24 @@ const ROLES: Array[String] = [
 	"scenery",
 	"scenery_alt",
 ]
-const BORDER_SHAPES: Array[String] = ["slab"]
-const BLOCK_SHAPES: Array[String] = ["slab", "mossy"]
-const PLANT_SHAPES: Array[String] = ["fern"]
+const BORDER_SHAPES: Array[String] = ["slab", "neon"]
+const BLOCK_SHAPES: Array[String] = ["slab", "mossy", "container", "crystal"]
+const PLANT_SHAPES: Array[String] = ["fern", "reed", "glow_fern"]
 const GROUND_PATTERNS: Array[String] = ["checker", "stripes", "plain", "rings"]
-const OUTSIDE_KINDS: Array[String] = ["boulders", "trees"]
+const OUTSIDE_KINDS: Array[String] = ["boulders", "trees", "pylons", "crystals"]
 const PROP_KINDS: Array[String] = [
 	"pillar_stump",
 	"statue_head",
 	"vine_pot",
 	"lantern_stone",
 	"fern_tuft",
+	"container",
+	"barrel",
+	"lamp",
+	"cone",
+	"crane_post",
+	"crystal",
+	"mushroom",
 ]
 const MAX_PROPS: int = 6
 const LIGHT_KEYS: Array[String] = [
@@ -114,8 +121,108 @@ const JUNGLE_RUINS: Dictionary = {
 	},
 }
 
+## Neon Docks (free): a night harbour — dark steel planks in stripes, steel walls with a glowing
+## rail, rust-red shipping containers with glowing signs as cover, reed patches, barrels, lamps,
+## cones and crane posts, harbour pylons beyond the walls; the glow is on.
+const NEON_DOCKS: Dictionary = {
+	"id": Worlds.NEON_DOCKS,
+	"seed": 88,
+	"colors":
+	{
+		"ground": Color("3b4a63"),
+		"ground_alt": Color("2c394e"),
+		"outside": Color("0b1426"),
+		"border": Color("a8bccf"),
+		"border_band": Color("23405c"),
+		"border_top": Color("4ae8ff"),
+		"block": Color("c0452c"),
+		"block_top": Color("6e2a22"),
+		"bush_ground": Color("14504a"),
+		"plant": Color("3fe39a"),
+		"plant_alt": Color("1f9f86"),
+		"accent_1": Color("f08a2a"),
+		"accent_2": Color("2fc4b6"),
+		"accent_3": Color("ff3fb4"),
+		"scenery": Color("55688a"),
+		"scenery_alt": Color("2a3550"),
+	},
+	"glow": {"border_top": 0.7, "accent_3": 1.0, "plant": 0.25},
+	"border_shape": "neon",
+	"block_shape": "container",
+	"plant_shape": "reed",
+	"ground_pattern": "stripes",
+	"outside": "pylons",
+	"props": ["container", "barrel", "lamp", "cone", "crane_post"],
+	"decoration":
+	{
+		"container": "container",
+		"barrel": "barrel",
+		"crate": "cone",
+		"lamp": "lamp",
+	},
+	"corner_prop": "crane_post",
+	"light":
+	{
+		"sky": [Color("050a1e"), Color("26356e"), Color("0a1020"), Color("1c2a4a")],
+		"ambient": Color("7f95d8"),
+		"ambient_energy": 0.55,
+		"sun": Color("a8c4ff"),
+		"sun_energy": 0.6,
+		"fog": false,
+		"glow": true,
+	},
+}
+
+## Sky Islands in Medium and Large (Small is the baked scene): the Glimmer palette — violet
+## ground, teal and gold accents, crystal-ridge blocks with glowing spikes, glow ferns, giant
+## mushrooms and crystal clusters, crystal spires beyond the walls; the glow is on.
+const SKY_ISLANDS: Dictionary = {
+	"id": Worlds.SKY_ISLANDS,
+	"seed": 99,
+	"colors":
+	{
+		"ground": Color("a294dc"),
+		"ground_alt": Color("8a78d0"),
+		"outside": Color("140f38"),
+		"border": Color("7b56dc"),
+		"border_band": Color("4aa892"),
+		"border_top": Color("5434b0"),
+		"block": Color("5f46c0"),
+		"block_top": Color("5fe8ff"),
+		"bush_ground": Color("2c9c78"),
+		"plant": Color("1fcf80"),
+		"plant_alt": Color("4ff2a4"),
+		"accent_1": Color("ff5cd6"),
+		"accent_2": Color("e8c75a"),
+		"accent_3": Color("4feaff"),
+		"scenery": Color("6446c4"),
+		"scenery_alt": Color("3d2a8c"),
+	},
+	"glow": {"block_top": 0.4, "accent_1": 0.5, "accent_3": 0.6, "plant_alt": 0.3},
+	"border_shape": "slab",
+	"block_shape": "crystal",
+	"plant_shape": "glow_fern",
+	"ground_pattern": "checker",
+	"outside": "crystals",
+	"props": ["crystal", "mushroom"],
+	"decoration": {"crystal": "crystal", "mushroom": "mushroom"},
+	"corner_prop": "crystal",
+	"light":
+	{
+		"sky": [Color("1b1446"), Color("c77ad6"), Color("140f38"), Color("6a4fb8")],
+		"ambient": Color("b8a8ff"),
+		"ambient_energy": 0.5,
+		"sun": Color("fff0ff"),
+		"sun_energy": 0.8,
+		"fog": false,
+		"glow": true,
+	},
+}
+
 const STYLES: Dictionary[String, Dictionary] = {
 	Worlds.JUNGLE_RUINS: JUNGLE_RUINS,
+	Worlds.NEON_DOCKS: NEON_DOCKS,
+	Worlds.SKY_ISLANDS: SKY_ISLANDS,
 }
 
 

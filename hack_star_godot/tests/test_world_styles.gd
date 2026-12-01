@@ -102,6 +102,8 @@ func test_the_palettes_are_visibly_different() -> void:
 			var a: Dictionary = palettes[first]
 			var b: Dictionary = palettes[second]
 			var label: String = "%s and %s" % [a["id"], b["id"]]
+			if a["id"] == b["id"]:
+				continue  # Sky Islands in Medium and Large is Sky Islands in Small, in the same palette
 			assert_gt(_distance(a["ground"], b["ground"]), ground_limit, "ground of " + label)
 			assert_gt(_distance(a["wall"], b["wall"]), wall_limit, "wall of " + label)
 
