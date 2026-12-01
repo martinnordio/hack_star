@@ -70,7 +70,7 @@ func _ray_across(rock: Rect2) -> Dictionary:
 
 
 func test_the_arena_is_intact_before_the_time_is_up_and_open_in_overtime() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		await _open(world_id)
 		var all: int = ArenaLayout.walls().size()
 		assert_gt(all, ArenaLayout.border_count(), "%s: rocks stand" % world_id)
@@ -90,7 +90,7 @@ func test_the_arena_is_intact_before_the_time_is_up_and_open_in_overtime() -> vo
 
 
 func test_a_ray_goes_through_a_former_rock_and_the_player_can_walk_there() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		await _open(world_id)
 		var rock: Rect2 = ArenaLayout.walls()[ArenaLayout.border_count()]
 		var centre: Vector2 = rock.get_center()
@@ -109,7 +109,7 @@ func test_a_ray_goes_through_a_former_rock_and_the_player_can_walk_there() -> vo
 
 
 func test_a_bot_in_a_bush_is_seen_once_the_bush_is_gone() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		await _open(world_id)
 		var bot: Fighter = _arena.bots()[0]
 		var bush: Vector2 = ArenaLayout.bushes()[0].get_center()
@@ -123,7 +123,7 @@ func test_a_bot_in_a_bush_is_seen_once_the_bush_is_gone() -> void:
 
 
 func test_bots_see_the_whole_arena_and_keep_choosing_after_the_cover_is_gone() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		ArenaLayout.use(world_id)
 		var level: Dictionary = MatchSettings.level("easy")
 		var bush: Vector2 = ArenaLayout.bushes()[0].get_center()
@@ -155,7 +155,7 @@ func test_bots_keep_moving_in_the_open_arena() -> void:
 
 
 func test_nothing_breaks_with_the_rule_off() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		GameState.match_settings.overtime_removes_cover = false
 		await _open(world_id)
 		var walls: int = ArenaLayout.walls().size()
@@ -186,7 +186,7 @@ func test_a_victory_in_overtime_is_stored() -> void:
 
 
 func test_a_draw_at_the_end_of_overtime_is_time_up_with_credits_and_no_trophies() -> void:
-	await _open(Worlds.GLIMMER_ISLES)
+	await _open(Worlds.SKY_ISLANDS)
 	var before: int = GameState.credits
 	await _start_overtime()
 	_arena.match_state.advance(GameState.match_settings.overtime_seconds)
@@ -199,7 +199,7 @@ func test_a_draw_at_the_end_of_overtime_is_time_up_with_credits_and_no_trophies(
 
 
 func test_leaving_the_match_puts_the_full_layout_back() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		await _open(world_id)
 		var walls: Array[Rect2] = ArenaLayout.walls().duplicate()
 		var bushes: Array[Rect2] = ArenaLayout.bushes().duplicate()

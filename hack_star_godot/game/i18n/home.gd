@@ -1,7 +1,8 @@
 extends RefCounted
 ## The home screen's texts and the world choice's title (spec 15 D2, area `home`; Step 20). The
-## names of the worlds and of the fighters are never translated. The words "Hack", "Info" and
-## "Shop" are the Svelte game's in every language where they are the same.
+## names of the worlds are in the area `worlds`; the names of the fighters are never translated.
+## The words "Hack", "Info" and "Shop" are the Svelte game's in every language where they are the
+## same.
 
 const EN: Dictionary[String, String] = {
 	"home.play": "Play",

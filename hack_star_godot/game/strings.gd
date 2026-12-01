@@ -25,6 +25,7 @@ const AREAS: Array[GDScript] = [
 	preload("res://game/i18n/toasts.gd"),
 	preload("res://game/i18n/saving.gd"),
 	preload("res://game/i18n/music.gd"),
+	preload("res://game/i18n/worlds.gd"),
 ]
 ## The constant of an area script that holds each language's dictionary.
 const TABLE_CONSTANTS: Dictionary[String, String] = {

@@ -1,0 +1,98 @@
+extends RefCounted
+## The texts of the worlds (spec 18, D13, area `worlds`): the names of the 13 worlds and of the
+## three sizes. Later Steps add the prices, the messages and the world-coin texts here.
+
+const EN: Dictionary[String, String] = {
+	"worlds.name.canyon": "Canyon",
+	"worlds.name.jungle_ruins": "Jungle Ruins",
+	"worlds.name.neon_docks": "Neon Docks",
+	"worlds.name.lava_forge": "Lava Forge",
+	"worlds.name.sky_islands": "Sky Islands",
+	"worlds.name.crystal_caves": "Crystal Caves",
+	"worlds.name.mini_city": "Mini City",
+	"worlds.name.kata_jungle": "Kata Jungle",
+	"worlds.name.candy_factory": "Candy Factory",
+	"worlds.name.robot_workshop": "Robot Workshop",
+	"worlds.name.pirate_cove": "Pirate Cove",
+	"worlds.name.moon_base": "Moon Base",
+	"worlds.name.desert_oasis": "Desert Oasis",
+	"worlds.size.small": "Small",
+	"worlds.size.medium": "Medium",
+	"worlds.size.large": "Large",
+}
+
+const DE: Dictionary[String, String] = {
+	"worlds.name.canyon": "Canyon",
+	"worlds.name.jungle_ruins": "Dschungelruinen",
+	"worlds.name.neon_docks": "Neon-Docks",
+	"worlds.name.lava_forge": "Lavaschmiede",
+	"worlds.name.sky_islands": "Himmelsinseln",
+	"worlds.name.crystal_caves": "Kristallhöhlen",
+	"worlds.name.mini_city": "Mini-Stadt",
+	"worlds.name.kata_jungle": "Kata-Dschungel",
+	"worlds.name.candy_factory": "Zuckerfabrik",
+	"worlds.name.robot_workshop": "Roboterwerkstatt",
+	"worlds.name.pirate_cove": "Piratenbucht",
+	"worlds.name.moon_base": "Mondbasis",
+	"worlds.name.desert_oasis": "Wüstenoase",
+	"worlds.size.small": "Klein",
+	"worlds.size.medium": "Mittel",
+	"worlds.size.large": "Gross",
+}
+
+const GSW: Dictionary[String, String] = {
+	"worlds.name.canyon": "Canyon",
+	"worlds.name.jungle_ruins": "Dschungelruine",
+	"worlds.name.neon_docks": "Neon-Docks",
+	"worlds.name.lava_forge": "Lavaschmitte",
+	"worlds.name.sky_islands": "Himmelsinsle",
+	"worlds.name.crystal_caves": "Kristallhöhli",
+	"worlds.name.mini_city": "Mini-Stadt",
+	"worlds.name.kata_jungle": "Kata-Dschungel",
+	"worlds.name.candy_factory": "Zückerlifabrik",
+	"worlds.name.robot_workshop": "Roboterwärkstatt",
+	"worlds.name.pirate_cove": "Piratebucht",
+	"worlds.name.moon_base": "Mondbasis",
+	"worlds.name.desert_oasis": "Wüeschtenoase",
+	"worlds.size.small": "Chli",
+	"worlds.size.medium": "Mittel",
+	"worlds.size.large": "Gross",
+}
+
+const ES: Dictionary[String, String] = {
+	"worlds.name.canyon": "Cañón",
+	"worlds.name.jungle_ruins": "Ruinas de la Jungla",
+	"worlds.name.neon_docks": "Muelles de Neón",
+	"worlds.name.lava_forge": "Forja de Lava",
+	"worlds.name.sky_islands": "Islas del Cielo",
+	"worlds.name.crystal_caves": "Cuevas de Cristal",
+	"worlds.name.mini_city": "Mini Ciudad",
+	"worlds.name.kata_jungle": "Selva Kata",
+	"worlds.name.candy_factory": "Fábrica de Caramelos",
+	"worlds.name.robot_workshop": "Taller de Robots",
+	"worlds.name.pirate_cove": "Cala Pirata",
+	"worlds.name.moon_base": "Base Lunar",
+	"worlds.name.desert_oasis": "Oasis del Desierto",
+	"worlds.size.small": "Pequeño",
+	"worlds.size.medium": "Mediano",
+	"worlds.size.large": "Grande",
+}
+
+const IT: Dictionary[String, String] = {
+	"worlds.name.canyon": "Canyon",
+	"worlds.name.jungle_ruins": "Rovine della Giungla",
+	"worlds.name.neon_docks": "Moli al Neon",
+	"worlds.name.lava_forge": "Fucina di Lava",
+	"worlds.name.sky_islands": "Isole nel Cielo",
+	"worlds.name.crystal_caves": "Grotte di Cristallo",
+	"worlds.name.mini_city": "Mini Città",
+	"worlds.name.kata_jungle": "Giungla Kata",
+	"worlds.name.candy_factory": "Fabbrica di Caramelle",
+	"worlds.name.robot_workshop": "Officina dei Robot",
+	"worlds.name.pirate_cove": "Baia dei Pirati",
+	"worlds.name.moon_base": "Base Lunare",
+	"worlds.name.desert_oasis": "Oasi del Deserto",
+	"worlds.size.small": "Piccolo",
+	"worlds.size.medium": "Medio",
+	"worlds.size.large": "Grande",
+}

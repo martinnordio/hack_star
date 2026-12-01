@@ -100,11 +100,11 @@ func test_plan_carries_the_hosts_numbers_and_the_world() -> void:
 	settings.overtime_seconds = 30.0
 	settings.time_up_result = MatchSettings.TIME_UP_DEFEAT
 	var plan: Dictionary = RoomMatch.plan_start(
-		settings, _people(2), Worlds.GLIMMER_ISLES, Fighters.ids(), RandomNumberGenerator.new()
+		settings, _people(2), Worlds.SKY_ISLANDS, Fighters.ids(), RandomNumberGenerator.new()
 	)
 	assert_eq(plan["type"], "start")
 	assert_eq(plan["v"], RoomProtocol.VERSION)
-	assert_eq(plan["world"], Worlds.GLIMMER_ISLES)
+	assert_eq(plan["world"], Worlds.SKY_ISLANDS)
 	assert_eq(plan["settings"]["bot_level"], "hard")
 	assert_eq(plan["settings"]["overtime_seconds"], 30.0)
 	assert_eq(plan["settings"]["time_up_result"], "defeat")

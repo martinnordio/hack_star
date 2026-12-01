@@ -79,7 +79,7 @@ func _build_fireflies() -> void:
 	flies.lifetime = FIREFLY_LIFETIME
 	flies.preprocess = FIREFLY_LIFETIME
 	flies.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	var half: Vector2 = ArenaLayout.SIZE / 2.0 + Vector2(2.0, 2.0)
+	var half: Vector2 = ArenaLayout.size() / 2.0 + Vector2(2.0, 2.0)
 	flies.emission_box_extents = Vector3(half.x, 1.0, half.y)
 	flies.position = Vector3(0.0, 1.5, 0.0)
 	flies.direction = Vector3.UP

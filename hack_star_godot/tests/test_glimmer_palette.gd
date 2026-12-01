@@ -89,7 +89,7 @@ func _files(path: String) -> Array[String]:
 
 
 func _glimmer_arena() -> Arena:
-	GameState.world = Worlds.GLIMMER_ISLES
+	GameState.world = Worlds.SKY_ISLANDS
 	var arena: Arena = ARENA_SCENE.instantiate()
 	arena.read_player_input = false
 	add_child_autofree(arena)
@@ -99,7 +99,7 @@ func _glimmer_arena() -> Arena:
 
 # A Glimmer Isles of its own in the colour variation `variation`, on its own floor and walls.
 func _isles(variation: String) -> GlimmerIsles:
-	ArenaLayout.use(Worlds.GLIMMER_ISLES)
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
 	var holder: Node3D = Node3D.new()
 	var floor_body: StaticBody3D = StaticBody3D.new()
 	var walls: Node3D = Node3D.new()
@@ -363,7 +363,7 @@ func test_the_presets_keep_their_own_look_over_the_packs_light() -> void:
 
 
 func test_original_keeps_its_own_sky_and_sun() -> void:
-	ArenaLayout.use(Worlds.GLIMMER_ISLES)
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
 	var holder: Node3D = Node3D.new()
 	var world_environment: WorldEnvironment = WorldEnvironment.new()
 	world_environment.name = "WorldEnvironment"

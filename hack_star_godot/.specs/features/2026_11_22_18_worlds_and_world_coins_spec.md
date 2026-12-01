@@ -1,7 +1,7 @@
 # Worlds and World Coins Spec
 
 > **Author:** Martin Nordio
-> **Status:** ⬜ Not started — plan ready
+> **Status:** 🔄 In progress
 > **Created:** 2026-11-21
 > **Last updated:** 2026-11-27
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -13,6 +13,7 @@
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_16_worlds_and_world_coins_spec.md on the branch feature/worlds-and-world-coins (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 4.62 M (218 k in · 4.33 M cached · 73 k out) | CHF 1.44 (171 credits) | Part 2 written (sub-agent `p18-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.65 M (321 k in · 7.27 M cached · 59 k out) | CHF 1.78 (212 credits) | Step 1 done (sub-agent `s18-step1` from 13:01) |
 
 ---
 
@@ -176,7 +177,7 @@ _None — answered on 2026-11-16._
 
 | Step | Description | Status | Detail |
 |------|-------------|--------|--------|
-| **1** | The 13 worlds, the three sizes and `ArenaLayout.use(world, size)` | ⬜ Not started | [→ Step 1](#step-1--the-13-worlds-the-three-sizes-and-arenalayoutuseworld-size) |
+| **1** | The 13 worlds, the three sizes and `ArenaLayout.use(world, size)` | ✅ Done | [→ Step 1](#step-1--the-13-worlds-the-three-sizes-and-arenalayoutuseworld-size) |
 | **2** | Layout generator (engine, three patterns, checks) | ⬜ Not started | [→ Step 2](#step-2--layout-generator-engine-three-patterns-checks) |
 | **3** | Layout recipes of all 13 worlds, 39 layouts proven | ⬜ Not started | [→ Step 3](#step-3--layout-recipes-of-all-13-worlds-39-layouts-proven) |
 | **4** | Canyon in three sizes: scenery, camera and overtime on a bigger arena | ⬜ Not started | [→ Step 4](#step-4--canyon-in-three-sizes-scenery-camera-and-overtime-on-a-bigger-arena) |
@@ -245,17 +246,19 @@ _None — answered on 2026-11-16._
 The game knows the 13 worlds of S4 (3 free, 10 to buy), the three sizes of S5 with their names, and the active layout takes a world **and** a size, with Canyon and Sky Islands Small exactly as today (S2, S4, S5, S22 names).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/world_sizes.gd` (`WorldSizes`, D3): `SMALL`, `MEDIUM`, `LARGE`, `SIZES` (Vector2), `COVER_SHARE`, `ids()`, `is_size`, `index_of`, `size_of(id)`, `ground_ratio(id)`, `size_name(id)` (Strings `worlds.size.<id>`).
-- [ ] `game/worlds.gd`: the 13 worlds in S4's order with `free` (Canyon, Jungle Ruins, Neon Docks), the ids of D6/D2 (`canyon`, `jungle_ruins`, `neon_docks`, `lava_forge`, `sky_islands`, `crystal_caves`, `mini_city`, `kata_jungle`, `candy_factory`, `robot_workshop`, `pirate_cove`, `moon_base`, `desert_oasis`), `world_name(id)` through `Strings`, `is_free(id)`, and a `BUILT` list of `{world, size}` the game can play now (Canyon Small and Sky Islands Small; the later Steps add the rest), `is_built(world, size)`. `Worlds.GLIMMER_ISLES` becomes `Worlds.SKY_ISLANDS` (`sky_islands`) everywhere (D2); `Worlds.is_unlocked` stays true for built worlds until Step 14.
-- [ ] `ArenaLayout.use(world_id, size_id = "small")`, `size()`, `size_id()`; `bounds()` reads the active size; a world or size that is not built yet gives Canyon Small; `remove_cover`, `team_starts`, `is_free` unchanged. `GameState.world_size` (plain variable, reset to `small`); `Arena._use_world` and `_exit_tree` pass it.
-- [ ] `Canyon`, `CanyonDecor`, `GlimmerIsles`, `GlimmerDecor` and `Arena` read `ArenaLayout.size()` and the accessors (`walls()`, `bushes()`, `decoration()`) instead of the `SIZE` / `WALLS` / `BUSHES` / `DECORATION` constants, so the Small scenery is unchanged and a bigger layout can be built (Step 4).
-- [ ] `game/i18n/worlds.gd` (new area, in `Strings.AREAS`): the 13 world names and the 3 size names in the five languages (D13); `WorldChoice` shows `world_name` and gets a temporary row of three size buttons for built sizes (D14).
-- [ ] Tests: new `tests/test_world_sizes.gd` (sizes, ratios 1.5 ± 0.06 and 2.0 ± 0.06, the 13 ids, 3 free, names in five languages), `test_world_layouts.gd` and `test_world_choice.gd` adapted (Sky Islands, names, size row), `use()` keeps Canyon / Sky Small identical to the constants.
-- [ ] Check: `tools\test.ps1 -Select world_sizes`, `-Select world_layouts`, `-Select world_choice`, `-Select arena_layout`, `-Select glimmer`, `-Select cover_removal`, `-Select strings`, `-Select hardcoded`, then `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/world_sizes.gd` (`WorldSizes`, D3): `SMALL`, `MEDIUM`, `LARGE`, `SIZES` (Vector2), `COVER_SHARE`, `ids()`, `is_size`, `index_of`, `size_of(id)`, `ground_ratio(id)`, `size_name(id)` (Strings `worlds.size.<id>`).
+- [x] `game/worlds.gd`: the 13 worlds in S4's order with `free` (Canyon, Jungle Ruins, Neon Docks), the ids of D6/D2 (`canyon`, `jungle_ruins`, `neon_docks`, `lava_forge`, `sky_islands`, `crystal_caves`, `mini_city`, `kata_jungle`, `candy_factory`, `robot_workshop`, `pirate_cove`, `moon_base`, `desert_oasis`), `world_name(id)` through `Strings`, `is_free(id)`, and a `BUILT` list of `{world, size}` the game can play now (Canyon Small and Sky Islands Small; the later Steps add the rest), `is_built(world, size)`. `Worlds.GLIMMER_ISLES` becomes `Worlds.SKY_ISLANDS` (`sky_islands`) everywhere (D2); `Worlds.is_unlocked` stays true for built worlds until Step 14.
+- [x] `ArenaLayout.use(world_id, size_id = "small")`, `size()`, `size_id()`; `bounds()` reads the active size; a world or size that is not built yet gives Canyon Small; `remove_cover`, `team_starts`, `is_free` unchanged. `GameState.world_size` (plain variable, reset to `small`); `Arena._use_world` and `_exit_tree` pass it.
+- [x] `Canyon`, `CanyonDecor`, `GlimmerIsles`, `GlimmerDecor` and `Arena` read `ArenaLayout.size()` and the accessors (`walls()`, `bushes()`, `decoration()`) instead of the `SIZE` / `WALLS` / `BUSHES` / `DECORATION` constants, so the Small scenery is unchanged and a bigger layout can be built (Step 4).
+- [x] `game/i18n/worlds.gd` (new area, in `Strings.AREAS`): the 13 world names and the 3 size names in the five languages (D13); `WorldChoice` shows `world_name` and gets a temporary row of three size buttons for built sizes (D14).
+- [x] Tests: new `tests/test_world_sizes.gd` (sizes, ratios 1.5 ± 0.06 and 2.0 ± 0.06, the 13 ids, 3 free, names in five languages), `test_world_layouts.gd` and `test_world_choice.gd` adapted (Sky Islands, names, size row), `use()` keeps Canyon / Sky Small identical to the constants.
+- [x] Check: `tools\test.ps1 -Select world_sizes`, `-Select world_layouts`, `-Select world_choice`, `-Select arena_layout`, `-Select glimmer`, `-Select cover_removal`, `-Select strings`, `-Select hardcoded`, then `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-12-01 13:01
+Tests run headless and cannot render screenshots: the Small scenery being unchanged is checked by the existing `canyon_look`, `world_decor`, `glimmer`, `arena_framing` and `camera_views` tests (all pass unchanged apart from the rename); the Medium and Large scenery is Step 4. Extra, not in the task list: `Worlds.built_ids()` (the worlds with a built size, used by the temporary choice and by the tests that loop over worlds, since `ids()` now has 13); `Worlds.get_world(id)` returns `{id, name, free}` with the name in the current language; `WorldChoice` lists only built worlds and its size row shows only the sizes built for the current world (so just "Small" for now); the constants `ArenaLayout.SIZE`, `WALLS`, … stay (the canyon's Small layout, used by tests). `docs/architecture.md`'s `Worlds` row now mentions the new classes (the full documentation is Step 21). Targeted runs that pass: `world_sizes` 7, `world_layouts` 12, `world_choice` 11, `arena_layout` 8, `glimmer` 20, `cover_removal` 14, `test_strings` 11, `hardcoded` 2, `arena_framing`, `camera_views`, `canyon_look`, `world_decor`, `translated_screens`, `room_start`, `lobby_screen`, `colour_variations`, `light_presets`, `match_overtime_cover`, `bot_match_sim`, `test_home.gd`, `test_arena.gd`, `guest_arena`, `screen_sizes_match`; `lint.ps1` OK; no full run (not the last Step).
+**Done (2026-11-27 · ~20m · Claude Sonnet 5.5)** — `WorldSizes`, 13 `Worlds` with `BUILT`/`is_built`/`is_free`/`world_name`, `ArenaLayout.use(world, size)` with `size()`/`size_id()`, `GameState.world_size`, scenery reading the accessors, new `worlds` i18n area (5 languages), `WorldChoice` size row, `GLIMMER_ISLES` → `SKY_ISLANDS`, new `test_world_sizes.gd`. `test.ps1` targeted runs (see above) pass · `lint.ps1` OK · 7.65 M · CHF 1.78
 
 ---
 

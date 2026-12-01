@@ -1,6 +1,6 @@
 extends GutTest
-## The worlds and their layouts (spec 09, W1, W4, W7, D9): `Worlds`, `ArenaLayout.use` and the
-## Glimmer Isles layout, which keeps the canyon's rules.
+## The worlds and their layouts (spec 09, W1, W4, W7, D9; spec 18, Step 1): `Worlds`,
+## `ArenaLayout.use` and the Sky Islands layout, which keeps the canyon's rules.
 
 const FIGHTER_RADIUS: float = 0.4
 const DUMMY_RADIUS: float = 0.6
@@ -12,17 +12,21 @@ func after_each() -> void:
 	ArenaLayout.use(Worlds.CANYON)
 
 
-func test_two_worlds_unlocked_from_the_start_with_the_canyon_first() -> void:
-	assert_eq(Worlds.ids(), [Worlds.CANYON, Worlds.GLIMMER_ISLES])
-	assert_eq(Worlds.get_world(Worlds.GLIMMER_ISLES)["name"], "Glimmer Isles")
+func test_thirteen_worlds_three_free_with_the_canyon_first() -> void:
+	assert_eq(Worlds.ids().size(), 13)
+	assert_eq(Worlds.ids()[0], Worlds.CANYON)
+	assert_eq(Worlds.get_world(Worlds.SKY_ISLANDS)["name"], "Sky Islands")
 	assert_eq(Worlds.get_world("moon"), {}, "an unknown world")
-	for world_id: String in Worlds.ids():
-		assert_true(Worlds.is_unlocked(world_id), "%s is unlocked" % world_id)
+	assert_true(Worlds.is_unlocked(Worlds.CANYON))
+	assert_true(Worlds.is_unlocked(Worlds.SKY_ISLANDS))
+	assert_false(Worlds.is_unlocked(Worlds.MOON_BASE), "not built yet")
 	assert_false(Worlds.is_unlocked("moon"))
 
 
 func test_the_canyon_is_the_default_and_its_layout_is_unchanged() -> void:
 	assert_eq(ArenaLayout.world(), Worlds.CANYON)
+	assert_eq(ArenaLayout.size_id(), WorldSizes.SMALL)
+	assert_eq(ArenaLayout.size(), ArenaLayout.SIZE)
 	assert_eq(ArenaLayout.walls(), ArenaLayout.WALLS)
 	assert_eq(ArenaLayout.bushes(), ArenaLayout.BUSHES)
 	assert_eq(ArenaLayout.starts(), ArenaLayout.STARTS)
@@ -34,18 +38,43 @@ func test_the_canyon_is_the_default_and_its_layout_is_unchanged() -> void:
 	assert_eq(ArenaLayout.world(), Worlds.CANYON, "an unknown world gives the canyon")
 
 
+func test_a_world_or_size_not_built_yet_gives_the_canyon_in_small() -> void:
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
+	ArenaLayout.use(Worlds.MOON_BASE, WorldSizes.SMALL)
+	assert_eq(ArenaLayout.world(), Worlds.CANYON, "a world not built")
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
+	ArenaLayout.use(Worlds.SKY_ISLANDS, WorldSizes.LARGE)
+	assert_eq(ArenaLayout.world(), Worlds.CANYON, "a size not built")
+	assert_eq(ArenaLayout.size_id(), WorldSizes.SMALL)
+	assert_eq(ArenaLayout.size(), ArenaLayout.SIZE)
+	ArenaLayout.use(Worlds.CANYON, "huge")
+	assert_eq(ArenaLayout.size_id(), WorldSizes.SMALL, "an unknown size")
+	assert_eq(ArenaLayout.walls(), ArenaLayout.WALLS)
+
+
+func test_every_built_world_and_size_can_be_made_active() -> void:
+	for built: Dictionary in Worlds.BUILT:
+		ArenaLayout.use(built["world"], built["size"])
+		assert_eq(ArenaLayout.world(), built["world"])
+		assert_eq(ArenaLayout.size_id(), built["size"])
+		assert_eq(ArenaLayout.size(), WorldSizes.size_of(built["size"]))
+		assert_eq(ArenaLayout.bounds(), Rect2(-ArenaLayout.size() / 2.0, ArenaLayout.size()))
+
+
 func test_game_state_reset_sets_the_active_layout_back_to_the_canyon() -> void:
-	GameState.world = Worlds.GLIMMER_ISLES
-	ArenaLayout.use(Worlds.GLIMMER_ISLES)
+	GameState.world = Worlds.SKY_ISLANDS
+	GameState.world_size = WorldSizes.MEDIUM
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
 	GameState.reset()
 	assert_eq(GameState.world, Worlds.CANYON)
+	assert_eq(GameState.world_size, WorldSizes.SMALL)
 	assert_eq(ArenaLayout.world(), Worlds.CANYON)
 	assert_eq(ArenaLayout.walls(), ArenaLayout.WALLS)
 
 
-func test_glimmer_isles_becomes_the_active_layout() -> void:
-	ArenaLayout.use(Worlds.GLIMMER_ISLES)
-	assert_eq(ArenaLayout.world(), Worlds.GLIMMER_ISLES)
+func test_sky_islands_becomes_the_active_layout() -> void:
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
+	assert_eq(ArenaLayout.world(), Worlds.SKY_ISLANDS)
 	assert_eq(ArenaLayout.walls(), GlimmerIslesLayout.WALLS)
 	assert_eq(ArenaLayout.bushes(), GlimmerIslesLayout.BUSHES)
 	assert_eq(ArenaLayout.starts(), GlimmerIslesLayout.STARTS)
@@ -57,8 +86,8 @@ func test_glimmer_isles_becomes_the_active_layout() -> void:
 		assert_eq(ArenaLayout.walls()[index], ArenaLayout.WALLS[index], "the same border")
 
 
-func test_glimmer_isles_walls_cover_and_decoration_fit() -> void:
-	ArenaLayout.use(Worlds.GLIMMER_ISLES)
+func test_sky_islands_walls_cover_and_decoration_fit() -> void:
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
 	var bounds: Rect2 = ArenaLayout.bounds()
 	for wall: Rect2 in ArenaLayout.walls():
 		assert_true(bounds.encloses(wall), "%s inside the arena" % wall)
@@ -75,8 +104,8 @@ func test_glimmer_isles_walls_cover_and_decoration_fit() -> void:
 		assert_true(ArenaLayout.is_free(spot, DUMMY_RADIUS), "dummy at %s is free" % spot)
 
 
-func test_glimmer_isles_starts_are_free_and_four_metres_apart() -> void:
-	ArenaLayout.use(Worlds.GLIMMER_ISLES)
+func test_sky_islands_starts_are_free_and_four_metres_apart() -> void:
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
 	var starts: Array[Vector2] = ArenaLayout.starts()
 	assert_eq(starts.size(), ArenaLayout.STARTS.size(), "as many as the canyon's")
 	assert_gt(ArenaLayout.start().y, 0.0, "the player starts towards the camera")
@@ -88,8 +117,8 @@ func test_glimmer_isles_starts_are_free_and_four_metres_apart() -> void:
 			assert_gte(apart, 4.0, "%s and %s are 4 m apart" % [starts[i], starts[j]])
 
 
-func test_every_glimmer_isles_cover_is_reachable_from_the_start() -> void:
-	ArenaLayout.use(Worlds.GLIMMER_ISLES)
+func test_every_sky_islands_cover_is_reachable_from_the_start() -> void:
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
 	var reached: Dictionary[Vector2i, bool] = _walkable_from(ArenaLayout.start())
 	for bush: Rect2 in ArenaLayout.bushes():
 		var cell: Vector2i = Vector2i((bush.get_center() / WALK_STEP).round())
@@ -102,13 +131,13 @@ func test_every_glimmer_isles_cover_is_reachable_from_the_start() -> void:
 func test_in_bush_reads_the_active_world() -> void:
 	var fern: Vector2 = GlimmerIslesLayout.BUSHES[2].get_center()
 	assert_false(ArenaLayout.in_bush(fern), "no cactus patch there in the canyon")
-	ArenaLayout.use(Worlds.GLIMMER_ISLES)
-	assert_true(ArenaLayout.in_bush(fern), "a glow-fern patch in Glimmer Isles")
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
+	assert_true(ArenaLayout.in_bush(fern), "a glow-fern patch in Sky Islands")
 	assert_false(ArenaLayout.in_bush(ArenaLayout.BUSHES[0].get_center()), "the canyon's patch")
 
 
 func test_team_starts_put_the_people_bottom_most_in_both_worlds() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		ArenaLayout.use(world_id)
 		var all: Array[Vector2] = ArenaLayout.starts()
 		assert_eq(ArenaLayout.team_starts(1), all, "one person: the order as it is")

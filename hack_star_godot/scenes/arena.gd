@@ -1,6 +1,6 @@
 class_name Arena
 extends Node3D
-## The arena: the chosen world (`GameState.world`: the canyon, `Canyon`, or Glimmer Isles,
+## The arena: the chosen world and size (`GameState.world`: the canyon, `Canyon`, or Sky Islands,
 ## `GlimmerIsles`, each built from its `ArenaLayout`), one fighter, a camera above
 ## and behind it, and the HUD. With `training` (the Training arena) the three target dummies
 ## stand in it; `MatchArena` (`match.tscn`) inherits the scene for a match.
@@ -109,10 +109,10 @@ func _notification(what: int) -> void:
 		_use_world()
 
 
-## Makes the chosen world (`GameState.world`) the active layout and, for Glimmer Isles, puts
-## `GlimmerIsles` in place of the scene's `Canyon`, on the same floor and walls.
+## Makes the chosen world and size (`GameState.world`, `world_size`) the active layout and, for Sky
+## Islands, puts `GlimmerIsles` in place of the scene's `Canyon`, on the same floor and walls.
 func _use_world() -> void:
-	ArenaLayout.use(GameState.world)
+	ArenaLayout.use(GameState.world, GameState.world_size)
 	if has_node("Canyon"):
 		(get_node("Canyon") as Canyon).variation = GameState.colour_variation
 	# An inherited scene (`match.tscn`) gets the notification once per scene level.
@@ -329,7 +329,7 @@ func break_cover() -> void:
 func _exit_tree() -> void:
 	Music.stop()
 	# The layout is shared static state: it never stays without its cover.
-	ArenaLayout.use(GameState.world)
+	ArenaLayout.use(GameState.world, GameState.world_size)
 
 
 func _physics_process(_delta: float) -> void:

@@ -10,7 +10,7 @@ const CACTUS_NODES: Array[String] = [
 # The margins `Canyon` and `GlimmerIsles` hide the instances with: rocks, then bushes.
 const MARGINS: Dictionary = {
 	Worlds.CANYON: [Canyon.BOULDER_MARGIN, Canyon.CACTUS_MARGIN],
-	Worlds.GLIMMER_ISLES: [GlimmerIsles.CRYSTAL_MARGIN, GlimmerIsles.FERN_MARGIN],
+	Worlds.SKY_ISLANDS: [GlimmerIsles.CRYSTAL_MARGIN, GlimmerIsles.FERN_MARGIN],
 }
 const GLIMMER_RIDGE_PARTS: Array[String] = ["crystal_cluster"]
 const GLIMMER_PATCH_PARTS: Array[String] = ["glow_fern", "small_mushroom"]
@@ -37,7 +37,7 @@ func _build_canyon() -> void:
 
 
 func _build_glimmer() -> void:
-	GameState.world = Worlds.GLIMMER_ISLES
+	GameState.world = Worlds.SKY_ISLANDS
 	_build_canyon()
 	_isles = _arena.get_node("GlimmerIsles")
 
@@ -90,7 +90,7 @@ func _visible_inside(node: MultiMeshInstance3D, rects: Array[Rect2], margin: flo
 
 
 func test_remove_cover_keeps_only_the_border_in_both_worlds() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		ArenaLayout.use(world_id)
 		var all: Array[Rect2] = ArenaLayout.walls().duplicate()
 		var bushes: Array[Rect2] = ArenaLayout.bushes().duplicate()
@@ -143,7 +143,7 @@ func test_inside_any_grows_the_rects_by_the_margin() -> void:
 
 
 func test_decoration_and_border_are_never_inside_a_removed_rect() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		ArenaLayout.use(world_id)
 		var border: Array[Rect2] = ArenaLayout.walls().slice(0, ArenaLayout.border_count())
 		var decoration: Array[Dictionary] = ArenaLayout.decoration()

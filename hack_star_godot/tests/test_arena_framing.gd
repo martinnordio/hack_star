@@ -49,17 +49,17 @@ func _show_in_viewport(scene: PackedScene, size: Vector2i) -> Arena:
 func _near_wall_share(arena: Arena, view: Vector2) -> float:
 	var camera: Camera3D = arena.get_node("Camera")
 	var height: float = Canyon.CAMERA_SIDE_WALL_HEIGHT
-	if ArenaLayout.world() == Worlds.GLIMMER_ISLES:
+	if ArenaLayout.world() == Worlds.SKY_ISLANDS:
 		height = GlimmerIsles.CAMERA_SIDE_WALL_HEIGHT
 	var top: float = INF
-	for x: float in [-ArenaLayout.SIZE.x / 2.0, 0.0, ArenaLayout.SIZE.x / 2.0]:
+	for x: float in [-ArenaLayout.size().x / 2.0, 0.0, ArenaLayout.size().x / 2.0]:
 		var edge: Vector3 = Vector3(x, height + Arena.WALL_CAP_HEIGHT, Arena.near_wall_z())
 		top = minf(top, camera.unproject_position(edge).y)
 	return (view.y - clampf(top, 0.0, view.y)) / view.y
 
 
 func test_the_near_wall_covers_at_most_a_tenth_of_the_screen_at_the_start() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		GameState.world = world_id
 		for scene: PackedScene in [ARENA_SCENE, MATCH_SCENE]:
 			for label: String in SIZES:
@@ -73,7 +73,7 @@ func test_the_near_wall_covers_at_most_a_tenth_of_the_screen_at_the_start() -> v
 
 
 func test_the_player_is_in_view_and_above_the_near_wall_at_the_start() -> void:
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		GameState.world = world_id
 		for label: String in SIZES:
 			var size: Vector2i = SIZES[label]

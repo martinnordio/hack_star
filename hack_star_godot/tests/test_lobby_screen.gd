@@ -179,7 +179,7 @@ func test_start_sends_a_valid_start_message_and_opens_the_match() -> void:
 	_other("rocko", 7, code)
 	_other("turbo", 3, code)
 	await _settle()
-	GameState.world = Worlds.GLIMMER_ISLES
+	GameState.world = Worlds.SKY_ISLANDS
 	GameState.match_settings.bot_count = 3
 	screen.get_node(START_PATH).pressed.emit()
 	await _settle()
@@ -189,7 +189,7 @@ func test_start_sends_a_valid_start_message_and_opens_the_match() -> void:
 	)
 	assert_eq(starts.size(), 2, "both friends got it")
 	assert_true(RoomMatch.is_valid(starts[0]))
-	assert_eq(starts[0]["world"], Worlds.GLIMMER_ISLES)
+	assert_eq(starts[0]["world"], Worlds.SKY_ISLANDS)
 	assert_eq(starts[0]["fighters"].size(), 4, "3 people and 1 bot")
 	assert_eq(RoomMatch.humans_of(starts[0]), 3)
 	assert_eq(RoomClient.start_info["fighters"].size(), 4)
@@ -216,12 +216,12 @@ func test_a_friend_waits_and_opens_the_guest_match_with_the_hosts_world() -> voi
 	GameState.world = Worlds.CANYON
 	var members: Array[Dictionary] = RoomClient.state.members
 	var start: Dictionary = RoomMatch.plan_start(
-		GameState.match_settings, members, Worlds.GLIMMER_ISLES, Fighters.ids(), _rng()
+		GameState.match_settings, members, Worlds.SKY_ISLANDS, Fighters.ids(), _rng()
 	)
 	host.send(start)
 	await _settle()
 	assert_eq(_opened, [Screens.GUEST])
-	assert_eq(GameState.world, Worlds.GLIMMER_ISLES)
+	assert_eq(GameState.world, Worlds.SKY_ISLANDS)
 	assert_true(RoomMatch.is_valid(RoomClient.start_info))
 	assert_true(RoomClient.pending_start.is_empty())
 

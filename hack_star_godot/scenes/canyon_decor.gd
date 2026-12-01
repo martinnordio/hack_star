@@ -183,7 +183,7 @@ func _build_stream() -> void:
 	material.set_shader_parameter("flow", Vector2(0.0, 0.6))
 	material.set_shader_parameter("bands", Vector2(2.0, STREAM_SIZE.y / 2.5))
 	var stream: MeshInstance3D = _instance("Water", water, material)
-	stream.position = Vector3(ArenaLayout.SIZE.x / 2.0 + STREAM_BEYOND, -0.11, 0.0)
+	stream.position = Vector3(ArenaLayout.size().x / 2.0 + STREAM_BEYOND, -0.11, 0.0)
 	holder.add_child(stream)
 
 

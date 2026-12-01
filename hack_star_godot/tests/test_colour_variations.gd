@@ -166,7 +166,7 @@ func test_c_goes_through_the_four_variations_in_order_and_names_them() -> void:
 
 
 func test_c_works_during_the_countdown_of_a_match() -> void:
-	var arena: Arena = await _show(MATCH_SCENE, Worlds.GLIMMER_ISLES)
+	var arena: Arena = await _show(MATCH_SCENE, Worlds.SKY_ISLANDS)
 	assert_true(arena.get_node("Hud/MatchHud/CountdownLabel").visible, "during the countdown")
 	_press(arena, KEY_C)
 	assert_eq(GameState.colour_variation, ColourVariations.LAGOON)
@@ -213,7 +213,7 @@ func test_the_canyon_looks_the_same_in_original_and_glimmer() -> void:
 
 
 func test_a_switch_gives_the_same_look_as_a_world_built_in_that_variation() -> void:
-	for world: String in Worlds.ids():
+	for world: String in Worlds.built_ids():
 		for variation: String in [ColourVariations.ORIGINAL, ColourVariations.GLIMMER]:
 			for preset_id: String in [LightPresets.CLASSIC, LightPresets.NEON_NIGHT]:
 				GameState.light_preset = preset_id
@@ -233,7 +233,7 @@ func test_a_switch_gives_the_same_look_as_a_world_built_in_that_variation() -> v
 
 func test_glimmer_isles_changes_between_original_and_glimmer() -> void:
 	GameState.colour_variation = ColourVariations.ORIGINAL
-	var arena: Arena = await _show(ARENA_SCENE, Worlds.GLIMMER_ISLES)
+	var arena: Arena = await _show(ARENA_SCENE, Worlds.SKY_ISLANDS)
 	var isles: GlimmerIsles = arena.world()
 	assert_null(isles.get_node_or_null("Lagoon"), "no lagoon in Original")
 	assert_false(_environment(arena).fog_enabled)
@@ -255,7 +255,7 @@ func test_glimmer_isles_changes_between_original_and_glimmer() -> void:
 
 
 func test_a_switch_moves_nothing_and_keeps_the_colliders() -> void:
-	var arena: Arena = await _show(MATCH_SCENE, Worlds.GLIMMER_ISLES)
+	var arena: Arena = await _show(MATCH_SCENE, Worlds.SKY_ISLANDS)
 	var bodies: Array[Node] = arena.find_children("*", "CollisionShape3D", true, false)
 	var places: Array = []
 	for shape: Node in bodies:
@@ -268,7 +268,7 @@ func test_a_switch_moves_nothing_and_keeps_the_colliders() -> void:
 
 
 func test_l_and_k_work_on_top_and_are_kept_across_c() -> void:
-	var arena: Arena = await _show(MATCH_SCENE, Worlds.GLIMMER_ISLES)
+	var arena: Arena = await _show(MATCH_SCENE, Worlds.SKY_ISLANDS)
 	arena.set_light_preset(LightPresets.NEON_NIGHT)
 	arena.set_saturation_boost(true)
 	for variation: String in ColourVariations.ids():
@@ -299,11 +299,11 @@ func test_c_keeps_the_view() -> void:
 
 
 func test_the_variation_is_kept_for_the_next_match_and_training_and_reset() -> void:
-	var arena: Arena = await _show(MATCH_SCENE, Worlds.GLIMMER_ISLES)
+	var arena: Arena = await _show(MATCH_SCENE, Worlds.SKY_ISLANDS)
 	arena.set_colour_variation(ColourVariations.ORIGINAL)
 	await _close(arena)
 	for scene: PackedScene in [MATCH_SCENE, ARENA_SCENE]:
-		var next: Arena = await _show(scene, Worlds.GLIMMER_ISLES)
+		var next: Arena = await _show(scene, Worlds.SKY_ISLANDS)
 		assert_eq((next.world() as GlimmerIsles).variation, ColourVariations.ORIGINAL)
 		assert_null(next.world().get_node_or_null("Lagoon"))
 		await _close(next)
@@ -324,7 +324,7 @@ func test_c_is_bound_to_nothing_else() -> void:
 
 
 func test_lagoon_and_glow_night_differ_from_the_others_in_both_worlds() -> void:
-	for world: String in Worlds.ids():
+	for world: String in Worlds.built_ids():
 		var looks: Dictionary = {}
 		for variation: String in ColourVariations.ids():
 			GameState.colour_variation = variation
@@ -396,7 +396,7 @@ func test_every_colour_of_the_new_variations_is_from_the_pack() -> void:
 
 func test_lagoon_and_glow_night_have_their_own_sky_and_glow_night_glows() -> void:
 	GameState.light_preset = LightPresets.CLASSIC
-	for world: String in Worlds.ids():
+	for world: String in Worlds.built_ids():
 		for variation: String in [ColourVariations.LAGOON, ColourVariations.GLOW_NIGHT]:
 			GameState.colour_variation = variation
 			var arena: Arena = await _show(ARENA_SCENE, world)

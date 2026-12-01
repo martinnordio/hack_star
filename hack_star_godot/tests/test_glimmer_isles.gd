@@ -77,7 +77,7 @@ func test_no_prop_on_a_start_point() -> void:
 
 
 func test_the_world_in_the_game_shows_the_baked_props_on_toon_materials() -> void:
-	GameState.world = Worlds.GLIMMER_ISLES
+	GameState.world = Worlds.SKY_ISLANDS
 	var arena: Arena = ARENA_SCENE.instantiate()
 	arena.read_player_input = false
 	add_child_autofree(arena)

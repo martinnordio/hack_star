@@ -116,7 +116,7 @@ func test_the_toast_names_the_view_and_fades() -> void:
 func test_the_player_and_the_bar_are_on_screen_in_every_view_at_every_size() -> void:
 	# A picture fighter: the tallest on screen, its bar over the picture (D21).
 	GameState.selected_fighter = "flarekid"
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		GameState.world = world_id
 		for label: String in SIZES:
 			var size: Vector2i = SIZES[label]
@@ -139,7 +139,7 @@ func test_the_bar_and_the_numbers_show_over_the_picture_anywhere_in_every_view()
 	# Review 2026-11-22 (reopening) finding 1: in Overview a point straight up from a fighter in
 	# the lower half of the screen moves down the screen, so the bar showed under the picture.
 	GameState.selected_fighter = "flarekid"
-	for world_id: String in Worlds.ids():
+	for world_id: String in Worlds.built_ids():
 		GameState.world = world_id
 		for size: Vector2i in [Vector2i(820, 1180), Vector2i(1280, 720)]:
 			var arena: Arena = await _show_in_viewport(MATCH_SCENE, size)

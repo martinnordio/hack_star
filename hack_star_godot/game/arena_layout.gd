@@ -2,14 +2,14 @@ class_name ArenaLayout
 extends RefCounted
 ## The arena on the ground plane (x right, z towards the camera, as `Movement`): the border and
 ## the solid blocks, the patches that hide (bushes), the decoration, the dummy spots and the
-## start points. Data and rules. The constants below are the canyon's layout (`Canyon`
-## builds its scenery from them); Glimmer Isles has its own (`GlimmerIslesLayout`). `use` sets
-## the active world (spec 09, D9) and the functions and accessors (`walls()`, `bushes()`,
-## `starts()`, ...) read the active layout, so the rules are the same in every world. The active
-## layout is static state: it stays after an arena closes, and `GameState.reset()` sets it back
-## to the canyon.
+## start points. Data and rules. The constants below are the canyon's Small layout (`Canyon`
+## reads the active layout, not the constants); Sky Islands has its own (`GlimmerIslesLayout`).
+## `use` sets the active world (spec 09, D9; spec 18, D3) in a size, and the functions and
+## accessors (`walls()`, `bushes()`, `starts()`, `size()`, ...) read the active layout, so the
+## rules are the same in every world. The active layout is static state: it stays after an arena
+## closes, and `GameState.reset()` sets it back to the canyon in Small.
 
-## Width (x) and depth (z) of the arena in metres, centred on the origin.
+## Width (x) and depth (z) of the canyon's arena in metres, centred on the origin.
 const SIZE: Vector2 = Vector2(20.0, 26.0)
 ## Solid blocks: the four border walls first, then the rocks inside.
 const WALLS: Array[Rect2] = [
@@ -68,6 +68,7 @@ const STARTS: Array[Vector2] = [
 ]
 
 static var _world: String = Worlds.CANYON
+static var _size_id: String = WorldSizes.SMALL
 static var _walls: Array[Rect2] = WALLS
 static var _border_count: int = BORDER_COUNT
 static var _bushes: Array[Rect2] = BUSHES
@@ -76,10 +77,12 @@ static var _dummies: Array[Vector2] = DUMMIES
 static var _starts: Array[Vector2] = STARTS
 
 
-## Makes the layout of `world_id` the active one; an unknown id gives the canyon.
-static func use(world_id: String) -> void:
-	if world_id == Worlds.GLIMMER_ISLES:
+## Makes the layout of `world_id` in `size_id` the active one. A world or size that the game
+## cannot play yet (`Worlds.is_built`) gives the canyon in Small.
+static func use(world_id: String, size_id: String = WorldSizes.SMALL) -> void:
+	if world_id == Worlds.SKY_ISLANDS and Worlds.is_built(world_id, size_id):
 		_world = world_id
+		_size_id = size_id
 		_walls = GlimmerIslesLayout.WALLS
 		_border_count = GlimmerIslesLayout.BORDER_COUNT
 		_bushes = GlimmerIslesLayout.BUSHES
@@ -88,6 +91,7 @@ static func use(world_id: String) -> void:
 		_starts = GlimmerIslesLayout.STARTS
 		return
 	_world = Worlds.CANYON
+	_size_id = WorldSizes.SMALL
 	_walls = WALLS
 	_border_count = BORDER_COUNT
 	_bushes = BUSHES
@@ -99,6 +103,16 @@ static func use(world_id: String) -> void:
 ## The id of the active world.
 static func world() -> String:
 	return _world
+
+
+## The id of the active size (`WorldSizes`).
+static func size_id() -> String:
+	return _size_id
+
+
+## Width (x) and depth (z) of the active arena in metres.
+static func size() -> Vector2:
+	return WorldSizes.size_of(_size_id)
 
 
 ## The solid blocks of the active layout, the border first.
@@ -155,9 +169,10 @@ static func team_starts(humans: int) -> Array[Vector2]:
 	return ordered
 
 
-## The arena's whole area, border walls included.
+## The arena's whole area (the active size), border walls included.
 static func bounds() -> Rect2:
-	return Rect2(-SIZE / 2.0, SIZE)
+	var arena: Vector2 = size()
+	return Rect2(-arena / 2.0, arena)
 
 
 ## Takes the cover out of the active layout (overtime, spec 11 D10): only the border stays in

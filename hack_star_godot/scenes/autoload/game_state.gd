@@ -53,6 +53,8 @@ var show_fps: bool = false
 ## The world of the next match and Training (`Worlds`, spec 09 W2); kept while the game is open,
 ## not saved (saving it is spec 18).
 var world: String = Worlds.CANYON
+## The size of that world (`WorldSizes`); kept while the game is open, not saved yet.
+var world_size: String = WorldSizes.SMALL
 ## The camera view of the next match and Training (`CameraViews`, spec 09 V6); kept while the
 ## game is open, not saved.
 var camera_view: String = CameraViews.CLASSIC
@@ -145,11 +147,12 @@ func reset() -> void:
 	entrance_played = false
 	show_fps = false
 	world = Worlds.CANYON
+	world_size = WorldSizes.SMALL
 	camera_view = CameraViews.CLASSIC
 	light_preset = LightPresets.DEFAULT
 	saturation_boost = false
 	colour_variation = ColourVariations.DEFAULT
-	ArenaLayout.use(world)
+	ArenaLayout.use(world, world_size)
 	language = Languages.ENGLISH
 	Strings.use(language)
 	pictures = {}

@@ -1,15 +1,44 @@
 class_name Worlds
 extends RefCounted
-## The worlds a match or Training can be played in (spec 09, W1, W2, D9): the canyon and
-## Glimmer Isles, both unlocked for every account from the start, so the save has no field for
-## them. World coins, prices, sizes and more worlds are spec 18.
+## The worlds a match or Training can be played in (spec 09, W1, W2, D9; spec 18, S2–S4, D2): 13
+## worlds, three of them free in Small for every account (the canyon, Jungle Ruins and Neon
+## Docks) and ten to buy with world coins. The sizes are `WorldSizes`. `BUILT` lists what the game
+## can play now; the later Steps of spec 18 add the rest. World coins, prices and the save are
+## later Steps too: until then every built world is unlocked.
 
 const CANYON: String = "canyon"
-const GLIMMER_ISLES: String = "glimmer_isles"
-## In the order the world choice shows them; the first is the default.
+const JUNGLE_RUINS: String = "jungle_ruins"
+const NEON_DOCKS: String = "neon_docks"
+const LAVA_FORGE: String = "lava_forge"
+const SKY_ISLANDS: String = "sky_islands"
+const CRYSTAL_CAVES: String = "crystal_caves"
+const MINI_CITY: String = "mini_city"
+const KATA_JUNGLE: String = "kata_jungle"
+const CANDY_FACTORY: String = "candy_factory"
+const ROBOT_WORKSHOP: String = "robot_workshop"
+const PIRATE_COVE: String = "pirate_cove"
+const MOON_BASE: String = "moon_base"
+const DESERT_OASIS: String = "desert_oasis"
+## In the order the world choice shows them (S4); the first is the default.
 const LIST: Array[Dictionary] = [
-	{"id": CANYON, "name": "Canyon"},
-	{"id": GLIMMER_ISLES, "name": "Glimmer Isles"},
+	{"id": CANYON, "free": true},
+	{"id": JUNGLE_RUINS, "free": true},
+	{"id": NEON_DOCKS, "free": true},
+	{"id": LAVA_FORGE, "free": false},
+	{"id": SKY_ISLANDS, "free": false},
+	{"id": CRYSTAL_CAVES, "free": false},
+	{"id": MINI_CITY, "free": false},
+	{"id": KATA_JUNGLE, "free": false},
+	{"id": CANDY_FACTORY, "free": false},
+	{"id": ROBOT_WORKSHOP, "free": false},
+	{"id": PIRATE_COVE, "free": false},
+	{"id": MOON_BASE, "free": false},
+	{"id": DESERT_OASIS, "free": false},
+]
+## The worlds and sizes the game can play now (`{world, size}`).
+const BUILT: Array[Dictionary] = [
+	{"world": CANYON, "size": WorldSizes.SMALL},
+	{"world": SKY_ISLANDS, "size": WorldSizes.SMALL},
 ]
 
 
@@ -21,14 +50,44 @@ static func ids() -> Array[String]:
 	return result
 
 
-## The world with this id (`{id, name}`), or an empty dictionary for an unknown id.
+## The ids of the worlds that have at least one size built, in the order of `LIST`.
+static func built_ids() -> Array[String]:
+	var result: Array[String] = []
+	for world_id: String in ids():
+		if is_unlocked(world_id):
+			result.append(world_id)
+	return result
+
+
+## The world with this id (`{id, name, free}`, the name in the current language), or an empty
+## dictionary for an unknown id.
 static func get_world(world_id: String) -> Dictionary:
 	for world: Dictionary in LIST:
 		if world["id"] == world_id:
-			return world
+			var found: Dictionary = world.duplicate()
+			found["name"] = world_name(world_id)
+			return found
 	return {}
 
 
-## Every known world is unlocked from the start (W1).
+## The name of the world in the current language (`worlds.name.<id>`).
+static func world_name(world_id: String) -> String:
+	return Strings.t("worlds.name." + world_id)
+
+
+## True when the world is one of the three free ones (unlocked in Small for every account).
+static func is_free(world_id: String) -> bool:
+	return bool(get_world(world_id).get("free", false))
+
+
+## True when the game can play this world in this size now.
+static func is_built(world_id: String, size_id: String) -> bool:
+	return BUILT.has({"world": world_id, "size": size_id})
+
+
+## A built world is unlocked from the start; world coins and prices come with Step 14.
 static func is_unlocked(world_id: String) -> bool:
-	return not get_world(world_id).is_empty()
+	for built: Dictionary in BUILT:
+		if built["world"] == world_id:
+			return true
+	return false

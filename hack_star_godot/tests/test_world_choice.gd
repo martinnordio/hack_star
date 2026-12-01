@@ -60,30 +60,49 @@ func test_the_world_button_opens_the_choice_with_the_current_world_marked() -> v
 	var choice: WorldChoice = screen.get_node("WorldChoice")
 	assert_true(choice.visible, "the choice is open")
 	var canyon: Button = choice.get_node("Panel/Column/Worlds/CanyonButton")
-	var isles: Button = choice.get_node("Panel/Column/Worlds/GlimmerIslesButton")
+	var isles: Button = choice.get_node("Panel/Column/Worlds/SkyIslandsButton")
 	assert_eq(canyon.text, "Canyon")
-	assert_eq(isles.text, "Glimmer Isles")
+	assert_eq(isles.text, "Sky Islands")
+	assert_eq(choice.get_node("Panel/Column/Worlds").get_child_count(), 2, "only built worlds")
 	assert_eq(canyon.theme_type_variation, &"GreenButton", "the current world is marked")
 	assert_eq(canyon.icon, Icons.get_icon("check"))
 	assert_eq(isles.theme_type_variation, &"", "the other is not")
 	assert_eq(isles.icon, Icons.get_icon("world"))
 
 
-func test_choosing_glimmer_isles_keeps_it_and_shows_it_on_home() -> void:
+func test_choosing_sky_islands_keeps_it_and_shows_it_on_home() -> void:
 	var screen: Control = _show_home()
 	var choice: WorldChoice = screen.get_node("WorldChoice")
 	choice.open()
-	(choice.get_node("Panel/Column/Worlds/GlimmerIslesButton") as Button).pressed.emit()
-	assert_eq(GameState.world, Worlds.GLIMMER_ISLES)
+	(choice.get_node("Panel/Column/Worlds/SkyIslandsButton") as Button).pressed.emit()
+	assert_eq(GameState.world, Worlds.SKY_ISLANDS)
 	assert_false(choice.visible, "the choice closes")
-	assert_eq(screen.get_node(WORLD_BUTTON).text, "Glimmer Isles")
+	assert_eq(screen.get_node(WORLD_BUTTON).text, "Sky Islands")
 	var again: Control = _show_home()
-	assert_eq(again.get_node(WORLD_BUTTON).text, "Glimmer Isles", "kept while the game is open")
+	assert_eq(again.get_node(WORLD_BUTTON).text, "Sky Islands", "kept while the game is open")
 	choice.open()
 	assert_eq(
-		choice.get_node("Panel/Column/Worlds/GlimmerIslesButton").theme_type_variation,
-		&"GreenButton"
+		choice.get_node("Panel/Column/Worlds/SkyIslandsButton").theme_type_variation, &"GreenButton"
 	)
+
+
+func test_the_size_row_shows_the_built_sizes_of_the_current_world() -> void:
+	var screen: Control = _show_home()
+	var choice: WorldChoice = screen.get_node("WorldChoice")
+	choice.open()
+	var small: Button = choice.get_node("Panel/Column/Sizes/SmallButton")
+	assert_true(small.visible, "Small is built")
+	assert_eq(small.text, "Small")
+	assert_eq(small.theme_type_variation, &"GreenButton", "the current size is marked")
+	for size_id: String in [WorldSizes.MEDIUM, WorldSizes.LARGE]:
+		var button: Button = choice.get_node(
+			"Panel/Column/Sizes/" + WorldChoice.size_button_name(size_id)
+		)
+		assert_false(button.visible, "%s is not built yet" % size_id)
+	choice.choose_size(WorldSizes.LARGE)
+	assert_eq(GameState.world_size, WorldSizes.SMALL, "a size that is not built is refused")
+	choice.choose_size(WorldSizes.SMALL)
+	assert_false(choice.visible, "the choice closes")
 
 
 func test_a_tap_beside_the_choice_closes_it_without_a_change() -> void:
@@ -98,9 +117,9 @@ func test_a_tap_beside_the_choice_closes_it_without_a_change() -> void:
 
 
 func test_training_is_played_in_the_chosen_world() -> void:
-	GameState.world = Worlds.GLIMMER_ISLES
+	GameState.world = Worlds.SKY_ISLANDS
 	var arena: Arena = await _show(ARENA_SCENE)
-	assert_eq(ArenaLayout.world(), Worlds.GLIMMER_ISLES)
+	assert_eq(ArenaLayout.world(), Worlds.SKY_ISLANDS)
 	assert_true(arena.has_node("GlimmerIsles"), "Glimmer Isles is built")
 	assert_false(arena.has_node("Canyon"), "instead of the canyon")
 	var walls: Array[Node] = arena.get_node("Walls").get_children()
@@ -115,7 +134,7 @@ func test_training_is_played_in_the_chosen_world() -> void:
 
 
 func test_a_match_is_played_in_the_chosen_world() -> void:
-	GameState.world = Worlds.GLIMMER_ISLES
+	GameState.world = Worlds.SKY_ISLANDS
 	var arena: MatchArena = await _show(MATCH_SCENE)
 	assert_true(arena.has_node("GlimmerIsles"))
 	var bots: Array[Fighter] = arena.bots()
@@ -125,7 +144,7 @@ func test_a_match_is_played_in_the_chosen_world() -> void:
 
 
 func test_the_canyon_stays_the_canyon() -> void:
-	GameState.world = Worlds.GLIMMER_ISLES
+	GameState.world = Worlds.SKY_ISLANDS
 	await _show(ARENA_SCENE)
 	GameState.world = Worlds.CANYON
 	var arena: Arena = await _show(ARENA_SCENE)
@@ -134,8 +153,8 @@ func test_the_canyon_stays_the_canyon() -> void:
 	assert_eq(arena.get_node("Walls").get_child_count(), ArenaLayout.WALLS.size())
 
 
-func test_a_bot_finds_the_player_in_glimmer_isles() -> void:
-	GameState.world = Worlds.GLIMMER_ISLES
+func test_a_bot_finds_the_player_in_sky_islands() -> void:
+	GameState.world = Worlds.SKY_ISLANDS
 	GameState.match_settings.bot_count = 1
 	GameState.match_settings.countdown_seconds = 0
 	var arena: MatchArena = await _show(MATCH_SCENE)
@@ -148,8 +167,8 @@ func test_a_bot_finds_the_player_in_glimmer_isles() -> void:
 	assert_false(shots.is_empty(), "the bot fired at the player")
 
 
-func test_a_wandering_bot_picks_free_points_of_glimmer_isles() -> void:
-	ArenaLayout.use(Worlds.GLIMMER_ISLES)
+func test_a_wandering_bot_picks_free_points_of_sky_islands() -> void:
+	ArenaLayout.use(Worlds.SKY_ISLANDS)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 3
 	var brain: BotBrain = BotBrain.new(rng)
@@ -162,11 +181,11 @@ func test_a_wandering_bot_picks_free_points_of_glimmer_isles() -> void:
 
 func test_the_world_is_not_saved() -> void:
 	GameState.save_path = TEST_SAVE
-	GameState.world = Worlds.GLIMMER_ISLES
+	GameState.world = Worlds.SKY_ISLANDS
 	GameState.save()
 	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
 	assert_false(text.is_empty(), "saved")
-	assert_false(text.contains("glimmer"), "without the world")
+	assert_false(text.contains("sky_islands"), "without the world")
 	GameState.reset()
 	GameState.load_saved()
 	assert_eq(GameState.world, Worlds.CANYON, "the canyon at the next start")

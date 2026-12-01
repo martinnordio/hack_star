@@ -131,7 +131,7 @@ func break_cover(removed: Dictionary, effects: ArenaEffects) -> void:
 static func wall_height(index: int) -> float:
 	if index >= ArenaLayout.border_count():
 		return CRYSTAL_HEIGHT
-	if ArenaLayout.walls()[index].end.y >= ArenaLayout.SIZE.y / 2.0:
+	if ArenaLayout.walls()[index].end.y >= ArenaLayout.size().y / 2.0:
 		return CAMERA_SIDE_WALL_HEIGHT
 	return WALL_HEIGHT
 
@@ -219,7 +219,7 @@ static func _sky_color(role: String) -> Color:
 
 
 func _build_floor() -> void:
-	var size: Vector2 = ArenaLayout.SIZE
+	var size: Vector2 = ArenaLayout.size()
 	floor_body.position = Vector3(0.0, -FLOOR_THICKNESS / 2.0, 0.0)
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	shape.name = "Collision"
@@ -339,7 +339,7 @@ func _build_path() -> void:
 	stone.radial_segments = 8
 	stone.rings = 1
 	var transforms: Array[Transform3D] = []
-	var half: Vector2 = ArenaLayout.SIZE / 2.0 - Vector2(1.5, 1.5)
+	var half: Vector2 = ArenaLayout.size() / 2.0 - Vector2(1.5, 1.5)
 	var lines: Array[Array] = [
 		[Vector2(0.0, half.y), Vector2(0.0, -half.y)], [Vector2(-half.x, 0.0), Vector2(half.x, 0.0)]
 	]
