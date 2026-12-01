@@ -322,6 +322,7 @@ func _store_result_when_over() -> void:
 	if match_state.phase != Match.Phase.OVER or _end_left >= 0.0:
 		return
 	_end_left = END_WAIT_SECONDS
+	Music.stop()
 	for fighter: Fighter in fighters:
 		fighter.invulnerable = true
 	var fighter_id: String = _player_fighter

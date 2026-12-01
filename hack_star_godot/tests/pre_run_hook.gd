@@ -11,6 +11,8 @@ var _kept: Array[Node] = []
 var _scene: Node
 var _root_size: Vector2i
 var _transport_factory: Callable
+var _music_tracks_source: Callable
+var _music_stream_factory: Callable
 var _last_script: String = ""
 
 
@@ -24,6 +26,10 @@ func run() -> void:
 	_scene = _tree.current_scene
 	_root_size = _tree.root.size
 	_transport_factory = RoomClient.transport_factory
+	# No test reads the real music folder (it is absent on a clean checkout): no tracks by default.
+	Music.tracks_source = func() -> Array: return []
+	_music_tracks_source = Music.tracks_source
+	_music_stream_factory = Music.stream_factory
 	gut.start_script.connect(_on_script_boundary)
 	gut.end_script.connect(_on_script_boundary)
 
@@ -43,6 +49,10 @@ func _on_script_boundary(script: Variant = null) -> void:
 	RoomClient.leave()
 	RoomClient.transport_factory = _transport_factory
 	RoomClient.start_room = ""
+	Music.tracks_source = _music_tracks_source
+	Music.stream_factory = _music_stream_factory
+	Music.page_visible = true
+	Music.stop()
 	HackServer.fake_responder = Callable()
 	Profile.locales_source = Callable()
 	GameState.save_path = RUN_SAVE

@@ -22,6 +22,8 @@ var _root_size: Vector2i
 var _now: Array[float] = [0.0]
 var _seq: int = 0
 var _player_save_path: String = ""
+var _music_source: Callable
+var _music_factory: Callable
 
 
 func before_all() -> void:
@@ -44,10 +46,14 @@ func before_each() -> void:
 	_inputs = []
 	_now[0] = 0.0
 	_seq = 0
+	_music_source = Music.tracks_source
+	_music_factory = Music.stream_factory
 
 
 func after_each() -> void:
 	await _leave_placeholder()
+	Music.tracks_source = _music_source
+	Music.stream_factory = _music_factory
 	if _host != null:
 		_host.leave()
 		_host.free()
@@ -424,6 +430,48 @@ func test_the_result_is_stored_once_with_this_devices_rewards() -> void:
 	await wait_process_frames(3)
 	assert_eq(GameState.credits, after, "stored once")
 	assert_eq(RoomClient.state.status, RoomState.Status.IN_ROOM, "the room stays for the lobby")
+
+
+func test_the_music_plays_in_a_friends_match_and_stops_when_it_is_decided() -> void:
+	var track: Dictionary = {
+		"id": "first",
+		"title": "First",
+		"author": "Author",
+		"licence": "CC0",
+		"source": "https://example.org/first",
+		"file": "first.mp3",
+	}
+	Music.tracks_source = func() -> Array: return [track]
+	Music.stream_factory = func(_track: Dictionary) -> AudioStream: return AudioStreamWAV.new()
+	var arena: GuestArena = await _open()
+	assert_true(Music.is_playing(), "the friend's match started it")
+	var over: Dictionary = {
+		"phase": int(Match.Phase.OVER),
+		"result": int(Match.Result.VICTORY),
+		"place": 1,
+		"alive": [1, 1, 0, 0],
+	}
+	await _push(arena, {2: {"health": 0, "out": true}, 3: {"health": 0, "out": true}}, over)
+	await wait_process_frames(3)
+	assert_false(Music.is_playing(), "stopped when the match was decided")
+
+
+func test_the_music_stops_when_a_friend_leaves_the_match() -> void:
+	var track: Dictionary = {
+		"id": "first",
+		"title": "First",
+		"author": "Author",
+		"licence": "CC0",
+		"source": "https://example.org/first",
+		"file": "first.mp3",
+	}
+	Music.tracks_source = func() -> Array: return [track]
+	Music.stream_factory = func(_track: Dictionary) -> AudioStream: return AudioStreamWAV.new()
+	var arena: GuestArena = await _open()
+	assert_true(Music.is_playing())
+	arena.get_parent().remove_child(arena)
+	arena.free()
+	assert_false(Music.is_playing(), "leaving stopped it")
 
 
 func test_the_host_leaving_before_the_end_is_a_draw_with_the_draws_reward() -> void:

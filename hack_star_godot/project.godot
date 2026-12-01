@@ -23,6 +23,7 @@ HackServer="*res://scenes/autoload/hack_server.gd"
 RoomClient="*res://scenes/autoload/room_client.gd"
 UiScaler="*res://scenes/autoload/ui_scaler.gd"
 SaveGuard="*res://scenes/autoload/save_guard.gd"
+Music="*res://scenes/autoload/music.gd"
 
 [display]
 

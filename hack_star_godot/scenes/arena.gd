@@ -170,6 +170,7 @@ func _ready() -> void:
 	_fighter.meter.gain = Hacks.super_charge_gain(GameState.active_hacks)
 	_fighter.meter.always_hyper = Hacks.always_hypercharge(GameState.active_hacks)
 	_fighter.show_super_bar()
+	Music.start()
 
 
 ## Where the player's fighter starts; a match with a team starts it with the team.
@@ -326,6 +327,7 @@ func break_cover() -> void:
 
 
 func _exit_tree() -> void:
+	Music.stop()
 	# The layout is shared static state: it never stays without its cover.
 	ArenaLayout.use(GameState.world)
 

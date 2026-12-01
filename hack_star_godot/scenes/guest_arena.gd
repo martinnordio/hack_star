@@ -364,6 +364,7 @@ func _finish_if_over() -> void:
 	if match_state.phase != Match.Phase.OVER or _end_left >= 0.0:
 		return
 	_end_left = END_WAIT_SECONDS
+	Music.stop()
 	var entry: Dictionary = _start["fighters"][_own_index]
 	MatchRewards.give(
 		match_state.result,
