@@ -58,6 +58,15 @@ const BUILT: Array[Dictionary] = [
 	{"world": MINI_CITY, "size": WorldSizes.SMALL},
 	{"world": MINI_CITY, "size": WorldSizes.MEDIUM},
 	{"world": MINI_CITY, "size": WorldSizes.LARGE},
+	{"world": KATA_JUNGLE, "size": WorldSizes.SMALL},
+	{"world": KATA_JUNGLE, "size": WorldSizes.MEDIUM},
+	{"world": KATA_JUNGLE, "size": WorldSizes.LARGE},
+	{"world": CANDY_FACTORY, "size": WorldSizes.SMALL},
+	{"world": CANDY_FACTORY, "size": WorldSizes.MEDIUM},
+	{"world": CANDY_FACTORY, "size": WorldSizes.LARGE},
+	{"world": ROBOT_WORKSHOP, "size": WorldSizes.SMALL},
+	{"world": ROBOT_WORKSHOP, "size": WorldSizes.MEDIUM},
+	{"world": ROBOT_WORKSHOP, "size": WorldSizes.LARGE},
 ]
 
 

@@ -75,7 +75,10 @@ func test_built_is_the_free_worlds_and_the_looks_built_so_far_in_every_size() ->
 		assert_true(Worlds.is_built(Worlds.LAVA_FORGE, size_id), size_id)
 		assert_true(Worlds.is_built(Worlds.CRYSTAL_CAVES, size_id), size_id)
 		assert_true(Worlds.is_built(Worlds.MINI_CITY, size_id), size_id)
-	assert_false(Worlds.is_built(Worlds.KATA_JUNGLE, WorldSizes.SMALL))
+		assert_true(Worlds.is_built(Worlds.KATA_JUNGLE, size_id), size_id)
+		assert_true(Worlds.is_built(Worlds.CANDY_FACTORY, size_id), size_id)
+		assert_true(Worlds.is_built(Worlds.ROBOT_WORKSHOP, size_id), size_id)
+	assert_false(Worlds.is_built(Worlds.PIRATE_COVE, WorldSizes.SMALL))
 	assert_eq(
 		Worlds.built_ids(),
 		[
@@ -86,6 +89,9 @@ func test_built_is_the_free_worlds_and_the_looks_built_so_far_in_every_size() ->
 			Worlds.SKY_ISLANDS,
 			Worlds.CRYSTAL_CAVES,
 			Worlds.MINI_CITY,
+			Worlds.KATA_JUNGLE,
+			Worlds.CANDY_FACTORY,
+			Worlds.ROBOT_WORKSHOP,
 		]
 	)
 	for built: Dictionary in Worlds.BUILT:

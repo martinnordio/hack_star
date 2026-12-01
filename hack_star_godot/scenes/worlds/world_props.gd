@@ -19,6 +19,13 @@ const OUTSIDE_PARTS: Dictionary[String, Array] = {
 	"crystals": [{"name": "OutsideCrystals", "role": "scenery", "lift": 1.5}],
 	"cones": [{"name": "OutsideCones", "role": "scenery", "lift": 1.2}],
 	"towers": [{"name": "OutsideTowers", "role": "scenery", "lift": 2.0}],
+	"bamboo": [{"name": "OutsideBamboo", "role": "scenery", "lift": 2.5}],
+	"sweets":
+	[
+		{"name": "OutsideSticks", "role": "scenery_alt", "lift": 1.5},
+		{"name": "OutsideSweets", "role": "scenery", "lift": 3.2},
+	],
+	"tanks": [{"name": "OutsideTanks", "role": "scenery", "lift": 1.5}],
 }
 ## How tall a plant is: the instance is lifted by half of it so it stands on the ground.
 const PLANT_HEIGHT: float = 0.7
@@ -198,7 +205,8 @@ static func border(body: StaticBody3D, size: Vector3, style: Dictionary) -> void
 ## long side, `container` a shipping container with a lid and a glowing sign strip, `crystal` a
 ## block with a glowing cap and two crystal spikes, `forge` a dark block with a glowing seam, a
 ## hot plate on top and a chimney, `stalagmite` a stone block with two tall glowing spires,
-## `building` a small building with a roof, a row of lit windows and an awning.
+## `building` a small building with a roof, a row of lit windows and an awning; `bamboo`, `candy`
+## and `machine` are drawn by `WorldPropsToys`.
 static func block(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
 	match style["block_shape"]:
 		"mossy":
@@ -272,6 +280,8 @@ static func block(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
 			)
 			var awning: Vector3 = Vector3(size.x * 0.5, 0.14, size.z + 0.12)
 			part(body, "Awning", _box(awning), "accent_1", style, Vector3(0.0, -size.y * 0.2, 0.0))
+		"bamboo", "candy", "machine":
+			WorldPropsToys.block(body, size, style)
 		_:
 			_slab(body, size, style, "block", "block_top")
 
@@ -292,6 +302,12 @@ static func plant_mesh(shape: String) -> Mesh:
 			return _cylinder(0.08, 0.17, PLANT_HEIGHT, 6)
 		"tree":
 			return _sphere(PLANT_HEIGHT / 2.0, 6, 3)
+		"bamboo":
+			return _cylinder(0.09, 0.11, PLANT_HEIGHT, 6)
+		"jelly":
+			return _cylinder(0.2, 0.34, PLANT_HEIGHT, 8)
+		"cable":
+			return _cylinder(0.05, 0.05, PLANT_HEIGHT, 4)
 	return _cylinder(0.0, 0.3, PLANT_HEIGHT, 6)
 
 
@@ -314,6 +330,8 @@ static func _build_more(item: Node3D, kind: String, style: Dictionary) -> void:
 			_build_cave(item, kind, style)
 		"bench", "hydrant", "street_sign", "street_lamp":
 			_build_city(item, kind, style)
+		_:
+			WorldPropsToys.build(item, kind, style)
 
 
 # Lava Forge: an anvil, a pool of lava, a heap of embers, a chimney and a brazier.
@@ -580,6 +598,14 @@ static func _outside_mesh(part_name: String) -> Mesh:
 			return _cylinder(0.12, 1.0, 2.4, 7)
 		"OutsideTowers":
 			return _box(Vector3(1.2, 4.0, 1.2))
+		"OutsideBamboo":
+			return _cylinder(0.12, 0.16, 5.0, 6)
+		"OutsideSticks":
+			return _cylinder(0.07, 0.07, 3.0, 5)
+		"OutsideSweets":
+			return _sphere(0.9, 8, 4)
+		"OutsideTanks":
+			return _cylinder(0.7, 0.7, 3.0, 8)
 	return _sphere(0.5, 7, 3)
 
 

@@ -73,6 +73,23 @@ func test_the_ground_patterns() -> void:
 	assert_eq(WorldStyles.tile_role("streets", 0, 7, 10, 13), "ground_alt")
 	assert_eq(WorldStyles.tile_role("streets", 7, 7, 10, 13), "ground_alt")
 	assert_eq(WorldStyles.tile_role("streets", 3, 4, 10, 13), "ground")
+	# Planks: two tiles long, the next row the other shade.
+	assert_eq(WorldStyles.tile_role("planks", 0, 0, 10, 13), "ground")
+	assert_eq(WorldStyles.tile_role("planks", 1, 0, 10, 13), "ground")
+	assert_eq(WorldStyles.tile_role("planks", 2, 0, 10, 13), "ground_alt")
+	assert_eq(WorldStyles.tile_role("planks", 0, 1, 10, 13), "ground_alt")
+	# Conveyor: diagonal bands two tiles wide.
+	assert_eq(WorldStyles.tile_role("conveyor", 0, 0, 10, 13), "ground")
+	assert_eq(WorldStyles.tile_role("conveyor", 1, 0, 10, 13), "ground")
+	assert_eq(WorldStyles.tile_role("conveyor", 2, 0, 10, 13), "ground_alt")
+	assert_eq(WorldStyles.tile_role("conveyor", 1, 2, 10, 13), "ground_alt")
+	assert_eq(WorldStyles.tile_role("conveyor", 3, 3, 10, 13), "ground_alt")
+	assert_eq(WorldStyles.tile_role("conveyor", 4, 4, 10, 13), "ground")
+	# Plates: 3 × 3 tiles in a checker.
+	assert_eq(WorldStyles.tile_role("plates", 2, 2, 10, 13), "ground")
+	assert_eq(WorldStyles.tile_role("plates", 3, 2, 10, 13), "ground_alt")
+	assert_eq(WorldStyles.tile_role("plates", 3, 3, 10, 13), "ground")
+	assert_eq(WorldStyles.tile_role("plates", 0, 3, 10, 13), "ground_alt")
 	assert_eq(
 		WorldStyles.tile_role("rings", 0, 0, 10, 13), WorldStyles.tile_role("rings", 9, 12, 10, 13)
 	)

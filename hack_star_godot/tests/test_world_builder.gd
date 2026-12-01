@@ -20,6 +20,9 @@ const WORLDS: Array[String] = [
 	Worlds.LAVA_FORGE,
 	Worlds.CRYSTAL_CAVES,
 	Worlds.MINI_CITY,
+	Worlds.KATA_JUNGLE,
+	Worlds.CANDY_FACTORY,
+	Worlds.ROBOT_WORKSHOP,
 ]
 
 
@@ -367,7 +370,12 @@ func test_c_changes_nothing_in_a_world_without_variations() -> void:
 
 func test_each_world_draws_its_own_cover_shape() -> void:
 	var marks: Dictionary = {
-		Worlds.LAVA_FORGE: "Chimney", Worlds.CRYSTAL_CAVES: "SpireA", Worlds.MINI_CITY: "Windows"
+		Worlds.LAVA_FORGE: "Chimney",
+		Worlds.CRYSTAL_CAVES: "SpireA",
+		Worlds.MINI_CITY: "Windows",
+		Worlds.KATA_JUNGLE: "StalkA",
+		Worlds.CANDY_FACTORY: "Gumdrop",
+		Worlds.ROBOT_WORKSHOP: "Hazard",
 	}
 	for world_id: String in marks:
 		var walls: Node = _arena(WorldSizes.SMALL, ARENA_SCENE, false, world_id).get_node("Walls")

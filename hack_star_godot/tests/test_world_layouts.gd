@@ -43,7 +43,7 @@ func test_a_world_or_size_not_built_yet_gives_the_canyon_in_small() -> void:
 	ArenaLayout.use(Worlds.MOON_BASE, WorldSizes.SMALL)
 	assert_eq(ArenaLayout.world(), Worlds.CANYON, "a world not built")
 	ArenaLayout.use(Worlds.SKY_ISLANDS)
-	ArenaLayout.use(Worlds.KATA_JUNGLE, WorldSizes.LARGE)
+	ArenaLayout.use(Worlds.PIRATE_COVE, WorldSizes.LARGE)
 	assert_eq(ArenaLayout.world(), Worlds.CANYON, "a size not built")
 	assert_eq(ArenaLayout.size_id(), WorldSizes.SMALL)
 	assert_eq(ArenaLayout.size(), ArenaLayout.SIZE)

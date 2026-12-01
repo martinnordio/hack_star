@@ -34,11 +34,26 @@ const ROLES: Array[String] = [
 ]
 const BORDER_SHAPES: Array[String] = ["slab", "neon"]
 const BLOCK_SHAPES: Array[String] = [
-	"slab", "mossy", "container", "crystal", "forge", "stalagmite", "building"
+	"slab",
+	"mossy",
+	"container",
+	"crystal",
+	"forge",
+	"stalagmite",
+	"building",
+	"bamboo",
+	"candy",
+	"machine",
 ]
-const PLANT_SHAPES: Array[String] = ["fern", "reed", "glow_fern", "ember", "crystal_bud", "tree"]
-const GROUND_PATTERNS: Array[String] = ["checker", "stripes", "plain", "rings", "streets"]
-const OUTSIDE_KINDS: Array[String] = ["boulders", "trees", "pylons", "crystals", "cones", "towers"]
+const PLANT_SHAPES: Array[String] = [
+	"fern", "reed", "glow_fern", "ember", "crystal_bud", "tree", "bamboo", "jelly", "cable"
+]
+const GROUND_PATTERNS: Array[String] = [
+	"checker", "stripes", "plain", "rings", "streets", "planks", "conveyor", "plates"
+]
+const OUTSIDE_KINDS: Array[String] = [
+	"boulders", "trees", "pylons", "crystals", "cones", "towers", "bamboo", "sweets", "tanks"
+]
 const PROP_KINDS: Array[String] = [
 	"pillar_stump",
 	"statue_head",
@@ -64,6 +79,18 @@ const PROP_KINDS: Array[String] = [
 	"hydrant",
 	"street_sign",
 	"street_lamp",
+	"stone_lantern",
+	"post",
+	"banner",
+	"bamboo",
+	"lollipop",
+	"gumdrop",
+	"conveyor",
+	"pipe",
+	"gear",
+	"crate",
+	"cable_coil",
+	"monitor",
 ]
 const MAX_PROPS: int = 6
 const LIGHT_KEYS: Array[String] = [
@@ -406,6 +433,165 @@ const MINI_CITY: Dictionary = {
 	},
 }
 
+## Kata Jungle (bought, D19): a bamboo training ground — a pale wooden practice floor in planks,
+## bamboo-green walls, wooden blocks bound with a rope and crowned with bamboo, grass patches with
+## bamboo shoots, stone lanterns, practice posts, cloth banners and bamboo bundles; a bamboo grove
+## beyond the walls.
+const KATA_JUNGLE: Dictionary = {
+	"id": Worlds.KATA_JUNGLE,
+	"seed": 144,
+	"colors":
+	{
+		"ground": Color("f6e6a0"),
+		"ground_alt": Color("e8cf86"),
+		"outside": Color("3f7d34"),
+		"border": Color("6cc24a"),
+		"border_band": Color("3e8a2a"),
+		"border_top": Color("c8924a"),
+		"block": Color("a8743c"),
+		"block_top": Color("8fd46a"),
+		"bush_ground": Color("4f9a3a"),
+		"plant": Color("7fe05a"),
+		"plant_alt": Color("2fa84a"),
+		"accent_1": Color("d83a3a"),
+		"accent_2": Color("f2c14a"),
+		"accent_3": Color("ffb347"),
+		"scenery": Color("5fc94a"),
+		"scenery_alt": Color("a8a89c"),
+	},
+	"glow": {"accent_3": 0.9},
+	"border_shape": "slab",
+	"block_shape": "bamboo",
+	"plant_shape": "bamboo",
+	"ground_pattern": "planks",
+	"outside": "bamboo",
+	"props": ["stone_lantern", "post", "banner", "bamboo"],
+	"decoration":
+	{
+		"lantern": "stone_lantern",
+		"post": "post",
+		"banner": "banner",
+		"bamboo": "bamboo",
+	},
+	"corner_prop": "banner",
+	"light":
+	{
+		"sky": [Color("8fd8ff"), Color("f0f8d8"), Color("4a8a3a"), Color("a8d890")],
+		"ambient": Color("d8f0c8"),
+		"ambient_energy": 0.55,
+		"sun": Color("fff0c8"),
+		"sun_energy": 0.95,
+		"fog": false,
+		"glow": false,
+	},
+}
+
+## Candy Factory (bought): a sweet factory — a pink floor with diagonal conveyor stripes, white
+## walls with a pink band and a mint cap, mint candy-cane pillars with pink stripes and a gumdrop
+## on top, jelly patches on sugar, lollipops, gumdrops, conveyor belts and pipes, giant lollipops
+## beyond the walls; a bright light.
+const CANDY_FACTORY: Dictionary = {
+	"id": Worlds.CANDY_FACTORY,
+	"seed": 155,
+	"colors":
+	{
+		"ground": Color("ff8fc0"),
+		"ground_alt": Color("ffc4de"),
+		"outside": Color("8fe8d0"),
+		"border": Color("fffcf8"),
+		"border_band": Color("ff6fa8"),
+		"border_top": Color("7fe8c8"),
+		"block": Color("9ff0d4"),
+		"block_top": Color("ff6fa8"),
+		"bush_ground": Color("ffe08a"),
+		"plant": Color("ff4f6e"),
+		"plant_alt": Color("6ae06a"),
+		"accent_1": Color("ff4f88"),
+		"accent_2": Color("8fe8ff"),
+		"accent_3": Color("ffe14a"),
+		"scenery": Color("ff7fb0"),
+		"scenery_alt": Color("f0e8f4"),
+	},
+	"glow": {"accent_3": 0.5, "plant": 0.2},
+	"border_shape": "slab",
+	"block_shape": "candy",
+	"plant_shape": "jelly",
+	"ground_pattern": "conveyor",
+	"outside": "sweets",
+	"props": ["lollipop", "gumdrop", "conveyor", "pipe"],
+	"decoration":
+	{
+		"lollipop": "lollipop",
+		"gumdrop": "gumdrop",
+		"barrel": "conveyor",
+		"pipe": "pipe",
+	},
+	"corner_prop": "lollipop",
+	"light":
+	{
+		"sky": [Color("7fd0ff"), Color("ffe8f4"), Color("f4a8c8"), Color("ffd0e4")],
+		"ambient": Color("fff0f8"),
+		"ambient_energy": 0.65,
+		"sun": Color("fffbe8"),
+		"sun_energy": 1.0,
+		"fog": false,
+		"glow": false,
+	},
+}
+
+## Robot Workshop (bought): a robot factory floor — teal steel plates in big squares, blue machine
+## casing walls with a hazard-yellow band, machine blocks with a hazard stripe, a lit panel and a
+## vent, bundles of yellow and red cables on dark grates, gears, crates, cable coils, monitors and
+## pipes, storage tanks beyond the walls; a blue-white light.
+const ROBOT_WORKSHOP: Dictionary = {
+	"id": Worlds.ROBOT_WORKSHOP,
+	"seed": 166,
+	"colors":
+	{
+		"ground": Color("4f8a8b"),
+		"ground_alt": Color("3f7a7b"),
+		"outside": Color("1c2a38"),
+		"border": Color("1c88ff"),
+		"border_band": Color("f2c200"),
+		"border_top": Color("e8f0f8"),
+		"block": Color("9aa8b8"),
+		"block_top": Color("3b4452"),
+		"bush_ground": Color("2a3a44"),
+		"plant": Color("ffd21a"),
+		"plant_alt": Color("ff4a3a"),
+		"accent_1": Color("ff6a2a"),
+		"accent_2": Color("f2c200"),
+		"accent_3": Color("5fe8ff"),
+		"scenery": Color("6a7f90"),
+		"scenery_alt": Color("3a4a58"),
+	},
+	"glow": {"accent_3": 1.0, "plant": 0.2},
+	"border_shape": "slab",
+	"block_shape": "machine",
+	"plant_shape": "cable",
+	"ground_pattern": "plates",
+	"outside": "tanks",
+	"props": ["gear", "crate", "cable_coil", "monitor", "pipe"],
+	"decoration":
+	{
+		"gear": "gear",
+		"crate": "crate",
+		"cable": "cable_coil",
+		"monitor": "monitor",
+	},
+	"corner_prop": "pipe",
+	"light":
+	{
+		"sky": [Color("a8d4ff"), Color("eef6ff"), Color("405868"), Color("9ab8d0")],
+		"ambient": Color("d8ecff"),
+		"ambient_energy": 0.6,
+		"sun": Color("f4faff"),
+		"sun_energy": 1.0,
+		"fog": false,
+		"glow": true,
+	},
+}
+
 const STYLES: Dictionary[String, Dictionary] = {
 	Worlds.JUNGLE_RUINS: JUNGLE_RUINS,
 	Worlds.NEON_DOCKS: NEON_DOCKS,
@@ -413,6 +599,9 @@ const STYLES: Dictionary[String, Dictionary] = {
 	Worlds.SKY_ISLANDS: SKY_ISLANDS,
 	Worlds.CRYSTAL_CAVES: CRYSTAL_CAVES,
 	Worlds.MINI_CITY: MINI_CITY,
+	Worlds.KATA_JUNGLE: KATA_JUNGLE,
+	Worlds.CANDY_FACTORY: CANDY_FACTORY,
+	Worlds.ROBOT_WORKSHOP: ROBOT_WORKSHOP,
 }
 
 
@@ -484,7 +673,8 @@ static func missing(world_style: Dictionary) -> Array[String]:
 ## The colour role of the ground tile in `column`, `row` of a `columns` × `rows` floor for a
 ## ground pattern: `checker` (alternate), `stripes` (alternate columns), `plain` (one shade),
 ## `rings` (square rings round the middle) and `streets` (a street one tile wide every fifth
-## column and row, the other shade).
+## column and row, the other shade), `planks` (planks two tiles long, alternating by row),
+## `conveyor` (diagonal bands two tiles wide) and `plates` (big plates of 3 × 3 tiles in a checker).
 static func tile_role(pattern: String, column: int, row: int, columns: int, rows: int) -> String:
 	var alternate: bool = false
 	match pattern:
@@ -494,6 +684,12 @@ static func tile_role(pattern: String, column: int, row: int, columns: int, rows
 			alternate = column % 2 == 1
 		"streets":
 			alternate = column % 5 == 2 or row % 5 == 2
+		"planks":
+			alternate = (floori(column / 2.0) + row) % 2 == 1
+		"conveyor":
+			alternate = (column + row) % 4 >= 2
+		"plates":
+			alternate = (floori(column / 3.0) + floori(row / 3.0)) % 2 == 1
 		"rings":
 			var ring: float = maxf(absf(column - (columns - 1) / 2.0), absf(row - (rows - 1) / 2.0))
 			alternate = int(ring) % 2 == 1

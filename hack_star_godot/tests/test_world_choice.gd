@@ -64,7 +64,7 @@ func test_the_world_button_opens_the_choice_with_the_current_world_marked() -> v
 	assert_eq(canyon.text, "Canyon")
 	assert_eq(isles.text, "Sky Islands")
 	assert_eq(
-		choice.get_node("Panel/Column/Scroll/Worlds").get_child_count(), 7, "only built worlds"
+		choice.get_node("Panel/Column/Scroll/Worlds").get_child_count(), 10, "only built worlds"
 	)
 	assert_eq(canyon.theme_type_variation, &"GreenButton", "the current world is marked")
 	assert_eq(canyon.icon, Icons.get_icon("check"))
@@ -106,7 +106,7 @@ func test_the_size_row_shows_the_built_sizes_of_the_current_world() -> void:
 	assert_eq(GameState.world_size, WorldSizes.LARGE, "the canyon can be chosen in Large")
 	choice.choose(Worlds.SKY_ISLANDS)
 	assert_eq(GameState.world_size, WorldSizes.LARGE, "the size stays: Sky Islands is built in it")
-	choice.choose(Worlds.KATA_JUNGLE)
+	choice.choose(Worlds.PIRATE_COVE)
 	assert_eq(GameState.world, Worlds.SKY_ISLANDS, "a world that is not built is refused")
 	choice.choose_size(WorldSizes.SMALL)
 	choice.open()

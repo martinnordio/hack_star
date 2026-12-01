@@ -20,6 +20,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 8.21 M (505 k in · 7.64 M cached · 70 k out) | CHF 2.29 (273 credits) | Step 5 done (sub-agent `s18-step5` from 14:05) |
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.50 M (390 k in · 5.06 M cached · 46 k out) | CHF 1.63 (194 credits) | Step 6 done (sub-agent `s18-step6` from 15:18) |
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.95 M (278 k in · 5.61 M cached · 54 k out) | CHF 1.51 (180 credits) | Step 7 done (sub-agent `s18-step7` from 16:08) |
+| 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.74 M (275 k in · 3.42 M cached · 43 k out) | CHF 1.22 (146 credits) | Step 8 done (sub-agent `s18-step8` from 16:30) |
 
 ---
 
@@ -190,7 +191,7 @@ _None — answered on 2026-11-16._
 | **5** | `WorldStyle` data, the generic `WorldBuilder` and Jungle Ruins | ✅ Done | [→ Step 5](#step-5--worldstyle-data-the-generic-worldbuilder-and-jungle-ruins) |
 | **6** | Looks: Neon Docks and Sky Islands (Medium, Large) | ✅ Done | [→ Step 6](#step-6--looks-neon-docks-and-sky-islands-medium-large) |
 | **7** | Looks: Lava Forge, Crystal Caves, Mini City | ✅ Done | [→ Step 7](#step-7--looks-lava-forge-crystal-caves-mini-city) |
-| **8** | Looks: Kata Jungle, Candy Factory, Robot Workshop | ⬜ Not started | [→ Step 8](#step-8--looks-kata-jungle-candy-factory-robot-workshop) |
+| **8** | Looks: Kata Jungle, Candy Factory, Robot Workshop | ✅ Done | [→ Step 8](#step-8--looks-kata-jungle-candy-factory-robot-workshop) |
 | **9** | Looks: Pirate Cove, Moon Base, Desert Oasis | ⬜ Not started | [→ Step 9](#step-9--looks-pirate-cove-moon-base-desert-oasis) |
 | **10** | Performance budget for every world and size (iPad) | ⬜ Not started | [→ Step 10](#step-10--performance-budget-for-every-world-and-size-ipad) |
 | **11** | World-coin rules: steps, prices, buying | ⬜ Not started | [→ Step 11](#step-11--world-coin-rules-steps-prices-buying) |
@@ -401,15 +402,17 @@ Tests run headless and cannot render screenshots, so "by hand each world at Smal
 Three more purchasable worlds are built in their own look at three sizes (S3, S4, S5; D19).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] Styles: **Kata Jungle** (D19: bamboo grove, pale wooden practice floor, stone lanterns, wooden posts, cloth banners), **Candy Factory** (pastel pink and mint floor, giant sweets and candy-cane pillars as cover, jelly and lollipop plants, conveyor stripes, bright light), **Robot Workshop** (steel plates with hazard stripes, machine blocks, gear and pipe props, cables as plants, blue-white light).
-- [ ] New props and shapes in `WorldProps` (stone_lantern, bamboo, post, banner, candy_cane, lollipop, jelly, conveyor, gear, pipe, machine_block, …).
-- [ ] `Worlds.BUILT` gets the three worlds × 3 sizes.
-- [ ] Tests: as Step 7 (they cover the new worlds by data).
-- [ ] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles` and `tools\lint.ps1` pass; by hand each world at Small and Large.
+- [x] Record the start time in Notes below.
+- [x] Styles: **Kata Jungle** (D19: bamboo grove, pale wooden practice floor, stone lanterns, wooden posts, cloth banners), **Candy Factory** (pastel pink and mint floor, giant sweets and candy-cane pillars as cover, jelly and lollipop plants, conveyor stripes, bright light), **Robot Workshop** (steel plates with hazard stripes, machine blocks, gear and pipe props, cables as plants, blue-white light).
+- [x] New props and shapes in `WorldProps` (stone_lantern, bamboo, post, banner, candy_cane, lollipop, jelly, conveyor, gear, pipe, machine_block, …).
+- [x] `Worlds.BUILT` gets the three worlds × 3 sizes.
+- [x] Tests: as Step 7 (they cover the new worlds by data).
+- [x] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles` and `tools\lint.ps1` pass; by hand each world at Small and Large.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-12-01 16:30
+Tests run headless and cannot render screenshots, so "by hand each world at Small and Large" is left to the author's check (temporary size row of the world choice); the three worlds are proven by structure at all three sizes (one body per wall, floor collision, tiles, plants only on bush patches, nothing on start points or dummies, shared toon materials, mesh / node / MultiMesh budgets under the Step 5 ceilings, overtime `break_cover`, own light, `C` changes nothing), a check that each world's cover has its own shape (`StalkA`, `Gumdrop`, `Hazard`) and the palette test (ground and wall of each world far enough from every other). Decisions made inside the Step: the new props and the three cover shapes live in a new file `scenes/worlds/world_props_toys.gd` (`WorldPropsToys`, called by `WorldProps`) so `world_props.gd` stays far from gdlint's 1000 lines; new block shapes `bamboo` (wooden block, rope, two bamboo stalks), `candy` (pillar with two stripes and a gumdrop) and `machine` (hazard stripe, lit panel, vent), four meshes each (a fifth mesh put Large Kata Jungle and Robot Workshop over the 200-mesh ceiling); plant shapes `bamboo`, `jelly` (truncated cone) and `cable`; ground patterns `planks` (two-tile planks by row), `conveyor` (diagonal bands) and `plates` (3 × 3 tile plates in a checker), pure `WorldStyles.tile_role`; outside kinds `bamboo`, `sweets` (sticks and sweets) and `tanks`. Twelve new props, each 2–5 meshes: `stone_lantern`, `post`, `banner`, `bamboo` (Kata Jungle), `lollipop`, `gumdrop`, `conveyor`, `pipe` (Candy Factory; the pipe is also Robot Workshop's corner prop), `gear`, `crate`, `cable_coil`, `monitor` (Robot Workshop); the recipe's `barrel` of Candy Factory is shown as a `conveyor`. Palettes: Kata Jungle pale wood on bamboo-green walls, Candy Factory pink floor on white walls, Robot Workshop teal steel on blue machine walls (a grey or light steel floor was too near Neon Docks, Sky Islands or Mini City). Existing tests adapted on purpose: `test_world_sizes.gd` (ten worlds built), `test_world_choice.gd` (ten buttons in the scrolling popup; Pirate Cove is the "not built" world), `test_world_layouts.gd` (Pirate Cove for the "not built" case), `test_world_builder.gd` (nine worlds, three more cover marks) and `test_world_styles.gd` (the three new ground patterns). Targeted runs that pass: `world_builder` 16, `world_styles` 7, `world_sizes` 7, `world_choice` 11, `world_layouts` 24, `light_presets` 9, `colour_variations` 14, `cover_removal` 14, `match_overtime_cover` 10, `camera_views` 12, `arena_framing` 2, `world_decor` 5, `test_home` 45, `translated_screens` 16, `bot_match_sim` 9; `lint.ps1` OK; no full run (not the last Step).
+**Done (2026-12-01 · ~16m · Claude Sonnet 5.5)** — styles for Kata Jungle, Candy Factory and Robot Workshop, three block shapes, three plant shapes, three ground patterns, three outside kinds and twelve props (`WorldPropsToys`), `Worlds.BUILT` with the three worlds × 3 sizes; the data-driven builder and style tests loop over nine worlds. `test.ps1` targeted runs (see above) pass · `lint.ps1` OK · 3.74 M · CHF 1.22
 
 ---
 
