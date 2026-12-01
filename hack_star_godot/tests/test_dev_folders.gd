@@ -5,8 +5,12 @@ extends GutTest
 const GAME_FOLDER: String = "res://game/dev"
 const SCENES_FOLDER: String = "res://scenes/dev"
 const GAME_FILES: Array[String] = ["music_request.gd", "music_tools.gd"]
-## Step 15 adds the developer page here.
-const SCENE_FILES: Array[String] = []
+const SCENE_FILES: Array[String] = [
+	"dev_page.gd",
+	"dev_page.tscn",
+	"music_row.gd",
+	"music_section.gd",
+]
 ## The only files outside the two folders that name the page.
 const MENTIONING: Array[String] = [
 	"res://scenes/autoload/screens.gd",

@@ -49,6 +49,7 @@ func _on_script_boundary(script: Variant = null) -> void:
 	RoomClient.leave()
 	RoomClient.transport_factory = _transport_factory
 	RoomClient.start_room = ""
+	Screens.start_dev = false
 	Music.tracks_source = _music_tracks_source
 	Music.stream_factory = _music_stream_factory
 	Music.page_visible = true

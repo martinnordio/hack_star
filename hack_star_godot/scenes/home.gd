@@ -73,6 +73,11 @@ func _ready() -> void:
 	if not RoomClient.start_room.is_empty():
 		Screens.go_to.call_deferred(Screens.FRIENDS)
 		return
+	# Opened with `?dev` or `-- --dev`: straight to the developer page, once.
+	if Screens.start_dev:
+		Screens.start_dev = false
+		Screens.go_to.call_deferred(Screens.DEV)
+		return
 	_play_button.pressed.connect(_on_play_pressed)
 	_training_button.pressed.connect(_on_training_pressed)
 	_fighters_button.pressed.connect(_on_fighters_pressed)
