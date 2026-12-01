@@ -21,6 +21,7 @@
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 13.40 M (415 k in · 12.89 M cached · 88 k out) | CHF 2.69 (321 credits) | Step 6 done (sub-agent `s17-step6` from 14:28) |
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.09 M (89 k in · 3.97 M cached · 30 k out) | CHF 0.77 (92 credits) | Step 7 done (sub-agent `s17-step7` from 15:00) |
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.88 M (98 k in · 2.76 M cached · 21 k out) | CHF 0.61 (73 credits) | Step 8 done (sub-agent `s17-step8` from 15:11) |
+| 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.08 M (379 k in · 1.69 M cached · 17 k out) | CHF 1.08 (129 credits) | Step 9 done (sub-agent `s17-step9` from 15:16) |
 
 ---
 
@@ -271,7 +272,7 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 | **6** | Skin screens | ✅ Done | [→ Step 6](#step-6--skin-screens) |
 | **7** | Keeping the data and the blocked notice | ✅ Done | [→ Step 7](#step-7--keeping-the-data-and-the-blocked-notice) |
 | **8** | Saved straight away and the account name | ✅ Done | [→ Step 8](#step-8--saved-straight-away-and-the-account-name) |
-| **9** | Device settings in the save | ⬜ Not started | [→ Step 9](#step-9--device-settings-in-the-save) |
+| **9** | Device settings in the save | ✅ Done | [→ Step 9](#step-9--device-settings-in-the-save) |
 | **10** | Local music folder and export | ⬜ Not started | [→ Step 10](#step-10--local-music-folder-and-export) |
 | **11** | Music rules and the music player | ⬜ Not started | [→ Step 11](#step-11--music-rules-and-the-music-player) |
 | **12** | Music and developer mode in Settings | ⬜ Not started | [→ Step 12](#step-12--music-and-developer-mode-in-settings) |
@@ -502,16 +503,20 @@ Started: 2026-11-30 15:11
 The save has a device-level block that holds the music choice and developer mode, shared by every account of the browser, kept like everything else and merged between tabs (S10, S18, S24).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/device_settings.gd` (`DeviceSettings`, D11): `defaults`, `read`, `merge`, `with_music`, `with_developer`; the music track is a string of at most 40 characters of `a–z`, `0–9`, `-` or empty; every wrong field is the default for that field.
-- [ ] `AccountsData` (D11): `book` gets the `device` key (default `defaults()`), `to_json` writes `"device"`, `from_json` reads it with `DeviceSettings.read` (a file without it gives the defaults), `merge` joins the two blocks with `DeviceSettings.merge`; `from_legacy` gives the defaults; the class comment names the field and says the version stays 4.
-- [ ] `GameState` (D11): the variable `device` (`DeviceSettings.defaults()`), `reset()` puts the defaults back, `save()` writes it (inside the book), `load_saved` and `sync_from_store` take it (the stored block when its `rev` is higher; `progress_changed` is emitted by `sync_from_store` as today). No new public function.
-- [ ] `tests/pre_run_hook.gd` needs nothing for the device (it is reset by `GameState.reset()`).
-- [ ] Tests, new files `tests/test_device_settings.gd` and `tests/test_game_state_device.gd`: the defaults (music on, no track, developer off, `rev` 0); `read` of a wrong type, a track with a space or 41 characters, an unknown key, `rev` −1 and a float with a fraction gives the default of that field only; `with_music` / `with_developer` change one field and raise `rev`; `merge` takes the higher `rev` and this tab's on a tie; a book without `device` (every v4 file of spec 15) reads with the defaults and **no account is changed** (S12); a save and reload keeps the block; **a switch of account keeps it, a reset of the current account keeps it** (device-level, not per account); a stored block with a higher `rev` from another tab replaces this tab's after `sync_from_store`, a lower one does not; `AccountsData.to_json` of a book with the block reads back equal.
-- [ ] Check: `tools\test.ps1 -Select device`, `-Select accounts_data`, `-Select save_tabs`, `-Select game_state` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/device_settings.gd` (`DeviceSettings`, D11): `defaults`, `read`, `merge`, `with_music`, `with_developer`; the music track is a string of at most 40 characters of `a–z`, `0–9`, `-` or empty; every wrong field is the default for that field.
+- [x] `AccountsData` (D11): `book` gets the `device` key (default `defaults()`), `to_json` writes `"device"`, `from_json` reads it with `DeviceSettings.read` (a file without it gives the defaults), `merge` joins the two blocks with `DeviceSettings.merge`; `from_legacy` gives the defaults; the class comment names the field and says the version stays 4.
+- [x] `GameState` (D11): the variable `device` (`DeviceSettings.defaults()`), `reset()` puts the defaults back, `save()` writes it (inside the book), `load_saved` and `sync_from_store` take it (the stored block when its `rev` is higher; `progress_changed` is emitted by `sync_from_store` as today). No new public function.
+- [x] `tests/pre_run_hook.gd` needs nothing for the device (it is reset by `GameState.reset()`).
+- [x] Tests, new files `tests/test_device_settings.gd` and `tests/test_game_state_device.gd`: the defaults (music on, no track, developer off, `rev` 0); `read` of a wrong type, a track with a space or 41 characters, an unknown key, `rev` −1 and a float with a fraction gives the default of that field only; `with_music` / `with_developer` change one field and raise `rev`; `merge` takes the higher `rev` and this tab's on a tie; a book without `device` (every v4 file of spec 15) reads with the defaults and **no account is changed** (S12); a save and reload keeps the block; **a switch of account keeps it, a reset of the current account keeps it** (device-level, not per account); a stored block with a higher `rev` from another tab replaces this tab's after `sync_from_store`, a lower one does not; `AccountsData.to_json` of a book with the block reads back equal.
+- [x] Check: `tools\test.ps1 -Select device`, `-Select accounts_data`, `-Select save_tabs`, `-Select game_state` and `tools\lint.ps1` pass.
 
 ### Notes
-Started:
+Started: 2026-11-30 15:16
+- `DeviceSettings` (new, `game/device_settings.gd`) is pure; `rev` accepts a whole non-negative number (JSON gives floats). `AccountsData.book` got a fourth parameter `device` (empty = defaults), so every caller and `SaveFiles` work unchanged; the version stays 4. `GameState.device` is a variable (still 20 public functions); `save()` merges a newer stored block in when another tab saved (the higher `rev` wins, so a tab that never touched it never overwrites another tab's choice), `sync_from_store` and `load_saved` take it, `reset()` puts the defaults back; a switch or a reset of the account (`Profile.reset_current`) does not touch it (tested).
+- When a tab saves after another tab's block has a higher `rev`, it writes that block (not its own older one): the test for "a lower stored block does not replace this tab's" checks both tabs.
+- Checks: `-Select device` 25 (16 in `test_device_settings.gd`, 9 in `test_game_state_device.gd`), `accounts_data` 16, `save_tabs` 13, `test_game_state` 103 (9 scripts), `save_data` 47, `saving_everything` 13, `profile` 48, `game_state_settings` 6, `save_data_settings` 8, `settings_account` 8, `settings_screen` 12, `accounts_panel` 15, `test_accounts.gd` 11, `game_state_accounts` 11; gdlint no problems and `gdformat` applied to `accounts_data.gd` (the only file it flagged). A broad `-Select settings` hung and was stopped; the script names were run one by one instead.
+**Done (2026-11-30 · ~25 min · Claude Sonnet 5.5)** — device block (`DeviceSettings`) in the v4 save: `AccountsData` reads, writes and merges it, `GameState.device` keeps it across account switches and resets and merges it between tabs; 25 new tests. Targeted checks above pass, lint OK · 2.08 M · CHF 1.08
 
 ---
 

@@ -9,15 +9,24 @@ extends RefCounted
 ## not speak is English; the hacks and the progress pass the checks of `SaveData`. A missing,
 ## broken or other-version text gives a book with no accounts. The old store (`SaveData`, version
 ## 1 to 3) becomes the first account by `from_legacy` and is never changed.
+## The optional top-level field `"device"` (spec 17 D11, `DeviceSettings`) holds what belongs to
+## the device, not to an account: the music choice and developer mode. The version stays 4 (a
+## new version would make an older build drop the whole file); a file without the field reads
+## with the defaults, an older build ignores it.
 
 const VERSION: int = 4
 
 
-## A book from its parts.
+## A book from its parts; `device` is `DeviceSettings.defaults()` when empty.
 static func book(
-	accounts: Array[Dictionary], current: String = "", revision: int = 0
+	accounts: Array[Dictionary], current: String = "", revision: int = 0, device: Dictionary = {}
 ) -> Dictionary:
-	return {"revision": revision, "current": current, "accounts": accounts}
+	return {
+		"revision": revision,
+		"current": current,
+		"accounts": accounts,
+		"device": device if not device.is_empty() else DeviceSettings.defaults(),
+	}
 
 
 ## The hacks of an account as `[{"id", "until"}]`.
@@ -51,6 +60,7 @@ static func to_json(saved: Dictionary) -> String:
 				"revision": saved.get("revision", 0),
 				"current": saved.get("current", ""),
 				"accounts": accounts,
+				"device": saved.get("device", DeviceSettings.defaults()),
 			}
 		)
 	)
@@ -76,7 +86,9 @@ static func from_json(text: String, now: int) -> Dictionary:
 	var current: Variant = data.get("current")
 	if not current is String or Accounts.index_of(accounts, current) < 0:
 		current = accounts[0]["id"] if not accounts.is_empty() else ""
-	return book(accounts, current, _revision(data.get("revision")))
+	return book(
+		accounts, current, _revision(data.get("revision")), DeviceSettings.read(data.get("device"))
+	)
 
 
 ## The old store's text (`SaveData`, version 1 to 3) as a book with one account, `a1` named
@@ -103,7 +115,8 @@ static func from_legacy(text: String, now: int, language: String) -> Dictionary:
 ## accounts only in the store join while there are at most 5 and their name is free; for the same
 ## id the progress is merged by `Progress.merge` (the current account's credits by their change
 ## since `credits_base`, the others' are the store's), the hacks are a union with the later end,
-## and the name, the language and the local choices stay. `current_id` is this tab's current
+## and the name, the language and the local choices stay; the device block is the one with the
+## higher `rev`, this tab's on a tie (`DeviceSettings.merge`). `current_id` is this tab's current
 ## account. Neither argument is changed.
 static func merge(
 	local: Dictionary, stored: Dictionary, credits_base: int, current_id: String
@@ -129,7 +142,11 @@ static func merge(
 	if Accounts.index_of(accounts, current) < 0:
 		current = local.get("current", "")
 	var revision: int = maxi(local.get("revision", 0), stored.get("revision", 0))
-	return book(accounts, current, revision)
+	var device: Dictionary = DeviceSettings.merge(
+		local.get("device", DeviceSettings.defaults()),
+		stored.get("device", DeviceSettings.defaults())
+	)
+	return book(accounts, current, revision, device)
 
 
 # The account of a saved entry, or an empty dictionary when it does not pass.

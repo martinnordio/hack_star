@@ -83,6 +83,10 @@ var save_blocked: bool = false
 ## A test sets a store here to use it instead of the platform's (a failing one, for example);
 ## `reset()` clears it.
 var store_override: SaveStore = null
+## What belongs to the device, not to an account (`DeviceSettings`: the music choice and
+## developer mode); saved in the accounts file, so it survives a switch or a reset of an account.
+## Change it with `DeviceSettings.with_music` / `with_developer` and call `save()`.
+var device: Dictionary = DeviceSettings.defaults()
 ## Every account of the device, `Accounts.entry` each; the current one is up to date after `save()`.
 var accounts: Array[Dictionary] = []
 ## The id of the current account; empty after `reset()` until a save is loaded (the file's
@@ -159,7 +163,7 @@ func reset() -> void:
 	replace_on_save = []
 	save_blocked = false
 	store_override = null
-	_revision = 0
+	device = DeviceSettings.defaults()
 	_credits_base = credits
 	clock = Time.get_unix_time_from_system
 	utc_offset_minutes = Time.get_time_zone_from_system()["bias"]
@@ -333,6 +337,7 @@ func load_saved() -> void:
 		return
 	accounts = book["accounts"]
 	_revision = book["revision"]
+	device = book["device"]
 	if Accounts.index_of(accounts, current_account) < 0:
 		current_account = book["current"]
 	_apply_account(Accounts.find(accounts, current_account))
@@ -354,6 +359,7 @@ func sync_from_store() -> bool:
 	if entry.is_empty():
 		return false
 	accounts = stored["accounts"]
+	device = DeviceSettings.merge(device, stored["device"])
 	_revision = stored["revision"]
 	language = entry["language"]
 	Strings.use(language)
@@ -500,8 +506,10 @@ func save() -> void:
 	var merged: bool = false
 	var stored: Dictionary = AccountsData.from_json(_store().read(), _now())
 	if stored["revision"] > _revision and not stored["accounts"].is_empty():
-		var local: Dictionary = AccountsData.book(accounts, id, _revision)
-		accounts = AccountsData.merge(local, stored, _credits_base, id)["accounts"]
+		var local: Dictionary = AccountsData.book(accounts, id, _revision, device)
+		var joined: Dictionary = AccountsData.merge(local, stored, _credits_base, id)
+		accounts = joined["accounts"]
+		device = joined["device"]
 		for replaced: String in replace_on_save:
 			var own: Dictionary = Accounts.find(local["accounts"], replaced)
 			var index: int = Accounts.index_of(accounts, replaced)
@@ -514,7 +522,7 @@ func save() -> void:
 	_revision += 1
 	_credits_base = credits
 	var written: bool = _store().write(
-		AccountsData.to_json(AccountsData.book(accounts, id, _revision))
+		AccountsData.to_json(AccountsData.book(accounts, id, _revision, device))
 	)
 	save_blocked = not written
 	if not written:
