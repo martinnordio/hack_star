@@ -15,7 +15,25 @@ extends RefCounted
 const PATTERN_SCATTER: String = "scatter"
 const PATTERN_LANES: String = "lanes"
 const PATTERN_RING: String = "ring"
-const PATTERNS: Array[String] = [PATTERN_SCATTER, PATTERN_LANES, PATTERN_RING]
+const PATTERN_CROSS: String = "cross"
+const PATTERN_PILLARS: String = "pillars"
+const PATTERN_GRID: String = "grid"
+const PATTERN_DIAGONALS: String = "diagonals"
+const PATTERN_ISLANDS: String = "islands"
+const PATTERNS: Array[String] = [
+	PATTERN_SCATTER,
+	PATTERN_LANES,
+	PATTERN_RING,
+	PATTERN_CROSS,
+	PATTERN_PILLARS,
+	PATTERN_GRID,
+	PATTERN_DIAGONALS,
+	PATTERN_ISLANDS,
+]
+## How far (metres) the rocks of an island lie from its middle.
+const ISLAND_RADIUS: Vector2 = Vector2(3.0, 2.6)
+## How many rocks make an island.
+const ISLAND_ROCKS: int = 3
 ## The grid (metres) every piece is placed on.
 const UNIT: float = 0.5
 const BORDER_THICKNESS: float = 1.0
@@ -179,6 +197,17 @@ static func _rock_candidate(
 			return _lane_rock(index, attempt, inner, rng, Vector2(long_side, short_side))
 		PATTERN_RING:
 			return _ring_rock(index, count, attempt, inner, rng, Vector2(long_side, short_side))
+		PATTERN_CROSS:
+			return _cross_rock(index, count, attempt, inner, rng, Vector2(long_side, short_side))
+		PATTERN_PILLARS:
+			var pillar: Vector2 = Vector2(short_side, short_side)
+			return _grid_rock(index, count, attempt, inner, rng, pillar, true)
+		PATTERN_GRID:
+			return _grid_rock(index, count, attempt, inner, rng, size, false)
+		PATTERN_DIAGONALS:
+			return _diagonal_rock(index, count, attempt, inner, rng, Vector2(long_side, short_side))
+		PATTERN_ISLANDS:
+			return _island_rock(index, count, attempt, inner, rng, size)
 	return _placed(size, _random_point(inner, size, rng))
 
 
@@ -210,6 +239,95 @@ static func _ring_rock(
 	var turned: Vector2 = size if absf(along.x) >= absf(along.y) else Vector2(size.y, size.x)
 	var centre: Vector2 = Vector2(cos(angle) * radius.x, sin(angle) * radius.y)
 	return _placed(turned, (centre - turned / 2.0).snappedf(UNIT))
+
+
+## Rocks along a plus: even numbers lie across (horizontal), odd ones along (vertical), on both
+## sides of an open middle.
+@warning_ignore("integer_division")
+static func _cross_rock(
+	index: int, count: int, attempt: int, inner: Rect2, rng: RandomNumberGenerator, size: Vector2
+) -> Rect2:
+	var slots: int = maxi(ceili(count / 2.0), 1)
+	var along: float = _off_middle((float(index / 2) + 0.5) / float(slots) * 2.0 - 1.0, 0.25)
+	var centre: Vector2 = inner.get_center()
+	if index % 2 == 0:
+		return _near(centre + Vector2(along * inner.size.x * 0.42, 0.0), size, attempt, inner, rng)
+	var upright: Vector2 = Vector2(size.y, size.x)
+	return _near(centre + Vector2(0.0, along * inner.size.y * 0.42), upright, attempt, inner, rng)
+
+
+## Rocks in rows and columns over the whole ground; with `stagger` every second row is moved by
+## half a cell (pillars), otherwise the blocks stand in straight rows (city blocks).
+@warning_ignore("integer_division")
+static func _grid_rock(
+	index: int,
+	count: int,
+	attempt: int,
+	inner: Rect2,
+	rng: RandomNumberGenerator,
+	size: Vector2,
+	stagger: bool
+) -> Rect2:
+	var cols: int = maxi(2, roundi(sqrt(float(count) * inner.size.x / inner.size.y)))
+	var rows: int = maxi(ceili(float(count) / float(cols)), 1)
+	var cell: Vector2 = inner.size / Vector2(cols, rows)
+	var row: int = index / cols
+	var shift: float = cell.x * 0.25 if stagger and row % 2 == 1 else 0.0
+	var centre: Vector2 = (
+		inner.position + Vector2((index % cols + 0.5) * cell.x + shift, (row + 0.5) * cell.y)
+	)
+	return _near(centre, size, attempt, inner, rng)
+
+
+## Short rocks like steps along the two diagonals of the arena, an open middle where they cross.
+@warning_ignore("integer_division")
+static func _diagonal_rock(
+	index: int, count: int, attempt: int, inner: Rect2, rng: RandomNumberGenerator, size: Vector2
+) -> Rect2:
+	var slots: int = maxi(ceili(count / 2.0), 1)
+	var step: int = index / 2
+	var along: float = _off_middle((float(step) + 0.5) / float(slots) * 2.0 - 1.0, 0.2)
+	var mirror: float = 1.0 if index % 2 == 0 else -1.0
+	var reach: Vector2 = inner.size * 0.42 * along
+	var turned: Vector2 = size if step % 2 == 0 else Vector2(size.y, size.x)
+	return _near(
+		inner.get_center() + Vector2(reach.x * mirror, reach.y), turned, attempt, inner, rng
+	)
+
+
+## Groups of `ISLAND_ROCKS` rocks round the middle of an island; the islands are spread over the
+## ground along a spiral.
+@warning_ignore("integer_division")
+static func _island_rock(
+	index: int, count: int, attempt: int, inner: Rect2, rng: RandomNumberGenerator, size: Vector2
+) -> Rect2:
+	var islands: int = maxi(ceili(float(count) / float(ISLAND_ROCKS)), 1)
+	var island: int = index / ISLAND_ROCKS
+	var angle: float = float(island) * 2.4 + 0.6
+	var share: float = sqrt((float(island) + 0.5) / float(islands)) * 0.42
+	var middle: Vector2 = inner.get_center() + Vector2(cos(angle), sin(angle)) * inner.size * share
+	var around: float = TAU * float(index % ISLAND_ROCKS) / float(ISLAND_ROCKS) + float(island)
+	var anchor: Vector2 = middle + Vector2(cos(around), sin(around)) * ISLAND_RADIUS
+	return _near(anchor, size, attempt, inner, rng)
+
+
+## Pushes a position in -1..1 away from 0: the sign stays, the size runs from `hole` to 1.
+static func _off_middle(position: float, hole: float) -> float:
+	return signf(position) * (hole + (1.0 - hole) * absf(position))
+
+
+## A rock of `size` centred near `anchor`; each try may lie further away (up to 6.5 m), so a rock
+## whose place is taken or too near a start point finds another close by. Kept inside `inner`.
+static func _near(
+	anchor: Vector2, size: Vector2, attempt: int, inner: Rect2, rng: RandomNumberGenerator
+) -> Rect2:
+	var reach: float = UNIT * float(1 + mini(floori(attempt / 8.0), 12))
+	var jitter: Vector2 = Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0))
+	var centre: Vector2 = anchor + jitter * reach
+	var corner: Vector2 = (centre - size / 2.0).snappedf(UNIT)
+	corner.x = clampf(corner.x, inner.position.x, maxf(inner.end.x - size.x, inner.position.x))
+	corner.y = clampf(corner.y, inner.position.y, maxf(inner.end.y - size.y, inner.position.y))
+	return Rect2(corner, size)
 
 
 ## A rock of `size` at `at`, kept inside `inner` and on the grid.
