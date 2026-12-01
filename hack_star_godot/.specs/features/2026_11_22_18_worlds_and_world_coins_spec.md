@@ -1,10 +1,10 @@
 # Worlds and World Coins Spec
 
 > **Author:** Martin Nordio
-> **Status:** ⬜ Requirements in progress
+> **Status:** ⬜ Not started — plan ready
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-21
-> **Branch:** `feature/worlds-and-world-coins`
+> **Last updated:** 2026-11-27
+> **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
 > **Moved from:** [2026_11_16_worlds_and_world_coins_spec.md](https://github.com/martinnordio/hack_star/blob/feature/worlds-and-world-coins/.specs/features/done/2026_11_16_worlds_and_world_coins_spec.md) (#24)
 
 ## Stage log
@@ -12,6 +12,7 @@
 | Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_16_worlds_and_world_coins_spec.md on the branch feature/worlds-and-world-coins (requirements only) |
+| 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 4.62 M (218 k in · 4.33 M cached · 73 k out) | CHF 1.44 (171 credits) | Part 2 written (sub-agent `p18-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 
 ---
 
@@ -171,4 +172,468 @@ _None — answered on 2026-11-16._
 
 # Part 2 · Plan
 
-_Written by the plan stage once Part 1 is agreed._
+## 2 · Spec Overview
+
+| Step | Description | Status | Detail |
+|------|-------------|--------|--------|
+| **1** | The 13 worlds, the three sizes and `ArenaLayout.use(world, size)` | ⬜ Not started | [→ Step 1](#step-1--the-13-worlds-the-three-sizes-and-arenalayoutuseworld-size) |
+| **2** | Layout generator (engine, three patterns, checks) | ⬜ Not started | [→ Step 2](#step-2--layout-generator-engine-three-patterns-checks) |
+| **3** | Layout recipes of all 13 worlds, 39 layouts proven | ⬜ Not started | [→ Step 3](#step-3--layout-recipes-of-all-13-worlds-39-layouts-proven) |
+| **4** | Canyon in three sizes: scenery, camera and overtime on a bigger arena | ⬜ Not started | [→ Step 4](#step-4--canyon-in-three-sizes-scenery-camera-and-overtime-on-a-bigger-arena) |
+| **5** | `WorldStyle` data, the generic `WorldBuilder` and Jungle Ruins | ⬜ Not started | [→ Step 5](#step-5--worldstyle-data-the-generic-worldbuilder-and-jungle-ruins) |
+| **6** | Looks: Neon Docks and Sky Islands (Medium, Large) | ⬜ Not started | [→ Step 6](#step-6--looks-neon-docks-and-sky-islands-medium-large) |
+| **7** | Looks: Lava Forge, Crystal Caves, Mini City | ⬜ Not started | [→ Step 7](#step-7--looks-lava-forge-crystal-caves-mini-city) |
+| **8** | Looks: Kata Jungle, Candy Factory, Robot Workshop | ⬜ Not started | [→ Step 8](#step-8--looks-kata-jungle-candy-factory-robot-workshop) |
+| **9** | Looks: Pirate Cove, Moon Base, Desert Oasis | ⬜ Not started | [→ Step 9](#step-9--looks-pirate-cove-moon-base-desert-oasis) |
+| **10** | Performance budget for every world and size (iPad) | ⬜ Not started | [→ Step 10](#step-10--performance-budget-for-every-world-and-size-ipad) |
+| **11** | World-coin rules: steps, prices, buying | ⬜ Not started | [→ Step 11](#step-11--world-coin-rules-steps-prices-buying) |
+| **12** | World-coin codes: the one data place and the 30-day rule | ⬜ Not started | [→ Step 12](#step-12--world-coin-codes-the-one-data-place-and-the-30-day-rule) |
+| **13** | Save format: world fields, old saves, merge, reset | ⬜ Not started | [→ Step 13](#step-13--save-format-world-fields-old-saves-merge-reset) |
+| **14** | `GameState` glue: wallet, earning, buying, redeeming | ⬜ Not started | [→ Step 14](#step-14--gamestate-glue-wallet-earning-buying-redeeming) |
+| **15** | Hack screen and QR page for world-coin codes | ⬜ Not started | [→ Step 15](#step-15--hack-screen-and-qr-page-for-world-coin-codes) |
+| **16** | The worlds screen: choose, lock, buy | ⬜ Not started | [→ Step 16](#step-16--the-worlds-screen-choose-lock-buy) |
+| **17** | World coins on the home screen and the result screen | ⬜ Not started | [→ Step 17](#step-17--world-coins-on-the-home-screen-and-the-result-screen) |
+| **18** | Rooms: the host's world and size, version check | ⬜ Not started | [→ Step 18](#step-18--rooms-the-hosts-world-and-size-version-check) |
+| **19** | Bots on large maps | ⬜ Not started | [→ Step 19](#step-19--bots-on-large-maps) |
+| **20** | End-to-end flow, arena smoke test and translation audit | ⬜ Not started | [→ Step 20](#step-20--end-to-end-flow-arena-smoke-test-and-translation-audit) |
+| **21** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 21](#step-21--final-check-readme-architecture-and-vocabulary) |
+
+> **Step completion protocol (required):** every time a Step is finished, in the same edit:
+> 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
+> 2. Append a **`**Done (YYYY-MM-DD · ~<duration> · <model>)**`** line to that Step's
+>    **Notes**: date, time it took, the AI model that did the work, a one-line summary and
+>    the verifying test/command result, ending with `· ~<tokens> · ~<currency> <amount>` from
+>    the `usage` script.
+>
+> The table and the Step sections must **always agree**.
+
+> **Time tracking (required for every Step):** each Step's **first task** is
+> `Record the start time in Notes` (e.g. `Started: YYYY-MM-DD HH:MM`); the Done line records
+> the finish and the duration.
+
+> **Testing notes for every Step:** run only the named test files (`tools\test.ps1 -Select <part of the file name>`); never a broad `-Select screen` or `-Select match` (they can hang). A GUT pitfall: after `watch_signals(x)` call `clear_signal_watcher()` before `x` is freed, or GUT can hang. New visible text is never written in a scene or script: it is a `Strings` key in all five languages (the ratchet list of `tests/test_no_hardcoded_text.gd` stays empty). New screen checks go into new test files (`test_screen_sizes.gd` and `test_home.gd` are at gdlint's limit); `GameState` is at the limit of 20 public methods, so it gets no new public method (D9). gdlint also limits a file to 1000 lines: big tables are split into several files.
+
+### Decisions
+
+| # | Decision | Why |
+|---|----------|-----|
+| D1 | **S0 check done.** Every statement fits the Godot game as built (specs 01–17): the arena is `ArenaLayout` (20 × 26 m, 9 start points, 3 dummies, `remove_cover` for overtime, per-world `break_cover`), the world choice is `WorldChoice` (`GameState.world`, not saved), credits, trophies (`Trophies.total`), accounts (`Profile`, `AccountsData` save v4 with a progress per account), hack codes (`GameState.redeem_code`, `HackServer`, `QrPage`), `Strings` with five languages, rooms (`RoomMatch`, `RoomProtocol`, `GuestArena`). No statement is revised. Three notes, none changes Part 1: (1) Part 1's "Already in the repository" says the arena is 30 × 24 — that is the Svelte game; in Godot today's arena is **20 × 26 m**, and "Small" means that; (2) S24 is struck through and replaced by S25 (Godot documents); (3) spec 15 said world names are never translated, but S22 asks for world and size names in all five languages, so S22 wins (D13). | The plan stage's first check. |
+| D2 | **Glimmer Isles becomes the look of the purchasable world "Sky Islands".** It is not in S4's list and "floating islands with glowing crystals and giant mushrooms" is exactly what Sky Islands is, so the world id is `sky_islands` (the old id `glimmer_isles` goes; the scenes `GlimmerIsles`, `GlimmerDecor`, `GlimmerLooks`, `baked.tscn` and their tests stay). **Sky Islands Small** is the existing hand-built scene (its own layout, the baked props, its 4 colour variations); **Medium and Large** are built by the generic `WorldBuilder` (D6) with a Glimmer-palette style (violet and teal ground, crystals, mushrooms), because the baked props sit at fixed places in a 20 × 26 m island and cannot be stretched. Baking Medium and Large props in the editor with ProtonScatter is Deferred. Nothing of the existing art is lost and no 14th world appears. | S2–S4 need exactly 3 free and "at least 10" purchasable worlds; reusing the finished Glimmer art as one of the 10 is the cheapest honest way to keep it reachable. |
+| D3 | **Sizes** (one table, `WorldSizes`, `game/world_sizes.gd`): `small` 20 × 26 (520 m², today's arena), `medium` 24 × 32 (768 m², 1.48 × the ground), `large` 28 × 38 (1064 m², 2.05 × the ground); the tests accept 1.5 ± 0.06 and 2.0 ± 0.06. Cover (rocks and bush patches) is generated at 1.0 × / 1.5 × / 2.0 × the Small count, rounded up, so a bigger size has more cover (S5). The tile size 2 m divides all of them. Size ids are `small`, `medium`, `large` (saved and sent in rooms). | S5 says "about"; whole numbers keep the 2 m ground tiles and the border walls on the grid. |
+| D4 | **Layouts are generated, not hand-drawn, by a pure seeded generator** (`game/world_layout_gen.gd`, recipes in `game/world_recipes.gd`, checks in `game/world_layout_check.gd`). Canyon Small and Sky Islands Small keep their hand-built constants (`ArenaLayout.WALLS`…, `GlimmerIslesLayout`) exactly as they are; every other world and size is `generate(recipe, size_id)`: a recipe is `{seed, pattern, rocks, bushes, rock_size, decoration}` and a pattern is one of eight shapes (`scatter`, `lanes`, `ring`, `cross`, `pillars`, `grid`, `diagonals`, `islands`). The random numbers come from a `RandomNumberGenerator` seeded from the recipe seed and the size, so every device (and every friend in a room) gets the same layout from just the ids; the room message never carries a layout. The generator keeps clear zones around the start points and dummies, leaves gaps of at least 1.6 m between cover pieces, and validates the result (`WorldLayoutCheck`: every point free, starts and dummies ≥ 4 m apart, one connected free space on a 0.25 m grid); an invalid draw is redrawn with the next sub-seed (at most 50 times, then a piece is dropped), and the tests prove all 39 layouts. | S4 "own layout" and S5 "more cover" for 13 × 3 layouts is not tractable by hand; pure data + rules fit `game/`; deterministic generation makes rooms trivial. |
+| D5 | **Start points and dummy spots** are the canyon's 9 starts and 3 dummies scaled per axis by (size ÷ Small size) and snapped to 0.5 m, so they stay ≥ 4 m apart (distances only grow), the player's start is still the bottom-most (towards the camera), and `ArenaLayout.team_starts` works as before. The cover generator keeps 2 m clear around each start and 1.5 m around each dummy. | S6: same number of fighters and Training dummies everywhere. |
+| D6 | **One data-driven builder.** `WorldStyle` (`game/world_styles*.gd`, pure data, a few files for the 1000-line limit) holds per world: colour roles (ground ×2, outside, border wall / band / top, cover block / top, bush ground, plant ×2, accent ×3, props), the **shapes** (`border_shape`, `block_shape`, `plant_shape`, `ground_pattern`: `checker`, `stripes`, `plain`, `rings`), up to 6 decoration **prop kinds** from the shared catalogue (`scenes/worlds/world_props.gd`: each kind is 2–5 primitive meshes with colour roles), the outside scenery kind, and the light (`WorldLighting.use_pack_light` format: sky, ambient, sun, fog, glow). `WorldBuilder` (`scenes/worlds/world_builder.gd`, a `Node3D` like `Canyon`: `floor_body`, `walls`, `break_cover`) renders any world from a style and the active layout using the toon materials (`ToonMaterials`), MultiMeshes for repeated pieces and one `StaticBody3D` per wall. `Canyon` (all three sizes) and the Sky Islands Small scene keep their own code (D2). No imported art, so there is no licence to record; every world is original to Hack star (S4). | S4/S5: 11 worlds × 3 sizes from primitives in the look of the fighters; one builder keeps the 33 builds testable by data. |
+| D7 | **Colour variations (`C`) stay with Canyon and Sky Islands Small**, the two worlds that have colour tables. `WorldBuilder` has no `apply_variation`, so `Arena.set_colour_variation` ignores `C` there (no toast, `GameState.colour_variation` unchanged). Lighting presets (`L`) and the saturation boost (`K`) work in every world (they only need the arena's `WorldEnvironment` and `Sun`). | Colour tables for 11 more worlds are not in the spec; ignoring a key is honest, a toast that names a variation that did nothing is not. |
+| D8 | **Saved data** stay in save format 4 (the version number does not change, as with `created` and `device`; a new version would make an older build drop the whole file). Each account's progress gets optional fields, written by `WorldSave` (`game/world_save.gd`, pure): `world_coins` (int ≥ 0), `steps_paid` (the **highest** 500-step already paid, 0, 1, 2 …, so a step pays once even if the total falls and rises again), `unlocked_worlds` (`{world_id: highest size index 0–2}`, only for what was bought: the free worlds are implied at Small, so a bought size of a free world is stored too), `world` and `world_size` (the choice), `used_codes` (`{CODE: used-at Unix seconds}`). Every field is checked on reading; unknown worlds, sizes out of range, wrong types and negative numbers are dropped; a chosen world or size that is not unlocked becomes Canyon Small. | S19, S20; the same rules as the other progress fields; "highest step" is the smallest data that gives "each step pays once". |
+| D9 | **Where the state lives.** `GameState` is at gdlint's 20 public methods, so it gets no new method. The world fields live in a helper object `GameState.worlds` (`WorldAccount`, `game/world_account.gd`, `extends RefCounted`) that holds coins, steps, unlocked worlds and used codes and has the methods `earn_for(total_trophies)`, `buy(world, size)`, `redeem(code, now)`, `choose(world, size)`, `is_unlocked(world, size)`; it calls a `saver` callable (set by `GameState` to a private method that saves and emits `progress_changed`). The choice itself stays in `GameState.world` and the new `GameState.world_size` (plain variables, like `selected_fighter`), written into the progress at each save. `GameState.award_trophies` (existing) calls `worlds.earn_for` before it saves, and `GameState.redeem_code` (existing) tries the world-coin codes first. Scenes call `GameState.worlds.buy(...)`. | Keeps the lint limit; one object to test; the working-copy pattern of the other fields (`_clear_progress`, `_fold`, `_lay_over`) is reused. |
+| D10 | **Rules are pure and separate from credits and hacks.** `WorldCoins` (`game/world_coins.gd`): `STEP_TROPHIES` 500, `STEP_REWARD` 250, `PACKAGE_PRICES` 500 / 750 / 1000 (a locked world bought up to Small / Medium / Large), `NEXT_SIZE_PRICE` 250, `steps_to_pay(total, steps_paid)`, `legacy_coins(total)`, `highest(unlocked, world)`, `price(...)`, `try_buy(coins, unlocked, world, size)` returning `{ok, reason, cost, missing, coins, unlocked}` with the reasons `coins`, `owned`, `needs_previous`, `unknown`. None of them takes the hacks list: INFINITY neither pays nor gives world coins and OPENSESAME unlocks no world (S10). A bigger size of an owned world costs 250 per step and needs the previous size (S12); on a locked world a button for size N buys everything up to N at the package price (S11), so a player can never pay twice for a size. The total of S9 is `Trophies.total(GameState.trophies)` (all fighters, created ones too). | S9–S13 are rules a test can prove without a scene. |
+| D11 | **Codes: one data place, checked locally.** `WorldCoinCodes` (`game/world_coin_codes.gd`) holds everything S17 wants in one file: `CODES` (ten `{code, coins}` entries, five 500 and five 1000), `WAIT_DAYS` 30 and the pure rules (`find`, `try_use`, `again_at`, `entries`, `date_text`). A code is 8 characters from the room alphabet (no I, O, 0, 1), drawn once from a random generator and written into the file: not a word, not derived from another, none equal to a server code (INFINITY, OPENSESAME, POWER22, HYPERCHARGE, CREATOR). They are validated **in the game**, not on the server: the server's `GET /api/hacks` list stays as it is and is not changed; `GameState.redeem_code` asks `WorldCoinCodes.find` first and only a code it does not know goes to `HackServer`, so world-coin codes also work with the server down. The 30 days are 30 × 86 400 seconds from the use, read from `GameState.clock` (a person who sets the device clock back can cheat; accepted, a server check is Deferred); the refusal shows the date (and local time zone) of the day the code can be used again, written as the language likes (`worlds.dateFormat`). A QR link `?hack=CODE` takes the same way as a typed code. | S14–S18; local validation is the author's request ("no server change"). |
+| D12 | **Redeem results.** `GameState.redeem_code` returns, besides the old `status` values, `STATUS_WORLD_COINS` (`world_coins`, with `coins`) and `STATUS_WAIT` (`wait`, with `until`), both constants of `WorldCoinCodes`; the hack screen shows them with its existing message and celebration; the used codes with their dates are a list on the hack screen (S16). | One entry point for typed, scanned and linked codes. |
+| D13 | **Texts.** A new `Strings` area `game/i18n/worlds.gd` (added to `Strings.AREAS`) has the names of the 13 worlds, the size names, the prices and messages, the world-coin texts and the date format, in `EN`, `DE`, `GSW`, `ES`, `IT`; world names are translated (S22 over the older "never translated" note). `Worlds.world_name(id)` and `WorldSizes.size_name(id)` read them; the English names are exactly S4's. Every Step that adds text adds its keys in all five languages. | S22; `test_strings.gd` and `test_no_hardcoded_text.gd` already check parity and hard-coded text. |
+| D14 | **The worlds screen replaces the small popup.** `WorldChoice` and its home node and test are removed in Step 16; `scenes/worlds_screen.tscn` / `.gd` (`Screens.WORLDS`) lists the 13 worlds as cards (a colour swatch from the style, the name, three size buttons), with the balance in the header. A size button is: **selected** (green, tick), **unlocked** (choose it; the screen then goes home), **locked, buyable** ("500", "750", "1000" on a locked world: the package up to that size; "250" for the next size of an owned world), or **locked, not buyable yet** (disabled, "needs Medium"). Tapping a buyable button pays at once like the credits unlock (no extra dialog), and shows a celebration; with too few coins nothing changes and a message says "Need N more world coins" (S13). Until then (Steps 1–15) the old popup gets a temporary row of three size buttons so every built world and size can be tried by hand. | One uniform rule per button keeps the screen and its tests small; the temporary row lets the author look at each look as it lands. |
+| D15 | **Rooms and versions (S7).** The `start` message gets `"size"` next to `"world"`. Its `"v"` is **1** when the room is Canyon Small (exactly what a previous version understands, so its players may join) and **2** for any other world or size: a previous version checks `v == 1`, so it shows the existing "this room is from another version" text and leaves (the text gets "Update the game" in all five languages). The `state` snapshots stay `"v": 1` (their format does not change). A new version accepts `v` 1 (then the world must be `canyon`, the size absent or `small`) and `v` 2 (a known world and size). The friend plays the host's world and size even if locked for it: `Arena` asks a hook (`_chosen_world()`, overridden by `GuestArena` to read `RoomClient.start_info`) instead of `GameState.world`, so the friend's own saved choice is never overwritten (spec 14 D6 set `GameState.world`; that line goes). The lobby shows the host's world and size. | S7; the old check already rejects any other `v`, so no code of a previous version has to change. |
+| D16 | **Bots on large maps.** Bots see 8 / 10 / 12 m and, with nobody in sight, walk to random free points, so in a 28 × 38 m arena two bots may long not meet. Step 19 measures with `BotMatchSim` (the world and size become parameters) how long the first contact takes in all 39 layouts. If a Large layout is more than 1.5 × slower than the same world Small, or a match with 3 bots is not decided in the match time in at least 9 of 10 seeded runs, `BotBrain` gets a search rule: after 3 s without a target the next wander point is chosen near a live opponent's position (the bot "hears" it), with an unstick side-step when a chase is blocked by cover. The rule and its numbers are pure and tested. Overtime removes the cover as today. | S6 "bots still reach the other fighters in a Large world", proven by numbers instead of by eye. |
+| D17 | **Performance (S23).** No iPad is at hand: a budget test (like `test_new_fighters_detail.gd`) caps what every world and size builds (meshes, MultiMesh instances, materials, colliders, shadow casters, nodes), with the ceilings set from a measurement of today's Canyon Small and checked in the worst match (9 fighters in a Large world); the author's check on a real iPad is part of the Review. MultiMeshes and shared materials are the way to stay under it. | S23; same method as spec 15 D24. |
+| D18 | **New accounts and the sample.** A new account starts with 0 world coins and 0 steps paid (S8). The sample progress of a device with no save has 0 coins and `steps_paid` equal to the steps of its own sample trophies, so demo trophies pay nothing. Old saves follow S20: a progress with no `steps_paid` gets `steps_paid` = the steps of its total trophies and 250 coins per step, once, because the saved result has the field. The reset of an account (`Progress.reset`) puts coins, steps, unlocked worlds, the choice and the used codes back to the start (S21). Tabs merge by `WorldSave.merge`: coins by their change since the last read (like credits), steps and unlocked sizes the higher, used-at dates the later, the choice stays local. | S8, S19–S21. |
+| D19 | **"Kata Jungle"** is a bamboo training ground with stone lanterns, wooden practice posts and cloth banners (a place to train, original); **Jungle Ruins** (free) is the ancient-temple jungle with moss blocks and vines. The two look and play differently (patterns `diagonals` and `pillars`). | The name is ambiguous; this reading keeps the 13 worlds distinct. |
+
+---
+
+## Step 1 — The 13 worlds, the three sizes and `ArenaLayout.use(world, size)`
+
+### Goal
+The game knows the 13 worlds of S4 (3 free, 10 to buy), the three sizes of S5 with their names, and the active layout takes a world **and** a size, with Canyon and Sky Islands Small exactly as today (S2, S4, S5, S22 names).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/world_sizes.gd` (`WorldSizes`, D3): `SMALL`, `MEDIUM`, `LARGE`, `SIZES` (Vector2), `COVER_SHARE`, `ids()`, `is_size`, `index_of`, `size_of(id)`, `ground_ratio(id)`, `size_name(id)` (Strings `worlds.size.<id>`).
+- [ ] `game/worlds.gd`: the 13 worlds in S4's order with `free` (Canyon, Jungle Ruins, Neon Docks), the ids of D6/D2 (`canyon`, `jungle_ruins`, `neon_docks`, `lava_forge`, `sky_islands`, `crystal_caves`, `mini_city`, `kata_jungle`, `candy_factory`, `robot_workshop`, `pirate_cove`, `moon_base`, `desert_oasis`), `world_name(id)` through `Strings`, `is_free(id)`, and a `BUILT` list of `{world, size}` the game can play now (Canyon Small and Sky Islands Small; the later Steps add the rest), `is_built(world, size)`. `Worlds.GLIMMER_ISLES` becomes `Worlds.SKY_ISLANDS` (`sky_islands`) everywhere (D2); `Worlds.is_unlocked` stays true for built worlds until Step 14.
+- [ ] `ArenaLayout.use(world_id, size_id = "small")`, `size()`, `size_id()`; `bounds()` reads the active size; a world or size that is not built yet gives Canyon Small; `remove_cover`, `team_starts`, `is_free` unchanged. `GameState.world_size` (plain variable, reset to `small`); `Arena._use_world` and `_exit_tree` pass it.
+- [ ] `Canyon`, `CanyonDecor`, `GlimmerIsles`, `GlimmerDecor` and `Arena` read `ArenaLayout.size()` and the accessors (`walls()`, `bushes()`, `decoration()`) instead of the `SIZE` / `WALLS` / `BUSHES` / `DECORATION` constants, so the Small scenery is unchanged and a bigger layout can be built (Step 4).
+- [ ] `game/i18n/worlds.gd` (new area, in `Strings.AREAS`): the 13 world names and the 3 size names in the five languages (D13); `WorldChoice` shows `world_name` and gets a temporary row of three size buttons for built sizes (D14).
+- [ ] Tests: new `tests/test_world_sizes.gd` (sizes, ratios 1.5 ± 0.06 and 2.0 ± 0.06, the 13 ids, 3 free, names in five languages), `test_world_layouts.gd` and `test_world_choice.gd` adapted (Sky Islands, names, size row), `use()` keeps Canyon / Sky Small identical to the constants.
+- [ ] Check: `tools\test.ps1 -Select world_sizes`, `-Select world_layouts`, `-Select world_choice`, `-Select arena_layout`, `-Select glimmer`, `-Select cover_removal`, `-Select strings`, `-Select hardcoded`, then `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 2 — Layout generator (engine, three patterns, checks)
+
+### Goal
+A pure, seeded generator makes a valid layout of a given size from a recipe, with the checks that prove it (S5, S6; D4, D5).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/world_layout_check.gd` (`WorldLayoutCheck`): functions on a layout dictionary `{size, walls, border_count, bushes, decoration, dummies, starts}` — `problems(layout) -> Array[String]` (empty when valid): everything inside the bounds, no overlapping walls or bushes touching walls, every start free (radius 0.4) and out of cover, starts ≥ 4 m apart, dummies free (radius 0.6), decoration free, **one connected free space** on a 0.25 m grid (every start, dummy and bush reachable from the player's start), `ground_ratio` and the cover count.
+- [ ] `game/world_layout_gen.gd` (`WorldLayoutGen`): `generate(recipe, size_id) -> Dictionary` per D4/D5: the border (4 walls as the canyon's, scaled), the scaled starts and dummies with clear zones, the cover count `ceil(small_count × COVER_SHARE)`, the patterns `scatter`, `lanes` and `ring`, the decoration spots, the retry with sub-seeds and the final fallback (drop a piece), deterministic for a recipe and size.
+- [ ] `ArenaLayout` can take a layout dictionary (`use_layout(world_id, size_id, layout)` used by `use` from Step 4 on); `remove_cover()` works on it exactly as on the constants.
+- [ ] Tests: new `tests/test_world_layout_gen.gd`: the checker finds each kind of problem on hand-made bad layouts; for three test recipes (one per pattern) × 3 sizes the result has no problems, is the same twice, differs with the seed, has 1.0 / 1.5 / 2.0 × cover, keeps 9 starts and 3 dummies, and `remove_cover()` leaves only the border and makes every cover centre free.
+- [ ] Check: `tools\test.ps1 -Select world_layout` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 3 — Layout recipes of all 13 worlds, 39 layouts proven
+
+### Goal
+Every world has its own layout in three sizes, all proven valid, with the remaining five patterns and the recipes (S4 layouts, S5, S6 start points, dummies, overtime).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `WorldLayoutGen`: the patterns `cross`, `pillars`, `grid`, `diagonals`, `islands` (so eight in all, D4).
+- [ ] `game/world_recipes.gd` (`WorldRecipes`): `get(world_id) -> Dictionary` for the 11 generated worlds, and recipes for the Medium and Large of Canyon and Sky Islands (their Small stays the hand-built constants), each with its own seed, pattern, cover counts, rock size and decoration kinds that fit the world (for example Canyon `scatter` with crate / skull / rock / bones; Jungle Ruins `pillars`; Neon Docks `lanes` with containers; Mini City `grid`; Kata Jungle `diagonals`; Pirate Cove `islands`; Robot Workshop `cross`; Crystal Caves, Candy Factory and Desert Oasis `ring` or `scatter` with different seeds). `WorldRecipes.layout(world_id, size_id)` returns the layout (the constants for Canyon / Sky Small).
+- [ ] Tests: new `tests/test_world_layouts_all.gd` over **every world × size (39)**: no problems from `WorldLayoutCheck`, size ratios, cover counts grow with the size, Small layouts of the 13 worlds are pairwise different, identical on a second call, starts are free and ≥ 4 m apart, the player's start is the bottom-most, dummies free, every bush and start reachable, after `remove_cover()` only the border remains and every former cover centre is free, `team_starts(1..3)` use every point once.
+- [ ] Check: `tools\test.ps1 -Select world_layout` and `tools\lint.ps1` pass (the 39-layout test runs in a few seconds; if it is slow, build each layout once in `before_all`).
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 4 — Canyon in three sizes: scenery, camera and overtime on a bigger arena
+
+### Goal
+Canyon (a free world) can be played in Small, Medium and Large: the active layout comes from the recipes, the existing `Canyon` scenery, the camera and the overtime cover break work on the bigger arena (S2 Canyon, S5, S6 overtime).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `ArenaLayout.use(world_id, size_id)` takes the layouts from `WorldRecipes.layout`; `Worlds.BUILT` gets Canyon Medium and Large.
+- [ ] `Canyon` builds from the active layout at any size: floor collision and tiles from `size()` (tile grid stays whole), outside plane and outside boulders grow with the size, `wall_height` and every loop read the accessors (Step 1), `CanyonDecor` places flags, birds and the stream by `size()`.
+- [ ] `Arena`: the camera views (Classic, Close, Overview, Low, Side, Diagonal, Cinematic) and the near-wall rule use the active bounds; the Overview fits a Large arena (up to `CAMERA_MAX_DISTANCE`) in the five window sizes; Training dummies and `Fighter` start from the layout; `_exit_tree` puts the choice back.
+- [ ] Tests: new `tests/test_canyon_sizes.gd` (the built `Canyon` has one body per wall and a floor collision of the size at the three sizes; Small is unchanged against the pinned values of `test_canyon_look.gd`; a Large arena frames Overview at the five window sizes; `break_cover` on Large frees every rock and hides the cacti on the removed patches), plus the adjusted `test_arena_framing.gd` / `test_canyon_look.gd` where they read constants.
+- [ ] Check: `tools\test.ps1 -Select canyon`, `-Select arena_framing`, `-Select cover_removal`, `-Select camera_views`, `-Select world_decor` and `tools\lint.ps1` pass; by hand in the Training arena (temporary row, Step 1) Canyon Medium and Large look right.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 5 — `WorldStyle` data, the generic `WorldBuilder` and Jungle Ruins
+
+### Goal
+Any world can be drawn from a style by one builder, proven with Jungle Ruins (free) in three sizes, including overtime (S4 looks, S5, S6 overtime; D6, D7).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/world_styles.gd` (`WorldStyles`): the style format of D6, `get(world_id)`, `missing(style) -> Array[String]` (empty when every role, shape, prop kind and light key the builder needs is present), and the Jungle Ruins style (own palette, `ground_pattern`, mossy block cover, vine / fern plants, props such as `pillar_stump`, `statue_head`, `vine_pot`, `lantern_stone`).
+- [ ] `scenes/worlds/world_looks.gd` (`WorldLooks`): role → material from a style through `ToonMaterials` (outlined and instanced), cached per world, so every piece of a world shares materials.
+- [ ] `scenes/worlds/world_props.gd` (`WorldProps`): `build(kind, style, parent)` for the props of Jungle Ruins (each 2–5 primitive meshes), plus the generic block, border and plant shapes the style names.
+- [ ] `scenes/worlds/world_builder.gd` (`WorldBuilder`, D6): floor and collision, ground tiles by `ground_pattern`, outside scenery, border and cover blocks (one `StaticBody3D` each, heights as `Canyon`), bush ground and plants (MultiMesh, with the `transforms` meta like `Canyon`), decoration from the layout, light from the style, `break_cover(removed, effects)` (frees the bodies, hides plants and props on the removed rects with `CoverBreak`, debris in the style's colours), no `apply_variation` (D7).
+- [ ] `Arena._use_world`: a world that is not Canyon and not Sky Islands Small is built by `WorldBuilder` (node `World`, replacing the scene's `Canyon` as `GlimmerIsles` does); `Arena.world()` finds it; `set_colour_variation` ignores `C` when the world has no `apply_variation` (D7). `Worlds.BUILT` gets Jungle Ruins × 3.
+- [ ] Tests: new `tests/test_world_builder.gd` (`WorldStyles.missing` is empty for every built style; the built Jungle Ruins has one body per wall and a floor collision of the size at the three sizes, plants only on bush patches, break_cover frees every rock body and hides what stood on removed cover, a second `break_cover` does nothing, a `MatchArena` and the Training arena start in it, `C` changes nothing) and `test_world_styles.gd` (palettes of the built worlds are visibly different from each other and from Canyon's and Sky Islands': a colour distance of ground and wall above a limit set from the measured Canyon–Sky distance).
+- [ ] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles`, `-Select canyon`, `-Select glimmer_isles`, `-Select light_presets`, `-Select colour_variations` and `tools\lint.ps1` pass; by hand Jungle Ruins in Training at three sizes.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 6 — Looks: Neon Docks and Sky Islands (Medium, Large)
+
+### Goal
+The second free world, Neon Docks, and Sky Islands Medium and Large are built in their own look (S2, S4, S5; D2).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] Styles in `game/world_styles.gd` (or the next `world_styles_*.gd` file when it nears 1000 lines): **Neon Docks** (night harbour: dark planks and steel, glowing signs; container blocks, crane posts, barrels, lamps, cones; light with glow) and **Sky Islands** for Medium and Large only (Glimmer palette: violet ground, teal and gold accents; crystal ridges, glow ferns, mushrooms, crystal clusters). Small keeps the baked scene.
+- [ ] New prop and shape kinds in `WorldProps` for these two (container, lamp, barrel, cone, crane_post, crystal, mushroom, glow fern).
+- [ ] `Arena._use_world`: Sky Islands Small → `GlimmerIsles`; Sky Islands Medium / Large → `WorldBuilder`; `Worlds.BUILT` gets Neon Docks × 3 and Sky Islands Medium and Large.
+- [ ] Tests: the data-driven tests of Step 5 pick the new worlds up (`missing` empty, distinct palettes, builds at every built size, break_cover); add a check that Sky Islands Small still uses `GlimmerIsles` and its own colour variations, and that Medium / Large ignore `C`.
+- [ ] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles`, `-Select glimmer`, `-Select colour_variations` and `tools\lint.ps1` pass; by hand both worlds at every built size.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 7 — Looks: Lava Forge, Crystal Caves, Mini City
+
+### Goal
+Three purchasable worlds are built in their own look at three sizes (S3, S4, S5).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] Styles: **Lava Forge** (black basalt ground, glowing orange cracks and lava pools as decoration, forge blocks and anvils, ember plants; warm glowing light), **Crystal Caves** (deep blue stone, ice-blue and magenta crystal cover and stalagmites, dark ceiling-like sky), **Mini City** (grey streets with road stripes, small buildings as cover blocks, trees in planters as bush patches, lamps, benches, bright day).
+- [ ] New props and shapes in `WorldProps` (anvil, lava_pool, ember, stalagmite, crystal_cluster, building_block, planter_tree, bench, street_lamp, …); a style may reuse a kind of an earlier world.
+- [ ] `Worlds.BUILT` gets the three worlds × 3 sizes (the lists are checked against the recipes by the tests of Step 3).
+- [ ] Tests: the data-driven tests of Step 5 (complete style, distinct palette, builds at three sizes, break_cover) pick the worlds up; add a check that no two worlds share the same `block_shape` + `plant_shape` + `ground_pattern` triple.
+- [ ] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles` and `tools\lint.ps1` pass; by hand each world at Small and Large.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 8 — Looks: Kata Jungle, Candy Factory, Robot Workshop
+
+### Goal
+Three more purchasable worlds are built in their own look at three sizes (S3, S4, S5; D19).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] Styles: **Kata Jungle** (D19: bamboo grove, pale wooden practice floor, stone lanterns, wooden posts, cloth banners), **Candy Factory** (pastel pink and mint floor, giant sweets and candy-cane pillars as cover, jelly and lollipop plants, conveyor stripes, bright light), **Robot Workshop** (steel plates with hazard stripes, machine blocks, gear and pipe props, cables as plants, blue-white light).
+- [ ] New props and shapes in `WorldProps` (stone_lantern, bamboo, post, banner, candy_cane, lollipop, jelly, conveyor, gear, pipe, machine_block, …).
+- [ ] `Worlds.BUILT` gets the three worlds × 3 sizes.
+- [ ] Tests: as Step 7 (they cover the new worlds by data).
+- [ ] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles` and `tools\lint.ps1` pass; by hand each world at Small and Large.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 9 — Looks: Pirate Cove, Moon Base, Desert Oasis
+
+### Goal
+The last three purchasable worlds are built; all 13 worlds exist in all three sizes (S3, S4, S5).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] Styles: **Pirate Cove** (planks and sand with shallow water around, crates, barrels and ship-hull pieces as cover, palms and reeds, a chest and anchors, sunset light), **Moon Base** (grey regolith with craters, white habitat modules, antenna and solar panels, low-light dark sky with stars), **Desert Oasis** (dunes of pale sand — Canyon stays the orange one —, palm and reed clusters around a pool as bush patches, sandstone blocks, bright light).
+- [ ] New props and shapes in `WorldProps` (palm, reed, crate_stack, anchor, chest, crater, habitat_module, antenna, solar_panel, dune, pool, …).
+- [ ] `Worlds.BUILT` equals all 13 worlds × 3 sizes; a test asserts `Worlds.BUILT` has 39 entries and every recipe, style and name exists for every world.
+- [ ] Tests: as Step 7 (data-driven), plus the 39-entry check.
+- [ ] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles`, `-Select world_sizes` and `tools\lint.ps1` pass; by hand each world at Small and Large.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 10 — Performance budget for every world and size (iPad)
+
+### Goal
+Every world in every size, and the worst match in a Large world, stays under a budget that keeps it smooth on an iPad (S23, S6 overtime in every world; D17).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `tests/test_world_budget.gd` (like `test_new_fighters_detail.gd`): a helper measures a built world — `MeshInstance3D` count, MultiMesh instances, distinct materials, `StaticBody3D` count, shadow casters, total nodes — first for **Canyon Small today** (the baseline, printed and pinned as `_largest_today`), then for all 39 builds; ceilings: Large ≤ 2.5 × the Small of the same world and ≤ an absolute cap set with headroom from the measurement, at most 40 colliders, at most a fixed number of materials, no node made while a frame runs, and the worst match (a `MatchArena` in each Large world with 9 fighters, `MAX_MATCH_MESHES` of the detail test plus the world) under a total cap.
+- [ ] Fix what is over the cap in the builders: merge repeated pieces into MultiMeshes, share materials, turn shadows off for small props and ground tiles, thin out outside scenery on Small. No gameplay or layout change.
+- [ ] Overtime in every world: a test that builds each of the 39, calls `break_cover` with `ArenaLayout.remove_cover()` and checks that only the border bodies remain and no cover mesh stays visible on a removed rect.
+- [ ] Check: `tools\test.ps1 -Select world_budget`, `-Select world_builder`, `-Select new_fighters_detail` and `tools\lint.ps1` pass; the real iPad check is the author's at the Review (noted in Notes).
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 11 — World-coin rules: steps, prices, buying
+
+### Goal
+The rules of earning and spending world coins exist as pure functions with tests, separate from credits and hacks (S9, S10, S11, S12, S13; D10).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/world_coins.gd` (`WorldCoins`, D10): the constants, `steps_to_pay`, `legacy_coins`, `highest`, `is_unlocked(unlocked, world, size)`, `price(unlocked, world, size)`, `try_buy(coins, unlocked, world, size)` (result dictionary with the new `coins` and `unlocked`, nothing changed when `ok` is false), `Worlds.is_unlocked` switches to these rules (free worlds at Small are always unlocked).
+- [ ] Tests: new `tests/test_world_coins.gd`: steps (499 → 0; 500 → 1 and 250; 1240 → 2 and 500; a jump over two steps pays both; the total falling and rising again pays nothing twice), `legacy_coins(1240) = 500`, the package prices 500 / 750 / 1000, 250 for the next size of an owned world (free worlds too), Large needs Medium (`needs_previous`) on an owned world, `owned` for something already unlocked, `coins` with the missing amount, a free world's Medium costs 250, nothing changes on a refusal, and that no function takes the hacks (the unlock-all and infinite-credits hacks have no effect: a test with both on gives the same numbers).
+- [ ] Check: `tools\test.ps1 -Select world_coins` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 12 — World-coin codes: the one data place and the 30-day rule
+
+### Goal
+Ten world-coin codes and the once-per-30-days rule live in one file, with pure rules and tests (S14, S15, S17; D11).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/world_coin_codes.gd` (`WorldCoinCodes`, D11): `CODES` (five of 500, five of 1000; the implementer draws ten distinct 8-character codes from the room alphabet once and writes them in), `WAIT_DAYS` 30, `STATUS_WORLD_COINS`, `STATUS_WAIT`, `find(text)` (uses `Hacks.normalize_code`; also the code inside a link, `Hacks.code_from_scan`), `try_use(code, used_codes, now)` → `{status, coins, until, used_codes}`, `again_at(used_at)`, `entries(used_codes, now)` (the list for the hack screen: code, used-at, again-at, ready), `date_text(unix, utc_offset_minutes)` (`worlds.dateFormat` per language, with the key in all five languages).
+- [ ] Tests: new `tests/test_world_coin_codes.gd`: ten codes, five 500 and five 1000, unique, 8 characters of the alphabet, none equal to a server code (the five are copied into the test with a comment), normalisation (case, spaces, a `?hack=` link), the first use gives the coins and records the time, a second use 29 days 23 h later is refused with the right date, exactly 30 days later works again, another account's dictionary is independent, a reset (`{}`) makes every code usable at once, the date text in five languages, and that the amounts, the days and the list are read only from this file (a test changes the constants through a duplicate and sees the rules follow).
+- [ ] Check: `tools\test.ps1 -Select world_coin_codes`, `-Select strings` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 13 — Save format: world fields, old saves, merge, reset
+
+### Goal
+The progress of an account saves and loads coins, steps paid, unlocked worlds and sizes, the choice and the used codes, old saves migrate once, tabs merge and a reset clears it all (S19, S20, S21; D8, D18).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/world_save.gd` (`WorldSave`, pure): `starting()`, `read(saved, total_trophies)` (every field checked as in D8; a progress without `steps_paid` gets the S20 migration: `steps_paid` and 250 coins per step of the total trophies), `merge(local, stored, coins_base)` (D18), `reset()`, `fields_of(progress)`.
+- [ ] `SaveData.read_progress` calls `WorldSave.read` with the total of the trophies it just read; `Progress.starting()` / `sample()` / `reset()` / `merge()` and `AccountsData.merge` use `WorldSave` (D18: the sample has the steps of its trophies and no coins); the legacy path (`AccountsData.from_legacy`, save versions 1–3) migrates the same way. The save version stays 4.
+- [ ] Tests: new `tests/test_world_save.gd` and additions where existing save tests are (`test_save_data_*.gd` untouched except new cases in a new file): a round trip of every field, every wrong value dropped, a chosen world that is not unlocked becomes Canyon Small, an old save with 1240 trophies gets 2 steps and 500 coins once (and not a second time after saving and loading again), 499 gets nothing, a version-1/2/3 legacy save gets the migration, an account made in spec 15 (no world fields) gets it, `Progress.reset` clears everything including used codes, two accounts keep separate fields, the merge of two tabs (coins by change, steps and sizes the higher, the later used-at date, the choice local).
+- [ ] Check: `tools\test.ps1 -Select world_save`, `-Select save_data`, `-Select accounts_data`, `-Select progress`, `-Select saving_everything`, `-Select save_tabs` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 14 — `GameState` glue: wallet, earning, buying, redeeming
+
+### Goal
+The game earns world coins per 500 trophies, buys worlds and sizes, redeems the world-coin codes, keeps all of it per account and saved, separate from credits and hacks (S8, S9, S10, S13, S15, S19, S21; D9, D12).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `game/world_account.gd` (`WorldAccount`, D9): the fields, `earn_for`, `buy`, `redeem`, `choose`, `is_unlocked`, `saver`.
+- [ ] `GameState`: `var worlds: WorldAccount`, `var world_size`; `_clear_progress`, `_fold`, `_lay_over`, `reset`, `sync_from_store` and `save` carry the world fields (a `_world_coins_base` for the merge); the private saver saves and emits `progress_changed`; `award_trophies` earns the steps before saving and returns `reward["world_coins"]`; `redeem_code` tries `WorldCoinCodes` first and returns the results of D12; no new public method (check `gdlint`).
+- [ ] `MatchRewards.give` puts `world_coins` into `GameState.last_result` (the amount earned, absent when none).
+- [ ] Tests: new `tests/test_game_state_worlds.gd`: crossing 500 pays 250 once and `last_result` has it, the step pays once after a fall and a rise, a jump over two steps pays 500, a purchase takes the coins and unlocks at once (Small 500, Small + Medium 750, all 1000; next size 250), too few coins refuses with the missing amount and changes nothing, INFINITY gives no coins and does not make a world free, UNLOCK_ALL unlocks no world, a world-coin code adds its coins and the server is not asked (the `HackServer.fake_responder` is not called), the second use is refused with the date, the code works again after 30 days (fake `clock`), accounts are separate, a reset resets all, everything survives `save()` / `load_saved()`, the choice is kept per account, `progress_changed` is emitted.
+- [ ] Check: `tools\test.ps1 -Select game_state`, `-Select match_trophies`, `-Select match_credits_power`, `-Select hack` and `tools\lint.ps1` pass (precise names, never the broad `-Select match`).
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 15 — Hack screen and QR page for world-coin codes
+
+### Goal
+A player can type or scan a world-coin code, sees the result or the date to wait for and the list of used codes, and the QR page lists and prints the codes with their amounts (S14, S15, S16, S18, S22; D11, D12).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `hack_screen.tscn` / `.gd`: the two new results in `submit` (celebration "+500 world coins!", the refusal "Already used. This code works again on 12 Jan 2027."), and a section "World-coin codes used" listing each used code with its date and "ready again" / the date (from `WorldCoinCodes.entries`), refreshed on `progress_changed`; the texts are `Strings` keys in five languages.
+- [ ] `qr_page.gd`: after the password the ten world-coin codes are listed first from `WorldCoinCodes.CODES` (name "500 world coins", the code, the QR of `Hacks.link(game_address, code)`, **Save image**), without waiting for the server; the server's hack rows follow when the list loads (a server that is down still shows the world-coin rows and the existing message).
+- [ ] Tests: new `tests/test_hack_screen_worlds.gd` and `tests/test_qr_page_worlds.gd` (a typed, a scanned and a start-link code give the same result, the wait date text in five languages, the used list, the QR rows with their amounts and a working save image, the server down); the five-size fit check of the two screens in a new file `tests/test_screen_sizes_worlds.gd`.
+- [ ] Check: `tools\test.ps1 -Select hack_screen`, `-Select qr_page`, `-Select screen_sizes_worlds`, `-Select qr_code` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 16 — The worlds screen: choose, lock, buy
+
+### Goal
+The player sees every world with its sizes, locked ones with their prices, buys with world coins and chooses a world and size for Play, Training and a room, kept per account (S1, S2, S3, S11, S12, S13, S22, S23; D14).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] Icons `world_coin` (and, if missing, `lock`) in `scenes/ui/icons.gd`; `scenes/ui/world_card.gd` (`WorldCard`: swatch strip from the style's colours, the name, three size buttons with the states of D14).
+- [ ] `scenes/worlds_screen.tscn` / `.gd` (`WorldsScreen`, `Screens.WORLDS`): header with Back and the balance chip, a scrolling list of the 13 cards in S4's order (free ones first), a size button chooses (sets `GameState.world` / `world_size`, saves, goes home) or buys (`GameState.worlds.buy`, the `Celebration`, "Need N more world coins" with nothing changed); follows `progress_changed`, language and window size; the first time (no choice) Canyon Small is marked.
+- [ ] Home: the world button opens the screen (`Screens.WORLDS`); `WorldChoice`, its node in `home.tscn` and `tests/test_world_choice.gd` are deleted, with the temporary size row of Step 1 (D14).
+- [ ] Tests: new `tests/test_worlds_screen.gd` (every button state: selected, unlocked, buyable with each price, not buyable yet, free world sizes at 250; a purchase and its refusal; choosing saves and survives a reload; the first choice is Canyon Small) and `tests/test_worlds_screen_sizes.gd` (five window sizes, portrait and landscape, every button ≥ 44 px, scrolls to the last card, touch and mouse presses through `ui_input.gd`).
+- [ ] Check: `tools\test.ps1 -Select worlds_screen`, `-Select home_account`, `-Select home_look`, `-Select theme_look`, `-Select back_button` and `tools\lint.ps1` pass (not the broad `-Select screen`).
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 17 — World coins on the home screen and the result screen
+
+### Goal
+The balance is shown next to the credits on the home screen, the home world button names the chosen world and size, and the match result shows the world coins just earned (S8, S9, S22).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `home.tscn` / `home.gd`: a `WorldCoinsChip` next to the `CreditsChip` (always the number, also with INFINITY), the world button text "Canyon · Small"; follows `progress_changed` and the language.
+- [ ] `result_screen.tscn` / `.gd`: a `WorldCoinsChip` ("+250 world coins", the coin icon) shown only when `last_result["world_coins"]` is above 0; documented in `GameState.last_result`.
+- [ ] Tests: new `tests/test_home_worlds.gd` and `tests/test_result_worlds.gd` (the chip values and visibility, the button text in five languages, a result that crosses 500 shows +250 once and the next result shows none), five-size fit for both screens in `tests/test_screen_sizes_worlds.gd`.
+- [ ] Check: `tools\test.ps1 -Select home_worlds`, `-Select result_worlds`, `-Select result_screen`, `-Select home_account`, `-Select screen_sizes_worlds` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 18 — Rooms: the host's world and size, version check
+
+### Goal
+In a room the host's world and size are used; friends play there even if locked for them; a previous version joins only Canyon Small and is told to update otherwise (S7, S22; D15).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `RoomProtocol`: `start_version(world, size)` (1 for Canyon Small, else 2, constant `WORLDS_VERSION`), `RoomProtocol.start` uses it; `state` stays `VERSION` 1. `RoomMatch.plan_start(…, world, size, …)` adds `"size"`; `is_valid` as D15; `settings_from` unchanged.
+- [ ] `Arena._chosen_world()` hook (Canyon / own choice by default); `GuestArena` overrides it with the start message; `Lobby._enter_guest` no longer writes `GameState.world`; the host's lobby and the friend's waiting screen show "World: Pirate Cove · Large" (`Strings`); the `room.error.version` text says "Update the game" in the five languages.
+- [ ] Tests: new `tests/test_room_worlds.gd`: for all 39 world × size pairs the start message is valid for the new version, `v` is 1 only for Canyon Small, and a copy of the previous version's check (`v == 1` and a known old world) accepts only Canyon Small; a friend with nothing unlocked plays a locked Large world; the friend's own saved choice and wallet are unchanged after the match; a start with an unknown size or a `v` 2 with a missing size is refused; adjust `test_room_start.gd`, `test_lobby_screen.gd`, `test_guest_arena.gd`, `test_room_host.gd`, `test_match_room_host.gd`.
+- [ ] Check: `tools\test.ps1 -Select room_worlds`, `-Select room_start`, `-Select lobby_screen`, `-Select guest_arena`, `-Select room_protocol`, `-Select match_room_host`, `-Select room_host` and `tools\lint.ps1` pass; the end-to-end room test `tests\e2e\e2e_rooms.gd` needs the server and is run only if it is available.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 19 — Bots on large maps
+
+### Goal
+Bots find and fight the others in every world and size, Large included (S6; D16).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `BotMatchSim`: the world and size are parameters (`run_match(…, world, size)`), the layout is put back afterwards; a helper measures the seconds until the first fighter is within another's sight and the share of seeded matches decided in the match time.
+- [ ] Measure all 39 layouts (4 fighters, Easy / Normal / Hard bots, 10 seeds), write the numbers in the Notes, and apply D16: if the rule's thresholds fail, add the search rule and the unstick side-step to `BotBrain` (pure; new constants next to the others; `MatchArena` passes the opponents it already passes) and tune until a Large layout is within 1.5 × its Small and 9 of 10 matches are decided.
+- [ ] Tests: new `tests/test_bot_worlds.gd` (the measured thresholds for every world × size with fixed seeds, overtime opens every layout so two bots meet, the search rule's choices); the existing `test_bot_brain.gd`, `test_bot_match_sim.gd`, `test_type_fairness.gd` (fixed numbers of the canyon) still pass unchanged.
+- [ ] Check: `tools\test.ps1 -Select bot_worlds`, `-Select bot_brain`, `-Select bot_match_sim`, `-Select type_fairness` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 20 — End-to-end flow, arena smoke test and translation audit
+
+### Goal
+The whole feature works together: earning, buying, choosing and playing in a bought Large world, in all five languages, with no hard-coded text (S1–S3, S8–S13, S22, S23).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `tests/test_worlds_flow.gd` (like `test_mvp_flow.gd`): a new account with 995 trophies → a match that crosses 1000 trophies (the steps 500 and 1000 are both new) → +500 world coins on the result screen → buy Pirate Cove Small for 500 → the next size costs 250, so the test adds coins and buys Medium and Large → choose Large → a `MatchArena` starts in it with the right layout and the player at the layout's start → overtime breaks the cover → the result → reload the save → the choice, the unlocked sizes and the coins are still there; the same flow for Training.
+- [ ] `tests/test_worlds_smoke.gd`: a Training arena and a `MatchArena` start for every one of the 39 world × size pairs without an error, and the active layout is put back to the player's choice on leaving (run the 13 Large worlds in the match scene and the rest in Training so the run stays short).
+- [ ] Translation audit: a test (in `tests/test_worlds_languages.gd`) that every `worlds.*`, `hackScreen.*`, `qr.*` and `home.*` key added by this spec exists in all five languages, has the same `{parameters}` in each and is not the English text where it must be translated (the world names may be the same word in some languages); `test_no_hardcoded_text.gd` stays with an empty ratchet.
+- [ ] Check: `tools\test.ps1 -Select worlds_flow`, `-Select worlds_smoke`, `-Select worlds_languages`, `-Select strings`, `-Select hardcoded` and `tools\lint.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Step 21 — Final check, README, architecture and vocabulary
+
+### Goal
+What worked before still works, and the documents describe worlds, sizes, world coins, prices and the world-coin codes (S25; the old S24 is replaced by S25).
+
+### Tasks
+- [ ] Record the start time in Notes below.
+- [ ] `hack_star_godot\README.md` (a section "Worlds, sizes and world coins": the 13 worlds, sizes, prices, earning, the codes' place `game/world_coin_codes.gd`, how to play a world, the `-Select` names of the new tests) and `docs\architecture.md` (the screens `WorldsScreen` / `WorldCard`, the scenery `Canyon` / `GlimmerIsles` / `WorldBuilder` / `WorldProps` / `WorldLooks`, the rules `WorldSizes`, `Worlds`, `WorldLayoutGen`, `WorldLayoutCheck`, `WorldRecipes`, `WorldStyles`, `WorldCoins`, `WorldCoinCodes`, `WorldSave`, `WorldAccount`, `ArenaLayout.use(world, size)`, the saved-progress paragraph with the new fields, the room `start` message with `size` and `v` 2, the Languages section's note on world names, the tests and the budget).
+- [ ] `Vocabulary` (`game\vocabulary.gd` and the vocab strings): "World" and "World coins" (and the test's word count); `ControlsHelp.how_to_play()` gets a short "Worlds" section; the Info texts that say there is one arena or that `C` changes colours name Canyon and Sky Islands Small (D7).
+- [ ] `hack_star_godot\.specs\features\README.md`: this spec's row to `implemented`.
+- [ ] Check: the whole `tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
+
+### Notes
+<!-- On completion, append the Done line. -->
+
+---
+
+## Deferred Items
+
+| Task | Reason | Target Spec |
+|------|--------|-------------|
+| Baked (ProtonScatter) props for Sky Islands Medium and Large | The baked props are editor work for one 20 × 26 m island; Medium and Large use the generic builder in the same palette (D2) | none |
+| Colour variations (`C`) for the 11 other worlds | Not in the spec; they have one look each (D7) | none |
+| Checking the world-coin codes' 30 days on the server (a clock set back cannot cheat) | The author asked for local validation and no server change (D11) | none |
+| Measuring smoothness on a real iPad | No device at hand; a budget test stands in (D17); it is the author's check at the Review | none |
+| World-specific music or ambient sound | Not in the spec | none |
+| Bot behaviour tuned per world (cover use, ambushes) | S6 only asks that bots reach the others (D16) | none |
+
+---
+
+## Review Log
+
+| Date | Reviewer | Scope | Outcome | Findings |
+|------|----------|-------|---------|----------|
+| _YYYY-MM-DD_ | _AI assistant (model) / person_ | _requirements / plan / diff_ | _Approve / Request changes_ | _notes_ |
+
+---
+
+## Definition of Done
+
+- [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
+- [x] Plan · Part 2 written; every Step has a goal and tasks
+- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [ ] Review · review page written; no Blocking finding open
+- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted
