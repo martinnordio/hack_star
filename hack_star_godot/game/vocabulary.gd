@@ -41,6 +41,8 @@ const IDS: Array[String] = [
 	"reset",
 	"createFighter",
 	"creator",
+	"music",
+	"about",
 ]
 
 
@@ -70,4 +72,5 @@ static func _numbers() -> Dictionary:
 		"accounts": Accounts.MAX_ACCOUNTS,
 		"cost": CreatedFighters.CHANGE_COST,
 		"fighters": CreatedFighters.MAX_CREATED,
+		"skins": CreatedSkins.MAX_SKINS,
 	}

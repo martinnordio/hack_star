@@ -12,7 +12,7 @@ codes: a hack screen to type or scan a code, the five hacks, and a QR code page 
 |--------|------|
 | `project.godot` | The Godot project (open this file in the editor) |
 | `scenes/` | Screens and objects (`.tscn`) with their scripts |
-| `game/` | Pure rules (movement, fighters, accounts and progress in `Accounts`, `Progress` and `AccountsData`, created fighters in `CreatedFighters`, the QR password in `QrPassword`, the languages in `Languages` and `Strings` with the texts in `game/i18n/`, fighter types in `FighterTypes`, normal attacks and Supers in `Attacks`, shot paths in `Ballistics`, the bot-only match simulation in `BotMatchSim`, Prestige, rarity, credits and power in `Economy`, match options and overtime in `MatchSettings` and `Match`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code, and the rooms for playing with friends: `RoomProtocol`, `RoomLink`, `Teams`, `RoomMatch`, `RoomHost`, `RoomSnapshot`, `SnapshotBuffer`) without scenes |
+| `game/` | Pure rules (movement, fighters, accounts and progress in `Accounts`, `Progress` and `AccountsData`, created fighters in `CreatedFighters` and their skins in `CreatedSkins`, the device's music and developer settings in `DeviceSettings`, the music rules in `MusicLibrary`, the About credits in `AboutCredits`, the developer code in `DeveloperMode`, the music tools of the developer page in `game/dev/`, the QR password in `QrPassword`, the languages in `Languages` and `Strings` with the texts in `game/i18n/`, fighter types in `FighterTypes`, normal attacks and Supers in `Attacks`, shot paths in `Ballistics`, the bot-only match simulation in `BotMatchSim`, Prestige, rarity, credits and power in `Economy`, match options and overtime in `MatchSettings` and `Match`, skin prices and the skin of the day in `Shop`, sample progress, vocabulary, hacks, save file, QR code, and the rooms for playing with friends: `RoomProtocol`, `RoomLink`, `Teams`, `RoomMatch`, `RoomHost`, `RoomSnapshot`, `SnapshotBuffer`) without scenes |
 | `tests/` | Automated tests (GUT); `tests/support/` has the `FakeRoomServer`, `save_files.gd` (writes a save file with accounts) and `text_audit.gd` (the visible texts of a screen); `tests/pre_run_hook.gd` sets the test save file and cleans up between test scripts; `tests/e2e/` the room tests against the real server (see [Tests](#commands)) |
 | `docs/` | The architecture: where each part lives and what comes next ([architecture](docs/architecture.md)); how a drawing becomes a fighter ([drawing to fighter](docs/drawing_to_fighter.md)); which drawing tools to use ([drawing tools](docs/drawing_tools.md)) |
 | `addons/gut/` | GUT 9.7.1, the test tool, with its licence |
@@ -324,7 +324,9 @@ tests of this feature: `.\tools\test.ps1 -Select super_meter`, `-Select hack_hyp
 saves the choice at once, on the device (see **Saved** below), and the screen shows the choice
 ("Hard · 3 bots"). Progress saved before this existed keeps working and gives the default. Settings
 also has the **language** of the account (one button per language) and **Reset coins and trophies**
-(see [Languages](#languages) and [Accounts and reset](#accounts-and-reset)).
+(see [Languages](#languages) and [Accounts and reset](#accounts-and-reset)), the **Music** switch and
+the choice of track (for the whole device; see [Music and the developer page](#music-and-the-developer-page)),
+**About** (the game's version, the music credits and the MIT licence) and **Developer mode**.
 
 ## Trophies and Prestige
 
@@ -453,7 +455,9 @@ add, rename, switch, reset, language, create and change a fighter) and `GameStat
 
 The Fighters list has a **Create a fighter** card. The creator (`scenes/creator.tscn`) takes a
 name (1–12 characters), one of the five types, a main and a second colour (eight each), one of
-three heads and one of three bodies, with a live 3D preview. The first fighter is free and usable
+five heads, one of five bodies, hands (Round, Fists or Claws) and legs (Feet, Springs or Wheels),
+with a live 3D preview; the first choice of each part is the drawing every created fighter had
+before, so older fighters look the same. The first fighter is free and usable
 at once: it has trophies, power levels and a skin (Default) like any fighter, and can be chosen
 for Training, matches and rooms. The fighter screen of a created fighter has **Change** (a
 change costs 500 C; trophies, power and skin stay). More than one created fighter needs the hack
@@ -462,8 +466,12 @@ code `CREATOR`: with it active the card stays and each extra fighter costs 500 C
 again ("Active again when you enter the CREATOR code"). A created fighter is one row of data on the
 account (`CreatedFighters`, ids `custom`, `custom-2` … `custom-15`); its 3D model is built from the
 look by `CreatedModel` (`scenes/shapes/created_model.gd`); in a room it travels as its id with the
-look code (`L<type><head><body><main><second>`) as the skin and its name, which the unchanged
-server accepts. Friends see it. Tests: `-Select created`, `-Select creator`, `-Select create_card`,
+look code (`L<type><head><body><main><second>`, or the longer form with the hands and legs when they are not the first choice) as the skin and its name, which the unchanged
+server accepts. Friends see it, with the worn skin's parts and colours; a friend on a previous version sees Blaze instead of an error.
+
+**Skins of your own.** A created fighter can have up to **five skins** of its own (`CreatedSkins`): on its screen, **Make a skin** opens the creator with the same rows (colours and parts; the type stays the fighter's), **Save skin** is free, **Change skin** and **Delete skin** (after a question) too, and the skins are "Skin 1" to "Skin 5" in the player's language. They are never bought; a skin is worn at home, in matches and in rooms like any other, and deleting the worn one puts Default back. Tests: `-Select created_skins`, `-Select creator_skin`, `-Select fighter_screen_created_skins`, `-Select profile_skins`, `-Select room_skins`.
+
+**Saved at once.** Every change — a skin, a fighter, a Settings tap, a purchase — is saved when it is made, so closing the game loses nothing; an unfinished match gives nothing and is not resumed. In the browser the game asks the browser to keep its data (`navigator.storage.persist()`), and if the browser refuses to save (a private window or a full storage) a notice says so once per visit. The device's choices — the Music switch, the track and developer mode — are saved for the device, not for an account (an optional `device` block of the version 4 save). The version shown in About is `application/config/version` in `project.godot`: raise it for each release. Tests: `-Select saving_everything`, `-Select save_guard`, `-Select save_store_blocked`, `-Select device`. Tests: `-Select created`, `-Select creator`, `-Select create_card`,
 `-Select fighter_list_created`, `-Select match_created` and `-Select room_created`.
 
 ## Languages
@@ -488,6 +496,65 @@ every language, and that the font has every character). **To add a language:** a
 name to `Languages.IDS` and `Languages.NAMES`, a dictionary for it in every area, the detection
 rule in `Languages.from_locales`, and the language button appears in Settings. Tests:
 `-Select languages`, `-Select strings`, `-Select hardcoded`, `-Select translated` and `-Select new_screens_languages` (the creator, the accounts panel and the list at five sizes in `en`, `de` and `gsw`).
+
+## Music and the developer page
+
+**The repository has no music.** Music is made for the project or uses a free licence (CC0 or
+CC BY, credited in the game's About panel). No track, no track list and no choice is committed,
+and no document of the repository names a track: every developer adds their own tracks on their
+own computer, in the git-ignored folder `hack_star_godot/assets/music/` (listed in `.gitignore`;
+Godot imports only files inside the project):
+
+| Path | What |
+|------|------|
+| `assets/music/tracks.json` | The chosen tracks (up to ten): a JSON array of `{id, title, author, licence, source, file, credit?}`; the game reads it |
+| `assets/music/<file>.mp3` | The chosen tracks' files (Godot imports them) |
+| `assets/music/dev/candidates.json` | The candidates (up to 15): `{"tracks": [{…, "chosen": true or false}]}` |
+| `assets/music/dev/files/<file>.mp3` | The candidates' files; `dev/` has an empty `.gdignore`, so they are never imported or exported |
+
+No folder, no list or no file is never an error: the game is silent. The tests do not read the
+folder (they use fake lists and a temporary folder), so a clean checkout passes.
+
+**Recommended licences.** Use music made for the project, **CC0**, or **CC BY** with its version
+(for example CC BY 4.0). CC0 needs nothing; CC BY needs the credit the source asks for, shown in
+the About panel with the title linked to its source and the licence linked to its official
+Creative Commons page. Never use a licence that forbids commercial use (NC) or changes (ND) or asks
+for share-alike (SA), and never a track that copies or samples an existing recording, melody or
+lyrics. The developer page refuses a track with any other licence; that is a format check, not a
+licence review.
+
+**How a new track is checked.** Read the licence on the track's source page (not only in the
+listing), save a dated copy of that page (for example a PDF or a screenshot, kept outside the
+repository), copy the exact credit the source asks for, and only then add the track. Whoever adds
+a track is responsible for it.
+
+**In the game.** **Settings** has the **Music** switch (on the first time, kept for the whole
+device and all its accounts) and one button per chosen track; the chosen track plays during every
+match (Training, against bots and with friends), starts with the match, stops when it ends or the
+player leaves, and pauses while the browser tab is hidden. **About** (Settings) shows the name and
+version, the credits of the chosen tracks, a note that the tracks are unchanged and not under the
+MIT licence, and the MIT licence of the game. The web export ships the chosen tracks and
+`tracks.json` of the computer that exports and is silent when that computer has none
+(`export_presets.cfg` keeps `assets/music/dev/*` out).
+
+**Developer mode and the developer page.** **Developer mode** in Settings asks for the developer
+code (the same code as the QR page; a wrong code shows a message) and stays on for the device
+until it is switched off. In developer mode Settings shows **Developer page**. The page (English
+only) has one section per topic — **Music** now — and lists each candidate with its title, author,
+source, licence and credit, whether it is chosen, and **Play/Stop**, **Choose/Unchoose** and
+**Delete** (a chosen track cannot be deleted first); it also has a ready-to-copy request text for
+the AI assistant that finds more candidates (the moods, the licences, at most 15 candidates).
+Open it from Settings in developer mode, or run the game with it:
+
+```powershell
+godot --path hack_star_godot -- --dev
+```
+
+(in the web export the address `/?dev` does the same, and asks for the code first). **The music
+tools — Play, Choose, Delete — work only in the desktop run from the project folder** (the editor's
+Play or `godot --path hack_star_godot`): a web export, an exported game and another device, for
+example an iPad on the same Wi-Fi, show the list and the request text and no buttons. Tests:
+`-Select music`, `-Select about`, `-Select developer`, `-Select dev_page`, `-Select dev_folders`.
 
 ## Commands
 
@@ -786,11 +853,12 @@ server's packages (`cd server; uv sync`), takes a few seconds, and is **not** pa
 | Art | Built in code from simple shapes with toon shaders (fighters, arena, Glimmer Isles); the icons in `assets/icons/` (Kenney, CC0) | Yes |
 | Fonts | `assets/fonts/LilitaOne-Regular.ttf` (OFL) for titles, buttons and numbers; Godot's default font for body text | Yes |
 | Drawing photos | `%USERPROFILE%\hack_star_drawings\` ([drawing to fighter](docs/drawing_to_fighter.md)) | No, never committed |
-| Music (later) | `assets/music/` in this folder; Godot only imports files inside the project | No, git-ignored |
+| Music | `assets/music/` in this folder; Godot only imports files inside the project | No, git-ignored: the repository has no music |
 
-Music is never committed. Only tracks with a CC0 or CC BY licence may be used, with the rules
-in [ui/public/assets/LICENSES.md](../ui/public/assets/LICENSES.md). Every file with a licence
-is listed in [LICENSES.md](LICENSES.md).
+Music is made for the project or uses a free licence (CC0 or CC BY, credited in the game's About
+panel). It is never committed: see [Music and the developer page](#music-and-the-developer-page)
+for the local folder and how a track is checked. Every file with a licence is listed in
+[LICENSES.md](LICENSES.md).
 
 ## Specs
 

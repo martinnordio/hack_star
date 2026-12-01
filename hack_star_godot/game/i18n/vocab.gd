@@ -26,7 +26,8 @@ const EN: Dictionary[String, String] = {
 	"vocab.skin.meaning":
 	(
 		"A different look (costume) for a fighter; it does not make it stronger. "
-		+ "The Default skin is free, the other skins are bought in the Shop."
+		+ "The Default skin is free, the other skins are bought in the Shop. A fighter you "
+		+ "created can have up to {skins} skins of your own, free."
 	),
 	"vocab.legendarySkin.word": "Legendary skin",
 	"vocab.legendarySkin.meaning": "The rarest and most special-looking skins.",
@@ -119,6 +120,18 @@ const EN: Dictionary[String, String] = {
 		"Hack star only: a hack code that lets you create more than one fighter, up to "
 		+ "{fighters}; each extra fighter costs {cost} C."
 	),
+	"vocab.music.word": "Music",
+	"vocab.music.meaning":
+	(
+		"The tune that plays during a match. In Settings you turn it on or off and choose a "
+		+ "track. A device with no music tracks stays silent."
+	),
+	"vocab.about.word": "About",
+	"vocab.about.meaning":
+	(
+		"A page in Settings with the game's version, the credits of the music (author and "
+		+ "licence) and the MIT licence of the game."
+	),
 }
 
 const DE: Dictionary[String, String] = {
@@ -144,7 +157,8 @@ const DE: Dictionary[String, String] = {
 	"vocab.skin.meaning":
 	(
 		"Ein anderes Aussehen (Kostüm) für einen Kämpfer; er wird davon nicht stärker. "
-		+ "Der Skin „Default“ ist gratis, die anderen Skins kaufst du im Shop."
+		+ "Der Skin „Default“ ist gratis, die anderen Skins kaufst du im Shop. Ein selbst "
+		+ "erstellter Kämpfer kann bis zu {skins} eigene Skins haben, gratis."
 	),
 	"vocab.legendarySkin.word": "Legendärer Skin",
 	"vocab.legendarySkin.meaning": "Die seltensten Skins, die besonders toll aussehen.",
@@ -246,6 +260,18 @@ const DE: Dictionary[String, String] = {
 		"Nur in Hack star: ein Hack-Code, mit dem du mehr als einen Kämpfer erstellen kannst, "
 		+ "bis zu {fighters}; jeder weitere Kämpfer kostet {cost} C."
 	),
+	"vocab.music.word": "Musik",
+	"vocab.music.meaning":
+	(
+		"Die Melodie, die während eines Matches läuft. In den Einstellungen schaltest du sie "
+		+ "ein oder aus und wählst ein Lied. Ein Gerät ohne Musiklieder bleibt still."
+	),
+	"vocab.about.word": "Über das Spiel",
+	"vocab.about.meaning":
+	(
+		"Eine Seite in den Einstellungen mit der Version des Spiels, den Angaben zur Musik "
+		+ "(Urheber und Lizenz) und der MIT-Lizenz des Spiels."
+	),
 }
 
 const GSW: Dictionary[String, String] = {
@@ -271,7 +297,8 @@ const GSW: Dictionary[String, String] = {
 	"vocab.skin.meaning":
 	(
 		"Es anders Usgseh (Kostüm) für en Kämpfer; er wird dävo nöd stärcher. "
-		+ "De Skin „Default“ isch gratis, di andere Skins chaufsch im Shop."
+		+ "De Skin „Default“ isch gratis, di andere Skins chaufsch im Shop. En sälber "
+		+ "erstellte Kämpfer cha bis zu {skins} eigeni Skins ha, gratis."
 	),
 	"vocab.legendarySkin.word": "Legendäre Skin",
 	"vocab.legendarySkin.meaning": "D sältenschte Skins, wo bsunders cool usgsehnd.",
@@ -370,6 +397,18 @@ const GSW: Dictionary[String, String] = {
 		"Nume i Hack star: en Hack-Code, womit du meh als eine Kämpfer chasch mache, bis zu "
 		+ "{fighters}; jede witeri Kämpfer choschtet {cost} C."
 	),
+	"vocab.music.word": "Musig",
+	"vocab.music.meaning":
+	(
+		"D Melodie, wo während emene Match laufet. I de Iistellige schaltisch si ii oder us "
+		+ "und wählsch es Lied. Es Gerät ohni Musigliedli blibt still."
+	),
+	"vocab.about.word": "Über s Spiil",
+	"vocab.about.meaning":
+	(
+		"Ä Siite i de Iistellige mit de Version vom Spiil, de Aagabe zur Musig (Urheber und "
+		+ "Lizenz) und de MIT-Lizenz vom Spiil."
+	),
 }
 
 const ES: Dictionary[String, String] = {
@@ -398,7 +437,8 @@ const ES: Dictionary[String, String] = {
 	"vocab.skin.meaning":
 	(
 		"Un aspecto distinto (un disfraz) para un luchador; no lo hace más fuerte. "
-		+ "La skin Default es gratis, las otras skins se compran en la Tienda."
+		+ "La skin Default es gratis, las otras skins se compran en la Tienda. Un luchador "
+		+ "que creas tú puede tener hasta {skins} skins propias, gratis."
 	),
 	"vocab.legendarySkin.word": "Skin legendaria",
 	"vocab.legendarySkin.meaning": "Las skins más raras y con el aspecto más especial.",
@@ -499,6 +539,18 @@ const ES: Dictionary[String, String] = {
 		"Solo en Hack star: un código hack que te deja crear más de un luchador, hasta "
 		+ "{fighters}; cada luchador extra cuesta {cost} C."
 	),
+	"vocab.music.word": "Música",
+	"vocab.music.meaning":
+	(
+		"La melodía que suena durante una partida. En Ajustes la activas o la desactivas y "
+		+ "eliges una pista. Un dispositivo sin pistas de música se queda en silencio."
+	),
+	"vocab.about.word": "Acerca de",
+	"vocab.about.meaning":
+	(
+		"Una página en Ajustes con la versión del juego, los créditos de la música (autor y "
+		+ "licencia) y la licencia MIT del juego."
+	),
 }
 
 const IT: Dictionary[String, String] = {
@@ -527,7 +579,8 @@ const IT: Dictionary[String, String] = {
 	"vocab.skin.meaning":
 	(
 		"Un aspetto diverso (un costume) per un combattente; non lo rende più forte. "
-		+ "La skin Default è gratis, le altre skin si comprano nel Negozio."
+		+ "La skin Default è gratis, le altre skin si comprano nel Negozio. Un combattente "
+		+ "che crei tu può avere fino a {skins} skin tue, gratis."
 	),
 	"vocab.legendarySkin.word": "Skin leggendaria",
 	"vocab.legendarySkin.meaning": "Le skin più rare e con l'aspetto più speciale.",
@@ -626,5 +679,17 @@ const IT: Dictionary[String, String] = {
 	(
 		"Solo in Hack star: un codice hack che ti fa creare più di un combattente, fino a "
 		+ "{fighters}; ogni combattente in più costa {cost} C."
+	),
+	"vocab.music.word": "Musica",
+	"vocab.music.meaning":
+	(
+		"La melodia che suona durante una partita. In Impostazioni la attivi o la disattivi e "
+		+ "scegli un brano. Un dispositivo senza brani musicali resta in silenzio."
+	),
+	"vocab.about.word": "Informazioni",
+	"vocab.about.meaning":
+	(
+		"Una pagina in Impostazioni con la versione del gioco, i crediti della musica (autore "
+		+ "e licenza) e la licenza MIT del gioco."
 	),
 }

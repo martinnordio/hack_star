@@ -15,11 +15,11 @@ func test_the_defaults_are_music_on_no_track_developer_off() -> void:
 
 func test_read_keeps_valid_fields() -> void:
 	var saved: Dictionary = {
-		"music": {"on": false, "track": "funked-up-2"}, "developer": true, "rev": 7.0
+		"music": {"on": false, "track": "track-b-2"}, "developer": true, "rev": 7.0
 	}
 	var device: Dictionary = DeviceSettings.read(saved)
 	assert_false(device["music"]["on"])
-	assert_eq(device["music"]["track"], "funked-up-2")
+	assert_eq(device["music"]["track"], "track-b-2")
 	assert_true(device["developer"])
 	assert_eq(device["rev"], 7)
 
@@ -74,9 +74,9 @@ func test_an_unknown_key_is_ignored() -> void:
 
 func test_with_music_changes_one_field_and_raises_rev() -> void:
 	var start: Dictionary = DeviceSettings.with_developer(DeviceSettings.defaults(), true)
-	var changed: Dictionary = DeviceSettings.with_music(start, false, "battle-theme-a")
+	var changed: Dictionary = DeviceSettings.with_music(start, false, "track-a")
 	assert_false(changed["music"]["on"])
-	assert_eq(changed["music"]["track"], "battle-theme-a")
+	assert_eq(changed["music"]["track"], "track-a")
 	assert_true(changed["developer"])
 	assert_eq(changed["rev"], 2)
 	assert_eq(start["rev"], 1, "the argument is not changed")

@@ -46,7 +46,7 @@ func test_a_new_game_has_the_defaults() -> void:
 
 
 func test_a_save_and_reload_keeps_the_block() -> void:
-	GameState.device = DeviceSettings.with_music(GameState.device, false, "funked-up")
+	GameState.device = DeviceSettings.with_music(GameState.device, false, "track-b")
 	GameState.device = DeviceSettings.with_developer(GameState.device, true)
 	var expected: Dictionary = GameState.device.duplicate(true)
 	GameState.save()

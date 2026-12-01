@@ -103,14 +103,17 @@ const EN: Dictionary[String, String] = {
 		+ "screen to switch to another account or to add one; each account has its own "
 		+ "trophies, credits, fighters, hack codes and language. In Settings you choose the "
 		+ "language (English, German, Swiss German, Spanish or Italian) and can reset the "
-		+ "account's coins and trophies; its name, language and hack codes stay."
+		+ "account's coins and trophies; its name, language and hack codes stay. Settings "
+		+ "also has the Music switch and the choice of track for the matches, and About, "
+		+ "which credits the music."
 	),
 	"help.creator.title": "Create a fighter",
 	"help.creator.text":
 	(
-		"Open Fighters and tap Create a fighter: pick a name, a type, two colours, a head and "
-		+ "a body. Your first fighter is free and ready to play; Change on its screen costs "
-		+ "{cost} C. To create more than one you need the hack code CREATOR: each extra fighter "
+		"Open Fighters and tap Create a fighter: pick a name, a type, two colours, a head, "
+		+ "a body, hands and legs. Your first fighter is free and ready to play; Change on its "
+		+ "screen costs {cost} C. Under Skins you can make up to {skins} skins of your own "
+		+ "for it, free. To create more than one you need the hack code CREATOR: each extra fighter "
 		+ "then costs {cost} C, up to {max} in all, and the extras wait again when the code ends."
 	),
 	"help.hack.title": "Hack codes",
@@ -229,14 +232,17 @@ const DE: Dictionary[String, String] = {
 		+ "hinzuzufügen; jedes Konto hat eigene Trophäen, Credits, Kämpfer, Hack-Codes und eine "
 		+ "eigene Sprache. In den Einstellungen wählst du die Sprache (Englisch, Deutsch, "
 		+ "Schweizerdeutsch, Spanisch oder Italienisch) und kannst die Credits und Trophäen "
-		+ "des Kontos zurücksetzen; Name, Sprache und Hack-Codes bleiben."
+		+ "des Kontos zurücksetzen; Name, Sprache und Hack-Codes bleiben. Die Einstellungen "
+		+ "haben auch den Musik-Schalter und die Wahl des Liedes für die Matches sowie Über "
+		+ "das Spiel mit den Angaben zur Musik."
 	),
 	"help.creator.title": "Kämpfer erstellen",
 	"help.creator.text":
 	(
 		"Öffne Kämpfer und tippe auf Kämpfer erstellen: wähle einen Namen, einen Typ, zwei "
-		+ "Farben, einen Kopf und einen Körper. Dein erster Kämpfer ist gratis und sofort "
-		+ "spielbar; Ändern auf seinem Bildschirm kostet {cost} C. Für mehr als einen brauchst "
+		+ "Farben, einen Kopf, einen Körper, Hände und Beine. Dein erster Kämpfer ist gratis "
+		+ "und sofort spielbar; Ändern auf seinem Bildschirm kostet {cost} C. Unter Skins "
+		+ "kannst du bis zu {skins} eigene Skins dafür erstellen, gratis. Für mehr als einen brauchst "
 		+ "du den Hack-Code CREATOR: jeder weitere Kämpfer kostet dann {cost} C, insgesamt bis "
 		+ "zu {max}, und die weiteren warten wieder, wenn der Code endet."
 	),
@@ -352,14 +358,16 @@ const GSW: Dictionary[String, String] = {
 		+ "eigeni Trophäe, Credits, Kämpfer, Hack-Code und e eigeti Sprach. I de Iistellige "
 		+ "wählsch d Sprach us (Änglisch, Dütsch, Schwiizerdütsch, Spanisch oder Italiänisch) "
 		+ "und chasch d Credits und Trophäe vom Konto zruggsetze; Name, Sprach und Hack-Code "
-		+ "blibed."
+		+ "blibed. D Iistellige händ au dä Musig-Schalter und d Wahl vom Lied für d Matches "
+		+ "und Über s Spiil mit de Aagabe zur Musig."
 	),
 	"help.creator.title": "Kämpfer mache",
 	"help.creator.text":
 	(
-		"Öffne Kämpfer und tipp uf Kämpfer mache: wähl en Name, en Typ, zwei Farbe, en Chopf "
-		+ "und en Körper. Din erschte Kämpfer isch gratis und grad spielbar; Ändere uf sim "
-		+ "Bildschirm choschtet {cost} C. Für meh als eine bruchsch de Hack-Code CREATOR: jede "
+		"Öffne Kämpfer und tipp uf Kämpfer mache: wähl en Name, en Typ, zwei Farbe, en Chopf, "
+		+ "en Körper, Händ und Bei. Din erschte Kämpfer isch gratis und grad spielbar; Ändere "
+		+ "uf sim Bildschirm choschtet {cost} C. Under Skins chasch bis zu {skins} eigeni Skins "
+		+ "defür mache, gratis. Für meh als eine bruchsch de Hack-Code CREATOR: jede "
 		+ "witeri Kämpfer choschtet denn {cost} C, insgesamt bis zu {max}, und die witere "
 		+ "wartet wieder, wenn de Code ufhört."
 	),
@@ -476,14 +484,17 @@ const ES: Dictionary[String, String] = {
 		+ "la pantalla de inicio para cambiar de cuenta o añadir una; cada cuenta tiene sus "
 		+ "propios trofeos, créditos, luchadores, códigos hack e idioma. En Ajustes eliges el "
 		+ "idioma (inglés, alemán, suizo alemán, español o italiano) y puedes reiniciar los "
-		+ "créditos y trofeos de la cuenta; su nombre, idioma y códigos hack se quedan."
+		+ "créditos y trofeos de la cuenta; su nombre, idioma y códigos hack se quedan. Ajustes "
+		+ "también tiene el interruptor de Música y la elección de la pista para las partidas, "
+		+ "y Acerca de, con los créditos de la música."
 	),
 	"help.creator.title": "Crear un luchador",
 	"help.creator.text":
 	(
 		"Abre Luchadores y toca Crear un luchador: elige un nombre, un tipo, dos colores, una "
-		+ "cabeza y un cuerpo. Tu primer luchador es gratis y se puede usar enseguida; Cambiar "
-		+ "en su pantalla cuesta {cost} C. Para crear más de uno necesitas el código hack "
+		+ "cabeza, un cuerpo, manos y piernas. Tu primer luchador es gratis y se puede usar "
+		+ "enseguida; Cambiar en su pantalla cuesta {cost} C. En Skins puedes hacerle hasta "
+		+ "{skins} skins propias, gratis. Para crear más de uno necesitas el código hack "
 		+ "CREATOR: cada luchador extra cuesta entonces {cost} C, hasta {max} en total, y los "
 		+ "extras vuelven a esperar cuando el código termina."
 	),
@@ -600,14 +611,16 @@ const IT: Dictionary[String, String] = {
 		+ "account ha i suoi trofei, crediti, combattenti, codici hack e la sua lingua. In "
 		+ "Impostazioni scegli la lingua (inglese, tedesco, svizzero tedesco, spagnolo o "
 		+ "italiano) e puoi azzerare i crediti e i trofei dell'account; nome, lingua e codici "
-		+ "hack restano."
+		+ "hack restano. Impostazioni ha anche l'interruttore Musica e la scelta del brano per "
+		+ "le partite, e Informazioni, con i crediti della musica."
 	),
 	"help.creator.title": "Crea un combattente",
 	"help.creator.text":
 	(
 		"Apri Combattenti e tocca Crea un combattente: scegli un nome, un tipo, due colori, "
-		+ "una testa e un corpo. Il tuo primo combattente è gratis e subito pronto a giocare; "
-		+ "Cambia nella sua schermata costa {cost} C. Per crearne più di uno serve il codice "
+		+ "una testa, un corpo, mani e gambe. Il tuo primo combattente è gratis e subito pronto "
+		+ "a giocare; Cambia nella sua schermata costa {cost} C. In Skin puoi fargli fino a "
+		+ "{skins} skin tue, gratis. Per crearne più di uno serve il codice "
 		+ "hack CREATOR: ogni combattente in più costa allora {cost} C, fino a {max} in tutto, "
 		+ "e gli extra restano di nuovo in attesa quando il codice finisce."
 	),

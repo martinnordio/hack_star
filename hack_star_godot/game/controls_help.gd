@@ -110,7 +110,11 @@ static func how_to_play() -> Array[Dictionary]:
 		),
 		_section(
 			"creator",
-			{"cost": CreatedFighters.CHANGE_COST, "max": CreatedFighters.MAX_CREATED},
+			{
+				"cost": CreatedFighters.CHANGE_COST,
+				"max": CreatedFighters.MAX_CREATED,
+				"skins": CreatedSkins.MAX_SKINS,
+			},
 		),
 		_section("hack"),
 	]

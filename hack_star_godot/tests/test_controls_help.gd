@@ -34,6 +34,10 @@ func test_accounts_and_creator_sections_come_before_the_hack_codes() -> void:
 	assert_true(texts["Accounts and languages"].contains("Swiss German"))
 	assert_true(texts["Create a fighter"].contains("CREATOR"))
 	assert_true(texts["Create a fighter"].contains("%d C" % CreatedFighters.CHANGE_COST))
+	assert_true(texts["Create a fighter"].contains("hands and legs"))
+	assert_true(texts["Create a fighter"].contains("up to %d skins" % CreatedSkins.MAX_SKINS))
+	assert_true(texts["Accounts and languages"].contains("Music switch"))
+	assert_true(texts["Accounts and languages"].contains("About"))
 
 
 func test_the_controls_name_the_keys_and_the_sticks() -> void:
@@ -195,6 +199,7 @@ func test_every_language_has_the_twelve_sections_with_the_numbers_of_the_rules()
 			Accounts.MAX_ACCOUNTS,
 			CreatedFighters.CHANGE_COST,
 			CreatedFighters.MAX_CREATED,
+			CreatedSkins.MAX_SKINS,
 		]:
 			assert_true(text.contains(str(number)), "%s mentions %d" % [language_id, number])
 	Strings.use("en")

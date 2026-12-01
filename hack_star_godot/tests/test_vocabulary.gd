@@ -35,6 +35,8 @@ const WORDS: Array[String] = [
 	"Reset",
 	"Create a fighter",
 	"CREATOR",
+	"Music",
+	"About",
 ]
 
 
@@ -81,6 +83,7 @@ func test_the_numbers_in_the_meanings_come_from_the_rules() -> void:
 			Accounts.MAX_ACCOUNTS,
 			CreatedFighters.CHANGE_COST,
 			CreatedFighters.MAX_CREATED,
+			CreatedSkins.MAX_SKINS,
 		]:
 			assert_true(
 				all_meanings.contains(str(number)), "%s mentions %d" % [language_id, number]
@@ -127,6 +130,16 @@ func test_skin_shop_and_skin_of_the_day_say_how_skins_are_bought() -> void:
 	assert_true(meanings["Shop"].contains("credits"))
 	assert_true(meanings["Skin of the day"].contains("cheaper"))
 	assert_true(meanings["Credits"].contains("skins"))
+
+
+func test_skin_music_and_about_say_what_they_are() -> void:
+	var meanings: Dictionary[String, String] = {}
+	for entry: Dictionary in Vocabulary.list():
+		meanings[entry["word"]] = entry["meaning"]
+	assert_true(meanings["Skin"].contains("up to %d skins of your own" % CreatedSkins.MAX_SKINS))
+	assert_true(meanings["Music"].contains("Settings"))
+	assert_true(meanings["About"].contains("credits of the music"))
+	assert_true(meanings["About"].contains("MIT"))
 
 
 func test_super_and_hypercharge_say_what_they_do_and_name_the_code() -> void:

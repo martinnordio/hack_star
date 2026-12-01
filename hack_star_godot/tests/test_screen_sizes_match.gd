@@ -129,6 +129,8 @@ func _assert_press(scene: PackedScene, path: String, size: Vector2i) -> void:
 		else:
 			UiInput.click(shown[0], button)
 		assert_signal_emit_count(button, "pressed", 1, "%s (touch: %s)" % [path, use_touch])
+		# The watcher keeps the button as a dictionary key: freed keys make GUT's clear loop forever.
+		clear_signal_watcher()
 		shown[0].queue_free()
 
 
