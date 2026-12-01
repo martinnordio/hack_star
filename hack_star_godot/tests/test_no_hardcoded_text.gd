@@ -9,6 +9,9 @@ const SKIPPED_FOLDERS: Array[String] = [
 	"res://scenes/characters",
 	"res://addons",
 	"res://game/i18n",
+	# The developer page is English only (spec 17 S29, D19); `test_dev_folders.gd` lists its files.
+	"res://game/dev",
+	"res://scenes/dev",
 ]
 ## Properties of a `.tscn` node that show text.
 const SCENE_TEXT_PROPERTIES: Array[String] = [
