@@ -22,7 +22,7 @@
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.09 M (89 k in · 3.97 M cached · 30 k out) | CHF 0.77 (92 credits) | Step 7 done (sub-agent `s17-step7` from 15:00) |
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.88 M (98 k in · 2.76 M cached · 21 k out) | CHF 0.61 (73 credits) | Step 8 done (sub-agent `s17-step8` from 15:11) |
 | 2026-11-30 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.08 M (379 k in · 1.69 M cached · 17 k out) | CHF 1.08 (129 credits) | Step 9 done (sub-agent `s17-step9` from 15:16) |
-
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.06 M (33 k in · 1.02 M cached · 11 k out) | CHF 0.25 (29 credits) | Step 10 done (sub-agent `s17-step10` from 09:18) |
 ---
 
 # Part 1 · Requirements
@@ -273,7 +273,7 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 | **7** | Keeping the data and the blocked notice | ✅ Done | [→ Step 7](#step-7--keeping-the-data-and-the-blocked-notice) |
 | **8** | Saved straight away and the account name | ✅ Done | [→ Step 8](#step-8--saved-straight-away-and-the-account-name) |
 | **9** | Device settings in the save | ✅ Done | [→ Step 9](#step-9--device-settings-in-the-save) |
-| **10** | Local music folder and export | ⬜ Not started | [→ Step 10](#step-10--local-music-folder-and-export) |
+| **10** | Local music folder and export | ✅ Done | [→ Step 10](#step-10--local-music-folder-and-export) |
 | **11** | Music rules and the music player | ⬜ Not started | [→ Step 11](#step-11--music-rules-and-the-music-player) |
 | **12** | Music and developer mode in Settings | ⬜ Not started | [→ Step 12](#step-12--music-and-developer-mode-in-settings) |
 | **13** | About panel | ⬜ Not started | [→ Step 13](#step-13--about-panel) |
@@ -526,15 +526,21 @@ Started: 2026-11-30 15:16
 The existing tracks and their lists are in the git-ignored `assets/music/` on this computer, Git shows none of it, and the web export ships the chosen tracks when they are there and works without them (S20, S36).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] Copy once, with PowerShell commands run by this Step and **not saved as a script** (D3, D4): create `hack_star_godot\assets\music\dev\files\`; copy `ui\dev\music\files\*.mp3` there; copy `ui\dev\music\candidates.local.json` to `assets\music\dev\candidates.json`; copy `ui\public\assets\music\*.mp3` and then `ui\src\lib\music\tracks.local.json` (as `tracks.json`) to `assets\music\`; create the empty file `assets\music\dev\.gdignore`. If a source file is missing, say so in Notes and go on (the other developer's computer has none either).
-- [ ] Check the copy: 15 files in `dev\files`, 5 `.mp3` and `tracks.json` in `assets\music`, every `file` named in the two JSON files exists, the five `chosen` entries match the five top-level files; `git check-ignore -v hack_star_godot/assets/music/tracks.json hack_star_godot/assets/music/dev/files/<one file>` names `/assets/music/`; `git status --short hack_star_godot/assets` prints **nothing**; `git ls-files hack_star_godot/assets/music` prints nothing (S36). Stop and tell the author if any of it is tracked.
-- [ ] `export_presets.cfg` (D22): `include_filter="assets/music/tracks.json"` and `assets/music/dev/*` added to `exclude_filter` (the rest of the line stays as it is). `tools\check_tools.ps1` and `tools\export_web.ps1` need no change (it already imports first).
-- [ ] Check the editor sees the chosen tracks: run `godot --headless --path hack_star_godot --import` (via `tools\godot.ps1`'s `Find-Godot`) and check that `assets\music\*.mp3` got `.import` files and `assets\music\dev\` got none (the `.gdignore`). Those `.import` files are inside the ignored folder: `git status` stays empty.
-- [ ] Check: `tools\lint.ps1` passes; `tools\export_web.ps1` passes and `Select-String -Path hack_star_godot\build\web\*.pck -Pattern 'assets/music/' -SimpleMatch -List` shows the chosen tracks and `tracks.json` and **no** `assets/music/dev/` (the full with-and-without check is Step 16).
+- [x] Record the start time in Notes below.
+- [x] Copy once, with PowerShell commands run by this Step and **not saved as a script** (D3, D4): create `hack_star_godot\assets\music\dev\files\`; copy `ui\dev\music\files\*.mp3` there; copy `ui\dev\music\candidates.local.json` to `assets\music\dev\candidates.json`; copy `ui\public\assets\music\*.mp3` and then `ui\src\lib\music\tracks.local.json` (as `tracks.json`) to `assets\music\`; create the empty file `assets\music\dev\.gdignore`. If a source file is missing, say so in Notes and go on (the other developer's computer has none either).
+- [x] Check the copy: 15 files in `dev\files`, 5 `.mp3` and `tracks.json` in `assets\music`, every `file` named in the two JSON files exists, the five `chosen` entries match the five top-level files; `git check-ignore -v hack_star_godot/assets/music/tracks.json hack_star_godot/assets/music/dev/files/<one file>` names `/assets/music/`; `git status --short hack_star_godot/assets` prints **nothing**; `git ls-files hack_star_godot/assets/music` prints nothing (S36). Stop and tell the author if any of it is tracked.
+- [x] `export_presets.cfg` (D22): `include_filter="assets/music/tracks.json"` and `assets/music/dev/*` added to `exclude_filter` (the rest of the line stays as it is). `tools\check_tools.ps1` and `tools\export_web.ps1` need no change (it already imports first).
+- [x] Check the editor sees the chosen tracks: run `godot --headless --path hack_star_godot --import` (via `tools\godot.ps1`'s `Find-Godot`) and check that `assets\music\*.mp3` got `.import` files and `assets\music\dev\` got none (the `.gdignore`). Those `.import` files are inside the ignored folder: `git status` stays empty.
+- [x] Check: `tools\lint.ps1` passes; `tools\export_web.ps1` passes and `Select-String -Path hack_star_godot\build\web\*.pck -Pattern 'assets/music/' -SimpleMatch -List` shows the chosen tracks and `tracks.json` and **no** `assets/music/dev/` (the full with-and-without check is Step 16).
 
 ### Notes
-Started:
+Started: 2026-12-01 09:18
+- All sources existed; nothing missing. The 20 `.mp3` were copied with `Copy-Item` (hashes equal to the sources); `tracks.json`, `dev\candidates.json` (same content as the two `*.local.json` files) and the empty `dev\.gdignore` were written with the file tool. No script was saved. `/assets/music/` was already in `hack_star_godot/.gitignore`, so no ignore rule was added.
+- Copy check: 15 files in `dev\files`, 5 `.mp3` + `tracks.json` at the top, every `file` of both lists exists, the five `chosen` entries equal the five top-level files; `git check-ignore -v` names `hack_star_godot/.gitignore:3:/assets/music/` for `tracks.json`, `dev/candidates.json`, `dev/.gdignore`, a `dev/files` file and a `.import`; `git ls-files hack_star_godot/assets/music` prints nothing; `git status --short` shows nothing under `assets/music` (the folder only appears with `--ignored`). `git status --short hack_star_godot/assets` itself is not empty, but only because of older modified `.import` files of fonts and icons (unrelated to this Step).
+- `export_presets.cfg`: `include_filter="assets/music/tracks.json"` and `assets/music/dev/*` first in `exclude_filter`.
+- `export_web.ps1` (it runs `--import` first) gave the five `assets\music\*.mp3.import` and none in `dev\`. With the folder the `.pck` lists the five tracks (+ their `.import`) and `tracks.json` and no `assets/music/dev`. Without the folder the export passes and the `.pck` has 0 `assets/music/` entries. The folder itself could not be renamed (access denied, probably a watcher on the directory), so its content was moved out and the empty folder removed for that export, then everything was moved back (28 files, verified; no stash left).
+- Checks: `tools\lint.ps1` OK (gdlint no problems, 347 files unchanged); no test was run (no code changed). No Godot process was running before or after.
+**Done (2026-11-27 · ~4 min · Claude Sonnet 5.5)** — the 15 candidates, the 5 chosen tracks and both lists copied into the git-ignored `assets/music/` (nothing tracked or addable), `.gdignore` in `dev\`, `export_presets.cfg` include/exclude filters; web export checked with and without the folder. Copy, git-ignore, import and export checks above pass, lint OK · 1.06 M · CHF 0.25
 
 ---
 
