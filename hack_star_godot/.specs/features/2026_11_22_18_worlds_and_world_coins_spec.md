@@ -19,6 +19,7 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.12 M (239 k in · 3.85 M cached · 30 k out) | CHF 1.08 (128 credits) | Step 4 done (sub-agent `s18-step4` from 13:46) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 8.21 M (505 k in · 7.64 M cached · 70 k out) | CHF 2.29 (273 credits) | Step 5 done (sub-agent `s18-step5` from 14:05) |
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.50 M (390 k in · 5.06 M cached · 46 k out) | CHF 1.63 (194 credits) | Step 6 done (sub-agent `s18-step6` from 15:18) |
+| 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.95 M (278 k in · 5.61 M cached · 54 k out) | CHF 1.51 (180 credits) | Step 7 done (sub-agent `s18-step7` from 16:08) |
 
 ---
 
@@ -188,7 +189,7 @@ _None — answered on 2026-11-16._
 | **4** | Canyon in three sizes: scenery, camera and overtime on a bigger arena | ✅ Done | [→ Step 4](#step-4--canyon-in-three-sizes-scenery-camera-and-overtime-on-a-bigger-arena) |
 | **5** | `WorldStyle` data, the generic `WorldBuilder` and Jungle Ruins | ✅ Done | [→ Step 5](#step-5--worldstyle-data-the-generic-worldbuilder-and-jungle-ruins) |
 | **6** | Looks: Neon Docks and Sky Islands (Medium, Large) | ✅ Done | [→ Step 6](#step-6--looks-neon-docks-and-sky-islands-medium-large) |
-| **7** | Looks: Lava Forge, Crystal Caves, Mini City | ⬜ Not started | [→ Step 7](#step-7--looks-lava-forge-crystal-caves-mini-city) |
+| **7** | Looks: Lava Forge, Crystal Caves, Mini City | ✅ Done | [→ Step 7](#step-7--looks-lava-forge-crystal-caves-mini-city) |
 | **8** | Looks: Kata Jungle, Candy Factory, Robot Workshop | ⬜ Not started | [→ Step 8](#step-8--looks-kata-jungle-candy-factory-robot-workshop) |
 | **9** | Looks: Pirate Cove, Moon Base, Desert Oasis | ⬜ Not started | [→ Step 9](#step-9--looks-pirate-cove-moon-base-desert-oasis) |
 | **10** | Performance budget for every world and size (iPad) | ⬜ Not started | [→ Step 10](#step-10--performance-budget-for-every-world-and-size-ipad) |
@@ -380,15 +381,17 @@ Tests run headless and cannot render screenshots, so "by hand at every built siz
 Three purchasable worlds are built in their own look at three sizes (S3, S4, S5).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] Styles: **Lava Forge** (black basalt ground, glowing orange cracks and lava pools as decoration, forge blocks and anvils, ember plants; warm glowing light), **Crystal Caves** (deep blue stone, ice-blue and magenta crystal cover and stalagmites, dark ceiling-like sky), **Mini City** (grey streets with road stripes, small buildings as cover blocks, trees in planters as bush patches, lamps, benches, bright day).
-- [ ] New props and shapes in `WorldProps` (anvil, lava_pool, ember, stalagmite, crystal_cluster, building_block, planter_tree, bench, street_lamp, …); a style may reuse a kind of an earlier world.
-- [ ] `Worlds.BUILT` gets the three worlds × 3 sizes (the lists are checked against the recipes by the tests of Step 3).
-- [ ] Tests: the data-driven tests of Step 5 (complete style, distinct palette, builds at three sizes, break_cover) pick the worlds up; add a check that no two worlds share the same `block_shape` + `plant_shape` + `ground_pattern` triple.
-- [ ] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles` and `tools\lint.ps1` pass; by hand each world at Small and Large.
+- [x] Record the start time in Notes below.
+- [x] Styles: **Lava Forge** (black basalt ground, glowing orange cracks and lava pools as decoration, forge blocks and anvils, ember plants; warm glowing light), **Crystal Caves** (deep blue stone, ice-blue and magenta crystal cover and stalagmites, dark ceiling-like sky), **Mini City** (grey streets with road stripes, small buildings as cover blocks, trees in planters as bush patches, lamps, benches, bright day).
+- [x] New props and shapes in `WorldProps` (anvil, lava_pool, ember, stalagmite, crystal_cluster, building_block, planter_tree, bench, street_lamp, …); a style may reuse a kind of an earlier world.
+- [x] `Worlds.BUILT` gets the three worlds × 3 sizes (the lists are checked against the recipes by the tests of Step 3).
+- [x] Tests: the data-driven tests of Step 5 (complete style, distinct palette, builds at three sizes, break_cover) pick the worlds up; add a check that no two worlds share the same `block_shape` + `plant_shape` + `ground_pattern` triple.
+- [x] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles` and `tools\lint.ps1` pass; by hand each world at Small and Large.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-12-01 16:08
+Tests run headless and cannot render screenshots, so "by hand each world at Small and Large" is left to the author's check (temporary size row of the world choice); the three worlds are proven by structure at all three sizes (one body per wall, floor collision, tiles, plants only on bush patches, nothing on start points or dummies, shared toon materials, mesh / node / MultiMesh budgets under the Step 5 ceilings, overtime `break_cover`, own light, `C` changes nothing) and a check that each world's cover has its own shape. Decisions made inside the Step: new block shapes `forge` (dark block, hot plate, glowing seam, chimney), `stalagmite` (stone block, two tall glowing spires) and `building` (roof, lit windows, awning); plant shapes `ember`, `crystal_bud` and `tree` (the trees in planters: the bush ground is the planter); ground pattern `streets` (a one-tile street every fifth column and row; pure `WorldStyles.tile_role`); outside kinds `cones` (volcanoes) and `towers` (skyline); the Lava Forge floor is `plain` black basalt whose `ground_alt` (glowing orange) shows in the gaps between tiles as cracks of lava. Twelve new props, each 2–5 meshes (`anvil`, `lava_pool`, `ember`, `chimney`, `brazier`, `crystal_cluster`, `stalagmite`, `glow_moss`, `bench`, `hydrant`, `street_sign`, `street_lamp`); the recipe's `slag` is shown as a `lava_pool`, `pipe` as a `chimney`, `bin` as a `bench`; `cone` of Neon Docks is reused in Mini City. Palettes: Lava Forge black walls, Crystal Caves magenta walls on deep blue, Mini City safety-yellow walls on light pavement (the palette test also compares them with Sky Islands' default Glimmer look; a mid-grey pavement was too near it). Existing tests adapted on purpose: `test_world_sizes.gd` (seven worlds built), `test_world_choice.gd` and `test_world_layouts.gd` (Kata Jungle is now the "not built" world; seven buttons), `test_match_overtime_cover.gd` (the ray across a rock reaches only 0.2 m past it, because a generated rock may stand 0.5 m from the border), `test_world_builder.gd` and `test_world_styles.gd` (six worlds; triple test; `streets`; cover shapes). The temporary world popup of home now holds seven buttons, so its list is in a `ScrollContainer` (`Panel/Column/Scroll/Worlds`, 300 px high) to fit every screen size. Targeted runs that pass: `world_builder` 16, `world_styles` 7, `world_sizes` 7, `world_choice` 11, `world_layouts` 24, `light_presets` 9, `colour_variations` 14, `cover_removal` 14, `match_overtime_cover` 10, `camera_views` 12, `arena_framing` 2, `world_decor` 5, `test_home` 45, `translated_screens` 16, `bot_match_sim` 9, `guest_arena` 15, `canyon` 9; `lint.ps1` OK; no full run (not the last Step).
+**Done (2026-12-01 · ~21m · Claude Sonnet 5.5)** — styles for Lava Forge, Crystal Caves and Mini City, new block / plant / outside shapes, ground pattern and twelve props in `WorldProps`, `Worlds.BUILT` with the three worlds × 3 sizes, scrolling world popup; the data-driven builder and style tests loop over six worlds and check the shape triples. `test.ps1` targeted runs (see above) pass · `lint.ps1` OK · 5.95 M · CHF 1.51
 
 ---
 

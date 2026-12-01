@@ -1,11 +1,11 @@
 class_name WorldChoice
 extends Control
-## The minimal world choice of home (spec 09, W2, D9, D10): a small panel over the screen with one
-## button per built world (`Worlds.LIST`), the current one marked green with a tick, and a
-## temporary row of buttons for the built sizes of the current world (spec 18, D14: it goes with
-## the worlds screen of Step 16). A choice sets `GameState.world` and `world_size` (used by Play
-## and Training, kept while the game is open) and closes the panel; a tap beside the panel closes
-## it without a change.
+## The minimal world choice of home (spec 09, W2, D9, D10): a small panel over the screen with the
+## built worlds (`Worlds.LIST`) as a scrolling list of buttons, the current one marked green with a
+## tick, and a temporary row of buttons for the built sizes of the current world (spec 18, D14: it
+## goes with the worlds screen of Step 16). A choice sets `GameState.world` and `world_size` (used
+## by Play and Training, kept while the game is open) and closes the panel; a tap beside the panel
+## closes it without a change.
 
 signal chosen(world_id: String)
 
@@ -14,7 +14,7 @@ const SIZE_BUTTON_SIZE: Vector2 = Vector2(128, 84)
 
 @onready var _dim: ColorRect = $Dim
 @onready var _title: Label = $Panel/Column/Title
-@onready var _list: VBoxContainer = $Panel/Column/Worlds
+@onready var _list: VBoxContainer = $Panel/Column/Scroll/Worlds
 @onready var _sizes: HBoxContainer = $Panel/Column/Sizes
 
 

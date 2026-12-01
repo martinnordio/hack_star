@@ -41,8 +41,14 @@ layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
 horizontal_alignment = 1
 
-[node name="Worlds" type="VBoxContainer" parent="Panel/Column"]
+[node name="Scroll" type="ScrollContainer" parent="Panel/Column"]
+custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Worlds" type="VBoxContainer" parent="Panel/Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 16
 
 [node name="Sizes" type="HBoxContainer" parent="Panel/Column"]

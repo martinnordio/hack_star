@@ -49,6 +49,15 @@ const BUILT: Array[Dictionary] = [
 	{"world": NEON_DOCKS, "size": WorldSizes.LARGE},
 	{"world": SKY_ISLANDS, "size": WorldSizes.MEDIUM},
 	{"world": SKY_ISLANDS, "size": WorldSizes.LARGE},
+	{"world": LAVA_FORGE, "size": WorldSizes.SMALL},
+	{"world": LAVA_FORGE, "size": WorldSizes.MEDIUM},
+	{"world": LAVA_FORGE, "size": WorldSizes.LARGE},
+	{"world": CRYSTAL_CAVES, "size": WorldSizes.SMALL},
+	{"world": CRYSTAL_CAVES, "size": WorldSizes.MEDIUM},
+	{"world": CRYSTAL_CAVES, "size": WorldSizes.LARGE},
+	{"world": MINI_CITY, "size": WorldSizes.SMALL},
+	{"world": MINI_CITY, "size": WorldSizes.MEDIUM},
+	{"world": MINI_CITY, "size": WorldSizes.LARGE},
 ]
 
 

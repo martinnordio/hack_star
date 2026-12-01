@@ -17,6 +17,8 @@ const OUTSIDE_PARTS: Dictionary[String, Array] = {
 	],
 	"pylons": [{"name": "OutsidePylons", "role": "scenery", "lift": 2.0}],
 	"crystals": [{"name": "OutsideCrystals", "role": "scenery", "lift": 1.5}],
+	"cones": [{"name": "OutsideCones", "role": "scenery", "lift": 1.2}],
+	"towers": [{"name": "OutsideTowers", "role": "scenery", "lift": 2.0}],
 }
 ## How tall a plant is: the instance is lifted by half of it so it stands on the ground.
 const PLANT_HEIGHT: float = 0.7
@@ -156,6 +158,8 @@ static func build(kind: String, style: Dictionary, parent: Node3D) -> Node3D:
 			part(item, "Stem", _cylinder(0.12, 0.16, 0.6), "border_band", style, Vector3(0, 0.3, 0))
 			part(item, "Cap", _sphere(0.42, 10, 4), "accent_1", style, Vector3(0, 0.66, 0))
 			part(item, "Spot", _sphere(0.1, 6, 3), "accent_2", style, Vector3(0.1, 1.0, 0.1), false)
+		_:
+			_build_more(item, kind, style)
 	return item
 
 
@@ -192,7 +196,9 @@ static func border(body: StaticBody3D, size: Vector3, style: Dictionary) -> void
 ## Draws a cover block of `size` into `body` in the style's `block_shape`: `slab` is a block with
 ## a band and a cap, `mossy` a block with a thick, wide cap of moss and a drip of moss down one
 ## long side, `container` a shipping container with a lid and a glowing sign strip, `crystal` a
-## block with a glowing cap and two crystal spikes.
+## block with a glowing cap and two crystal spikes, `forge` a dark block with a glowing seam, a
+## hot plate on top and a chimney, `stalagmite` a stone block with two tall glowing spires,
+## `building` a small building with a roof, a row of lit windows and an awning.
 static func block(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
 	match style["block_shape"]:
 		"mossy":
@@ -214,6 +220,58 @@ static func block(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
 			var high: float = size.y / 2.0 + 0.55
 			part(body, "SpikeA", spike, "block_top", style, Vector3(-along, high, -depth), false)
 			part(body, "SpikeB", spike, "block_top", style, Vector3(along, high, depth), false)
+		"forge":
+			part(body, "Mesh", _box(size), "block", style, Vector3.ZERO)
+			var plate: Vector3 = Vector3(size.x + 0.16, 0.2, size.z + 0.16)
+			part(body, "Top", _box(plate), "block_top", style, Vector3(0.0, size.y / 2.0, 0.0))
+			var seam: Vector3 = Vector3(size.x * 0.8, 0.12, size.z + 0.04)
+			part(
+				body,
+				"Seam",
+				_box(seam),
+				"accent_3",
+				style,
+				Vector3(0.0, -size.y * 0.15, 0.0),
+				false
+			)
+			var stack_at: float = size.x / 2.0 - 0.5 if size.x >= size.z else 0.0
+			var stack_depth: float = 0.0 if size.x >= size.z else size.z / 2.0 - 0.5
+			var stack_height: float = size.y / 2.0 + 0.5
+			part(
+				body,
+				"Chimney",
+				_box(Vector3(0.45, 0.8, 0.45)),
+				"block",
+				style,
+				Vector3(stack_at, stack_height, stack_depth)
+			)
+		"stalagmite":
+			part(body, "Mesh", _box(size), "block", style, Vector3.ZERO)
+			var rock_cap: Vector3 = Vector3(size.x + 0.1, 0.16, size.z + 0.1)
+			part(body, "Top", _box(rock_cap), "block_top", style, Vector3(0.0, size.y / 2.0, 0.0))
+			var tall: float = size.y / 2.0 + 0.75
+			var ice: CylinderMesh = _cylinder(0.0, 0.34, 1.5, 6)
+			var pink: CylinderMesh = _cylinder(0.0, 0.24, 1.0, 6)
+			var reach: float = size.x / 2.0 - 0.6 if size.x >= size.z else 0.0
+			var back: float = 0.0 if size.x >= size.z else size.z / 2.0 - 0.6
+			part(body, "SpireA", ice, "accent_3", style, Vector3(-reach, tall, -back), false)
+			part(body, "SpireB", pink, "accent_1", style, Vector3(reach, tall - 0.25, back), false)
+		"building":
+			part(body, "Mesh", _box(size), "block", style, Vector3.ZERO)
+			var roof: Vector3 = Vector3(size.x + 0.2, 0.3, size.z + 0.2)
+			part(body, "Roof", _box(roof), "block_top", style, Vector3(0.0, size.y / 2.0, 0.0))
+			var windows: Vector3 = Vector3(size.x * 0.7, 0.3, size.z + 0.04)
+			part(
+				body,
+				"Windows",
+				_box(windows),
+				"accent_2",
+				style,
+				Vector3(0.0, size.y * 0.15, 0.0),
+				false
+			)
+			var awning: Vector3 = Vector3(size.x * 0.5, 0.14, size.z + 0.12)
+			part(body, "Awning", _box(awning), "accent_1", style, Vector3(0.0, -size.y * 0.2, 0.0))
 		_:
 			_slab(body, size, style, "block", "block_top")
 
@@ -228,6 +286,12 @@ static func plant_mesh(shape: String) -> Mesh:
 			return _cylinder(0.05, 0.12, PLANT_HEIGHT, 5)
 		"glow_fern":
 			return _cylinder(0.0, 0.26, PLANT_HEIGHT, 4)
+		"ember":
+			return _cylinder(0.0, 0.14, PLANT_HEIGHT, 4)
+		"crystal_bud":
+			return _cylinder(0.08, 0.17, PLANT_HEIGHT, 6)
+		"tree":
+			return _sphere(PLANT_HEIGHT / 2.0, 6, 3)
 	return _cylinder(0.0, 0.3, PLANT_HEIGHT, 6)
 
 
@@ -240,6 +304,253 @@ static func outside_parts(kind: String) -> Array[Dictionary]:
 		found["mesh"] = _outside_mesh(String(entry["name"]))
 		result.append(found)
 	return result
+
+
+static func _build_more(item: Node3D, kind: String, style: Dictionary) -> void:
+	match kind:
+		"anvil", "lava_pool", "ember", "chimney", "brazier":
+			_build_forge(item, kind, style)
+		"crystal_cluster", "stalagmite", "glow_moss":
+			_build_cave(item, kind, style)
+		"bench", "hydrant", "street_sign", "street_lamp":
+			_build_city(item, kind, style)
+
+
+# Lava Forge: an anvil, a pool of lava, a heap of embers, a chimney and a brazier.
+static func _build_forge(item: Node3D, kind: String, style: Dictionary) -> void:
+	match kind:
+		"anvil":
+			part(item, "Foot", _box(Vector3(0.64, 0.2, 0.4)), "block", style, Vector3(0, 0.1, 0))
+			part(item, "Waist", _box(Vector3(0.3, 0.26, 0.28)), "block", style, Vector3(0, 0.33, 0))
+			part(
+				item, "Face", _box(Vector3(0.84, 0.2, 0.36)), "accent_2", style, Vector3(0, 0.56, 0)
+			)
+			var horn: MeshInstance3D = part(
+				item, "Horn", _cylinder(0.02, 0.14, 0.4), "accent_2", style, Vector3(0.6, 0.56, 0)
+			)
+			horn.rotation.z = -PI / 2.0
+		"lava_pool":
+			part(item, "Rim", _cylinder(0.9, 0.96, 0.12), "block", style, Vector3(0, 0.06, 0))
+			part(
+				item,
+				"Lava",
+				_cylinder(0.78, 0.78, 0.06),
+				"accent_1",
+				style,
+				Vector3(0, 0.13, 0),
+				false
+			)
+			part(
+				item,
+				"Bubble",
+				_sphere(0.14, 8, 4),
+				"accent_3",
+				style,
+				Vector3(0.2, 0.16, 0.1),
+				false
+			)
+		"ember":
+			part(item, "Coals", _cylinder(0.3, 0.4, 0.2, 6), "block", style, Vector3(0, 0.1, 0))
+			part(
+				item,
+				"Glow",
+				_cylinder(0.22, 0.3, 0.08, 6),
+				"accent_3",
+				style,
+				Vector3(0, 0.22, 0),
+				false
+			)
+			part(
+				item,
+				"Flame",
+				_cylinder(0.0, 0.14, 0.5, 4),
+				"accent_1",
+				style,
+				Vector3(0, 0.5, 0),
+				false
+			)
+		"chimney":
+			part(item, "Base", _box(Vector3(0.7, 0.4, 0.7)), "block", style, Vector3(0, 0.2, 0))
+			part(item, "Stack", _cylinder(0.22, 0.28, 1.6), "block", style, Vector3(0, 1.2, 0))
+			part(
+				item,
+				"Rim",
+				_cylinder(0.3, 0.3, 0.1),
+				"border_band",
+				style,
+				Vector3(0, 2.05, 0),
+				false
+			)
+			part(
+				item,
+				"Fire",
+				_cylinder(0.18, 0.18, 0.04),
+				"accent_3",
+				style,
+				Vector3(0, 2.1, 0),
+				false
+			)
+		"brazier":
+			part(item, "Leg", _cylinder(0.08, 0.12, 0.7), "block", style, Vector3(0, 0.35, 0))
+			part(item, "Bowl", _cylinder(0.4, 0.22, 0.25), "border_top", style, Vector3(0, 0.8, 0))
+			part(
+				item,
+				"Fire",
+				_cylinder(0.0, 0.22, 0.6, 5),
+				"accent_3",
+				style,
+				Vector3(0, 1.2, 0),
+				false
+			)
+
+
+# Crystal Caves: a cluster of crystals, a stalagmite and a patch of glowing moss.
+static func _build_cave(item: Node3D, kind: String, style: Dictionary) -> void:
+	match kind:
+		"crystal_cluster":
+			part(item, "Base", _cylinder(0.5, 0.55, 0.12, 6), "block", style, Vector3(0, 0.06, 0))
+			part(
+				item,
+				"Big",
+				_cylinder(0.0, 0.3, 1.4, 5),
+				"accent_3",
+				style,
+				Vector3(0, 0.7, 0),
+				false
+			)
+			var mid: MeshInstance3D = part(
+				item,
+				"Mid",
+				_cylinder(0.0, 0.22, 1.0, 5),
+				"accent_1",
+				style,
+				Vector3(0.35, 0.5, 0.1),
+				false
+			)
+			mid.rotation.z = -0.3
+			var small: MeshInstance3D = part(
+				item,
+				"Small",
+				_cylinder(0.0, 0.16, 0.7, 5),
+				"block_top",
+				style,
+				Vector3(-0.3, 0.35, -0.1)
+			)
+			small.rotation.z = 0.35
+		"stalagmite":
+			part(item, "Spire", _cylinder(0.0, 0.4, 1.4, 6), "block", style, Vector3(0, 0.7, 0))
+			part(
+				item,
+				"Tip",
+				_cylinder(0.0, 0.14, 0.45, 6),
+				"accent_3",
+				style,
+				Vector3(0, 1.2, 0),
+				false
+			)
+			part(
+				item, "Small", _cylinder(0.0, 0.25, 0.8, 6), "block", style, Vector3(0.5, 0.4, 0.2)
+			)
+		"glow_moss":
+			part(
+				item,
+				"Patch",
+				_cylinder(0.5, 0.55, 0.06, 8),
+				"bush_ground",
+				style,
+				Vector3(0, 0.03, 0)
+			)
+			part(
+				item,
+				"TuftA",
+				_cylinder(0.0, 0.14, 0.4, 5),
+				"accent_3",
+				style,
+				Vector3(-0.15, 0.22, 0),
+				false
+			)
+			part(
+				item,
+				"TuftB",
+				_cylinder(0.0, 0.12, 0.3, 5),
+				"accent_2",
+				style,
+				Vector3(0.2, 0.18, 0.1),
+				false
+			)
+
+
+# Mini City: a bench, a fire hydrant, a street sign and a street lamp.
+static func _build_city(item: Node3D, kind: String, style: Dictionary) -> void:
+	match kind:
+		"bench":
+			part(
+				item,
+				"Seat",
+				_box(Vector3(1.2, 0.1, 0.4)),
+				"bush_ground",
+				style,
+				Vector3(0, 0.34, 0)
+			)
+			part(
+				item,
+				"Back",
+				_box(Vector3(1.2, 0.36, 0.08)),
+				"bush_ground",
+				style,
+				Vector3(0, 0.6, -0.18)
+			)
+			for x: float in [-0.5, 0.5]:
+				part(
+					item,
+					"Leg",
+					_box(Vector3(0.08, 0.3, 0.34)),
+					"border_top",
+					style,
+					Vector3(x, 0.15, 0)
+				)
+		"hydrant":
+			part(item, "Body", _cylinder(0.16, 0.2, 0.6), "accent_1", style, Vector3(0, 0.3, 0))
+			part(item, "Cap", _sphere(0.17, 8, 3), "accent_1", style, Vector3(0, 0.62, 0))
+			part(
+				item,
+				"Nozzle",
+				_box(Vector3(0.44, 0.1, 0.1)),
+				"accent_2",
+				style,
+				Vector3(0, 0.38, 0)
+			)
+		"street_sign":
+			part(item, "Post", _cylinder(0.04, 0.05, 1.5), "border_top", style, Vector3(0, 0.75, 0))
+			part(
+				item,
+				"Board",
+				_box(Vector3(0.6, 0.4, 0.05)),
+				"accent_3",
+				style,
+				Vector3(0, 1.4, 0),
+				false
+			)
+			part(
+				item,
+				"Stripe",
+				_box(Vector3(0.44, 0.08, 0.06)),
+				"scenery_alt",
+				style,
+				Vector3(0, 1.4, 0)
+			)
+		"street_lamp":
+			part(item, "Base", _cylinder(0.2, 0.25, 0.2), "border_band", style, Vector3(0, 0.1, 0))
+			part(item, "Post", _cylinder(0.06, 0.09, 2.4), "border_top", style, Vector3(0, 1.4, 0))
+			part(
+				item,
+				"Arm",
+				_box(Vector3(0.5, 0.07, 0.07)),
+				"border_top",
+				style,
+				Vector3(0.2, 2.58, 0)
+			)
+			part(item, "Bulb", _sphere(0.18), "accent_2", style, Vector3(0.4, 2.5, 0), false)
 
 
 static func _mossy(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
@@ -265,6 +576,10 @@ static func _outside_mesh(part_name: String) -> Mesh:
 			return _cylinder(0.1, 0.18, 4.0, 6)
 		"OutsideCrystals":
 			return _cylinder(0.0, 0.6, 3.0, 5)
+		"OutsideCones":
+			return _cylinder(0.12, 1.0, 2.4, 7)
+		"OutsideTowers":
+			return _box(Vector3(1.2, 4.0, 1.2))
 	return _sphere(0.5, 7, 3)
 
 

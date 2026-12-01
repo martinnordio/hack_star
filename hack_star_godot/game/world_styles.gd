@@ -33,10 +33,12 @@ const ROLES: Array[String] = [
 	"scenery_alt",
 ]
 const BORDER_SHAPES: Array[String] = ["slab", "neon"]
-const BLOCK_SHAPES: Array[String] = ["slab", "mossy", "container", "crystal"]
-const PLANT_SHAPES: Array[String] = ["fern", "reed", "glow_fern"]
-const GROUND_PATTERNS: Array[String] = ["checker", "stripes", "plain", "rings"]
-const OUTSIDE_KINDS: Array[String] = ["boulders", "trees", "pylons", "crystals"]
+const BLOCK_SHAPES: Array[String] = [
+	"slab", "mossy", "container", "crystal", "forge", "stalagmite", "building"
+]
+const PLANT_SHAPES: Array[String] = ["fern", "reed", "glow_fern", "ember", "crystal_bud", "tree"]
+const GROUND_PATTERNS: Array[String] = ["checker", "stripes", "plain", "rings", "streets"]
+const OUTSIDE_KINDS: Array[String] = ["boulders", "trees", "pylons", "crystals", "cones", "towers"]
 const PROP_KINDS: Array[String] = [
 	"pillar_stump",
 	"statue_head",
@@ -50,6 +52,18 @@ const PROP_KINDS: Array[String] = [
 	"crane_post",
 	"crystal",
 	"mushroom",
+	"anvil",
+	"lava_pool",
+	"ember",
+	"chimney",
+	"brazier",
+	"crystal_cluster",
+	"stalagmite",
+	"glow_moss",
+	"bench",
+	"hydrant",
+	"street_sign",
+	"street_lamp",
 ]
 const MAX_PROPS: int = 6
 const LIGHT_KEYS: Array[String] = [
@@ -219,10 +233,186 @@ const SKY_ISLANDS: Dictionary = {
 	},
 }
 
+## Lava Forge (bought): a forge in a volcano — black basalt in plain tiles whose gaps glow like
+## cracks of lava, black walls with a glowing orange band, dark iron forge blocks with a hot
+## plate and a chimney, ember patches, anvils, lava pools, chimneys and braziers; a warm light.
+const LAVA_FORGE: Dictionary = {
+	"id": Worlds.LAVA_FORGE,
+	"seed": 111,
+	"colors":
+	{
+		"ground": Color("32140f"),
+		"ground_alt": Color("ff6a1a"),
+		"outside": Color("0a0505"),
+		"border": Color("040304"),
+		"border_band": Color("ff6a1a"),
+		"border_top": Color("3a3036"),
+		"block": Color("2c2428"),
+		"block_top": Color("e8501a"),
+		"bush_ground": Color("3b1a10"),
+		"plant": Color("ff9a2a"),
+		"plant_alt": Color("ffd23a"),
+		"accent_1": Color("ff4a1a"),
+		"accent_2": Color("8a8a95"),
+		"accent_3": Color("ffb02a"),
+		"scenery": Color("1a1216"),
+		"scenery_alt": Color("ff6a1a"),
+	},
+	"glow":
+	{
+		"ground_alt": 0.9,
+		"border_band": 0.7,
+		"block_top": 0.5,
+		"accent_1": 0.8,
+		"accent_3": 1.0,
+		"plant": 0.5,
+		"plant_alt": 0.7,
+	},
+	"border_shape": "slab",
+	"block_shape": "forge",
+	"plant_shape": "ember",
+	"ground_pattern": "plain",
+	"outside": "cones",
+	"props": ["anvil", "lava_pool", "ember", "chimney", "brazier"],
+	"decoration":
+	{
+		"anvil": "anvil",
+		"ember": "ember",
+		"slag": "lava_pool",
+		"pipe": "chimney",
+	},
+	"corner_prop": "brazier",
+	"light":
+	{
+		"sky": [Color("1a0606"), Color("7a2410"), Color("0e0404"), Color("4a1608")],
+		"ambient": Color("ff9a6a"),
+		"ambient_energy": 0.55,
+		"sun": Color("ffb070"),
+		"sun_energy": 0.8,
+		"fog": false,
+		"glow": true,
+	},
+}
+
+## Crystal Caves (bought): a cave of deep blue stone — checkered blue floor, magenta walls with an
+## ice-blue cap, stone blocks with tall ice-blue and magenta spires, crystal buds, crystal clusters,
+## stalagmites and glowing moss; a dark ceiling-like sky with glow.
+const CRYSTAL_CAVES: Dictionary = {
+	"id": Worlds.CRYSTAL_CAVES,
+	"seed": 122,
+	"colors":
+	{
+		"ground": Color("0a1a73"),
+		"ground_alt": Color("102a9c"),
+		"outside": Color("04061e"),
+		"border": Color("cc1a8c"),
+		"border_band": Color("6a1a8c"),
+		"border_top": Color("7fe8ff"),
+		"block": Color("3b4cb8"),
+		"block_top": Color("8fe0ff"),
+		"bush_ground": Color("14305a"),
+		"plant": Color("ff4fd2"),
+		"plant_alt": Color("7fe8ff"),
+		"accent_1": Color("ff4fd2"),
+		"accent_2": Color("b8f0ff"),
+		"accent_3": Color("5fd8ff"),
+		"scenery": Color("1a2a7a"),
+		"scenery_alt": Color("ff4fd2"),
+	},
+	"glow":
+	{
+		"border_top": 0.5,
+		"block_top": 0.3,
+		"plant": 0.5,
+		"plant_alt": 0.4,
+		"accent_1": 0.6,
+		"accent_2": 0.4,
+		"accent_3": 0.8,
+	},
+	"border_shape": "slab",
+	"block_shape": "stalagmite",
+	"plant_shape": "crystal_bud",
+	"ground_pattern": "checker",
+	"outside": "crystals",
+	"props": ["crystal_cluster", "stalagmite", "glow_moss"],
+	"decoration":
+	{
+		"crystal": "crystal_cluster",
+		"stalagmite": "stalagmite",
+		"glowmoss": "glow_moss",
+	},
+	"corner_prop": "crystal_cluster",
+	"light":
+	{
+		"sky": [Color("02041a"), Color("1a1a5a"), Color("01020c"), Color("101050")],
+		"ambient": Color("8a9cff"),
+		"ambient_energy": 0.5,
+		"sun": Color("b0c8ff"),
+		"sun_energy": 0.55,
+		"fog": false,
+		"glow": true,
+	},
+}
+
+## Mini City (bought): a toy town on a bright day — pavement with a street grid of asphalt, safety
+## yellow walls, small brick buildings with lit windows as cover, trees in planters on the bush
+## patches, benches, hydrants, signs and street lamps, a skyline beyond the walls.
+const MINI_CITY: Dictionary = {
+	"id": Worlds.MINI_CITY,
+	"seed": 133,
+	"colors":
+	{
+		"ground": Color("c4c8cc"),
+		"ground_alt": Color("4a4d55"),
+		"outside": Color("6f9e5a"),
+		"border": Color("f0dc32"),
+		"border_band": Color("2b2b30"),
+		"border_top": Color("3a3a42"),
+		"block": Color("c9573c"),
+		"block_top": Color("5a5a66"),
+		"bush_ground": Color("8a6a44"),
+		"plant": Color("3fae4a"),
+		"plant_alt": Color("7ed957"),
+		"accent_1": Color("e84a4a"),
+		"accent_2": Color("ffd84a"),
+		"accent_3": Color("5ac8fa"),
+		"scenery": Color("9aa6b8"),
+		"scenery_alt": Color("c8d2e0"),
+	},
+	"glow": {"accent_2": 0.5, "accent_3": 0.3},
+	"border_shape": "slab",
+	"block_shape": "building",
+	"plant_shape": "tree",
+	"ground_pattern": "streets",
+	"outside": "towers",
+	"props": ["bench", "hydrant", "street_sign", "cone", "street_lamp"],
+	"decoration":
+	{
+		"bin": "bench",
+		"hydrant": "hydrant",
+		"sign": "street_sign",
+		"cone": "cone",
+	},
+	"corner_prop": "street_lamp",
+	"light":
+	{
+		"sky": [Color("6ab8ff"), Color("d8f0ff"), Color("5a7a5a"), Color("bcd8e8")],
+		"ambient": Color("e6f0ff"),
+		"ambient_energy": 0.6,
+		"sun": Color("fff4d8"),
+		"sun_energy": 1.0,
+		"fog": false,
+		"glow": false,
+	},
+}
+
 const STYLES: Dictionary[String, Dictionary] = {
 	Worlds.JUNGLE_RUINS: JUNGLE_RUINS,
 	Worlds.NEON_DOCKS: NEON_DOCKS,
+	Worlds.LAVA_FORGE: LAVA_FORGE,
 	Worlds.SKY_ISLANDS: SKY_ISLANDS,
+	Worlds.CRYSTAL_CAVES: CRYSTAL_CAVES,
+	Worlds.MINI_CITY: MINI_CITY,
 }
 
 
@@ -292,8 +482,9 @@ static func missing(world_style: Dictionary) -> Array[String]:
 
 
 ## The colour role of the ground tile in `column`, `row` of a `columns` × `rows` floor for a
-## ground pattern: `checker` (alternate), `stripes` (alternate columns), `plain` (one shade) and
-## `rings` (square rings round the middle).
+## ground pattern: `checker` (alternate), `stripes` (alternate columns), `plain` (one shade),
+## `rings` (square rings round the middle) and `streets` (a street one tile wide every fifth
+## column and row, the other shade).
 static func tile_role(pattern: String, column: int, row: int, columns: int, rows: int) -> String:
 	var alternate: bool = false
 	match pattern:
@@ -301,6 +492,8 @@ static func tile_role(pattern: String, column: int, row: int, columns: int, rows
 			alternate = (column + row) % 2 == 1
 		"stripes":
 			alternate = column % 2 == 1
+		"streets":
+			alternate = column % 5 == 2 or row % 5 == 2
 		"rings":
 			var ring: float = maxf(absf(column - (columns - 1) / 2.0), absf(row - (rows - 1) / 2.0))
 			alternate = int(ring) % 2 == 1

@@ -60,7 +60,7 @@ func _bodies() -> Array[String]:
 # The first thing a shot's ray meets across a rock, or an empty dictionary.
 func _ray_across(rock: Rect2) -> Dictionary:
 	var centre: Vector2 = rock.get_center()
-	var reach: float = maxf(rock.size.x, rock.size.y) / 2.0 + 0.5
+	var reach: float = rock.size.x / 2.0 + 0.2
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		Vector3(centre.x - reach, RAY_HEIGHT, centre.y),
 		Vector3(centre.x + reach, RAY_HEIGHT, centre.y),

@@ -12,6 +12,15 @@ const WORLD: String = Worlds.JUNGLE_RUINS
 const MAX_MESHES: int = 200
 const MAX_NODES: int = 300
 const MAX_MULTIMESH_INSTANCES: int = 600
+## The worlds the builder draws in more than one size.
+const WORLDS: Array[String] = [
+	Worlds.JUNGLE_RUINS,
+	Worlds.NEON_DOCKS,
+	Worlds.SKY_ISLANDS,
+	Worlds.LAVA_FORGE,
+	Worlds.CRYSTAL_CAVES,
+	Worlds.MINI_CITY,
+]
 
 
 func before_each() -> void:
@@ -135,7 +144,7 @@ func test_one_body_per_wall_and_a_floor_of_the_size_at_every_size() -> void:
 
 
 func test_a_bigger_world_has_more_cover_plants_and_scenery() -> void:
-	for world_id: String in [WORLD, Worlds.NEON_DOCKS, Worlds.SKY_ISLANDS]:
+	for world_id: String in WORLDS:
 		var sizes: Array[String] = _sizes(world_id)
 		var first: Node3D = _arena(sizes[0], ARENA_SCENE, false, world_id).world()
 		var scenery: String = (
@@ -210,7 +219,7 @@ func test_the_decoration_and_props_are_made_of_two_to_five_meshes() -> void:
 
 
 func test_the_materials_are_shared_by_role() -> void:
-	for world_id: String in [WORLD, Worlds.NEON_DOCKS, Worlds.SKY_ISLANDS]:
+	for world_id: String in WORLDS:
 		_check_shared_materials(_arena(WorldSizes.LARGE, ARENA_SCENE, false, world_id).world())
 
 
@@ -245,7 +254,7 @@ func test_the_budget_of_every_size() -> void:
 		assert_lt(count, MAX_MESHES, "%s meshes" % label)
 		assert_lt(_nodes(world) + _nodes(walls), MAX_NODES, "%s nodes" % label)
 		assert_lt(multi, MAX_MULTIMESH_INSTANCES, "%s instances" % label)
-	for world_id: String in [WORLD, Worlds.NEON_DOCKS, Worlds.SKY_ISLANDS]:
+	for world_id: String in WORLDS:
 		var sizes: Array[String] = _sizes(world_id)
 		var smallest: int = meshes["%s %s" % [world_id, sizes[0]]]
 		var largest: int = meshes["%s %s" % [world_id, sizes[-1]]]
@@ -254,7 +263,7 @@ func test_the_budget_of_every_size() -> void:
 
 func test_the_world_lights_the_arena_with_its_own_light() -> void:
 	GameState.light_preset = LightPresets.CLASSIC
-	for world_id: String in [WORLD, Worlds.NEON_DOCKS, Worlds.SKY_ISLANDS]:
+	for world_id: String in WORLDS:
 		var arena: Arena = _arena(_sizes(world_id)[0], ARENA_SCENE, false, world_id)
 		var light: Dictionary = WorldStyles.style(world_id)["light"]
 		var environment: Environment = (
@@ -304,7 +313,7 @@ func test_overtime_breaks_every_rock_and_hides_what_stood_on_the_cover() -> void
 
 
 func test_a_second_break_cover_does_nothing() -> void:
-	for world_id: String in [WORLD, Worlds.NEON_DOCKS, Worlds.SKY_ISLANDS]:
+	for world_id: String in WORLDS:
 		var arena: Arena = _arena(WorldSizes.MEDIUM, ARENA_SCENE, false, world_id)
 		var world: WorldBuilder = arena.world()
 		var removed: Dictionary = ArenaLayout.remove_cover()
@@ -354,6 +363,16 @@ func test_c_changes_nothing_in_a_world_without_variations() -> void:
 		arena.set_colour_variation(ColourVariations.next(before))
 		assert_eq(GameState.colour_variation, before, "the choice is not changed")
 		assert_same((world.get_node("Outside") as MeshInstance3D).material_override, material)
+
+
+func test_each_world_draws_its_own_cover_shape() -> void:
+	var marks: Dictionary = {
+		Worlds.LAVA_FORGE: "Chimney", Worlds.CRYSTAL_CAVES: "SpireA", Worlds.MINI_CITY: "Windows"
+	}
+	for world_id: String in marks:
+		var walls: Node = _arena(WorldSizes.SMALL, ARENA_SCENE, false, world_id).get_node("Walls")
+		var rock: Node = walls.get_child(ArenaLayout.border_count())
+		assert_true(rock.has_node(String(marks[world_id])), "%s: %s" % [world_id, marks[world_id]])
 
 
 func test_the_canyon_and_sky_islands_still_have_their_own_scenes() -> void:

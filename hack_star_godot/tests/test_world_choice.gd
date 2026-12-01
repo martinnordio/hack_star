@@ -59,11 +59,13 @@ func test_the_world_button_opens_the_choice_with_the_current_world_marked() -> v
 	(screen.get_node(WORLD_BUTTON) as Button).pressed.emit()
 	var choice: WorldChoice = screen.get_node("WorldChoice")
 	assert_true(choice.visible, "the choice is open")
-	var canyon: Button = choice.get_node("Panel/Column/Worlds/CanyonButton")
-	var isles: Button = choice.get_node("Panel/Column/Worlds/SkyIslandsButton")
+	var canyon: Button = choice.get_node("Panel/Column/Scroll/Worlds/CanyonButton")
+	var isles: Button = choice.get_node("Panel/Column/Scroll/Worlds/SkyIslandsButton")
 	assert_eq(canyon.text, "Canyon")
 	assert_eq(isles.text, "Sky Islands")
-	assert_eq(choice.get_node("Panel/Column/Worlds").get_child_count(), 4, "only built worlds")
+	assert_eq(
+		choice.get_node("Panel/Column/Scroll/Worlds").get_child_count(), 7, "only built worlds"
+	)
 	assert_eq(canyon.theme_type_variation, &"GreenButton", "the current world is marked")
 	assert_eq(canyon.icon, Icons.get_icon("check"))
 	assert_eq(isles.theme_type_variation, &"", "the other is not")
@@ -74,7 +76,7 @@ func test_choosing_sky_islands_keeps_it_and_shows_it_on_home() -> void:
 	var screen: Control = _show_home()
 	var choice: WorldChoice = screen.get_node("WorldChoice")
 	choice.open()
-	(choice.get_node("Panel/Column/Worlds/SkyIslandsButton") as Button).pressed.emit()
+	(choice.get_node("Panel/Column/Scroll/Worlds/SkyIslandsButton") as Button).pressed.emit()
 	assert_eq(GameState.world, Worlds.SKY_ISLANDS)
 	assert_false(choice.visible, "the choice closes")
 	assert_eq(screen.get_node(WORLD_BUTTON).text, "Sky Islands")
@@ -82,7 +84,8 @@ func test_choosing_sky_islands_keeps_it_and_shows_it_on_home() -> void:
 	assert_eq(again.get_node(WORLD_BUTTON).text, "Sky Islands", "kept while the game is open")
 	choice.open()
 	assert_eq(
-		choice.get_node("Panel/Column/Worlds/SkyIslandsButton").theme_type_variation, &"GreenButton"
+		choice.get_node("Panel/Column/Scroll/Worlds/SkyIslandsButton").theme_type_variation,
+		&"GreenButton"
 	)
 
 
@@ -103,7 +106,7 @@ func test_the_size_row_shows_the_built_sizes_of_the_current_world() -> void:
 	assert_eq(GameState.world_size, WorldSizes.LARGE, "the canyon can be chosen in Large")
 	choice.choose(Worlds.SKY_ISLANDS)
 	assert_eq(GameState.world_size, WorldSizes.LARGE, "the size stays: Sky Islands is built in it")
-	choice.choose(Worlds.LAVA_FORGE)
+	choice.choose(Worlds.KATA_JUNGLE)
 	assert_eq(GameState.world, Worlds.SKY_ISLANDS, "a world that is not built is refused")
 	choice.choose_size(WorldSizes.SMALL)
 	choice.open()

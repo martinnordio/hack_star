@@ -67,6 +67,12 @@ func test_the_ground_patterns() -> void:
 	# Rings: the middle tiles (ring 0) are one shade, the next ring the other.
 	assert_eq(WorldStyles.tile_role("rings", 4, 6, 10, 13), "ground")
 	assert_eq(WorldStyles.tile_role("rings", 3, 6, 10, 13), "ground_alt")
+	# Streets: one tile wide, every fifth column and row.
+	assert_eq(WorldStyles.tile_role("streets", 0, 0, 10, 13), "ground")
+	assert_eq(WorldStyles.tile_role("streets", 2, 0, 10, 13), "ground_alt")
+	assert_eq(WorldStyles.tile_role("streets", 0, 7, 10, 13), "ground_alt")
+	assert_eq(WorldStyles.tile_role("streets", 7, 7, 10, 13), "ground_alt")
+	assert_eq(WorldStyles.tile_role("streets", 3, 4, 10, 13), "ground")
 	assert_eq(
 		WorldStyles.tile_role("rings", 0, 0, 10, 13), WorldStyles.tile_role("rings", 9, 12, 10, 13)
 	)
@@ -106,6 +112,17 @@ func test_the_palettes_are_visibly_different() -> void:
 				continue  # Sky Islands in Medium and Large is Sky Islands in Small, in the same palette
 			assert_gt(_distance(a["ground"], b["ground"]), ground_limit, "ground of " + label)
 			assert_gt(_distance(a["wall"], b["wall"]), wall_limit, "wall of " + label)
+
+
+func test_no_two_worlds_share_the_same_block_plant_and_ground_shapes() -> void:
+	var seen: Dictionary = {}
+	for world_id: String in WorldStyles.ids():
+		var style: Dictionary = WorldStyles.style(world_id)
+		var key: String = (
+			"%s/%s/%s" % [style["block_shape"], style["plant_shape"], style["ground_pattern"]]
+		)
+		assert_false(seen.has(key), "%s and %s look alike (%s)" % [world_id, seen.get(key), key])
+		seen[key] = world_id
 
 
 func test_the_looks_share_one_material_per_role_and_world() -> void:
