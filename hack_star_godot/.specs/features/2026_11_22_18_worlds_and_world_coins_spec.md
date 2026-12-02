@@ -24,6 +24,7 @@
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.47 M (926 k in · 5.50 M cached · 51 k out) | CHF 2.83 (337 credits) | Step 9 done (sub-agent `s18-step9` from 16:47) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.93 M (134 k in · 4.75 M cached · 45 k out) | CHF 1.06 (126 credits) | Step 10 done (sub-agent `s18-step10` from 09:14) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 994 k (57 k in · 923 k cached · 14 k out) | CHF 0.32 (38 credits) | Step 11 done (sub-agent `s18-step11` from 09:40) |
+| 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.20 M (46 k in · 1.14 M cached · 15 k out) | CHF 0.32 (38 credits) | Step 12 done (sub-agent `s18-step12` from 09:45) |
 
 ---
 
@@ -198,7 +199,7 @@ _None — answered on 2026-11-16._
 | **9** | Looks: Pirate Cove, Moon Base, Desert Oasis | ✅ Done | [→ Step 9](#step-9--looks-pirate-cove-moon-base-desert-oasis) |
 | **10** | Performance budget for every world and size (iPad) | ✅ Done | [→ Step 10](#step-10--performance-budget-for-every-world-and-size-ipad) |
 | **11** | World-coin rules: steps, prices, buying | ✅ Done | [→ Step 11](#step-11--world-coin-rules-steps-prices-buying) |
-| **12** | World-coin codes: the one data place and the 30-day rule | ⬜ Not started | [→ Step 12](#step-12--world-coin-codes-the-one-data-place-and-the-30-day-rule) |
+| **12** | World-coin codes: the one data place and the 30-day rule | ✅ Done | [→ Step 12](#step-12--world-coin-codes-the-one-data-place-and-the-30-day-rule) |
 | **13** | Save format: world fields, old saves, merge, reset | ⬜ Not started | [→ Step 13](#step-13--save-format-world-fields-old-saves-merge-reset) |
 | **14** | `GameState` glue: wallet, earning, buying, redeeming | ⬜ Not started | [→ Step 14](#step-14--gamestate-glue-wallet-earning-buying-redeeming) |
 | **15** | Hack screen and QR page for world-coin codes | ⬜ Not started | [→ Step 15](#step-15--hack-screen-and-qr-page-for-world-coin-codes) |
@@ -480,14 +481,15 @@ New `game/world_coins.gd` (`WorldCoins`, pure, no function takes the hacks): `ST
 Ten world-coin codes and the once-per-30-days rule live in one file, with pure rules and tests (S14, S15, S17; D11).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/world_coin_codes.gd` (`WorldCoinCodes`, D11): `CODES` (five of 500, five of 1000; the implementer draws ten distinct 8-character codes from the room alphabet once and writes them in), `WAIT_DAYS` 30, `STATUS_WORLD_COINS`, `STATUS_WAIT`, `find(text)` (uses `Hacks.normalize_code`; also the code inside a link, `Hacks.code_from_scan`), `try_use(code, used_codes, now)` → `{status, coins, until, used_codes}`, `again_at(used_at)`, `entries(used_codes, now)` (the list for the hack screen: code, used-at, again-at, ready), `date_text(unix, utc_offset_minutes)` (`worlds.dateFormat` per language, with the key in all five languages).
-- [ ] Tests: new `tests/test_world_coin_codes.gd`: ten codes, five 500 and five 1000, unique, 8 characters of the alphabet, none equal to a server code (the five are copied into the test with a comment), normalisation (case, spaces, a `?hack=` link), the first use gives the coins and records the time, a second use 29 days 23 h later is refused with the right date, exactly 30 days later works again, another account's dictionary is independent, a reset (`{}`) makes every code usable at once, the date text in five languages, and that the amounts, the days and the list are read only from this file (a test changes the constants through a duplicate and sees the rules follow).
-- [ ] Check: `tools\test.ps1 -Select world_coin_codes`, `-Select strings` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/world_coin_codes.gd` (`WorldCoinCodes`, D11): `CODES` (five of 500, five of 1000; the implementer draws ten distinct 8-character codes from the room alphabet once and writes them in), `WAIT_DAYS` 30, `STATUS_WORLD_COINS`, `STATUS_WAIT`, `find(text)` (uses `Hacks.normalize_code`; also the code inside a link, `Hacks.code_from_scan`), `try_use(code, used_codes, now)` → `{status, coins, until, used_codes}`, `again_at(used_at)`, `entries(used_codes, now)` (the list for the hack screen: code, used-at, again-at, ready), `date_text(unix, utc_offset_minutes)` (`worlds.dateFormat` per language, with the key in all five languages).
+- [x] Tests: new `tests/test_world_coin_codes.gd`: ten codes, five 500 and five 1000, unique, 8 characters of the alphabet, none equal to a server code (the five are copied into the test with a comment), normalisation (case, spaces, a `?hack=` link), the first use gives the coins and records the time, a second use 29 days 23 h later is refused with the right date, exactly 30 days later works again, another account's dictionary is independent, a reset (`{}`) makes every code usable at once, the date text in five languages, and that the amounts, the days and the list are read only from this file (a test changes the constants through a duplicate and sees the rules follow).
+- [x] Check: `tools\test.ps1 -Select world_coin_codes`, `-Select strings` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
-
+Started: 2026-12-02 09:45
+New `game/world_coin_codes.gd` (`WorldCoinCodes`, pure, the one data place): `CODES` (ten `{code, coins}`, five 500 and five 1000, 8 characters of the room alphabet drawn once from a cryptographic generator), `WAIT_DAYS` 30, `STATUS_WORLD_COINS` / `STATUS_WAIT` / `STATUS_UNKNOWN` (`""`), `find(text)` (→ the entry or `{}`; `Hacks.code_from_scan`, so a `?hack=` link works), `try_use(text, used_codes, now)` → `{status, coins, until, used_codes}` (copy; a refusal changes nothing), `again_at`, `entries(used_codes, now)` (only used codes, in list order: `code, coins, used_at, again_at, ready`, so unused codes are never shown) and `date_text(unix, utc_offset_minutes)` (key `worlds.dateFormat` in all five languages in `game/i18n/worlds.gd`: day/month/year in the order each language writes). The rules take the table and the days as optional last arguments that default to the constants of the file, so a test proves they follow the data. New `tests/test_world_coin_codes.gd` (12 tests, ~0.4 s). `test.ps1` runs: `world_coin_codes` 12/12, `test_strings` 11/11; `lint.ps1` OK. Surprising, not mine: `tests/test_no_hardcoded_text.gd` fails on two literals from earlier Steps (`game/world_layout_check.gd` "border_count %d is out of range" and `game/world_styles.gd` "props: more than %d"); they are Deferred for the orchestrator to decide. The codes appear only in `game/world_coin_codes.gd`.
+**Done (2026-12-02 · ~6m · Claude Sonnet 5.5)** — `WorldCoinCodes` (ten codes, 30-day rule, find/try_use/again_at/entries/date_text) and the `worlds.dateFormat` text in five languages, with 12 tests. `test.ps1 -Select world_coin_codes` 12/12 and `-Select test_strings` 11/11 · `lint.ps1` OK · 1.20 M · CHF 0.32
 ---
 
 ## Step 13 — Save format: world fields, old saves, merge, reset

@@ -19,6 +19,7 @@ const EN: Dictionary[String, String] = {
 	"worlds.size.small": "Small",
 	"worlds.size.medium": "Medium",
 	"worlds.size.large": "Large",
+	"worlds.dateFormat": "{month}/{day}/{year}",
 }
 
 const DE: Dictionary[String, String] = {
@@ -38,6 +39,7 @@ const DE: Dictionary[String, String] = {
 	"worlds.size.small": "Klein",
 	"worlds.size.medium": "Mittel",
 	"worlds.size.large": "Gross",
+	"worlds.dateFormat": "{day}.{month}.{year}",
 }
 
 const GSW: Dictionary[String, String] = {
@@ -57,6 +59,7 @@ const GSW: Dictionary[String, String] = {
 	"worlds.size.small": "Chli",
 	"worlds.size.medium": "Mittel",
 	"worlds.size.large": "Gross",
+	"worlds.dateFormat": "{day}.{month}.{year}",
 }
 
 const ES: Dictionary[String, String] = {
@@ -76,6 +79,7 @@ const ES: Dictionary[String, String] = {
 	"worlds.size.small": "Pequeño",
 	"worlds.size.medium": "Mediano",
 	"worlds.size.large": "Grande",
+	"worlds.dateFormat": "{day}/{month}/{year}",
 }
 
 const IT: Dictionary[String, String] = {
@@ -95,4 +99,5 @@ const IT: Dictionary[String, String] = {
 	"worlds.size.small": "Piccolo",
 	"worlds.size.medium": "Medio",
 	"worlds.size.large": "Grande",
+	"worlds.dateFormat": "{day}/{month}/{year}",
 }
