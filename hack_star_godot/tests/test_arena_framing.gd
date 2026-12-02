@@ -31,6 +31,16 @@ func _built_sizes(world_id: String) -> Array[String]:
 	return sizes
 
 
+## The sizes checked of a world: all of them for Canyon, Small and Large for the others (each
+## arena takes a second; Medium lies between the two, and every world has the same rule).
+func _checked_sizes(world_id: String) -> Array[String]:
+	var sizes: Array[String] = []
+	for size_id: String in _built_sizes(world_id):
+		if world_id == Worlds.CANYON or size_id != WorldSizes.MEDIUM:
+			sizes.append(size_id)
+	return sizes
+
+
 func _content_size(window_size: Vector2i) -> Vector2:
 	var base: Vector2 = Vector2(
 		ProjectSettings.get_setting("display/window/size/viewport_width"),
@@ -69,7 +79,7 @@ func _near_wall_share(arena: Arena, view: Vector2) -> float:
 func test_the_near_wall_covers_at_most_a_tenth_of_the_screen_at_the_start() -> void:
 	for world_id: String in Worlds.built_ids():
 		GameState.world = world_id
-		for size_id: String in _built_sizes(world_id):
+		for size_id: String in _checked_sizes(world_id):
 			GameState.world_size = size_id
 			for scene: PackedScene in [ARENA_SCENE, MATCH_SCENE]:
 				for label: String in SIZES:
@@ -90,7 +100,7 @@ func test_the_near_wall_covers_at_most_a_tenth_of_the_screen_at_the_start() -> v
 func test_the_player_is_in_view_and_above_the_near_wall_at_the_start() -> void:
 	for world_id: String in Worlds.built_ids():
 		GameState.world = world_id
-		for size_id: String in _built_sizes(world_id):
+		for size_id: String in _checked_sizes(world_id):
 			GameState.world_size = size_id
 			for label: String in SIZES:
 				var size: Vector2i = SIZES[label]

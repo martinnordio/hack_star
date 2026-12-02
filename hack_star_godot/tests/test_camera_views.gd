@@ -12,6 +12,9 @@ const SIZES: Dictionary = {
 	"phone portrait 390x844": Vector2i(390, 844),
 	"phone landscape 844x390": Vector2i(844, 390),
 }
+const EXTREME: Array[String] = ["iPad portrait 820x1180", "phone landscape 844x390"]
+## A frame this long lets the camera arrive wherever the fighter stands (`Arena._process`).
+const CAMERA_ARRIVES_SECONDS: float = 2.0
 
 
 func before_each() -> void:
@@ -28,6 +31,30 @@ func _content_size(window_size: Vector2i) -> Vector2:
 		ProjectSettings.get_setting("display/window/size/viewport_height")
 	)
 	return Vector2(window_size) / UiScale.total(Vector2(window_size), base)
+
+
+## The worlds and sizes the camera tests go through (every one takes a few seconds, 13 worlds in
+## three sizes took minutes): Canyon in every size and Sky Islands Small, which have their own
+## scenery, in full (`full`: all five window sizes); every other world in Large only, the
+## biggest arena the camera must frame (its Small has the bounds of Canyon Small), at the two
+## windows with the most extreme shapes (`EXTREME`).
+func _cases() -> Array[Dictionary]:
+	var cases: Array[Dictionary] = []
+	for size_id: String in WorldSizes.ids():
+		cases.append({"world": Worlds.CANYON, "size": size_id, "full": true})
+	cases.append({"world": Worlds.SKY_ISLANDS, "size": WorldSizes.SMALL, "full": true})
+	for world_id: String in Worlds.built_ids():
+		if world_id != Worlds.CANYON:
+			cases.append({"world": world_id, "size": WorldSizes.LARGE, "full": false})
+	return cases
+
+
+func _windows(case: Dictionary) -> Array[String]:
+	var labels: Array[String] = []
+	for label: String in SIZES:
+		if case["full"] or label in EXTREME:
+			labels.append(label)
+	return labels
 
 
 func _show_in_viewport(scene: PackedScene, size: Vector2i = Vector2i(1280, 720)) -> Arena:
@@ -116,9 +143,11 @@ func test_the_toast_names_the_view_and_fades() -> void:
 func test_the_player_and_the_bar_are_on_screen_in_every_view_at_every_size() -> void:
 	# A picture fighter: the tallest on screen, its bar over the picture (D21).
 	GameState.selected_fighter = "flarekid"
-	for world_id: String in Worlds.built_ids():
+	for case: Dictionary in _cases():
+		var world_id: String = case["world"]
 		GameState.world = world_id
-		for label: String in SIZES:
+		GameState.world_size = case["size"]
+		for label: String in _windows(case):
 			var size: Vector2i = SIZES[label]
 			var arena: Arena = await _show_in_viewport(MATCH_SCENE, size)
 			var view: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
@@ -129,7 +158,9 @@ func test_the_player_and_the_bar_are_on_screen_in_every_view_at_every_size() -> 
 				var bar: float = fighter.health_bar().global_position.y
 				for height: float in [0.0, bar]:
 					var point: Vector3 = fighter.global_position + Vector3.UP * height
-					var where: String = "%s %s %s at %.1f m" % [world_id, label, view_id, height]
+					var where: String = (
+						"%s %s %s %s at %.1f m" % [world_id, case["size"], label, view_id, height]
+					)
 					assert_false(camera.is_position_behind(point), where)
 					assert_true(view.has_point(camera.unproject_position(point)), where)
 			arena.get_parent().queue_free()
@@ -139,14 +170,20 @@ func test_the_bar_and_the_numbers_show_over_the_picture_anywhere_in_every_view()
 	# Review 2026-11-22 (reopening) finding 1: in Overview a point straight up from a fighter in
 	# the lower half of the screen moves down the screen, so the bar showed under the picture.
 	GameState.selected_fighter = "flarekid"
-	for world_id: String in Worlds.built_ids():
+	for case: Dictionary in _cases():
+		var world_id: String = case["world"]
 		GameState.world = world_id
+		GameState.world_size = case["size"]
 		for size: Vector2i in [Vector2i(820, 1180), Vector2i(1280, 720)]:
+			if not case["full"] and size != Vector2i(820, 1180):
+				continue
 			var arena: Arena = await _show_in_viewport(MATCH_SCENE, size)
 			var camera: Camera3D = arena.get_node("Camera")
 			var fighter: Fighter = arena.get_node("Fighter")
 			fighter.invulnerable = false
 			var area: Rect2 = ArenaLayout.bounds().grow(-1.5)
+			# A fighter walks, so the camera follows smoothly; a jump across the Large arena would
+			# leave it on its way, so the test lets it arrive (`_process` with a long frame).
 			var spots: Array[Vector2] = [
 				area.get_center(),
 				Vector2(area.get_center().x, area.end.y),
@@ -159,6 +196,7 @@ func test_the_bar_and_the_numbers_show_over_the_picture_anywhere_in_every_view()
 				await _switch(arena, view_id)
 				for spot: Vector2 in spots:
 					fighter.global_position = Vector3(spot.x, 0.0, spot.y)
+					arena._process(CAMERA_ARRIVES_SECONDS)
 					await wait_process_frames(1)
 					var where: String = "%s %s %s at %s" % [world_id, size, view_id, spot]
 					var top: float = _picture_top_on_screen(camera, fighter)
