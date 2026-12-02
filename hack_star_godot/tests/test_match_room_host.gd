@@ -89,7 +89,12 @@ func _open(keep_bot_brain: bool = false) -> MatchArena:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = SEED
 	var plan: Dictionary = RoomMatch.plan_start(
-		GameState.match_settings, members, GameState.world, Fighters.ids(), rng
+		GameState.match_settings,
+		members,
+		GameState.world,
+		GameState.world_size,
+		Fighters.ids(),
+		rng
 	)
 	RoomClient.start_info = plan
 	RoomClient.send(plan)

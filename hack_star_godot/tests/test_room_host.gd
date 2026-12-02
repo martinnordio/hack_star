@@ -12,7 +12,12 @@ func before_each() -> void:
 			{"slot": slot, "fighter": "blaze", "skin": "default", "power": 5, "hyper": false}
 		)
 	var start: Dictionary = RoomMatch.plan_start(
-		MatchSettings.new(), members, Worlds.CANYON, Fighters.ids(), RandomNumberGenerator.new()
+		MatchSettings.new(),
+		members,
+		Worlds.CANYON,
+		WorldSizes.SMALL,
+		Fighters.ids(),
+		RandomNumberGenerator.new()
 	)
 	_host = RoomHost.new(start)
 

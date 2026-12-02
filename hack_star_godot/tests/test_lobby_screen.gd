@@ -214,14 +214,22 @@ func test_a_friend_waits_and_opens_the_guest_match_with_the_hosts_world() -> voi
 	assert_false(screen.get_node(SETTINGS_PATH).visible, "the host's settings are not known")
 	assert_eq(_rows(screen), ["Host Rocko 7", "You Blaze 5"])
 	GameState.world = Worlds.CANYON
+	GameState.world_size = WorldSizes.SMALL
 	var members: Array[Dictionary] = RoomClient.state.members
 	var start: Dictionary = RoomMatch.plan_start(
-		GameState.match_settings, members, Worlds.SKY_ISLANDS, Fighters.ids(), _rng()
+		GameState.match_settings,
+		members,
+		Worlds.SKY_ISLANDS,
+		WorldSizes.MEDIUM,
+		Fighters.ids(),
+		_rng()
 	)
 	host.send(start)
 	await _settle()
 	assert_eq(_opened, [Screens.GUEST])
-	assert_eq(GameState.world, Worlds.SKY_ISLANDS)
+	assert_eq(GameState.world, Worlds.CANYON, "the friend's own choice is not overwritten")
+	assert_eq(GameState.world_size, WorldSizes.SMALL)
+	assert_eq(RoomMatch.place_of(RoomClient.start_info)["world"], Worlds.SKY_ISLANDS)
 	assert_true(RoomMatch.is_valid(RoomClient.start_info))
 	assert_true(RoomClient.pending_start.is_empty())
 
@@ -232,7 +240,9 @@ func test_an_invalid_start_is_refused_and_the_room_is_left() -> void:
 	host.send({"type": "start", "v": 99, "world": "canyon", "fighters": []})
 	await _settle()
 	assert_eq(_opened, [])
-	assert_eq(_text(screen, STATUS_PATH), "This room is from another version of the game")
+	assert_eq(
+		_text(screen, STATUS_PATH), "This room is from another version of the game. Update the game"
+	)
 	assert_true(screen.get_node(HOME_PATH).visible)
 	assert_eq(RoomClient.role, RoomClientScript.Role.NONE)
 	assert_eq(RoomClient.state.status, RoomState.Status.IDLE, "the room was left")
@@ -311,7 +321,9 @@ func test_a_friend_that_was_on_the_result_screen_still_gets_the_new_start() -> v
 	var host: RoomClientScript = await _friend_room()
 	var members: Array[Dictionary] = RoomClient.state.members
 	host.send(
-		RoomMatch.plan_start(GameState.match_settings, members, "canyon", Fighters.ids(), _rng())
+		RoomMatch.plan_start(
+			GameState.match_settings, members, "canyon", WorldSizes.SMALL, Fighters.ids(), _rng()
+		)
 	)
 	await _settle()
 	assert_false(RoomClient.pending_start.is_empty(), "the start waits for a lobby")
@@ -319,7 +331,9 @@ func test_a_friend_that_was_on_the_result_screen_still_gets_the_new_start() -> v
 	await _settle()
 	assert_true(RoomClient.pending_start.is_empty(), "the host went back to the lobby")
 	host.send(
-		RoomMatch.plan_start(GameState.match_settings, members, "canyon", Fighters.ids(), _rng())
+		RoomMatch.plan_start(
+			GameState.match_settings, members, "canyon", WorldSizes.SMALL, Fighters.ids(), _rng()
+		)
 	)
 	await _settle()
 	var screen: Control = _show()

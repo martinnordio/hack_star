@@ -17,6 +17,7 @@ const EN: Dictionary[String, String] = {
 	"lobby.qrHint": "Open the game at this Wi-Fi address on the other device",
 	"lobby.start": "Start",
 	"lobby.waiting": "Waiting for the host to start…",
+	"lobby.world": "World: {world} · {size}",
 	"lobby.you": "You",
 	"lobby.host": "Host",
 	"lobby.friend": "Friend {n}",
@@ -34,7 +35,7 @@ const EN: Dictionary[String, String] = {
 	"room.error.notInRoom": "You are not in a room",
 	"room.error.disconnected": "Can't reach the room server. Is the game's server running?",
 	"room.error.closed": "The host left, the room is closed",
-	"room.error.version": "This room is from another version of the game",
+	"room.error.version": "This room is from another version of the game. Update the game",
 	"room.error.other": "Something went wrong with the room",
 }
 
@@ -51,6 +52,7 @@ const DE: Dictionary[String, String] = {
 	"lobby.qrHint": "Öffne das Spiel auf dem anderen Gerät unter dieser WLAN-Adresse",
 	"lobby.start": "Start",
 	"lobby.waiting": "Warte, bis der Gastgeber startet…",
+	"lobby.world": "Welt: {world} · {size}",
 	"lobby.you": "Du",
 	"lobby.host": "Gastgeber",
 	"lobby.friend": "Freund {n}",
@@ -68,7 +70,7 @@ const DE: Dictionary[String, String] = {
 	"room.error.notInRoom": "Du bist in keinem Raum",
 	"room.error.disconnected": "Der Raum-Server ist nicht erreichbar. Läuft der Spiel-Server?",
 	"room.error.closed": "Der Gastgeber ist gegangen, der Raum ist zu",
-	"room.error.version": "Dieser Raum ist von einer anderen Version des Spiels",
+	"room.error.version": "Dieser Raum ist von einer anderen Spielversion. Aktualisiere das Spiel",
 	"room.error.other": "Mit dem Raum ist etwas schiefgegangen",
 }
 
@@ -85,6 +87,7 @@ const GSW: Dictionary[String, String] = {
 	"lobby.qrHint": "Mach s Spiel uf em andere Gerät mit dere WLAN-Adrässe uf",
 	"lobby.start": "Start",
 	"lobby.waiting": "Warte, bis dä Gaschtgeber startet…",
+	"lobby.world": "Wält: {world} · {size}",
 	"lobby.you": "Du",
 	"lobby.host": "Gaschtgeber",
 	"lobby.friend": "Fründ {n}",
@@ -102,7 +105,7 @@ const GSW: Dictionary[String, String] = {
 	"room.error.notInRoom": "Du bisch in keim Raum",
 	"room.error.disconnected": "Dä Raum-Server isch nöd erreichbar. Lauft dä Spiel-Server?",
 	"room.error.closed": "Dä Gaschtgeber isch gange, dä Raum isch zue",
-	"room.error.version": "Dä Raum isch vo ere andere Version vom Spiel",
+	"room.error.version": "Dä Raum isch vo ere andere Version vom Spiel. Aktualisier s Spiel",
 	"room.error.other": "Mit em Raum isch öppis schiefgange",
 }
 
@@ -119,6 +122,7 @@ const ES: Dictionary[String, String] = {
 	"lobby.qrHint": "Abre el juego en la otra pantalla con esta dirección Wi-Fi",
 	"lobby.start": "Empezar",
 	"lobby.waiting": "Esperando a que el anfitrión empiece…",
+	"lobby.world": "Mundo: {world} · {size}",
 	"lobby.you": "Tú",
 	"lobby.host": "Anfitrión",
 	"lobby.friend": "Amigo {n}",
@@ -138,7 +142,7 @@ const ES: Dictionary[String, String] = {
 	"room.error.disconnected":
 	"No se puede llegar al servidor de salas. ¿Está en marcha el servidor del juego?",
 	"room.error.closed": "El anfitrión se ha ido, la sala se ha cerrado",
-	"room.error.version": "Esta sala es de otra versión del juego",
+	"room.error.version": "Esta sala es de otra versión del juego. Actualiza el juego",
 	"room.error.other": "Algo ha ido mal con la sala",
 }
 
@@ -155,6 +159,7 @@ const IT: Dictionary[String, String] = {
 	"lobby.qrHint": "Apri il gioco sull'altro dispositivo a questo indirizzo Wi-Fi",
 	"lobby.start": "Inizia",
 	"lobby.waiting": "In attesa che l'organizzatore inizi…",
+	"lobby.world": "Mondo: {world} · {size}",
 	"lobby.you": "Tu",
 	"lobby.host": "Organizzatore",
 	"lobby.friend": "Amico {n}",
@@ -173,6 +178,6 @@ const IT: Dictionary[String, String] = {
 	"room.error.disconnected":
 	"Il server delle stanze non è raggiungibile. Il server di gioco è acceso?",
 	"room.error.closed": "L'organizzatore è uscito, la stanza è chiusa",
-	"room.error.version": "Questa stanza è di un'altra versione del gioco",
+	"room.error.version": "Questa stanza è di un'altra versione del gioco. Aggiorna il gioco",
 	"room.error.other": "Qualcosa è andato storto con la stanza",
 }

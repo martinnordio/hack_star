@@ -12,6 +12,9 @@ const MAX_MEMBERS: int = 3
 const MAX_MESSAGE: int = 65536
 ## The version of the host's `start` and `state` messages (D5).
 const VERSION: int = 1
+## The version of a `start` message for any world but Canyon Small (spec 18, D15): a previous
+## version checks `v == 1`, so it refuses such a room with the version text.
+const WORLDS_VERSION: int = 2
 const MIN_POWER: int = 1
 const MAX_POWER: int = 22
 const MAX_FIGHTER_LENGTH: int = 20
@@ -62,12 +65,23 @@ static func join(code: String, member: Dictionary) -> Dictionary:
 	return {"type": "join", "code": code, "member": _wire_member(member)}
 
 
-## The host's start message: `info` (`RoomMatch.plan_start`) with its type and version.
+## The host's start message: `info` (`RoomMatch.plan_start`) with its type and its version
+## (`start_version` of its `world` and `size`).
 static func start(info: Dictionary) -> Dictionary:
 	var message: Dictionary = info.duplicate()
 	message["type"] = "start"
-	message["v"] = VERSION
+	message["v"] = start_version(
+		str(info.get("world", Worlds.CANYON)), str(info.get("size", WorldSizes.SMALL))
+	)
 	return message
+
+
+## The version of a `start` message for this world and size: 1 for Canyon Small, which a previous
+## version understands, else `WORLDS_VERSION`.
+static func start_version(world: String, size: String) -> int:
+	if world == Worlds.CANYON and size == WorldSizes.SMALL:
+		return VERSION
+	return WORLDS_VERSION
 
 
 ## The host's message to go back to the lobby after a match.

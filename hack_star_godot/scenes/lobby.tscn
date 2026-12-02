@@ -100,6 +100,12 @@ layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="WorldLabel" type="Label" parent="Margin/Column/Scroll/Content"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Footer" type="VBoxContainer" parent="Margin/Column"]
 layout_mode = 2
 theme_override_constants/separation = 12

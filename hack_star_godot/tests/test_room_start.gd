@@ -22,7 +22,9 @@ func _plan(
 	settings.bot_power = 9
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
-	return RoomMatch.plan_start(settings, _people(people), world, Fighters.ids(), rng)
+	return RoomMatch.plan_start(
+		settings, _people(people), world, WorldSizes.SMALL, Fighters.ids(), rng
+	)
 
 
 func test_fighter_count_follows_the_settings_and_the_people() -> void:
@@ -48,7 +50,7 @@ func test_people_come_first_sorted_by_slot_with_their_power_and_hyper() -> void:
 	var shuffled: Array[Dictionary] = [_person(2, "turbo", 7), _person(0, "blaze", 3, true)]
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	var plan: Dictionary = RoomMatch.plan_start(
-		settings, shuffled, Worlds.CANYON, Fighters.ids(), rng
+		settings, shuffled, Worlds.CANYON, WorldSizes.SMALL, Fighters.ids(), rng
 	)
 	var fighters: Array = plan["fighters"]
 	assert_eq(fighters[0]["slot"], 0)
@@ -82,7 +84,7 @@ func test_bots_repeat_when_there_are_more_than_fighters() -> void:
 	settings.bot_count = 5
 	var ids: Array[String] = ["blaze", "rocko", "turbo"]
 	var plan: Dictionary = RoomMatch.plan_start(
-		settings, _people(1), Worlds.CANYON, ids, RandomNumberGenerator.new()
+		settings, _people(1), Worlds.CANYON, WorldSizes.SMALL, ids, RandomNumberGenerator.new()
 	)
 	assert_eq(plan["fighters"].size(), 6)
 	for entry: Dictionary in plan["fighters"]:
@@ -100,11 +102,17 @@ func test_plan_carries_the_hosts_numbers_and_the_world() -> void:
 	settings.overtime_seconds = 30.0
 	settings.time_up_result = MatchSettings.TIME_UP_DEFEAT
 	var plan: Dictionary = RoomMatch.plan_start(
-		settings, _people(2), Worlds.SKY_ISLANDS, Fighters.ids(), RandomNumberGenerator.new()
+		settings,
+		_people(2),
+		Worlds.SKY_ISLANDS,
+		WorldSizes.LARGE,
+		Fighters.ids(),
+		RandomNumberGenerator.new()
 	)
 	assert_eq(plan["type"], "start")
-	assert_eq(plan["v"], RoomProtocol.VERSION)
+	assert_eq(plan["v"], RoomProtocol.WORLDS_VERSION)
 	assert_eq(plan["world"], Worlds.SKY_ISLANDS)
+	assert_eq(plan["size"], WorldSizes.LARGE)
 	assert_eq(plan["settings"]["bot_level"], "hard")
 	assert_eq(plan["settings"]["overtime_seconds"], 30.0)
 	assert_eq(plan["settings"]["time_up_result"], "defeat")
@@ -124,7 +132,7 @@ func test_is_valid_accepts_what_plan_start_makes_also_after_json() -> void:
 func test_is_valid_refuses_a_wrong_version_world_or_fighter() -> void:
 	var plan: Dictionary = _plan(3, 2)
 	var wrong: Dictionary = plan.duplicate(true)
-	wrong["v"] = 2
+	wrong["v"] = 3
 	assert_false(RoomMatch.is_valid(wrong), "version")
 	wrong = plan.duplicate(true)
 	wrong.erase("v")
@@ -194,7 +202,12 @@ func test_settings_from_copies_the_hosts_numbers_and_leaves_the_players_alone() 
 	host.bot_count = 4
 	host.bot_power = 12
 	var plan: Dictionary = RoomMatch.plan_start(
-		host, _people(2), Worlds.CANYON, Fighters.ids(), RandomNumberGenerator.new()
+		host,
+		_people(2),
+		Worlds.CANYON,
+		WorldSizes.SMALL,
+		Fighters.ids(),
+		RandomNumberGenerator.new()
 	)
 	var json: JSON = JSON.new()
 	assert_eq(json.parse(JSON.stringify(plan)), OK)

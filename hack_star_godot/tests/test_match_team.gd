@@ -73,7 +73,12 @@ func _open_room(bot_count: int = 1, people: int = 3) -> MatchArena:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = SEED
 	RoomClient.start_info = RoomMatch.plan_start(
-		GameState.match_settings, members, GameState.world, Fighters.ids(), rng
+		GameState.match_settings,
+		members,
+		GameState.world,
+		GameState.world_size,
+		Fighters.ids(),
+		rng
 	)
 	RoomClient.role = RoomClient.Role.HOST
 	var tree: SceneTree = get_tree()

@@ -251,7 +251,12 @@ func test_a_start_with_two_created_fighters_is_valid_and_a_bad_look_is_not() -> 
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = SEED
 	var start: Dictionary = RoomMatch.plan_start(
-		GameState.match_settings, members, GameState.world, Fighters.ids(), rng
+		GameState.match_settings,
+		members,
+		GameState.world,
+		GameState.world_size,
+		Fighters.ids(),
+		rng
 	)
 	assert_true(RoomMatch.is_valid(start))
 	assert_eq(start["fighters"][0]["name"], "Zap")
@@ -312,7 +317,12 @@ func _join_as_friend(look_a: Dictionary, look_b: Dictionary) -> RoomClientScript
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = SEED
 	RoomClient.start_info = RoomMatch.plan_start(
-		GameState.match_settings, RoomClient.state.members, GameState.world, Fighters.ids(), rng
+		GameState.match_settings,
+		RoomClient.state.members,
+		GameState.world,
+		GameState.world_size,
+		Fighters.ids(),
+		rng
 	)
 	host.send(RoomClient.start_info)
 	await _pump()
@@ -402,7 +412,12 @@ func test_the_host_match_draws_a_friends_created_fighter_from_its_look_code() ->
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = SEED
 	RoomClient.start_info = RoomMatch.plan_start(
-		GameState.match_settings, RoomClient.state.members, GameState.world, Fighters.ids(), rng
+		GameState.match_settings,
+		RoomClient.state.members,
+		GameState.world,
+		GameState.world_size,
+		Fighters.ids(),
+		rng
 	)
 	RoomClient.send(RoomClient.start_info)
 	var arena: MatchArena = _in_placeholder(MATCH_SCENE)

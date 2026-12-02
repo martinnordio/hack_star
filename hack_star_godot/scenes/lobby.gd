@@ -4,6 +4,8 @@ extends Control
 ## per person in the room, and for the host the Settings summary and **Start**. A friend waits
 ## for the host's `start` message and opens the friend's match; when the room is over the screen
 ## says why and has a **Home** button. After a match the same screen is the way back to a new one.
+## A line names the room's world and size (spec 18, D15): the host's choice, which every friend
+## plays even when it is locked for them.
 
 const MESSAGE_COLOR: Color = Color(0.94, 0.95, 1.0)
 const ERROR_COLOR: Color = Color(1.0, 0.55, 0.5)
@@ -32,6 +34,7 @@ var _pictures: Dictionary[int, TextureRect] = {}
 @onready var _members: VBoxContainer = $Margin/Column/Scroll/Content/Members
 @onready var _settings_label: Label = $Margin/Column/Scroll/Content/SettingsLabel
 @onready var _count_label: Label = $Margin/Column/Scroll/Content/CountLabel
+@onready var _world_label: Label = $Margin/Column/Scroll/Content/WorldLabel
 @onready var _status_label: Label = $Margin/Column/Footer/StatusLabel
 @onready var _start_button: Button = $Margin/Column/Footer/StartButton
 @onready var _home_button: Button = $Margin/Column/Footer/HomeButton
@@ -68,7 +71,12 @@ func start_match() -> void:
 	if RoomClient.role != RoomClient.Role.HOST or state.status != RoomState.Status.IN_ROOM:
 		return
 	var start: Dictionary = RoomMatch.plan_start(
-		GameState.match_settings, state.members, GameState.world, Fighters.ids(), rng
+		GameState.match_settings,
+		state.members,
+		GameState.world,
+		GameState.world_size,
+		Fighters.ids(),
+		rng
 	)
 	RoomClient.start_info = start
 	RoomClient.send(start)
@@ -90,8 +98,8 @@ func _on_message(message: Dictionary) -> void:
 		_enter_guest(message)
 
 
-# A friend gets the host's start: a good one opens the match with the host's world, a bad one
-# (another version of the game) leaves the room.
+# A friend gets the host's start: a good one opens the match in the host's world and size (the
+# friend's own choice is not touched), a bad one (another version of the game) leaves the room.
 func _enter_guest(start: Dictionary) -> void:
 	RoomClient.pending_start = {}
 	if not RoomMatch.is_valid(start):
@@ -100,7 +108,6 @@ func _enter_guest(start: Dictionary) -> void:
 		_refresh()
 		return
 	RoomClient.start_info = start
-	GameState.world = start["world"]
 	go_to.call(Screens.GUEST)
 
 
@@ -135,10 +142,33 @@ func _refresh() -> void:
 		_shown_code = state.code
 		_qr_picture.texture = QrImage.texture_for(RoomLink.link(QrPage.game_address(), state.code))
 	_rebuild_members()
+	_show_world(host)
 	if host:
 		var settings: MatchSettings = GameState.match_settings
 		_settings_label.text = settings.summary()
 		_count_label.text = RoomMatch.lineup_text(settings.bot_count, state.people())
+
+
+# The world line: the host's own choice for the host; for a friend the world of the host's
+# newest start, which it knows after the first match (nothing before).
+func _show_world(host: bool) -> void:
+	var place: Dictionary = {}
+	if host:
+		place = {"world": GameState.world, "size": GameState.world_size}
+	else:
+		for info: Dictionary in [RoomClient.pending_start, RoomClient.start_info]:
+			if RoomMatch.is_valid(info):
+				place = RoomMatch.place_of(info)
+				break
+	_world_label.visible = not place.is_empty()
+	if not place.is_empty():
+		_world_label.text = Strings.t(
+			"lobby.world",
+			{
+				"world": Worlds.world_name(place["world"]),
+				"size": WorldSizes.size_name(place["size"])
+			}
+		)
 
 
 func _rebuild_members() -> void:

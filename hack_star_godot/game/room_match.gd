@@ -33,11 +33,13 @@ static func lineup_text(bot_count: int, people: int) -> String:
 ## The host's `start` message. `members` are the people (`RoomProtocol.member_from_wire` with a
 ## `slot`), in any order; they are sorted by slot. The bots' fighters are a shuffle of
 ## `fighter_ids` without the people's, repeated when short; they have the host's `bot_power`, the
-## Default skin and no Hypercharge. `rng` decides the shuffle.
+## Default skin and no Hypercharge. `rng` decides the shuffle. `world` and `size` are the host's
+## choice (spec 18, D15): every device plays them.
 static func plan_start(
 	settings: MatchSettings,
 	members: Array[Dictionary],
 	world: String,
+	size: String,
 	fighter_ids: Array[String],
 	rng: RandomNumberGenerator
 ) -> Dictionary:
@@ -85,6 +87,7 @@ static func plan_start(
 		. start(
 			{
 				"world": world,
+				"size": size,
 				"settings":
 				{
 					"match_seconds": settings.match_seconds,
@@ -124,13 +127,12 @@ static func index_of_slot(start: Dictionary, slot: int) -> int:
 	return -1
 
 
-## True when a friend can believe this start message: the version, a known world, 2 to 9
+## True when a friend can believe this start message: the version, a known world and size, 2 to 9
 ## known fighters, the people (at most 3, distinct slots from the host's 0 up) first and at least
-## one bot after them.
+## one bot after them. Version 1 is Canyon Small only (the size absent or `small`); version 2 has
+## a known world and a known size (spec 18, D15).
 static func is_valid(start: Dictionary) -> bool:
-	if RoomProtocol.whole(start.get("v"), -1) != RoomProtocol.VERSION:
-		return false
-	if not start.get("world") is String or Worlds.get_world(start["world"]).is_empty():
+	if not _is_known_place(start):
 		return false
 	if not start.get("settings") is Dictionary or not start.get("fighters") is Array:
 		return false
@@ -180,6 +182,28 @@ static func settings_from(start: Dictionary) -> MatchSettings:
 			settings.bot_power = RoomProtocol.whole(entry.get("power"), settings.bot_power)
 			break
 	return settings
+
+
+## The world and size of a start message (the size is Small when it has none), or `Canyon` and
+## `Small` for one that is not valid.
+static func place_of(start: Dictionary) -> Dictionary:
+	if is_valid(start):
+		return {"world": start["world"], "size": str(start.get("size", WorldSizes.SMALL))}
+	return {"world": Worlds.CANYON, "size": WorldSizes.SMALL}
+
+
+static func _is_known_place(start: Dictionary) -> bool:
+	if not start.get("world") is String:
+		return false
+	var world: String = start["world"]
+	match RoomProtocol.whole(start.get("v"), -1):
+		RoomProtocol.VERSION:
+			var size: Variant = start.get("size", WorldSizes.SMALL)
+			return world == Worlds.CANYON and size is String and size == WorldSizes.SMALL
+		RoomProtocol.WORLDS_VERSION:
+			var size: Variant = start.get("size")
+			return size is String and Worlds.is_built(world, size)
+	return false
 
 
 static func _fighters_of(start: Dictionary) -> Array:

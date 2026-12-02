@@ -116,7 +116,12 @@ func _join_room() -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = SEED
 	RoomClient.start_info = RoomMatch.plan_start(
-		GameState.match_settings, members, GameState.world, Fighters.ids(), rng
+		GameState.match_settings,
+		members,
+		GameState.world,
+		GameState.world_size,
+		Fighters.ids(),
+		rng
 	)
 	_host.send(RoomClient.start_info)
 	await _pump()
@@ -540,7 +545,12 @@ func _record_host_match() -> Dictionary:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = SEED
 	var plan: Dictionary = RoomMatch.plan_start(
-		GameState.match_settings, members, GameState.world, Fighters.ids(), rng
+		GameState.match_settings,
+		members,
+		GameState.world,
+		GameState.world_size,
+		Fighters.ids(),
+		rng
 	)
 	RoomClient.start_info = plan
 	RoomClient.send(plan)

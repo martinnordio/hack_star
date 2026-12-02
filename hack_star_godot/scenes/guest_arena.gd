@@ -151,6 +151,15 @@ func _start_point() -> Vector2:
 	return ArenaLayout.team_starts(_humans)[_own_index]
 
 
+# The host's world and size from the start message, even when they are locked for this friend;
+# the friend's own choice stays as it is (spec 18, D15).
+func _chosen_world() -> Dictionary:
+	var info: Dictionary = RoomClient.start_info
+	if RoomClient.role != RoomClient.Role.FRIEND or not RoomMatch.is_valid(info):
+		return super._chosen_world()
+	return RoomMatch.place_of(info)
+
+
 # Reads the start message of the room this device joined; empty when it is not one to play.
 func _load_start() -> void:
 	var info: Dictionary = RoomClient.start_info

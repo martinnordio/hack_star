@@ -1,6 +1,7 @@
 class_name Arena
 extends Node3D
-## The arena: the chosen world and size (`GameState.world`: the canyon, `Canyon`, Sky Islands in
+## The arena: the chosen world and size (`_chosen_world()`, by default `GameState.world`: the
+## canyon, `Canyon`, Sky Islands in
 ## Small, `GlimmerIsles`, or another world drawn by `WorldBuilder`, each built from its
 ## `ArenaLayout`), one fighter, a camera above
 ## and behind it, and the HUD. With `training` (the Training arena) the three target dummies
@@ -60,6 +61,8 @@ const DUMMY_SCENE: PackedScene = preload("res://scenes/target_dummy.tscn")
 const DUST_INTERVAL: float = 0.25
 const DUST_COLOR: Color = Color(1.0, 0.98, 0.9, 0.85)
 const SPARK_COLOR: Color = Color(1.0, 0.95, 0.7)
+## The meta that remembers which world and size the scenery was built for.
+const SCENERY_META: StringName = &"scenery_place"
 
 ## Only the Training arena places the target dummies.
 @export var training: bool = true
@@ -110,14 +113,28 @@ func _notification(what: int) -> void:
 		_use_world()
 
 
-## Makes the chosen world and size (`GameState.world`, `world_size`) the active layout and, for any
+## The world and size this arena plays in (`{world, size}`): the player's own choice
+## (`GameState.world`, `world_size`). `GuestArena` overrides it with the host's (spec 18, D15), so a
+## friend's own saved choice is never touched. It runs before any child is ready.
+func _chosen_world() -> Dictionary:
+	return {"world": GameState.world, "size": GameState.world_size}
+
+
+## Makes the chosen world and size (`_chosen_world()`) the active layout and, for any
 ## world but the canyon, puts its own scenery in place of the scene's `Canyon`, on the same floor
 ## and walls: `GlimmerIsles` for Sky Islands in Small, a `WorldBuilder` (node `World`) otherwise.
 func _use_world() -> void:
-	ArenaLayout.use(GameState.world, GameState.world_size)
+	var chosen: Dictionary = _chosen_world()
+	ArenaLayout.use(chosen["world"], chosen["size"])
+	var place: String = "%s/%s" % [ArenaLayout.world(), ArenaLayout.size_id()]
+	# An inherited scene (`match.tscn`, `guest_match.tscn`) gets the notification once per scene
+	# level, each time with that level's script: a level that chooses another place (a friend in
+	# a room) takes the earlier scenery out first.
+	if has_meta(SCENERY_META) and get_meta(SCENERY_META) != place:
+		_restore_canyon()
+	set_meta(SCENERY_META, place)
 	if has_node("Canyon"):
 		(get_node("Canyon") as Canyon).variation = GameState.colour_variation
-	# An inherited scene (`match.tscn`) gets the notification once per scene level.
 	if ArenaLayout.world() == Worlds.CANYON or not has_node("Canyon"):
 		return
 	var canyon: Node = get_node("Canyon")
@@ -140,6 +157,24 @@ func _use_world() -> void:
 	move_child(built, canyon.get_index())
 	remove_child(canyon)
 	canyon.free()
+
+
+# Puts a fresh `Canyon` in place of the scenery of another world (nothing is built yet: the
+# scene is not in the tree).
+func _restore_canyon() -> void:
+	var scenery: Node = get_node_or_null("GlimmerIsles")
+	if scenery == null:
+		scenery = get_node_or_null("World")
+	if scenery == null:
+		return
+	var canyon: Canyon = Canyon.new()
+	canyon.name = "Canyon"
+	canyon.floor_body = get_node("Floor")
+	canyon.walls = get_node("Walls")
+	add_child(canyon)
+	move_child(canyon, scenery.get_index())
+	remove_child(scenery)
+	scenery.free()
 
 
 func _ready() -> void:
