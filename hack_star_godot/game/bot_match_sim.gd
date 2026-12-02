@@ -36,10 +36,13 @@ var bots_think: bool = true
 var over: bool = false
 ## True once the time is up in the normal time and the cover is gone.
 var in_overtime: bool = false
+## The second in which a fighter first came within another's sight; -1 until it happens.
+var first_contact: float = -1.0
 
 var _settings: MatchSettings
 var _level: Dictionary
 var _world: String = Worlds.CANYON
+var _size: String = WorldSizes.SMALL
 var _frames: int = 0
 var _winner: int = NO_WINNER
 
@@ -79,22 +82,79 @@ static func tournament(
 	}
 
 
-## One whole match; `{winner, seconds, health}`: the index in `type_ids` of the last fighter
-## standing (-1 when the time is up), the seconds it took and every fighter's health at the end.
-## `settings` null gives the default numbers with Hard bots; `positions` are the start points
-## (`starts_for` by default). The active world's layout is as it was before when it returns.
+## One whole match; `{winner, seconds, health, first_contact}`: the index in `type_ids` of the
+## last fighter standing (-1 when the time is up), the seconds it took, every fighter's health at
+## the end and the second a fighter first saw another (-1 never). `settings` null gives the
+## default numbers with Hard bots; `positions` are the start points (`starts_for` by default).
+## `world` and `size` choose the layout (the active one when `world` is empty). The active
+## layout is as it was before when it returns.
 static func run_match(
 	type_ids: Array[String],
 	match_seed: int,
 	settings: MatchSettings = null,
-	positions: Array[Vector2] = []
+	positions: Array[Vector2] = [],
+	world: String = "",
+	size: String = WorldSizes.SMALL
 ) -> Dictionary:
+	var before_world: String = ArenaLayout.world()
+	var before_size: String = ArenaLayout.size_id()
+	if not world.is_empty():
+		ArenaLayout.use(world, size)
 	var sim: BotMatchSim = BotMatchSim.new()
 	sim.setup(type_ids, match_seed, settings, positions)
 	while not sim.step():
 		pass
 	sim.finish()
+	if not world.is_empty():
+		ArenaLayout.use(before_world, before_size)
 	return sim.result()
+
+
+## `matches` seeded matches of `type_ids` in one layout, the starts rotated each match: `{matches,
+## decided, decided_in_time, average_contact, latest_contact, average_seconds}`: how many had a
+## winner at all (overtime included), how many had one within `settings.match_seconds`, the
+## average and the latest second of the first sighting (the match length when nobody ever saw
+## another).
+static func measure(
+	type_ids: Array[String],
+	matches: int,
+	seed_value: int,
+	settings: MatchSettings,
+	world: String,
+	size: String
+) -> Dictionary:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var decided: int = 0
+	var decided_in_time: int = 0
+	var contact_total: float = 0.0
+	var latest_contact: float = 0.0
+	var seconds_total: float = 0.0
+	var before_world: String = ArenaLayout.world()
+	var before_size: String = ArenaLayout.size_id()
+	ArenaLayout.use(world, size)
+	for index: int in matches:
+		var played: Dictionary = run_match(
+			type_ids, rng.randi(), settings, starts_for(type_ids.size(), index)
+		)
+		var seconds: float = played["seconds"]
+		var contact: float = played["first_contact"]
+		contact_total += contact if contact >= 0.0 else seconds
+		latest_contact = maxf(latest_contact, contact if contact >= 0.0 else seconds)
+		seconds_total += seconds
+		if played["winner"] != NO_WINNER:
+			decided += 1
+			if seconds <= settings.match_seconds + TIME_TOLERANCE:
+				decided_in_time += 1
+	ArenaLayout.use(before_world, before_size)
+	return {
+		"matches": matches,
+		"decided": decided,
+		"decided_in_time": decided_in_time,
+		"average_contact": contact_total / float(maxi(matches, 1)),
+		"latest_contact": latest_contact,
+		"average_seconds": seconds_total / float(maxi(matches, 1)),
+	}
 
 
 ## The start points of `count` fighters: the first `count` of `ArenaLayout.starts()`, each moved
@@ -117,6 +177,7 @@ func setup(
 	_settings = settings if settings != null else _default_settings()
 	_level = MatchSettings.level(_settings.bot_level)
 	_world = ArenaLayout.world()
+	_size = ArenaLayout.size_id()
 	var starts: Array[Vector2] = (
 		positions if not positions.is_empty() else starts_for(type_ids.size())
 	)
@@ -125,6 +186,7 @@ func setup(
 	now = 0.0
 	over = false
 	in_overtime = false
+	first_contact = -1.0
 	_frames = 0
 	_winner = NO_WINNER
 	for index: int in type_ids.size():
@@ -148,6 +210,7 @@ func step() -> bool:
 	for index: int in bodies.size():
 		_advance_body(index)
 	_separate_bodies()
+	_note_contact()
 	advance_shots()
 	_check_alive()
 	return over
@@ -219,17 +282,37 @@ func winner() -> int:
 	return _winner
 
 
-## `{winner, seconds, health}` of the match so far (see `run_match`).
+## `{winner, seconds, health, first_contact}` of the match so far (see `run_match`).
 func result() -> Dictionary:
 	var health: Array[float] = []
 	for body: Body in bodies:
 		health.append(body.health)
-	return {"winner": _winner, "seconds": now, "health": health}
+	return {"winner": _winner, "seconds": now, "health": health, "first_contact": first_contact}
 
 
 ## Puts the active world's full layout back (overtime took the cover out).
 func finish() -> void:
-	ArenaLayout.use(_world)
+	ArenaLayout.use(_world, _size)
+
+
+## Notes the second in which a fighter first stands within another's sight.
+func _note_contact() -> void:
+	if first_contact >= 0.0:
+		return
+	for seeing: int in bodies.size():
+		for seen: int in bodies.size():
+			if seeing == seen or not bodies[seeing].alive or not bodies[seen].alive:
+				continue
+			var at: Vector2 = bodies[seen].position
+			if BotBrain.can_see(
+				bodies[seeing].position,
+				at,
+				ArenaLayout.in_bush(at),
+				float(_level["sight"]),
+				_settings.bush_sight
+			):
+				first_contact = now
+				return
 
 
 func _default_settings() -> MatchSettings:
