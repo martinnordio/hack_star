@@ -3,7 +3,8 @@ extends Control
 ## fighter's Prestige, **Play** (a match), **Training**, **Fighters**, a gear button for the
 ## **Settings** screen (bot level, number of bots), **Shop**, **Info** and **Hack**, an icon
 ## button in the top bar for **Play with friends** (the button rows are full on a phone), and
-## the world button that opens the world choice (`WorldChoice`) for Play and Training, and the
+## the world button that opens the worlds screen (`Screens.WORLDS`) to choose the world and size
+## for Play and Training, and the
 ## account button (the current account's name) that opens the accounts panel (`AccountsPanel`).
 ## At each game start it first plays the entrance: the fighter drops in with a bounce, a light
 ## burst and sparkles, the title pops in; a click, a touch or a key skips to the end state.
@@ -58,7 +59,6 @@ var _effects: Node3D
 @onready var _friends_button: Button = $Margin/Column/TopBar/FriendsButton
 @onready var _world_button: Button = $Margin/Column/TopBar/WorldButton
 @onready var _account_button: Button = %AccountButton
-@onready var _world_choice: WorldChoice = $WorldChoice
 @onready var _accounts_panel: AccountsPanel = $AccountsPanel
 @onready var _flash: ColorRect = $Flash
 @onready var _skip_hint: Label = $SkipHint
@@ -86,8 +86,7 @@ func _ready() -> void:
 	_shop_button.pressed.connect(_on_shop_pressed)
 	_hack_button.pressed.connect(_on_hack_pressed)
 	_friends_button.pressed.connect(_on_friends_pressed)
-	_world_button.pressed.connect(_world_choice.open)
-	_world_choice.chosen.connect(_on_world_chosen)
+	_world_button.pressed.connect(_on_world_pressed)
 	_account_button.pressed.connect(_accounts_panel.open)
 	for button: Button in [
 		_play_button,
@@ -228,8 +227,8 @@ func _on_friends_pressed() -> void:
 	Screens.go_to(Screens.FRIENDS)
 
 
-func _on_world_chosen(_world_id: String) -> void:
-	_refresh()
+func _on_world_pressed() -> void:
+	Screens.go_to(Screens.WORLDS)
 
 
 static func _is_skip(event: InputEvent) -> bool:

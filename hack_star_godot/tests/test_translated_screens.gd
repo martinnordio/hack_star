@@ -120,11 +120,8 @@ func test_no_english_text_is_left_on_the_home_screen_in_the_other_languages() ->
 	for language_id: String in OTHER_LANGUAGES:
 		Profile.set_language(language_id)
 		var home: Control = await _open(HOME)
-		home.get_node("WorldChoice").open()
 		var texts: Array[String] = TextAudit.collect(home)
-		assert_true(
-			texts.size() >= 8, "%s: the buttons and the world choice are audited" % language_id
-		)
+		assert_true(texts.size() >= 8, "%s: the buttons are audited" % language_id)
 		_assert_translated(home, language_id, "home")
 		assert_eq(
 			home.get_node("SkipHint").text, Strings.in_language(language_id, "home.tapToSkip")
@@ -188,7 +185,6 @@ func test_a_language_switch_rewrites_home_and_settings_at_once() -> void:
 	assert_eq(
 		home.get_node("Margin/Column/TopBar/FriendsButton").tooltip_text, "Mit Freunden spielen"
 	)
-	assert_eq(home.get_node("WorldChoice/Panel/Column/Title").text, "Wähle eine Welt")
 	var settings: Control = await _open(SETTINGS)
 	assert_eq(settings.get_node("Margin/Column/Header/Title").text, "Einstellungen")
 	assert_eq(settings.get_node("Margin/Column/ChoiceLabel").text, "Leicht · 3 Bots")
@@ -285,10 +281,7 @@ func test_home_fits_every_size_in_every_language() -> void:
 		for language_id: String in Languages.IDS:
 			Profile.set_language(language_id)
 			await wait_process_frames(2)
-			home.get_node("WorldChoice").open()
-			await wait_process_frames(1)
 			_assert_fits(home, size, "home %s %s" % [label, language_id], true)
-			home.get_node("WorldChoice").hide()
 		Profile.set_language("en")
 
 

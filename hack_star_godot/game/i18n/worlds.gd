@@ -1,7 +1,7 @@
 extends RefCounted
 ## The texts of the worlds (spec 18, D13, area `worlds`): the names of the 13 worlds and of the
-## three sizes, and the world-coin code texts of the hack screen and the QR page. Later Steps add
-## the prices and the buying messages here.
+## three sizes, the world-coin code texts of the hack screen and the QR page, and the worlds
+## screen's size buttons and messages.
 
 const EN: Dictionary[String, String] = {
 	"worlds.name.canyon": "Canyon",
@@ -29,6 +29,10 @@ const EN: Dictionary[String, String] = {
 	"worlds.usedReady": "Ready again",
 	"worlds.usedAgain": "Works again on {date}",
 	"worlds.qrTitle": "World-coin codes",
+	"worlds.sizeBuy": "{size} · {price}",
+	"worlds.sizeNeeds": "{size} · needs {first}",
+	"worlds.needMore": "Need {coins} more world coins",
+	"worlds.unlocked": "{world} · {size} unlocked!",
 }
 
 const DE: Dictionary[String, String] = {
@@ -57,6 +61,10 @@ const DE: Dictionary[String, String] = {
 	"worlds.usedReady": "Wieder bereit",
 	"worlds.usedAgain": "Funktioniert wieder am {date}",
 	"worlds.qrTitle": "Weltmünzen-Codes",
+	"worlds.sizeBuy": "{size} · {price}",
+	"worlds.sizeNeeds": "{size} · zuerst {first}",
+	"worlds.needMore": "Noch {coins} Weltmünzen nötig",
+	"worlds.unlocked": "{world} · {size} freigeschaltet!",
 }
 
 const GSW: Dictionary[String, String] = {
@@ -85,6 +93,10 @@ const GSW: Dictionary[String, String] = {
 	"worlds.usedReady": "Wieder parat",
 	"worlds.usedAgain": "Gaat wieder am {date}",
 	"worlds.qrTitle": "Wältmünze-Code",
+	"worlds.sizeBuy": "{size} · {price}",
+	"worlds.sizeNeeds": "{size} · zersch {first}",
+	"worlds.needMore": "No {coins} Wältmünze nötig",
+	"worlds.unlocked": "{world} · {size} frigschaltet!",
 }
 
 const ES: Dictionary[String, String] = {
@@ -113,6 +125,10 @@ const ES: Dictionary[String, String] = {
 	"worlds.usedReady": "Listo otra vez",
 	"worlds.usedAgain": "Vuelve a funcionar el {date}",
 	"worlds.qrTitle": "Códigos de monedas de mundo",
+	"worlds.sizeBuy": "{size} · {price}",
+	"worlds.sizeNeeds": "{size} · primero {first}",
+	"worlds.needMore": "Faltan {coins} monedas de mundo",
+	"worlds.unlocked": "¡{world} · {size} desbloqueado!",
 }
 
 const IT: Dictionary[String, String] = {
@@ -141,4 +157,8 @@ const IT: Dictionary[String, String] = {
 	"worlds.usedReady": "Di nuovo pronto",
 	"worlds.usedAgain": "Funziona di nuovo il {date}",
 	"worlds.qrTitle": "Codici monete mondo",
+	"worlds.sizeBuy": "{size} · {price}",
+	"worlds.sizeNeeds": "{size} · prima {first}",
+	"worlds.needMore": "Servono altre {coins} monete mondo",
+	"worlds.unlocked": "{world} · {size} sbloccato!",
 }

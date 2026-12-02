@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/prestige_badge.tscn" id="3_badge"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="4_background"]
 [ext_resource type="PackedScene" path="res://scenes/ui/icon_chip.tscn" id="5_chip"]
-[ext_resource type="PackedScene" path="res://scenes/ui/world_choice.tscn" id="6_world"]
 [ext_resource type="PackedScene" path="res://scenes/ui/accounts_panel.tscn" id="7_accounts"]
 
 [node name="Home" type="Control"]
@@ -169,9 +168,6 @@ custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
 size_flags_horizontal = 8
 theme_type_variation = &"PlayButton"
-
-[node name="WorldChoice" parent="." instance=ExtResource("6_world")]
-layout_mode = 1
 
 [node name="AccountsPanel" parent="." instance=ExtResource("7_accounts")]
 layout_mode = 1

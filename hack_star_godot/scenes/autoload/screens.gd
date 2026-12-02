@@ -17,6 +17,7 @@ const FRIENDS: String = "res://scenes/friends.tscn"
 const LOBBY: String = "res://scenes/lobby.tscn"
 const GUEST: String = "res://scenes/guest_match.tscn"
 const CREATOR: String = "res://scenes/creator.tscn"
+const WORLDS: String = "res://scenes/worlds_screen.tscn"
 const ABOUT: String = "res://scenes/about.tscn"
 const DEV: String = "res://scenes/dev/dev_page.tscn"
 ## The command-line switch of the desktop run that opens the developer page (`-- --dev`).

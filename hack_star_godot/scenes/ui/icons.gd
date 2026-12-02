@@ -2,9 +2,8 @@ class_name Icons
 extends RefCounted
 ## The game's icons by name (spec 09, D4): white pictures, tinted where they are used (`modulate`,
 ## `icon_*_color`). Most are Kenney's "Game Icons" (CC0) in `assets/icons/`; the few the pack
-## the few the pack lacks (coin, bolt, clock, world, eye, qr, heart, sword, settings, person,
-## pencil) are drawn
-## here once, as own work.
+## lacks (coin, world_coin, bolt, clock, world, eye, qr, heart, sword, settings, person, pencil)
+## are drawn here once, as own work.
 
 const FILES: Dictionary[String, Texture2D] = {
 	"play": preload("res://assets/icons/right.png"),
@@ -20,7 +19,18 @@ const FILES: Dictionary[String, Texture2D] = {
 	"close": preload("res://assets/icons/cross.png"),
 }
 const DRAWN: Array[String] = [
-	"coin", "bolt", "clock", "world", "eye", "qr", "heart", "sword", "settings", "person", "pencil"
+	"coin",
+	"world_coin",
+	"bolt",
+	"clock",
+	"world",
+	"eye",
+	"qr",
+	"heart",
+	"sword",
+	"settings",
+	"person",
+	"pencil"
 ]
 const DRAWN_SIZE: int = 64
 const SUBSAMPLES: int = 3
@@ -90,6 +100,17 @@ static func _near_segment(point: Vector2, from: Vector2, to: Vector2, width: flo
 
 static func _inside_coin(point: Vector2) -> bool:
 	return _ring(point, 0.48, 0.38) or _ring(point, 0.31, 0.0)
+
+
+# A coin whose face is a small globe: a rim, a meridian and the equator.
+static func _inside_world_coin(point: Vector2) -> bool:
+	var meridian: float = pow((point.x - 0.5) / 0.14, 2) + pow((point.y - 0.5) / 0.28, 2)
+	return (
+		_ring(point, 0.48, 0.4)
+		or _ring(point, 0.3, 0.25)
+		or (point.distance_to(Vector2(0.5, 0.5)) < 0.3 and absf(meridian - 1.0) < 0.35)
+		or (absf(point.y - 0.5) < 0.035 and absf(point.x - 0.5) < 0.28)
+	)
 
 
 static func _inside_bolt(point: Vector2) -> bool:
