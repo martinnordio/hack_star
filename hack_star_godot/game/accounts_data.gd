@@ -92,7 +92,8 @@ static func from_json(text: String, now: int) -> Dictionary:
 
 
 ## The old store's text (`SaveData`, version 1 to 3) as a book with one account, `a1` named
-## "Player 1", with its hacks and progress and the given language. A missing, broken or newer text
+## "Player 1", with its hacks and progress and the given language (a progress with trophies gets
+## the world fields of S20 from `SaveData.read_progress`). A missing, broken or newer text
 ## (nothing to keep) gives a book with no accounts, so the caller starts a new device.
 static func from_legacy(text: String, now: int, language: String) -> Dictionary:
 	var old: Dictionary = SaveData.from_json(text, now)
@@ -117,17 +118,27 @@ static func from_legacy(text: String, now: int, language: String) -> Dictionary:
 ## since `credits_base`, the others' are the store's), the hacks are a union with the later end,
 ## and the name, the language and the local choices stay; the device block is the one with the
 ## higher `rev`, this tab's on a tie (`DeviceSettings.merge`). `current_id` is this tab's current
-## account. Neither argument is changed.
+## account; `coins_base` is the world-coin count this tab last read or wrote (`WorldSave.merge`).
+## Neither argument is changed.
 static func merge(
-	local: Dictionary, stored: Dictionary, credits_base: int, current_id: String
+	local: Dictionary,
+	stored: Dictionary,
+	credits_base: int,
+	current_id: String,
+	coins_base: int = -1
 ) -> Dictionary:
 	var accounts: Array[Dictionary] = []
 	for account: Dictionary in local["accounts"]:
 		var merged: Dictionary = account.duplicate(true)
 		var other: Dictionary = Accounts.find(stored["accounts"], account["id"])
 		if not other.is_empty():
-			var base: int = credits_base if account["id"] == current_id else -1
-			merged["progress"] = _merge_progress(account["progress"], other["progress"], base)
+			var is_current: bool = account["id"] == current_id
+			merged["progress"] = _merge_progress(
+				account["progress"],
+				other["progress"],
+				credits_base if is_current else -1,
+				coins_base if is_current else -1
+			)
 			merged["hacks"] = _merge_hacks(account["hacks"], other["hacks"])
 		accounts.append(merged)
 	for other: Dictionary in stored["accounts"]:
@@ -173,10 +184,13 @@ static func _read_account(saved: Variant, accounts: Array[Dictionary], now: int)
 	)
 
 
-# `credits_base` below 0 takes the store's credits as they are (an account this tab does not use).
-static func _merge_progress(local: Dictionary, stored: Dictionary, credits_base: int) -> Dictionary:
+# `credits_base` below 0 takes the store's credits as they are (an account this tab does not use);
+# `coins_base` below 0 does the same for the world coins.
+static func _merge_progress(
+	local: Dictionary, stored: Dictionary, credits_base: int, coins_base: int
+) -> Dictionary:
 	var base: int = credits_base if credits_base >= 0 else local.get("credits", 0)
-	return Progress.merge(local, stored, base)
+	return Progress.merge(local, stored, base, coins_base)
 
 
 static func _merge_hacks(local: Array, stored: Array) -> Array[Dictionary]:

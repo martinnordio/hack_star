@@ -8,8 +8,10 @@ extends RefCounted
 ## D4; a progress without the field gets the non-default skins it had chosen as owned, so no skin
 ## is lost) and an optional `settings` (`{"bot_level", "bot_count"}`, spec 11 D6: only the valid
 ## fields are kept, a progress without it gives the default choice) and, in a progress of save
-## format 4, `created` (the created fighters, spec 15 D12; see `CreatedFighters.read`). A version
-## 1 file (spec 05) gives its hacks and an empty progress, a version 2 file
+## format 4, `created` (the created fighters, spec 15 D12; see `CreatedFighters.read`) and the
+## optional world fields (spec 18 D8, `WorldSave.read`; a progress with trophies but no
+## `steps_paid` is migrated once). A version 1 file (spec 05) gives its hacks and an empty
+## progress, a version 2 file
 ## (spec 08) its hacks and its progress; their hacks get their time from `now` (the 3 days start
 ## at the first start of version 3). A missing, broken or newer file gives no hacks and an empty
 ## progress. Every field is checked: unknown fighters, hacks and skins, wrong types and numbers
@@ -111,6 +113,11 @@ static func read_progress(saved: Variant, known_ids: Array[String] = []) -> Dict
 	var settings: Dictionary = _read_settings(saved.get("settings"))
 	if not settings.is_empty():
 		result["settings"] = settings
+	# A progress with no trophies keeps the sample's, so it is no old save to migrate.
+	var total: int = -1
+	if result.has("trophies"):
+		total = Trophies.total(result["trophies"])
+	result.merge(WorldSave.read(saved, total), true)
 	return result
 
 

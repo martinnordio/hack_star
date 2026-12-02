@@ -13,6 +13,14 @@ const SKIPPED_FOLDERS: Array[String] = [
 	"res://game/dev",
 	"res://scenes/dev",
 ]
+## Pure checkers whose `problems` / `missing` lists are developer diagnostics read only in tests
+## (spec 18): their lines that append a problem (`found.append(...)`, `result.append(...)`) are
+## not shown text.
+const DIAGNOSTIC_FILES: Array[String] = [
+	"res://game/world_layout_check.gd",
+	"res://game/world_styles.gd",
+]
+const DIAGNOSTIC_LINE_STARTS: Array[String] = ["found.append(", "result.append("]
 ## Properties of a `.tscn` node that show text.
 const SCENE_TEXT_PROPERTIES: Array[String] = [
 	"text",
@@ -150,7 +158,7 @@ func _scan_script(path: String) -> Array[String]:
 	var found: Array[String] = []
 	for raw: String in FileAccess.get_file_as_string(path).split("\n"):
 		var line: String = raw.strip_edges()
-		if line.begins_with("#") or _skipped(line):
+		if line.begins_with("#") or _skipped(line) or _is_diagnostic(path, line):
 			continue
 		var shown_here: bool = _shows_text(line)
 		for hit: RegExMatch in _literal.search_all(line):
@@ -180,6 +188,15 @@ func _shows_text(line: String) -> bool:
 		or _shown_key.search(line) != null
 		or _shown_constant.search(line) != null
 	)
+
+
+func _is_diagnostic(path: String, line: String) -> bool:
+	if not DIAGNOSTIC_FILES.has(path):
+		return false
+	for start: String in DIAGNOSTIC_LINE_STARTS:
+		if line.begins_with(start):
+			return true
+	return false
 
 
 func _skipped(line: String) -> bool:
