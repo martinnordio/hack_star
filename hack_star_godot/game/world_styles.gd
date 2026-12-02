@@ -44,15 +44,47 @@ const BLOCK_SHAPES: Array[String] = [
 	"bamboo",
 	"candy",
 	"machine",
+	"hull",
+	"module",
+	"sandstone",
 ]
 const PLANT_SHAPES: Array[String] = [
-	"fern", "reed", "glow_fern", "ember", "crystal_bud", "tree", "bamboo", "jelly", "cable"
+	"fern",
+	"reed",
+	"glow_fern",
+	"ember",
+	"crystal_bud",
+	"tree",
+	"bamboo",
+	"jelly",
+	"cable",
+	"sprout",
+	"palm",
 ]
 const GROUND_PATTERNS: Array[String] = [
-	"checker", "stripes", "plain", "rings", "streets", "planks", "conveyor", "plates"
+	"checker",
+	"stripes",
+	"plain",
+	"rings",
+	"streets",
+	"planks",
+	"conveyor",
+	"plates",
+	"speckle",
+	"dunes",
 ]
 const OUTSIDE_KINDS: Array[String] = [
-	"boulders", "trees", "pylons", "crystals", "cones", "towers", "bamboo", "sweets", "tanks"
+	"boulders",
+	"trees",
+	"pylons",
+	"crystals",
+	"cones",
+	"towers",
+	"bamboo",
+	"sweets",
+	"tanks",
+	"domes",
+	"dunes",
 ]
 const PROP_KINDS: Array[String] = [
 	"pillar_stump",
@@ -91,6 +123,20 @@ const PROP_KINDS: Array[String] = [
 	"crate",
 	"cable_coil",
 	"monitor",
+	"crate_stack",
+	"anchor",
+	"chest",
+	"palm",
+	"crater",
+	"antenna",
+	"moonrock",
+	"solar_panel",
+	"habitat_module",
+	"cactus",
+	"bones",
+	"jar",
+	"dune",
+	"pool",
 ]
 const MAX_PROPS: int = 6
 const LIGHT_KEYS: Array[String] = [
@@ -602,6 +648,9 @@ const STYLES: Dictionary[String, Dictionary] = {
 	Worlds.KATA_JUNGLE: KATA_JUNGLE,
 	Worlds.CANDY_FACTORY: CANDY_FACTORY,
 	Worlds.ROBOT_WORKSHOP: ROBOT_WORKSHOP,
+	Worlds.PIRATE_COVE: WorldStylesShore.PIRATE_COVE,
+	Worlds.MOON_BASE: WorldStylesShore.MOON_BASE,
+	Worlds.DESERT_OASIS: WorldStylesShore.DESERT_OASIS,
 }
 
 
@@ -674,7 +723,9 @@ static func missing(world_style: Dictionary) -> Array[String]:
 ## ground pattern: `checker` (alternate), `stripes` (alternate columns), `plain` (one shade),
 ## `rings` (square rings round the middle) and `streets` (a street one tile wide every fifth
 ## column and row, the other shade), `planks` (planks two tiles long, alternating by row),
-## `conveyor` (diagonal bands two tiles wide) and `plates` (big plates of 3 × 3 tiles in a checker).
+## `conveyor` (diagonal bands two tiles wide), `plates` (big plates of 3 × 3 tiles in a checker),
+## `speckle` (every fifth tile in a scattered order, like dust) and `dunes` (broad diagonal waves
+## three tiles wide).
 static func tile_role(pattern: String, column: int, row: int, columns: int, rows: int) -> String:
 	var alternate: bool = false
 	match pattern:
@@ -690,6 +741,10 @@ static func tile_role(pattern: String, column: int, row: int, columns: int, rows
 			alternate = (column + row) % 4 >= 2
 		"plates":
 			alternate = (floori(column / 3.0) + floori(row / 3.0)) % 2 == 1
+		"speckle":
+			alternate = (column * 7 + row * 13) % 5 == 0
+		"dunes":
+			alternate = floori((column + row / 2.0) / 3.0) % 2 == 1
 		"rings":
 			var ring: float = maxf(absf(column - (columns - 1) / 2.0), absf(row - (rows - 1) / 2.0))
 			alternate = int(ring) % 2 == 1

@@ -66,7 +66,7 @@ func test_thirteen_worlds_three_free_in_s4_order() -> void:
 		assert_eq(Worlds.world_name(ids[index]), ENGLISH_NAMES[index])
 
 
-func test_built_is_the_free_worlds_and_the_looks_built_so_far_in_every_size() -> void:
+func test_every_world_is_built_in_every_size() -> void:
 	for size_id: String in WorldSizes.ids():
 		assert_true(Worlds.is_built(Worlds.CANYON, size_id), size_id)
 		assert_true(Worlds.is_built(Worlds.JUNGLE_RUINS, size_id), size_id)
@@ -78,22 +78,21 @@ func test_built_is_the_free_worlds_and_the_looks_built_so_far_in_every_size() ->
 		assert_true(Worlds.is_built(Worlds.KATA_JUNGLE, size_id), size_id)
 		assert_true(Worlds.is_built(Worlds.CANDY_FACTORY, size_id), size_id)
 		assert_true(Worlds.is_built(Worlds.ROBOT_WORKSHOP, size_id), size_id)
-	assert_false(Worlds.is_built(Worlds.PIRATE_COVE, WorldSizes.SMALL))
-	assert_eq(
-		Worlds.built_ids(),
-		[
-			Worlds.CANYON,
-			Worlds.JUNGLE_RUINS,
-			Worlds.NEON_DOCKS,
-			Worlds.LAVA_FORGE,
-			Worlds.SKY_ISLANDS,
-			Worlds.CRYSTAL_CAVES,
-			Worlds.MINI_CITY,
-			Worlds.KATA_JUNGLE,
-			Worlds.CANDY_FACTORY,
-			Worlds.ROBOT_WORKSHOP,
-		]
-	)
+		assert_true(Worlds.is_built(Worlds.PIRATE_COVE, size_id), size_id)
+		assert_true(Worlds.is_built(Worlds.MOON_BASE, size_id), size_id)
+		assert_true(Worlds.is_built(Worlds.DESERT_OASIS, size_id), size_id)
+	assert_false(Worlds.is_built("moon", WorldSizes.SMALL))
+	assert_false(Worlds.is_built(Worlds.PIRATE_COVE, "huge"))
+	assert_eq(Worlds.built_ids(), Worlds.ids(), "every world is built")
+	assert_eq(Worlds.BUILT.size(), 39, "13 worlds in 3 sizes")
+	for world_id: String in Worlds.ids():
+		assert_false(WorldRecipes.recipe(world_id).is_empty(), "%s has a recipe" % world_id)
+		assert_false(Strings.t("worlds.name." + world_id).begins_with("worlds."), world_id)
+		var hand_built: bool = world_id == Worlds.CANYON or world_id == Worlds.SKY_ISLANDS
+		assert_true(hand_built or WorldStyles.has_style(world_id), "%s has a style" % world_id)
+		for size_id: String in WorldSizes.ids():
+			assert_true(Worlds.BUILT.has({"world": world_id, "size": size_id}), world_id)
+	assert_eq(WorldStyles.ids().size(), 12, "every world but Canyon has a style")
 	for built: Dictionary in Worlds.BUILT:
 		assert_true(Worlds.ids().has(built["world"]))
 		assert_true(WorldSizes.is_size(built["size"]))

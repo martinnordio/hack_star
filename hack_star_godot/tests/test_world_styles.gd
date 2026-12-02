@@ -90,6 +90,14 @@ func test_the_ground_patterns() -> void:
 	assert_eq(WorldStyles.tile_role("plates", 3, 2, 10, 13), "ground_alt")
 	assert_eq(WorldStyles.tile_role("plates", 3, 3, 10, 13), "ground")
 	assert_eq(WorldStyles.tile_role("plates", 0, 3, 10, 13), "ground_alt")
+	# Speckle: every fifth tile, scattered.
+	assert_eq(WorldStyles.tile_role("speckle", 0, 0, 10, 13), "ground_alt")
+	assert_eq(WorldStyles.tile_role("speckle", 1, 0, 10, 13), "ground")
+	assert_eq(WorldStyles.tile_role("speckle", 1, 1, 10, 13), "ground_alt")
+	# Dunes: broad diagonal waves, three tiles wide.
+	assert_eq(WorldStyles.tile_role("dunes", 0, 0, 10, 13), "ground")
+	assert_eq(WorldStyles.tile_role("dunes", 3, 0, 10, 13), "ground_alt")
+	assert_eq(WorldStyles.tile_role("dunes", 0, 6, 10, 13), "ground_alt")
 	assert_eq(
 		WorldStyles.tile_role("rings", 0, 0, 10, 13), WorldStyles.tile_role("rings", 9, 12, 10, 13)
 	)

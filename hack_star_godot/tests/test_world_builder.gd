@@ -23,6 +23,9 @@ const WORLDS: Array[String] = [
 	Worlds.KATA_JUNGLE,
 	Worlds.CANDY_FACTORY,
 	Worlds.ROBOT_WORKSHOP,
+	Worlds.PIRATE_COVE,
+	Worlds.MOON_BASE,
+	Worlds.DESERT_OASIS,
 ]
 
 
@@ -376,6 +379,9 @@ func test_each_world_draws_its_own_cover_shape() -> void:
 		Worlds.KATA_JUNGLE: "StalkA",
 		Worlds.CANDY_FACTORY: "Gumdrop",
 		Worlds.ROBOT_WORKSHOP: "Hazard",
+		Worlds.PIRATE_COVE: "Port",
+		Worlds.MOON_BASE: "Dome",
+		Worlds.DESERT_OASIS: "Carving",
 	}
 	for world_id: String in marks:
 		var walls: Node = _arena(WorldSizes.SMALL, ARENA_SCENE, false, world_id).get_node("Walls")

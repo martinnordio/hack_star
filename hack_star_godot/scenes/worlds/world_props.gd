@@ -26,6 +26,8 @@ const OUTSIDE_PARTS: Dictionary[String, Array] = {
 		{"name": "OutsideSweets", "role": "scenery", "lift": 3.2},
 	],
 	"tanks": [{"name": "OutsideTanks", "role": "scenery", "lift": 1.5}],
+	"domes": [{"name": "OutsideDomes", "role": "scenery", "lift": 0.0}],
+	"dunes": [{"name": "OutsideDunes", "role": "scenery", "lift": -0.6}],
 }
 ## How tall a plant is: the instance is lifted by half of it so it stands on the ground.
 const PLANT_HEIGHT: float = 0.7
@@ -206,7 +208,8 @@ static func border(body: StaticBody3D, size: Vector3, style: Dictionary) -> void
 ## block with a glowing cap and two crystal spikes, `forge` a dark block with a glowing seam, a
 ## hot plate on top and a chimney, `stalagmite` a stone block with two tall glowing spires,
 ## `building` a small building with a roof, a row of lit windows and an awning; `bamboo`, `candy`
-## and `machine` are drawn by `WorldPropsToys`.
+## and `machine` are drawn by `WorldPropsToys`, `hull`, `module` and `sandstone` by
+## `WorldPropsShore`.
 static func block(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
 	match style["block_shape"]:
 		"mossy":
@@ -282,6 +285,8 @@ static func block(body: StaticBody3D, size: Vector3, style: Dictionary) -> void:
 			part(body, "Awning", _box(awning), "accent_1", style, Vector3(0.0, -size.y * 0.2, 0.0))
 		"bamboo", "candy", "machine":
 			WorldPropsToys.block(body, size, style)
+		"hull", "module", "sandstone":
+			WorldPropsShore.block(body, size, style)
 		_:
 			_slab(body, size, style, "block", "block_top")
 
@@ -308,6 +313,10 @@ static func plant_mesh(shape: String) -> Mesh:
 			return _cylinder(0.2, 0.34, PLANT_HEIGHT, 8)
 		"cable":
 			return _cylinder(0.05, 0.05, PLANT_HEIGHT, 4)
+		"sprout":
+			return _cylinder(0.16, 0.06, PLANT_HEIGHT, 8)
+		"palm":
+			return _cylinder(0.32, 0.05, PLANT_HEIGHT, 5)
 	return _cylinder(0.0, 0.3, PLANT_HEIGHT, 6)
 
 
@@ -330,6 +339,10 @@ static func _build_more(item: Node3D, kind: String, style: Dictionary) -> void:
 			_build_cave(item, kind, style)
 		"bench", "hydrant", "street_sign", "street_lamp":
 			_build_city(item, kind, style)
+		"crate_stack", "anchor", "chest", "palm", "crater", "antenna", "moonrock", "solar_panel":
+			WorldPropsShore.build(item, kind, style)
+		"habitat_module", "cactus", "bones", "jar", "dune", "pool":
+			WorldPropsShore.build(item, kind, style)
 		_:
 			WorldPropsToys.build(item, kind, style)
 
@@ -606,6 +619,10 @@ static func _outside_mesh(part_name: String) -> Mesh:
 			return _sphere(0.9, 8, 4)
 		"OutsideTanks":
 			return _cylinder(0.7, 0.7, 3.0, 8)
+		"OutsideDomes":
+			return _sphere(1.2, 8, 3)
+		"OutsideDunes":
+			return _sphere(1.8, 8, 3)
 	return _sphere(0.5, 7, 3)
 
 

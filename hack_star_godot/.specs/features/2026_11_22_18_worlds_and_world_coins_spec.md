@@ -21,6 +21,7 @@
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.50 M (390 k in · 5.06 M cached · 46 k out) | CHF 1.63 (194 credits) | Step 6 done (sub-agent `s18-step6` from 15:18) |
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.95 M (278 k in · 5.61 M cached · 54 k out) | CHF 1.51 (180 credits) | Step 7 done (sub-agent `s18-step7` from 16:08) |
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.74 M (275 k in · 3.42 M cached · 43 k out) | CHF 1.22 (146 credits) | Step 8 done (sub-agent `s18-step8` from 16:30) |
+| 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.47 M (926 k in · 5.50 M cached · 51 k out) | CHF 2.83 (337 credits) | Step 9 done (sub-agent `s18-step9` from 16:47) |
 
 ---
 
@@ -192,7 +193,7 @@ _None — answered on 2026-11-16._
 | **6** | Looks: Neon Docks and Sky Islands (Medium, Large) | ✅ Done | [→ Step 6](#step-6--looks-neon-docks-and-sky-islands-medium-large) |
 | **7** | Looks: Lava Forge, Crystal Caves, Mini City | ✅ Done | [→ Step 7](#step-7--looks-lava-forge-crystal-caves-mini-city) |
 | **8** | Looks: Kata Jungle, Candy Factory, Robot Workshop | ✅ Done | [→ Step 8](#step-8--looks-kata-jungle-candy-factory-robot-workshop) |
-| **9** | Looks: Pirate Cove, Moon Base, Desert Oasis | ⬜ Not started | [→ Step 9](#step-9--looks-pirate-cove-moon-base-desert-oasis) |
+| **9** | Looks: Pirate Cove, Moon Base, Desert Oasis | ✅ Done | [→ Step 9](#step-9--looks-pirate-cove-moon-base-desert-oasis) |
 | **10** | Performance budget for every world and size (iPad) | ⬜ Not started | [→ Step 10](#step-10--performance-budget-for-every-world-and-size-ipad) |
 | **11** | World-coin rules: steps, prices, buying | ⬜ Not started | [→ Step 11](#step-11--world-coin-rules-steps-prices-buying) |
 | **12** | World-coin codes: the one data place and the 30-day rule | ⬜ Not started | [→ Step 12](#step-12--world-coin-codes-the-one-data-place-and-the-30-day-rule) |
@@ -422,15 +423,17 @@ Tests run headless and cannot render screenshots, so "by hand each world at Smal
 The last three purchasable worlds are built; all 13 worlds exist in all three sizes (S3, S4, S5).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] Styles: **Pirate Cove** (planks and sand with shallow water around, crates, barrels and ship-hull pieces as cover, palms and reeds, a chest and anchors, sunset light), **Moon Base** (grey regolith with craters, white habitat modules, antenna and solar panels, low-light dark sky with stars), **Desert Oasis** (dunes of pale sand — Canyon stays the orange one —, palm and reed clusters around a pool as bush patches, sandstone blocks, bright light).
-- [ ] New props and shapes in `WorldProps` (palm, reed, crate_stack, anchor, chest, crater, habitat_module, antenna, solar_panel, dune, pool, …).
-- [ ] `Worlds.BUILT` equals all 13 worlds × 3 sizes; a test asserts `Worlds.BUILT` has 39 entries and every recipe, style and name exists for every world.
-- [ ] Tests: as Step 7 (data-driven), plus the 39-entry check.
-- [ ] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles`, `-Select world_sizes` and `tools\lint.ps1` pass; by hand each world at Small and Large.
+- [x] Record the start time in Notes below.
+- [x] Styles: **Pirate Cove** (planks and sand with shallow water around, crates, barrels and ship-hull pieces as cover, palms and reeds, a chest and anchors, sunset light), **Moon Base** (grey regolith with craters, white habitat modules, antenna and solar panels, low-light dark sky with stars), **Desert Oasis** (dunes of pale sand — Canyon stays the orange one —, palm and reed clusters around a pool as bush patches, sandstone blocks, bright light).
+- [x] New props and shapes in `WorldProps` (palm, reed, crate_stack, anchor, chest, crater, habitat_module, antenna, solar_panel, dune, pool, …).
+- [x] `Worlds.BUILT` equals all 13 worlds × 3 sizes; a test asserts `Worlds.BUILT` has 39 entries and every recipe, style and name exists for every world.
+- [x] Tests: as Step 7 (data-driven), plus the 39-entry check.
+- [x] Check: `tools\test.ps1 -Select world_builder`, `-Select world_styles`, `-Select world_sizes` and `tools\lint.ps1` pass; by hand each world at Small and Large.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-12-01 16:47
+Tests run headless and cannot render screenshots, so "by hand each world at Small and Large" is left to the author's check (temporary size row of the world choice); the three worlds are proven by structure at all three sizes (one body per wall, floor collision, tiles, plants only on bush patches, nothing on start points or dummies, shared toon materials, mesh / node / MultiMesh budgets under the Step 5 ceilings of 200 meshes, 300 nodes and 600 instances, overtime `break_cover`, own light, `C` changes nothing), a check that each world's cover has its own shape (`Port`, `Dome`, `Carving`) and the palette test. Decisions made inside the Step: the styles are in a new file `game/world_styles_shore.gd` (`WorldStylesShore`, listed by `WorldStyles.STYLES`) and the props and cover shapes in `scenes/worlds/world_props_shore.gd` (`WorldPropsShore`, called by `WorldProps`), so `world_styles.gd` (~730 lines) and `world_props.gd` stay under gdlint's 1000. New block shapes `hull` (gold plank, rail, lantern port), `module` (plate, dome, lit window) and `sandstone` (cap, carved band, stepped top), four meshes each; plant shapes `sprout` and `palm` (Pirate Cove reuses `reed`); ground patterns `speckle` (every fifth tile, scattered) and `dunes` (broad diagonal waves), pure `WorldStyles.tile_role`; outside kinds `domes` and `dunes` (a half-buried hill, negative lift); Pirate Cove's shallow water is its `outside` plane in turquoise, its rocks `boulders`. Fourteen new props, each 2–5 meshes: `crate_stack`, `anchor`, `chest`, `palm` (Pirate Cove), `crater`, `antenna`, `moonrock`, `solar_panel`, `habitat_module` (Moon Base), `cactus`, `bones`, `jar`, `dune`, `pool` (Desert Oasis); `barrel` (Neon Docks) and `crate` (Robot Workshop) are reused. Palettes: the palette test's limits (from the Canyon–Sky distance) are tight, so Pirate Cove is brown planks on red hull walls, Moon Base a violet-grey regolith on deep-blue walls, Desert Oasis golden sand on turquoise walls (a pale sand or a grey floor was too near Canyon, Kata Jungle, Mini City or Robot Workshop). Not done: the "stars" of the Moon Base sky — `WorldLighting.use_pack_light` has only the four sky colours (a very dark sky with glow instead); a starfield is a Deferred idea. `Worlds.BUILT` now has 39 entries (every world built, so `Worlds.built_ids()` equals `Worlds.ids()`); existing tests adapted on purpose: `test_world_sizes.gd` (all 13 built, the 39-entry, recipe, style and name check), `test_world_choice.gd` (thirteen buttons; "moon" is the world that does not exist), `test_world_layouts.gd` (an unknown world or size gives Canyon Small), `test_world_builder.gd` (twelve worlds, three more cover marks) and `test_world_styles.gd` (the two new ground patterns). Targeted runs that pass: `world_builder` 16, `world_styles` 7, `world_sizes` 7, `world_choice` 11, `world_layouts` 24, `light_presets` 9, `colour_variations` 14, `cover_removal` 14, `match_overtime_cover` 10, `camera_views` 12 (six minutes now), `arena_framing` 2, `world_decor` 5; `lint.ps1` OK; no full run (not the last Step). The Step took longer than the 50-minute limit because `camera_views` and `arena_framing` loop over all 13 worlds and are slow headless.
+**Done (2026-12-01 · ~65m · Claude Sonnet 5.5)** — styles for Pirate Cove, Moon Base and Desert Oasis (`WorldStylesShore`), three block shapes, two plant shapes, two ground patterns, two outside kinds and fourteen props (`WorldPropsShore`), `Worlds.BUILT` with all 13 worlds × 3 sizes (39 entries); the data-driven builder and style tests loop over twelve worlds. `test.ps1` targeted runs (see above) pass · `lint.ps1` OK · 6.47 M · CHF 2.83
 
 ---
 

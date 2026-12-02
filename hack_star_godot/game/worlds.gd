@@ -4,7 +4,8 @@ extends RefCounted
 ## worlds, three of them free in Small for every account (the canyon, Jungle Ruins and Neon
 ## Docks) and ten to buy with world coins. The sizes are `WorldSizes`. `BUILT` lists what the game
 ## can play now; the later Steps of spec 18 add the rest. World coins, prices and the save are
-## later Steps too: until then every built world is unlocked.
+## later Steps too: until then every built world is unlocked. All 13 worlds are built in the three
+## sizes (39 entries).
 
 const CANYON: String = "canyon"
 const JUNGLE_RUINS: String = "jungle_ruins"
@@ -67,6 +68,15 @@ const BUILT: Array[Dictionary] = [
 	{"world": ROBOT_WORKSHOP, "size": WorldSizes.SMALL},
 	{"world": ROBOT_WORKSHOP, "size": WorldSizes.MEDIUM},
 	{"world": ROBOT_WORKSHOP, "size": WorldSizes.LARGE},
+	{"world": PIRATE_COVE, "size": WorldSizes.SMALL},
+	{"world": PIRATE_COVE, "size": WorldSizes.MEDIUM},
+	{"world": PIRATE_COVE, "size": WorldSizes.LARGE},
+	{"world": MOON_BASE, "size": WorldSizes.SMALL},
+	{"world": MOON_BASE, "size": WorldSizes.MEDIUM},
+	{"world": MOON_BASE, "size": WorldSizes.LARGE},
+	{"world": DESERT_OASIS, "size": WorldSizes.SMALL},
+	{"world": DESERT_OASIS, "size": WorldSizes.MEDIUM},
+	{"world": DESERT_OASIS, "size": WorldSizes.LARGE},
 ]
 
 

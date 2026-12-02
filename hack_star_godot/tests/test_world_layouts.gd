@@ -19,7 +19,7 @@ func test_thirteen_worlds_three_free_with_the_canyon_first() -> void:
 	assert_eq(Worlds.get_world("moon"), {}, "an unknown world")
 	assert_true(Worlds.is_unlocked(Worlds.CANYON))
 	assert_true(Worlds.is_unlocked(Worlds.SKY_ISLANDS))
-	assert_false(Worlds.is_unlocked(Worlds.MOON_BASE), "not built yet")
+	assert_true(Worlds.is_unlocked(Worlds.MOON_BASE), "every world is built")
 	assert_false(Worlds.is_unlocked("moon"))
 
 
@@ -38,13 +38,13 @@ func test_the_canyon_is_the_default_and_its_layout_is_unchanged() -> void:
 	assert_eq(ArenaLayout.world(), Worlds.CANYON, "an unknown world gives the canyon")
 
 
-func test_a_world_or_size_not_built_yet_gives_the_canyon_in_small() -> void:
+func test_an_unknown_world_or_size_gives_the_canyon_in_small() -> void:
 	ArenaLayout.use(Worlds.SKY_ISLANDS)
-	ArenaLayout.use(Worlds.MOON_BASE, WorldSizes.SMALL)
-	assert_eq(ArenaLayout.world(), Worlds.CANYON, "a world not built")
+	ArenaLayout.use("moon", WorldSizes.SMALL)
+	assert_eq(ArenaLayout.world(), Worlds.CANYON, "a world that does not exist")
 	ArenaLayout.use(Worlds.SKY_ISLANDS)
-	ArenaLayout.use(Worlds.PIRATE_COVE, WorldSizes.LARGE)
-	assert_eq(ArenaLayout.world(), Worlds.CANYON, "a size not built")
+	ArenaLayout.use(Worlds.PIRATE_COVE, "huge")
+	assert_eq(ArenaLayout.world(), Worlds.CANYON, "a size that does not exist")
 	assert_eq(ArenaLayout.size_id(), WorldSizes.SMALL)
 	assert_eq(ArenaLayout.size(), ArenaLayout.SIZE)
 	ArenaLayout.use(Worlds.CANYON, "huge")
