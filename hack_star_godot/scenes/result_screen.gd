@@ -24,6 +24,7 @@ var _shown: int = 0
 @onready var _heading: Label = $Margin/Column/Heading
 @onready var _line: Label = $Margin/Column/Line
 @onready var _credits_chip: IconChip = $Margin/Column/CreditsChip
+@onready var _world_coins_chip: IconChip = $Margin/Column/WorldCoinsChip
 @onready var _body: BoxContainer = $Margin/Column/Body
 @onready var _stage: FighterStage = $Margin/Column/Body/FighterStage
 @onready var _trophy_panel: Control = $Margin/Column/TrophyPanel
@@ -78,6 +79,7 @@ func _show_result(result: Dictionary) -> void:
 			_heading.add_theme_color_override("font_color", DEFEAT_COLOR)
 	_stage.show_fighter(result["fighter"], result["skin"])
 	_credits_chip.visible = result.has("credits")
+	_world_coins_chip.visible = int(result.get("world_coins", 0)) > 0
 	_show_trophies(result.get("reward", {}))
 	_apply_texts()
 
@@ -102,6 +104,9 @@ func _apply_texts() -> void:
 			_heading.text = Strings.t("match.timeUp")
 			_line.text = Strings.t("match.draw")
 	_credits_chip.text = Strings.t("match.credits", {"credits": result.get("credits", 0)})
+	_world_coins_chip.text = Strings.t(
+		"worlds.resultCoins", {"coins": int(result.get("world_coins", 0))}
+	)
 	_play_again_button.text = Strings.t("match.playAgain")
 	_home_button.text = Strings.t("match.home")
 	if not _reward.is_empty():

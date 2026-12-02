@@ -33,6 +33,8 @@ const EN: Dictionary[String, String] = {
 	"worlds.sizeNeeds": "{size} · needs {first}",
 	"worlds.needMore": "Need {coins} more world coins",
 	"worlds.unlocked": "{world} · {size} unlocked!",
+	"worlds.choice": "{world} · {size}",
+	"worlds.resultCoins": "+{coins} world coins",
 }
 
 const DE: Dictionary[String, String] = {
@@ -65,6 +67,8 @@ const DE: Dictionary[String, String] = {
 	"worlds.sizeNeeds": "{size} · zuerst {first}",
 	"worlds.needMore": "Noch {coins} Weltmünzen nötig",
 	"worlds.unlocked": "{world} · {size} freigeschaltet!",
+	"worlds.choice": "{world} · {size}",
+	"worlds.resultCoins": "+{coins} Weltmünzen",
 }
 
 const GSW: Dictionary[String, String] = {
@@ -97,6 +101,8 @@ const GSW: Dictionary[String, String] = {
 	"worlds.sizeNeeds": "{size} · zersch {first}",
 	"worlds.needMore": "No {coins} Wältmünze nötig",
 	"worlds.unlocked": "{world} · {size} frigschaltet!",
+	"worlds.choice": "{world} · {size}",
+	"worlds.resultCoins": "+{coins} Wältmünze",
 }
 
 const ES: Dictionary[String, String] = {
@@ -129,6 +135,8 @@ const ES: Dictionary[String, String] = {
 	"worlds.sizeNeeds": "{size} · primero {first}",
 	"worlds.needMore": "Faltan {coins} monedas de mundo",
 	"worlds.unlocked": "¡{world} · {size} desbloqueado!",
+	"worlds.choice": "{world} · {size}",
+	"worlds.resultCoins": "+{coins} monedas de mundo",
 }
 
 const IT: Dictionary[String, String] = {
@@ -161,4 +169,6 @@ const IT: Dictionary[String, String] = {
 	"worlds.sizeNeeds": "{size} · prima {first}",
 	"worlds.needMore": "Servono altre {coins} monete mondo",
 	"worlds.unlocked": "{world} · {size} sbloccato!",
+	"worlds.choice": "{world} · {size}",
+	"worlds.resultCoins": "+{coins} monete mondo",
 }

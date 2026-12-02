@@ -120,7 +120,8 @@ var start_code: String = ""
 ## with the progress (`MatchSettings.chosen`), the rest is session only.
 var match_settings: MatchSettings = MatchSettings.new()
 ## The end of the last match, `{outcome (Match.Result), place, fighter, skin, reward (the trophy
-## change, see `Trophies.reward`), credits (the amount earned)}`, or empty; session only, not saved.
+## change, see `Trophies.reward`), credits (the amount earned), world_coins (the world coins
+## earned by crossing a 500-trophy step; absent when none)}`, or empty; session only, not saved.
 var last_result: Dictionary = {}
 # The revision of the save file this game last read or wrote.
 var _revision: int = 0

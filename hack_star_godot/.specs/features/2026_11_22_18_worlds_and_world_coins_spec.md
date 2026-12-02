@@ -29,6 +29,7 @@
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.85 M (57 k in · 3.76 M cached · 32 k out) | CHF 0.71 (84 credits) | Step 14 done (sub-agent `s18-step14` from 10:06) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.44 M (104 k in · 3.31 M cached · 34 k out) | CHF 0.78 (93 credits) | Step 15 done (sub-agent `s18-step15` from 10:27) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.49 M (341 k in · 6.10 M cached · 52 k out) | CHF 1.67 (199 credits) | Step 16 done (sub-agent `s18-step16` from 10:40) |
+| 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.13 M (289 k in · 6.79 M cached · 43 k out) | CHF 1.53 (183 credits) | Step 17 done (sub-agent `s18-step17` from 10:59) |
 
 ---
 
@@ -208,7 +209,7 @@ _None — answered on 2026-11-16._
 | **14** | `GameState` glue: wallet, earning, buying, redeeming | ✅ Done | [→ Step 14](#step-14--gamestate-glue-wallet-earning-buying-redeeming) |
 | **15** | Hack screen and QR page for world-coin codes | ✅ Done | [→ Step 15](#step-15--hack-screen-and-qr-page-for-world-coin-codes) |
 | **16** | The worlds screen: choose, lock, buy | ✅ Done | [→ Step 16](#step-16--the-worlds-screen-choose-lock-buy) |
-| **17** | World coins on the home screen and the result screen | ⬜ Not started | [→ Step 17](#step-17--world-coins-on-the-home-screen-and-the-result-screen) |
+| **17** | World coins on the home screen and the result screen | ✅ Done | [→ Step 17](#step-17--world-coins-on-the-home-screen-and-the-result-screen) |
 | **18** | Rooms: the host's world and size, version check | ⬜ Not started | [→ Step 18](#step-18--rooms-the-hosts-world-and-size-version-check) |
 | **19** | Bots on large maps | ⬜ Not started | [→ Step 19](#step-19--bots-on-large-maps) |
 | **20** | End-to-end flow, arena smoke test and translation audit | ⬜ Not started | [→ Step 20](#step-20--end-to-end-flow-arena-smoke-test-and-translation-audit) |
@@ -581,14 +582,16 @@ New `scenes/ui/world_card.gd` (`WorldCard`, built in code, no scene file; node n
 The balance is shown next to the credits on the home screen, the home world button names the chosen world and size, and the match result shows the world coins just earned (S8, S9, S22).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `home.tscn` / `home.gd`: a `WorldCoinsChip` next to the `CreditsChip` (always the number, also with INFINITY), the world button text "Canyon · Small"; follows `progress_changed` and the language.
-- [ ] `result_screen.tscn` / `.gd`: a `WorldCoinsChip` ("+250 world coins", the coin icon) shown only when `last_result["world_coins"]` is above 0; documented in `GameState.last_result`.
-- [ ] Tests: new `tests/test_home_worlds.gd` and `tests/test_result_worlds.gd` (the chip values and visibility, the button text in five languages, a result that crosses 500 shows +250 once and the next result shows none), five-size fit for both screens in `tests/test_screen_sizes_worlds.gd`.
-- [ ] Check: `tools\test.ps1 -Select home_worlds`, `-Select result_worlds`, `-Select result_screen`, `-Select home_account`, `-Select screen_sizes_worlds` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `home.tscn` / `home.gd`: a `WorldCoinsChip` next to the `CreditsChip` (always the number, also with INFINITY), the world button text "Canyon · Small"; follows `progress_changed` and the language.
+- [x] `result_screen.tscn` / `.gd`: a `WorldCoinsChip` ("+250 world coins", the coin icon) shown only when `last_result["world_coins"]` is above 0; documented in `GameState.last_result`.
+- [x] Tests: new `tests/test_home_worlds.gd` and `tests/test_result_worlds.gd` (the chip values and visibility, the button text in five languages, a result that crosses 500 shows +250 once and the next result shows none), five-size fit for both screens in `tests/test_screen_sizes_worlds.gd`.
+- [x] Check: `tools\test.ps1 -Select home_worlds`, `-Select result_worlds`, `-Select result_screen`, `-Select home_account`, `-Select screen_sizes_worlds` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-12-02 10:59
+`home.tscn` / `home.gd`: new `WorldCoinsChip` (the `world_coin` icon) right before the `CreditsChip` in the top bar, `str(GameState.worlds.coins)` (always the number, also with INFINITY; the credits chip still shows ∞), refreshed on `progress_changed` and the account; the world button now reads "Canyon · Small" (new key `worlds.choice` = `{world} · {size}`, world and size names in the language; also its tooltip), rewritten on the language change. Phone portrait had no room for the extra chip (all minimum widths are over the 587 px of content), so on a tall screen the world button moves with the account button into the `AccountRow` (`WorldButton` is now `unique_name_in_owner`, `%WorldButton`; `test_home_account.gd` uses that name on purpose); on a wide screen it stays in the top bar after the account button. The new `_fit_top_buttons` (it replaces `_fit_account_button`) gives the two buttons the room their row has left: the shorter text keeps its natural width, the longer one gets the rest, clipped, never below the icon width (88). `result_screen.tscn` / `.gd`: `WorldCoinsChip` ("+250 world coins", key `worlds.resultCoins` in five languages, `world_coin` icon) under the credits chip, visible only when `last_result["world_coins"]` is above 0 (`GameState.last_result` doc updated; `MatchRewards` already filled it in Step 14, a step pays once so the next result has none). New tests: `test_home_worlds.gd` (6: 0 for a new account and chip order, balance follows `progress_changed`, number with INFINITY and ∞ for the credits, follows the account, button text, button text in five languages) and `test_result_worlds.gd` (5: shown with icon, hidden without a step, once then none, zero hidden, five languages); the five-size fit of both screens is in `test_screen_sizes_worlds.gd` (two new tests: home with the longest account name, a Sky Islands Medium button and 123 450 coins, result with the chip; five sizes × five languages, every control inside the screen, top-bar and account-row items do not overlap, buttons ≥ 44 px and text ≥ 14 px). Headless, so layout is checked with rectangles, not screenshots. `docs/architecture.md` home and result rows updated. `test.ps1` runs: `home_worlds` 6, `result_worlds` 5, `result_screen` 9, `home_account` 14, `screen_sizes_worlds` 4, `home_look` 6, `test_home` 51, `worlds_screen` 17, `screen_sizes_match` 4, `screen_sizes_friends` 4, `test_screen_sizes` 32, `translated_screens` 16, `translated_matches` 15, `test_strings` 11, `no_hardcoded` 2, `home_friends` 4, `mvp_flow` 1, `hack_effects` 6, `hack_expiry` 14, `game_state_worlds` 15, `theme_look` 8 pass; `lint.ps1` OK; no full run (not the last Step).
+**Done (2026-12-02 · ~25m · Claude Sonnet 5.5)** — world-coins chip and "Canyon · Small" world button on the home screen (the two buttons share the top bar's room, or the account row on a tall screen) and the "+250 world coins" chip on the result screen, with five-language texts and 13 tests. `test.ps1 -Select home_worlds` 6/6, `result_worlds` 5/5, `result_screen` 9/9, `home_account` 14/14, `screen_sizes_worlds` 4/4 · `lint.ps1` OK · 7.13 M · CHF 1.53
 
 ---
 

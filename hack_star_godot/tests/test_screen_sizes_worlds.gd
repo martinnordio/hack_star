@@ -7,6 +7,31 @@ const HACK_SCREEN: PackedScene = preload("res://scenes/hack_screen.tscn")
 const QR_PAGE: PackedScene = preload("res://scenes/qr_page.tscn")
 const TEST_SAVE: String = "user://test/screen_sizes_worlds_save.json"
 const START: int = 1_800_000_000
+const LONGEST: String = "WWWWWWWWWWWWWWWW"
+const MIN_BUTTON_HEIGHT: float = 44.0
+const MIN_TEXT_SIZE: float = 14.0
+const HOME: PackedScene = preload("res://scenes/home.tscn")
+const RESULT: PackedScene = preload("res://scenes/result_screen.tscn")
+const HOME_PATHS: Array[String] = [
+	"Margin/Column/TopBar/TrophiesChip",
+	"%AccountButton",
+	"%WorldButton",
+	"Margin/Column/TopBar/FriendsButton",
+	"Margin/Column/TopBar/WorldCoinsChip",
+	"Margin/Column/TopBar/CreditsChip",
+	"Margin/Column/Title",
+	"Margin/Column/Body/FighterStage",
+	"Margin/Column/Body/Controls/PlayButton",
+]
+const RESULT_PATHS: Array[String] = [
+	"Margin/Column/Heading",
+	"Margin/Column/Line",
+	"Margin/Column/CreditsChip",
+	"Margin/Column/WorldCoinsChip",
+	"Margin/Column/TrophyPanel",
+	"Margin/Column/Body/Controls/PlayAgainButton",
+	"Margin/Column/Body/Controls/HomeButton",
+]
 const SIZES: Dictionary = {
 	"desktop 1280x720": Vector2i(1280, 720),
 	"iPad landscape 1180x820": Vector2i(1180, 820),
@@ -118,6 +143,88 @@ func _assert_fits(screen: Control, size: Vector2i, where: String) -> void:
 	var scroll: ScrollContainer = screen.get_node("Margin/Column/Scroll")
 	var content: Control = scroll.get_node("Content")
 	assert_lte(content.size.x, scroll.size.x + 0.5, "%s: no sideways scroll" % where)
+
+
+func test_the_home_top_bar_with_world_coins_fits_every_size_and_language() -> void:
+	GameState.entrance_played = true
+	GameState.accounts[0]["name"] = LONGEST
+	GameState.world = Worlds.SKY_ISLANDS
+	GameState.world_size = WorldSizes.MEDIUM
+	GameState.worlds.coins = 123_450
+	for label: String in SIZES:
+		var size: Vector2i = SIZES[label]
+		var screen: Control = await _open_sized(HOME, size)
+		var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size)).grow(0.5)
+		for language_id: String in Languages.IDS:
+			Profile.set_language(language_id)
+			await wait_process_frames(2)
+			var where: String = "home %s %s" % [label, language_id]
+			for path: String in HOME_PATHS:
+				var rect: Rect2 = (screen.get_node(path) as Control).get_global_rect()
+				assert_true(
+					visible_rect.encloses(rect),
+					"%s %s %s in %s" % [where, path, rect, visible_rect]
+				)
+			_assert_top_bar_apart(screen, where)
+			_assert_minimums(screen, UiScale.total(Vector2(size), _base_size()), where)
+		Profile.set_language("en")
+
+
+func test_the_result_with_world_coins_fits_every_size_and_language() -> void:
+	for fighter_id: String in GameState.trophies:
+		GameState.trophies[fighter_id] = 0
+	GameState.trophies["blaze"] = 495
+	GameState.worlds.steps_paid = 0
+	MatchRewards.give(Match.Result.VICTORY, 1, "blaze", "default", MatchSettings.new())
+	assert_eq(GameState.last_result["world_coins"], 250)
+	for label: String in SIZES:
+		var size: Vector2i = SIZES[label]
+		var screen: Control = await _open_sized(RESULT, size)
+		var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size)).grow(0.5)
+		for language_id: String in Languages.IDS:
+			Profile.set_language(language_id)
+			await wait_process_frames(2)
+			var where: String = "result %s %s" % [label, language_id]
+			for path: String in RESULT_PATHS:
+				var rect: Rect2 = (screen.get_node(path) as Control).get_global_rect()
+				assert_true(
+					visible_rect.encloses(rect),
+					"%s %s %s in %s" % [where, path, rect, visible_rect]
+				)
+			assert_true(screen.get_node("Margin/Column/WorldCoinsChip").is_visible_in_tree(), where)
+			_assert_minimums(screen, UiScale.total(Vector2(size), _base_size()), where)
+		Profile.set_language("en")
+
+
+# The chips and buttons of the top bar (and of the account row on a tall screen) do not cover
+# each other.
+func _assert_top_bar_apart(screen: Control, where: String) -> void:
+	for row_path: String in ["Margin/Column/TopBar", "Margin/Column/AccountRow"]:
+		var shown: Array[Control] = []
+		for child: Control in (screen.get_node(row_path) as Control).get_children():
+			if child.visible and child.size.x > 0.0 and not child.name.begins_with("Spacer"):
+				shown.append(child)
+		for first: int in shown.size():
+			for second: int in range(first + 1, shown.size()):
+				var a: Rect2 = shown[first].get_global_rect()
+				var b: Rect2 = shown[second].get_global_rect()
+				var names: String = "%s and %s" % [shown[first].name, shown[second].name]
+				assert_false(a.intersects(b), "%s: %s overlap" % [where, names])
+
+
+func _assert_minimums(node: Node, scale: float, where: String) -> void:
+	for child: Node in node.get_children():
+		_assert_minimums(child, scale, where)
+	var control: Control = node as Control
+	if control == null or not control.is_visible_in_tree():
+		return
+	if control is Button:
+		assert_gte(
+			control.size.y * scale, MIN_BUTTON_HEIGHT, "%s %s is tall" % [where, control.name]
+		)
+	if (control is Button or control is Label) and not control.text.is_empty():
+		var font_size: float = control.get_theme_font_size("font_size") * scale
+		assert_gte(font_size, MIN_TEXT_SIZE, "%s text '%s'" % [where, control.text.left(12)])
 
 
 func _shown_controls(node: Node) -> Array[Control]:

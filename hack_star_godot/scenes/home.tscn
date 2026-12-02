@@ -55,6 +55,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="WorldButton" type="Button" parent="Margin/Column/TopBar"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 size_flags_vertical = 4
@@ -70,6 +71,12 @@ custom_minimum_size = Vector2(88, 76)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"BlueButton"
+
+[node name="WorldCoinsChip" parent="Margin/Column/TopBar" instance=ExtResource("5_chip")]
+layout_mode = 2
+size_flags_vertical = 4
+icon_name = "world_coin"
+text = "0"
 
 [node name="CreditsChip" parent="Margin/Column/TopBar" instance=ExtResource("5_chip")]
 layout_mode = 2

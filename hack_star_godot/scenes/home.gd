@@ -1,10 +1,11 @@
 extends Control
-## The home screen: the chosen fighter and skin, the player's trophies and credits, the
-## fighter's Prestige, **Play** (a match), **Training**, **Fighters**, a gear button for the
+## The home screen: the chosen fighter and skin, the player's trophies, credits and world coins
+## (always the number, also with the infinite-credits hack), the fighter's Prestige, **Play** (a
+## match), **Training**, **Fighters**, a gear button for the
 ## **Settings** screen (bot level, number of bots), **Shop**, **Info** and **Hack**, an icon
 ## button in the top bar for **Play with friends** (the button rows are full on a phone), and
-## the world button that opens the worlds screen (`Screens.WORLDS`) to choose the world and size
-## for Play and Training, and the
+## the world button ("Canyon · Small") that opens the worlds screen (`Screens.WORLDS`) to choose
+## the world and size for Play and Training, and the
 ## account button (the current account's name) that opens the accounts panel (`AccountsPanel`).
 ## At each game start it first plays the entrance: the fighter drops in with a bounce, a light
 ## burst and sparkles, the title pops in; a click, a touch or a key skips to the end state.
@@ -18,6 +19,8 @@ const DROP_SCALE: float = 0.3
 const TITLE_POP: float = 1.0
 const UI_FADE_IN: float = 1.5
 const BURST_COLOR: Color = Color(1.0, 0.9, 0.55)
+## The least width the account and world buttons keep when the top bar is full (the icon).
+const MIN_BUTTON_WIDTH: float = 88.0
 ## The icon of each home button (`Icons`), by the button's node name.
 const BUTTON_ICONS: Dictionary[String, String] = {
 	"PlayButton": "play",
@@ -41,6 +44,7 @@ var _effects: Node3D
 @onready var _margin: MarginContainer = $Margin
 @onready var _trophies_chip: IconChip = $Margin/Column/TopBar/TrophiesChip
 @onready var _credits_chip: IconChip = $Margin/Column/TopBar/CreditsChip
+@onready var _world_coins_chip: IconChip = $Margin/Column/TopBar/WorldCoinsChip
 @onready var _top_bar: Control = $Margin/Column/TopBar
 @onready var _account_row: HBoxContainer = $Margin/Column/AccountRow
 @onready var _title: Control = $Margin/Column/Title
@@ -135,24 +139,27 @@ func _arrange() -> void:
 	_body.vertical = not wide
 	_controls.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_FILL
 	_play_button.size_flags_horizontal = Control.SIZE_SHRINK_END if wide else Control.SIZE_FILL
-	# The top bar has no room for the account name on a tall screen: it moves to its own row.
+	# The top bar has no room for the account name and the world on a tall screen: they move to
+	# their own row.
 	var home: Control = _top_bar if wide else _account_row
 	if _account_button.get_parent() != home:
 		_account_button.reparent(home, false)
+		_world_button.reparent(home, false)
 		if wide:
 			_top_bar.move_child(_account_button, 1)
+			_top_bar.move_child(_world_button, 3)
 	_account_row.visible = not wide
-	_fit_account_button()
+	_fit_top_buttons()
 
 
 func _refresh() -> void:
 	var fighter_id: String = GameState.selected_fighter
 	_trophies_chip.text = str(Trophies.total(GameState.trophies))
 	_credits_chip.text = Hacks.credits_amount(GameState.credits, GameState.active_hacks)
+	_world_coins_chip.text = str(GameState.worlds.coins)
 	_name_label.text = Fighters.get_fighter(fighter_id)["name"]
 	_badge.show_for_trophies(GameState.trophies[fighter_id])
 	_stage.show_fighter(fighter_id, GameState.selected_skins[fighter_id])
-	_world_button.text = Worlds.get_world(GameState.world)["name"]
 	_apply_texts()
 
 
@@ -170,25 +177,43 @@ func _apply_texts() -> void:
 	_skip_hint.text = Strings.t("home.tapToSkip")
 	_account_button.text = Profile.current_name()
 	_account_button.tooltip_text = Strings.t("accounts.change", {"name": Profile.current_name()})
-	_fit_account_button()
+	_world_button.text = Strings.t(
+		"worlds.choice",
+		{
+			"world": Worlds.world_name(GameState.world),
+			"size": WorldSizes.size_name(GameState.world_size)
+		}
+	)
+	_world_button.tooltip_text = _world_button.text
+	_fit_top_buttons()
 
 
-# A long name is clipped to the room the top bar has left (or the row's width), never wider.
-func _fit_account_button() -> void:
-	_account_button.clip_text = false
-	_account_button.custom_minimum_size.x = 0.0
-	var natural: float = _account_button.get_minimum_size().x
+# The account button and the world button share one row (the top bar, or on a tall screen their
+# own row) and take the room the row has left, never wider: a long text is clipped (the world
+# button keeps its icon), and when both do not fit the shorter one keeps its text and the longer
+# one gets the rest.
+func _fit_top_buttons() -> void:
+	var buttons: Array[Button] = [_account_button, _world_button]
+	var natural: Dictionary[Button, float] = {}
+	for button: Button in buttons:
+		button.clip_text = false
+		button.custom_minimum_size.x = 0.0
+		natural[button] = button.get_minimum_size().x
+	var row: BoxContainer = _account_button.get_parent()
+	var others: float = 0.0
+	for child: Control in row.get_children():
+		if not (child is Button and buttons.has(child)):
+			others += child.get_combined_minimum_size().x
 	var room: float = size.x - 2.0 * _margin.get_theme_constant("margin_left")
-	if _account_button.get_parent() == _top_bar:
-		var others: float = 0.0
-		for child: Control in _top_bar.get_children():
-			if child != _account_button:
-				others += child.get_combined_minimum_size().x
-		room -= (
-			others + _top_bar.get_theme_constant("separation") * (_top_bar.get_child_count() - 1)
-		)
-	_account_button.clip_text = true
-	_account_button.custom_minimum_size.x = minf(natural, room)
+	room -= others + row.get_theme_constant("separation") * (row.get_child_count() - 1)
+	buttons.sort_custom(func(a: Button, b: Button) -> bool: return natural[a] < natural[b])
+	# The button with the shorter text takes what it needs first, the next one the rest.
+	for index: int in buttons.size():
+		var width: float = minf(natural[buttons[index]], room / (buttons.size() - index))
+		width = maxf(width, MIN_BUTTON_WIDTH)
+		buttons[index].clip_text = true
+		buttons[index].custom_minimum_size.x = width
+		room -= width
 
 
 func _center_title_pivot() -> void:

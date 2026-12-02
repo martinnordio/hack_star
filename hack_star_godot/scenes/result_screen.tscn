@@ -52,6 +52,12 @@ layout_mode = 2
 size_flags_horizontal = 4
 icon_name = "coin"
 
+[node name="WorldCoinsChip" parent="Margin/Column" instance=ExtResource("10_chip")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+icon_name = "world_coin"
+
 [node name="TrophyPanel" type="PanelContainer" parent="Margin/Column"]
 layout_mode = 2
 theme_type_variation = &"CardPanel"

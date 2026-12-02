@@ -15,7 +15,7 @@ const MIN_TEXT_SIZE: float = 14.0
 const HOME_PATHS: Array[String] = [
 	"Margin/Column/TopBar/TrophiesChip",
 	"%AccountButton",
-	"Margin/Column/TopBar/WorldButton",
+	"%WorldButton",
 	"Margin/Column/TopBar/FriendsButton",
 	"Margin/Column/TopBar/CreditsChip",
 	"Margin/Column/Title",
