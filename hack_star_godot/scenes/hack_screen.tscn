@@ -111,6 +111,16 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 8
 
+[node name="WorldTitle" type="Label" parent="Margin/Column/Scroll/Content"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="WorldList" type="VBoxContainer" parent="Margin/Column/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
 [node name="ResetButton" type="Button" parent="Margin/Column/Scroll/Content"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2

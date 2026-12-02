@@ -1,7 +1,8 @@
 class_name QrPage
 extends Control
 ## The QR page: a password first (S13, D20), then a large QR code for each hack code, to scan from
-## the screen or to save as an image (spec 05, S10 and D10). The codes come from the server
+## the screen or to save as an image (spec 05, S10 and D10). The world-coin codes (spec 18, S18)
+## come first, from `WorldCoinCodes`, so they show at once; the hack codes come from the server
 ## (`HackServer.list_hacks`), asked only after the right password.
 
 const MESSAGE_COLOR: Color = Color(0.94, 0.95, 1.0)
@@ -23,6 +24,8 @@ var _message_key: String = ""
 @onready var _password_message: Label = $Margin/Column/Password/PasswordMessage
 @onready var _ok_button: Button = $Margin/Column/Password/OkButton
 @onready var _scroll: ScrollContainer = $Margin/Column/Scroll
+@onready var _world_title: Label = $Margin/Column/Scroll/Content/WorldTitle
+@onready var _world_rows: HFlowContainer = $Margin/Column/Scroll/Content/WorldRows
 @onready var _message: Label = $Margin/Column/Scroll/Content/Message
 @onready var _rows: HFlowContainer = $Margin/Column/Scroll/Content/Rows
 
@@ -54,6 +57,7 @@ func submit_password(text: String) -> bool:
 	_password_message.text = ""
 	_password.hide()
 	_scroll.show()
+	_show_world_coin_codes()
 	_load_codes()
 	return true
 
@@ -63,9 +67,12 @@ func _apply_texts() -> void:
 	_intro.text = Strings.t("qr.passwordIntro")
 	_password_edit.placeholder_text = Strings.t("qr.passwordLabel")
 	_ok_button.text = Strings.t("common.ok")
+	_world_title.text = Strings.t("worlds.qrTitle")
 	if not _password_message.text.is_empty():
 		_password_message.text = Strings.t("qr.wrongPassword")
 	_write_message()
+	for row: Node in _world_rows.get_children():
+		_apply_row_texts(row)
 	for row: Node in _rows.get_children():
 		_apply_row_texts(row)
 
@@ -79,6 +86,16 @@ func _show_message(key: String, color: Color) -> void:
 	_message_key = key
 	_write_message()
 	_message.add_theme_color_override("font_color", color)
+
+
+# The world-coin codes are the game's own (`WorldCoinCodes`), so they show at once, before and
+# without the server's list.
+func _show_world_coin_codes() -> void:
+	for entry: Dictionary in WorldCoinCodes.CODES:
+		var row: Control = _build_row(
+			{"code": entry["code"], "id": "", "name": "", "coins": entry["coins"]}
+		)
+		_world_rows.add_child(row)
 
 
 func _load_codes() -> void:
@@ -172,6 +189,8 @@ func _build_row(hack: Dictionary) -> Control:
 	save.pressed.connect(_on_save_pressed.bind(code, saved))
 	row.set_meta("hack_id", hack["id"])
 	row.set_meta("server_name", hack["name"])
+	if hack.has("coins"):
+		row.set_meta("coins", hack["coins"])
 	_apply_row_texts(row)
 	return row
 
@@ -179,13 +198,17 @@ func _build_row(hack: Dictionary) -> Control:
 # The name and the description of a hack's row, in the current language; an id the game does
 # not know keeps the server's name.
 func _apply_row_texts(row: Node) -> void:
-	var hack_id: String = row.get_meta("hack_id", "")
-	var known: bool = Hacks.is_known(hack_id)
 	var title: Label = row.get_node("Column/Name")
-	title.text = Hacks.display_name(hack_id) if known else row.get_meta("server_name", "")
 	var description: Label = row.get_node("Column/Description")
-	description.text = Hacks.description(hack_id)
-	description.visible = not description.text.is_empty()
+	if row.has_meta("coins"):
+		title.text = Strings.t("worlds.coinsAmount", {"coins": row.get_meta("coins")})
+		description.hide()
+	else:
+		var hack_id: String = row.get_meta("hack_id", "")
+		var known: bool = Hacks.is_known(hack_id)
+		title.text = Hacks.display_name(hack_id) if known else row.get_meta("server_name", "")
+		description.text = Hacks.description(hack_id)
+		description.visible = not description.text.is_empty()
 	(row.get_node("Column/SaveButton") as Button).text = Strings.t("qr.save")
 	var saved: Label = row.get_node("Column/Saved")
 	var saved_key: String = saved.get_meta("key", "")

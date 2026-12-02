@@ -27,6 +27,7 @@
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.20 M (46 k in · 1.14 M cached · 15 k out) | CHF 0.32 (38 credits) | Step 12 done (sub-agent `s18-step12` from 09:45) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.76 M (108 k in · 3.61 M cached · 37 k out) | CHF 0.84 (100 credits) | Step 13 done (sub-agent `s18-step13` from 09:50) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.85 M (57 k in · 3.76 M cached · 32 k out) | CHF 0.71 (84 credits) | Step 14 done (sub-agent `s18-step14` from 10:06) |
+| 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.44 M (104 k in · 3.31 M cached · 34 k out) | CHF 0.78 (93 credits) | Step 15 done (sub-agent `s18-step15` from 10:27) |
 
 ---
 
@@ -204,7 +205,7 @@ _None — answered on 2026-11-16._
 | **12** | World-coin codes: the one data place and the 30-day rule | ✅ Done | [→ Step 12](#step-12--world-coin-codes-the-one-data-place-and-the-30-day-rule) |
 | **13** | Save format: world fields, old saves, merge, reset | ✅ Done | [→ Step 13](#step-13--save-format-world-fields-old-saves-merge-reset) |
 | **14** | `GameState` glue: wallet, earning, buying, redeeming | ✅ Done | [→ Step 14](#step-14--gamestate-glue-wallet-earning-buying-redeeming) |
-| **15** | Hack screen and QR page for world-coin codes | ⬜ Not started | [→ Step 15](#step-15--hack-screen-and-qr-page-for-world-coin-codes) |
+| **15** | Hack screen and QR page for world-coin codes | ✅ Done | [→ Step 15](#step-15--hack-screen-and-qr-page-for-world-coin-codes) |
 | **16** | The worlds screen: choose, lock, buy | ⬜ Not started | [→ Step 16](#step-16--the-worlds-screen-choose-lock-buy) |
 | **17** | World coins on the home screen and the result screen | ⬜ Not started | [→ Step 17](#step-17--world-coins-on-the-home-screen-and-the-result-screen) |
 | **18** | Rooms: the host's world and size, version check | ⬜ Not started | [→ Step 18](#step-18--rooms-the-hosts-world-and-size-version-check) |
@@ -540,14 +541,16 @@ New `game/world_account.gd` (`WorldAccount`, `extends RefCounted`): `coins`, `st
 A player can type or scan a world-coin code, sees the result or the date to wait for and the list of used codes, and the QR page lists and prints the codes with their amounts (S14, S15, S16, S18, S22; D11, D12).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `hack_screen.tscn` / `.gd`: the two new results in `submit` (celebration "+500 world coins!", the refusal "Already used. This code works again on 12 Jan 2027."), and a section "World-coin codes used" listing each used code with its date and "ready again" / the date (from `WorldCoinCodes.entries`), refreshed on `progress_changed`; the texts are `Strings` keys in five languages.
-- [ ] `qr_page.gd`: after the password the ten world-coin codes are listed first from `WorldCoinCodes.CODES` (name "500 world coins", the code, the QR of `Hacks.link(game_address, code)`, **Save image**), without waiting for the server; the server's hack rows follow when the list loads (a server that is down still shows the world-coin rows and the existing message).
-- [ ] Tests: new `tests/test_hack_screen_worlds.gd` and `tests/test_qr_page_worlds.gd` (a typed, a scanned and a start-link code give the same result, the wait date text in five languages, the used list, the QR rows with their amounts and a working save image, the server down); the five-size fit check of the two screens in a new file `tests/test_screen_sizes_worlds.gd`.
-- [ ] Check: `tools\test.ps1 -Select hack_screen`, `-Select qr_page`, `-Select screen_sizes_worlds`, `-Select qr_code` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `hack_screen.tscn` / `.gd`: the two new results in `submit` (celebration "+500 world coins!", the refusal "Already used. This code works again on 12 Jan 2027."), and a section "World-coin codes used" listing each used code with its date and "ready again" / the date (from `WorldCoinCodes.entries`), refreshed on `progress_changed`; the texts are `Strings` keys in five languages.
+- [x] `qr_page.gd`: after the password the ten world-coin codes are listed first from `WorldCoinCodes.CODES` (name "500 world coins", the code, the QR of `Hacks.link(game_address, code)`, **Save image**), without waiting for the server; the server's hack rows follow when the list loads (a server that is down still shows the world-coin rows and the existing message).
+- [x] Tests: new `tests/test_hack_screen_worlds.gd` and `tests/test_qr_page_worlds.gd` (a typed, a scanned and a start-link code give the same result, the wait date text in five languages, the used list, the QR rows with their amounts and a working save image, the server down); the five-size fit check of the two screens in a new file `tests/test_screen_sizes_worlds.gd`.
+- [x] Check: `tools\test.ps1 -Select hack_screen`, `-Select qr_page`, `-Select screen_sizes_worlds`, `-Select qr_code` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-12-02 10:27
+`hack_screen.gd` / `.tscn`: `submit` handles `WorldCoinCodes.STATUS_WORLD_COINS` (celebration `worlds.codeEarned`, "+500 world coins!") and `STATUS_WAIT` (`worlds.codeWait`, "Already used. This code works again on 02/14/2027."; the message keeps the `until` time and writes the date at each language switch); new `WorldTitle` / `WorldList` section listing each used code ("CODE · 500 world coins" and "Ready again" or "Works again on <date>", or "No world-coin code used yet"), refreshed by `progress_changed` and the 60 s timer; `utc_offset_minutes` (device time zone, a test sets 0); row titles now wrap (a long Spanish line made the screen wider on a phone). `qr_page.gd` / `.tscn`: new `WorldTitle` / `WorldRows` above the server's `Rows`, built from `WorldCoinCodes.CODES` right after the password (same row as the hack rows: name "500 world coins", code, QR, **Save image**; no description), so a server that is down still shows them and the existing message. Eight new `worlds.*` keys in five languages in `game/i18n/worlds.gd`. New tests: `test_hack_screen_worlds.gd` (7), `test_qr_page_worlds.gd` (5), `test_screen_sizes_worlds.gd` (2: hack screen with two used codes and a refusal, QR page with ten codes, five sizes × five languages, sideways fit and no sideways scroll; headless, rectangles not screenshots; the empty list state in Spanish is covered by `test_translated_screens`). `test.ps1` runs: `hack_screen` (3 scripts) 25/25, `qr_page` 9/9, `screen_sizes_worlds` 2/2, `qr_code` 6/6, `qr_password` 9/9, `translated_screens` 16/16, `screen_sizes.gd` scripts 23/23, `test_strings` 11/11, `no_hardcoded` 2/2; `lint.ps1` OK; no full run (not the last Step).
+**Done (2026-12-02 · ~12m · Claude Sonnet 5.5)** — world-coin results, used-codes list on the hack screen and the ten world-coin QR rows on the QR page, with five-language texts and 14 tests. `test.ps1 -Select hack_screen` 25/25, `qr_page` 9/9, `screen_sizes_worlds` 2/2, `qr_code` 6/6, `translated_screens` 16/16 · `lint.ps1` OK · 3.44 M · CHF 0.78
 
 ---
 

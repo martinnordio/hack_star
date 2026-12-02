@@ -16,6 +16,9 @@ const CAMERA_MESSAGES: Dictionary[String, String] = {
 	QrScanner.NEEDS_HTTPS: "hackScreen.needsHttps",
 }
 const CONFIRM_WIDTH: int = 560
+## The message keys of the world-coin results (D12).
+const WORLD_COIN_KEY: String = "worlds.codeEarned"
+const WORLD_WAIT_KEY: String = "worlds.codeWait"
 
 ## True while a code is being checked.
 var busy: bool = false
@@ -23,6 +26,8 @@ var busy: bool = false
 var scanner: QrScanner
 ## Whether this build can scan (D10); a test sets it before the screen is added.
 var can_scan: bool = QrScanner.can_scan()
+## Minutes the dates are shifted from UTC (the device's time zone); a test sets it.
+var utc_offset_minutes: int = int(Time.get_time_zone_from_system()["bias"])
 
 var _celebration: Celebration = Celebration.new()
 # The message on screen as a `Strings` key with its parameters, so a language change rewrites it.
@@ -37,6 +42,8 @@ var _message_params: Dictionary = {}
 @onready var _message: Label = $Margin/Column/Scroll/Content/Message
 @onready var _active_title: Label = $Margin/Column/Scroll/Content/ActiveTitle
 @onready var _active_list: VBoxContainer = $Margin/Column/Scroll/Content/ActiveList
+@onready var _world_title: Label = $Margin/Column/Scroll/Content/WorldTitle
+@onready var _world_list: VBoxContainer = $Margin/Column/Scroll/Content/WorldList
 @onready var _reset_button: Button = $Margin/Column/Scroll/Content/ResetButton
 @onready var _qr_button: Button = $Margin/Column/Scroll/Content/QrButton
 @onready var _confirm: ConfirmationDialog = $ConfirmDialog
@@ -79,7 +86,8 @@ func _ready() -> void:
 		submit(code)
 
 
-## Checks a typed or scanned code with the server and shows the outcome.
+## Checks a typed or scanned code (a world-coin code in the game, any other with the server) and
+## shows the outcome.
 func submit(text: String) -> void:
 	if busy or Hacks.normalize_code(text).is_empty():
 		return
@@ -96,6 +104,12 @@ func submit(text: String) -> void:
 			_celebrate(
 				"hackScreen.unlocked", {"name": result["name"], "hack_id": result.get("id", "")}
 			)
+		WorldCoinCodes.STATUS_WORLD_COINS:
+			_code_edit.text = ""
+			_refresh()
+			_celebrate(WORLD_COIN_KEY, {"coins": result["coins"]})
+		WorldCoinCodes.STATUS_WAIT:
+			_show_message(WORLD_WAIT_KEY, ERROR_COLOR, {"until": result["until"]})
 		HackServer.STATUS_UNKNOWN:
 			_show_message("hackScreen.unknownCode", ERROR_COLOR)
 		_:
@@ -164,6 +178,29 @@ func _refresh() -> void:
 	if GameState.active_hacks.is_empty():
 		_add_row("Row_none", Strings.t("hackScreen.none"), "")
 	_reset_button.disabled = busy or GameState.active_hacks.is_empty()
+	_refresh_world_codes(current)
+
+
+# The world-coin codes this account used, each with when it works again (S16).
+func _refresh_world_codes(current: int) -> void:
+	for row: Node in _world_list.get_children():
+		_world_list.remove_child(row)
+		row.queue_free()
+	var used: Array[Dictionary] = WorldCoinCodes.entries(GameState.worlds.used_codes, current)
+	for entry: Dictionary in used:
+		var again: String = Strings.t("worlds.usedReady")
+		if not entry["ready"]:
+			again = Strings.t("worlds.usedAgain", {"date": _date_text(entry["again_at"])})
+		var title: String = (
+			"%s · %s" % [entry["code"], Strings.t("worlds.coinsAmount", {"coins": entry["coins"]})]
+		)
+		_add_row("Row_" + String(entry["code"]), title, again, _world_list)
+	if used.is_empty():
+		_add_row("Row_none", Strings.t("worlds.usedNone"), "", _world_list)
+
+
+func _date_text(unix: int) -> String:
+	return WorldCoinCodes.date_text(unix, utc_offset_minutes)
 
 
 # Writes every text of this screen that has a `Strings` key, in the current language.
@@ -174,6 +211,7 @@ func _apply_texts() -> void:
 	_scan_button.text = Strings.t("hackScreen.scan")
 	_scan_hint.text = Strings.t("hackScreen.scanHint")
 	_active_title.text = Strings.t("hackScreen.active")
+	_world_title.text = Strings.t("worlds.usedTitle")
 	_reset_button.text = Strings.t("hackScreen.turnOff")
 	_qr_button.text = Strings.t("hackScreen.qr")
 	_confirm.title = Strings.t("hackScreen.turnOffConfirm")
@@ -184,14 +222,17 @@ func _apply_texts() -> void:
 	_refresh()
 
 
-# A row of the list: the name and time left, and under it what the hack does.
-func _add_row(row_name: String, title: String, description: String) -> void:
+# A row of a list: the name and time left, and under it what the hack does.
+func _add_row(
+	row_name: String, title: String, description: String, list: VBoxContainer = _active_list
+) -> void:
 	var row: VBoxContainer = VBoxContainer.new()
 	row.name = row_name
 	var title_label: Label = Label.new()
 	title_label.name = "Title"
 	title_label.text = title
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(title_label)
 	if not description.is_empty():
 		var description_label: Label = Label.new()
@@ -201,7 +242,7 @@ func _add_row(row_name: String, title: String, description: String) -> void:
 		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		description_label.modulate = Color(1, 1, 1, 0.8)
 		row.add_child(description_label)
-	_active_list.add_child(row)
+	list.add_child(row)
 
 
 func _show_message(key: String, color: Color, params: Dictionary = {}) -> void:
@@ -218,6 +259,8 @@ func _write_message() -> void:
 	var hack_id: String = params.get("hack_id", "")
 	if Hacks.is_known(hack_id):
 		params["name"] = Hacks.display_name(hack_id)
+	if params.has("until"):
+		params["date"] = _date_text(int(params["until"]))
 	_message.text = Strings.t(_message_key, params) if not _message_key.is_empty() else ""
 
 

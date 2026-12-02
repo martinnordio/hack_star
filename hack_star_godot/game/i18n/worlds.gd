@@ -1,6 +1,7 @@
 extends RefCounted
 ## The texts of the worlds (spec 18, D13, area `worlds`): the names of the 13 worlds and of the
-## three sizes. Later Steps add the prices, the messages and the world-coin texts here.
+## three sizes, and the world-coin code texts of the hack screen and the QR page. Later Steps add
+## the prices and the buying messages here.
 
 const EN: Dictionary[String, String] = {
 	"worlds.name.canyon": "Canyon",
@@ -20,6 +21,14 @@ const EN: Dictionary[String, String] = {
 	"worlds.size.medium": "Medium",
 	"worlds.size.large": "Large",
 	"worlds.dateFormat": "{month}/{day}/{year}",
+	"worlds.coinsAmount": "{coins} world coins",
+	"worlds.codeEarned": "+{coins} world coins!",
+	"worlds.codeWait": "Already used. This code works again on {date}.",
+	"worlds.usedTitle": "World-coin codes used",
+	"worlds.usedNone": "No world-coin code used yet",
+	"worlds.usedReady": "Ready again",
+	"worlds.usedAgain": "Works again on {date}",
+	"worlds.qrTitle": "World-coin codes",
 }
 
 const DE: Dictionary[String, String] = {
@@ -40,6 +49,14 @@ const DE: Dictionary[String, String] = {
 	"worlds.size.medium": "Mittel",
 	"worlds.size.large": "Gross",
 	"worlds.dateFormat": "{day}.{month}.{year}",
+	"worlds.coinsAmount": "{coins} Weltmünzen",
+	"worlds.codeEarned": "+{coins} Weltmünzen!",
+	"worlds.codeWait": "Schon benutzt. Dieser Code funktioniert wieder am {date}.",
+	"worlds.usedTitle": "Benutzte Weltmünzen-Codes",
+	"worlds.usedNone": "Noch kein Weltmünzen-Code benutzt",
+	"worlds.usedReady": "Wieder bereit",
+	"worlds.usedAgain": "Funktioniert wieder am {date}",
+	"worlds.qrTitle": "Weltmünzen-Codes",
 }
 
 const GSW: Dictionary[String, String] = {
@@ -60,6 +77,14 @@ const GSW: Dictionary[String, String] = {
 	"worlds.size.medium": "Mittel",
 	"worlds.size.large": "Gross",
 	"worlds.dateFormat": "{day}.{month}.{year}",
+	"worlds.coinsAmount": "{coins} Wältmünze",
+	"worlds.codeEarned": "+{coins} Wältmünze!",
+	"worlds.codeWait": "Scho gbruucht. De Code gaat wieder am {date}.",
+	"worlds.usedTitle": "Gbruuchti Wältmünze-Code",
+	"worlds.usedNone": "No kei Wältmünze-Code gbruucht",
+	"worlds.usedReady": "Wieder parat",
+	"worlds.usedAgain": "Gaat wieder am {date}",
+	"worlds.qrTitle": "Wältmünze-Code",
 }
 
 const ES: Dictionary[String, String] = {
@@ -80,6 +105,14 @@ const ES: Dictionary[String, String] = {
 	"worlds.size.medium": "Mediano",
 	"worlds.size.large": "Grande",
 	"worlds.dateFormat": "{day}/{month}/{year}",
+	"worlds.coinsAmount": "{coins} monedas de mundo",
+	"worlds.codeEarned": "¡+{coins} monedas de mundo!",
+	"worlds.codeWait": "Ya usado. Este código vuelve a funcionar el {date}.",
+	"worlds.usedTitle": "Códigos de monedas de mundo usados",
+	"worlds.usedNone": "Aún no se ha usado ningún código de monedas de mundo",
+	"worlds.usedReady": "Listo otra vez",
+	"worlds.usedAgain": "Vuelve a funcionar el {date}",
+	"worlds.qrTitle": "Códigos de monedas de mundo",
 }
 
 const IT: Dictionary[String, String] = {
@@ -100,4 +133,12 @@ const IT: Dictionary[String, String] = {
 	"worlds.size.medium": "Medio",
 	"worlds.size.large": "Grande",
 	"worlds.dateFormat": "{day}/{month}/{year}",
+	"worlds.coinsAmount": "{coins} monete mondo",
+	"worlds.codeEarned": "+{coins} monete mondo!",
+	"worlds.codeWait": "Già usato. Questo codice funziona di nuovo il {date}.",
+	"worlds.usedTitle": "Codici monete mondo usati",
+	"worlds.usedNone": "Nessun codice monete mondo usato finora",
+	"worlds.usedReady": "Di nuovo pronto",
+	"worlds.usedAgain": "Funziona di nuovo il {date}",
+	"worlds.qrTitle": "Codici monete mondo",
 }
