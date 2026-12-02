@@ -191,13 +191,12 @@ func test_a_wandering_bot_picks_free_points_of_sky_islands() -> void:
 		assert_true(ArenaLayout.is_free(brain.wander_point, BotBrain.WANDER_CLEARANCE))
 
 
-func test_the_world_is_not_saved() -> void:
+func test_a_world_that_is_not_unlocked_is_not_kept_after_loading() -> void:
 	GameState.save_path = TEST_SAVE
 	GameState.world = Worlds.SKY_ISLANDS
 	GameState.save()
 	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
 	assert_false(text.is_empty(), "saved")
-	assert_false(text.contains("sky_islands"), "without the world")
 	GameState.reset()
 	GameState.load_saved()
-	assert_eq(GameState.world, Worlds.CANYON, "the canyon at the next start")
+	assert_eq(GameState.world, Worlds.CANYON, "the canyon, the world is locked")

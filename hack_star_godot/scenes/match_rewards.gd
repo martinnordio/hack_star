@@ -7,8 +7,8 @@ extends RefCounted
 
 
 ## Gives the rewards and returns what `GameState.last_result` now holds: `outcome`, `place`,
-## `fighter`, `skin`, `reward`, `credits`, `team_size` (the people in the match) and `room` (true in
-## a room).
+## `fighter`, `skin`, `reward`, `credits`, `world_coins` (the amount earned, absent when none),
+## `team_size` (the people in the match) and `room` (true in a room).
 static func give(
 	result: Match.Result,
 	place: int,
@@ -31,4 +31,6 @@ static func give(
 		"team_size": team_size,
 		"room": in_room,
 	}
+	if reward.has("world_coins"):
+		GameState.last_result["world_coins"] = reward["world_coins"]
 	return GameState.last_result

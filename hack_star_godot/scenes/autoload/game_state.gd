@@ -50,11 +50,23 @@ var entrance_played: bool = false
 ## The arena's FPS label is shown (the info screen's play-test switch, spec 09 D8); kept while
 ## the game is open, not saved.
 var show_fps: bool = false
-## The world of the next match and Training (`Worlds`, spec 09 W2); kept while the game is open,
-## not saved (saving it is spec 18).
-var world: String = Worlds.CANYON
-## The size of that world (`WorldSizes`); kept while the game is open, not saved yet.
-var world_size: String = WorldSizes.SMALL
+## The world fields of the current account (spec 18, D9): world coins, paid trophy steps, bought
+## worlds and sizes, used world-coin codes and the choice. Its `saver` saves and emits
+## `progress_changed`.
+var worlds: WorldAccount = WorldAccount.new(_save_worlds)
+## The world of the next match and Training (`Worlds`, spec 09 W2); the account's choice, saved
+## with its progress (`worlds.world`).
+var world: String:
+	get:
+		return worlds.world
+	set(value):
+		worlds.world = value
+## The size of that world (`WorldSizes`); the account's choice, saved with its progress.
+var world_size: String:
+	get:
+		return worlds.world_size
+	set(value):
+		worlds.world_size = value
 ## The camera view of the next match and Training (`CameraViews`, spec 09 V6); kept while the
 ## game is open, not saved.
 var camera_view: String = CameraViews.CLASSIC
@@ -114,6 +126,8 @@ var last_result: Dictionary = {}
 var _revision: int = 0
 # The credits this game last read or wrote: what `Progress.merge` measures its change from.
 var _credits_base: int = 0
+# The world coins this game last read or wrote: what `WorldSave.merge` measures its change from.
+var _world_coins_base: int = 0
 # The skin of the day picked for `_daily_pick_day` (`skin_of_the_day`); in memory only.
 var _daily_pick: Dictionary = {}
 var _daily_pick_day: int = 0
@@ -168,6 +182,7 @@ func reset() -> void:
 	store_override = null
 	device = DeviceSettings.defaults()
 	_credits_base = credits
+	_world_coins_base = worlds.coins
 	clock = Time.get_unix_time_from_system
 	utc_offset_minutes = Time.get_time_zone_from_system()["bias"]
 	_daily_pick = {}
@@ -277,9 +292,15 @@ func expire_hacks() -> bool:
 	return true
 
 
-## Checks a code with the server and, when it is right, turns its hack on. This lives here, not
-## in a screen, so a code accepted while the screen is closed (Back) still counts.
+## Uses a code: a world-coin code (`WorldCoinCodes`, checked here, never by the server) adds its
+## world coins once per 30 days and returns `{status: STATUS_WORLD_COINS, coins}` or
+## `{status: STATUS_WAIT, until}` (nothing changes); any other text is checked with the server
+## and, when it is right, its hack turns on. This lives here, not in a screen, so a code accepted
+## while the screen is closed (Back) still counts.
 func redeem_code(text: String) -> Dictionary:
+	var used: Dictionary = worlds.redeem(text, _now())
+	if used["status"] != WorldCoinCodes.STATUS_UNKNOWN:
+		return used
 	var result: Dictionary = await HackServer.redeem(text)
 	if result["status"] == HackServer.STATUS_OK:
 		activate_hack(result["id"])
@@ -366,8 +387,14 @@ func sync_from_store() -> bool:
 	_revision = stored["revision"]
 	language = entry["language"]
 	Strings.use(language)
+	var kept_world: String = world
+	var kept_size: String = world_size
 	_lay_over(entry)
+	if worlds.is_unlocked(kept_world, kept_size):
+		world = kept_world
+		world_size = kept_size
 	_credits_base = credits
+	_world_coins_base = worlds.coins
 	_keep_usable_selection()
 	_keep_usable_skins()
 	if not expire_hacks():
@@ -428,6 +455,7 @@ func _clear_progress() -> void:
 	for fighter_id: String in Fighters.all_ids():
 		selected_skins[fighter_id] = Fighters.DEFAULT_SKIN
 	match_settings.apply_chosen(MatchSettings.new().chosen())
+	worlds.load_fields(Progress.sample())
 
 
 # The working fields become this account: the sample progress, then the account's own over it.
@@ -439,6 +467,7 @@ func _apply_account(entry: Dictionary) -> void:
 	Strings.use(language)
 	_lay_over(entry)
 	_credits_base = credits
+	_world_coins_base = worlds.coins
 
 
 # The working fields go into the current account's entry in the book.
@@ -454,6 +483,7 @@ func _fold() -> void:
 		"settings": match_settings.chosen(),
 		"created": created,
 	}
+	progress.merge(worlds.fields())
 	var id: String = _current_id()
 	var index: int = Accounts.index_of(accounts, id)
 	var account_name: String = accounts[index]["name"] if index >= 0 else Accounts.FIRST_NAME
@@ -490,6 +520,7 @@ func _lay_over(entry: Dictionary) -> void:
 		if not key in owned_skins:
 			owned_skins.append(key)
 	credits = progress.get("credits", credits)
+	worlds.load_fields(progress)
 	match_settings.apply_chosen(progress.get("settings", {}))
 	var chosen: String = progress.get("selected_fighter", "")
 	if is_unlocked(chosen):
@@ -510,7 +541,9 @@ func save() -> void:
 	var stored: Dictionary = AccountsData.from_json(_store().read(), _now())
 	if stored["revision"] > _revision and not stored["accounts"].is_empty():
 		var local: Dictionary = AccountsData.book(accounts, id, _revision, device)
-		var joined: Dictionary = AccountsData.merge(local, stored, _credits_base, id)
+		var joined: Dictionary = AccountsData.merge(
+			local, stored, _credits_base, id, _world_coins_base
+		)
 		accounts = joined["accounts"]
 		device = joined["device"]
 		for replaced: String in replace_on_save:
@@ -524,6 +557,7 @@ func save() -> void:
 	replace_on_save = []
 	_revision += 1
 	_credits_base = credits
+	_world_coins_base = worlds.coins
 	var written: bool = _store().write(
 		AccountsData.to_json(AccountsData.book(accounts, id, _revision, device))
 	)
@@ -535,10 +569,14 @@ func save() -> void:
 
 
 ## Gives the fighter the trophies of a match result (`Trophies.reward` with the match
-## settings), saves at once and returns the reward.
+## settings), pays the world coins of every 500-step of total trophies newly reached (S9: the
+## reward has `world_coins` then, absent when none), saves at once and returns the reward.
 func award_trophies(fighter_id: String, outcome: Match.Result) -> Dictionary:
 	var reward: Dictionary = Trophies.reward(trophies[fighter_id], outcome, match_settings)
 	trophies[fighter_id] = reward["after"]
+	var earned: int = worlds.earn_for(Trophies.total(trophies))
+	if earned > 0:
+		reward["world_coins"] = earned
 	save()
 	return reward
 
@@ -589,6 +627,12 @@ func upgrade(fighter_id: String) -> Dictionary:
 ## `progress_changed`. The credits grow also while the unlimited-credits hack hides them.
 func earn_credits(amount: int) -> void:
 	credits = maxi(credits + amount, 0)
+	save()
+	progress_changed.emit()
+
+
+# The `saver` of `worlds`: a purchase, a redeemed code or a new choice is saved at once.
+func _save_worlds() -> void:
 	save()
 	progress_changed.emit()
 

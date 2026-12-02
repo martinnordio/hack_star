@@ -118,6 +118,7 @@ func reset_current() -> void:
 	GameState.unlocked.assign(fresh["unlocked"])
 	GameState.owned_skins.assign(fresh["owned_skins"])
 	GameState.credits = fresh["credits"]
+	GameState.worlds.load_fields(WorldSave.fields_of(fresh))
 	GameState.selected_fighter = fresh["selected_fighter"]
 	GameState.selected_skins.assign(fresh["selected_skins"])
 	GameState.created.assign(fresh["created"])
