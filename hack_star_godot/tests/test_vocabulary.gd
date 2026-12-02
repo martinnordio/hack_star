@@ -11,6 +11,8 @@ const WORDS: Array[String] = [
 	"Shop",
 	"Skin of the day",
 	"Credits",
+	"World",
+	"World coins",
 	"Super",
 	"Gadget",
 	"Star Power",
@@ -84,6 +86,9 @@ func test_the_numbers_in_the_meanings_come_from_the_rules() -> void:
 			CreatedFighters.CHANGE_COST,
 			CreatedFighters.MAX_CREATED,
 			CreatedSkins.MAX_SKINS,
+			Worlds.ids().size(),
+			WorldCoins.STEP_REWARD,
+			WorldCoins.STEP_TROPHIES,
 		]:
 			assert_true(
 				all_meanings.contains(str(number)), "%s mentions %d" % [language_id, number]
@@ -168,6 +173,20 @@ func test_room_says_who_can_play_together() -> void:
 	assert_true(meanings["Room"].contains("up to %d players" % RoomProtocol.MAX_MEMBERS))
 	assert_true(meanings["Room"].contains("same Wi-Fi"))
 	assert_true(meanings["Room"].contains("code"))
+
+
+func test_world_and_world_coins_say_what_they_are() -> void:
+	var meanings: Dictionary[String, String] = {}
+	for entry: Dictionary in Vocabulary.list():
+		meanings[entry["word"]] = entry["meaning"]
+	assert_true(meanings["World"].contains("%d worlds" % Worlds.ids().size()))
+	assert_true(meanings["World"].contains("Small, Medium and Large"))
+	assert_true(
+		meanings["World coins"].contains(
+			"%d for every %d trophies" % [WorldCoins.STEP_REWARD, WorldCoins.STEP_TROPHIES]
+		)
+	)
+	assert_true(meanings["World coins"].contains("unlock worlds"))
 
 
 func test_overtime_says_what_happens() -> void:

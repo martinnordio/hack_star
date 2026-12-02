@@ -22,7 +22,8 @@ const EN: Dictionary[String, String] = {
 		+ "at the nearest target in range ({range} metres), or straight ahead. "
 		+ "V switches the camera view, 1 to 8 choose one ({views}). "
 		+ "L switches the lighting ({lights}), K a saturation boost. "
-		+ "C switches the colours ({colours}). "
+		+ "C switches the colours ({colours}) in {canyon} and in {sky} {small}; the other worlds "
+		+ "keep their one look. "
 		+ "Back goes home."
 	),
 	"help.match.title": "Match",
@@ -39,6 +40,20 @@ const EN: Dictionary[String, String] = {
 	"help.training.title": "Training",
 	"help.training.text":
 	"Practise on {dummies} dummies. A broken dummy comes back after {respawn} seconds.",
+	"help.worlds.title": "Worlds and world coins",
+	"help.worlds.text":
+	(
+		"Tap the world button on the home screen to choose a world and a size before Play, "
+		+ "Training or a friends' room. {free} of the {count} worlds are free in Small ({names}); "
+		+ "the other worlds and every Medium and Large size are unlocked with world coins. "
+		+ "Medium has about {medium} times the ground of Small, Large about {large} times, "
+		+ "with more cover. You get {reward} world coins each time your trophies reach the "
+		+ "next {step} for the first time, and special world-coin hack codes give more (each "
+		+ "can be used again after {days} days). A locked world costs {smallPrice} world coins "
+		+ "up to Small, {mediumPrice} up to Medium and {largePrice} up to Large; the next "
+		+ "size of a world you own costs {next}. In a room everyone plays in the host's world, "
+		+ "even if it is locked for them."
+	),
 	"help.types.title": "Fighter types",
 	"help.types.intro": "Every fighter has a type that says how it attacks.",
 	"help.types.line": "{name}: {about}. Range {range} metres, Super: {super}.",
@@ -143,7 +158,8 @@ const DE: Dictionary[String, String] = {
 		+ "das nächste Ziel in Reichweite ({range} Meter) oder geradeaus. "
 		+ "V wechselt die Kameraansicht, 1 bis 8 wählen eine aus ({views}). "
 		+ "L wechselt die Beleuchtung ({lights}), K macht die Farben kräftiger. "
-		+ "C wechselt die Farben ({colours}). "
+		+ "C wechselt die Farben ({colours}) in {canyon} und in {sky} ({small}); die anderen "
+		+ "Welten behalten ihr einziges Aussehen. "
 		+ "Zurück geht zum Start."
 	),
 	"help.match.title": "Match",
@@ -161,6 +177,21 @@ const DE: Dictionary[String, String] = {
 	"help.training.title": "Training",
 	"help.training.text":
 	"Übe an {dummies} Dummys. Ein kaputter Dummy kommt nach {respawn} Sekunden zurück.",
+	"help.worlds.title": "Welten und Weltmünzen",
+	"help.worlds.text":
+	(
+		"Tippe auf dem Startbildschirm auf den Welt-Knopf, um vor Spielen, Training oder "
+		+ "einem Freunde-Raum eine Welt und eine Grösse zu wählen. {free} der {count} Welten "
+		+ "sind in Klein gratis ({names}); die anderen Welten und jede mittlere und grosse "
+		+ "Grösse schaltest du mit Weltmünzen frei. Mittel hat etwa {medium}-mal so viel "
+		+ "Boden wie Klein, Gross etwa {large}-mal, mit mehr Deckung. Du bekommst {reward} "
+		+ "Weltmünzen, wenn deine Trophäen zum ersten Mal die nächsten {step} erreichen, "
+		+ "und besondere Weltmünzen-Hack-Codes geben mehr (jeder kann nach {days} Tagen "
+		+ "wieder benutzt werden). Eine gesperrte Welt kostet {smallPrice} Weltmünzen bis Klein, "
+		+ "{mediumPrice} bis Mittel und {largePrice} bis Gross; die nächste Grösse einer "
+		+ "Welt, die du hast, kostet {next}. In einem Raum spielen alle in der Welt des "
+		+ "Gastgebers, auch wenn sie für sie gesperrt ist."
+	),
 	"help.types.title": "Kämpfertypen",
 	"help.types.intro": "Jeder Kämpfer hat einen Typ, der sagt, wie er angreift.",
 	"help.types.line": "{name}: {about}. Reichweite {range} Meter, Super: {super}.",
@@ -273,7 +304,8 @@ const GSW: Dictionary[String, String] = {
 		+ "Reichwiiti ({range} Meter) oder grad us. "
 		+ "V wächslet d Kameraasicht, 1 bis 8 wähled eini us ({views}). "
 		+ "L wächslet s Liecht ({lights}), K macht d Farbe chräftiger. "
-		+ "C wächslet d Farbe ({colours}). "
+		+ "C wächslet d Farbe ({colours}) i {canyon} und i de {sky} ({small}); di andere "
+		+ "Wälte händ nume ihres einte Uusgseh. "
 		+ "Zrugg gaht zum Start."
 	),
 	"help.match.title": "Match",
@@ -290,6 +322,21 @@ const GSW: Dictionary[String, String] = {
 	"help.training.title": "Training",
 	"help.training.text":
 	"Üebe a {dummies} Dummys. En kaputte Dummy chunnt nach {respawn} Sekunde zrugg.",
+	"help.worlds.title": "Wälte und Wältmünze",
+	"help.worlds.text":
+	(
+		"Tipp ufem Startbildschirm uf de Wält-Chnopf, zum vor em Spile, em Training oder "
+		+ "emene Fründe-Ruum en Wält und e Grössi uuszwähle. {free} vo de {count} Wälte sind "
+		+ "i Chli gratis ({names}); di andere Wälte und jedi mittlere und grossi Grössi "
+		+ "schaltisch mit Wältmünze frei. Mittel het öppe {medium}-mal so vil Bode wie Chli, "
+		+ "Gross öppe {large}-mal, mit meh Deckig. Du überchunnsch {reward} Wältmünze, wänn "
+		+ "dini Trophäe zum erschte Mal di nächste {step} erreiched, und bsundrigi "
+		+ "Wältmünze-Hack-Code gänd meh (jede cha nach {days} Täg wieder bruucht werde). "
+		+ "Ä gsperrti Wält choschtet {smallPrice} Wältmünze bis Chli, {mediumPrice} bis Mittel und "
+		+ "{largePrice} bis Gross; die nächst Grössi vomene Wält, wo du hesch, choschtet "
+		+ "{next}. I emene Ruum spiled alli i de Wält vom Gaschtgäber, au wänn si für si "
+		+ "gsperrt isch."
+	),
 	"help.types.title": "Kämpfertype",
 	"help.types.intro": "Jede Kämpfer het en Typ, wo seit, wie er aagriift.",
 	"help.types.line": "{name}: {about}. Reichwiiti {range} Meter, Super: {super}.",
@@ -399,7 +446,8 @@ const ES: Dictionary[String, String] = {
 		+ "y un toque disparan al objetivo más cercano a tu alcance ({range} metros) o "
 		+ "hacia delante. V cambia la vista de la cámara, 1 a 8 eligen una ({views}). "
 		+ "L cambia la iluminación ({lights}), K da más saturación. "
-		+ "C cambia los colores ({colours}). "
+		+ "C cambia los colores ({colours}) en {canyon} y en {sky} ({small}); los demás mundos "
+		+ "mantienen su único aspecto. "
 		+ "Atrás vuelve al inicio."
 	),
 	"help.match.title": "Partida",
@@ -416,6 +464,21 @@ const ES: Dictionary[String, String] = {
 	"help.training.title": "Entrenamiento",
 	"help.training.text":
 	"Practica con {dummies} muñecos. Un muñeco roto vuelve después de {respawn} segundos.",
+	"help.worlds.title": "Mundos y monedas de mundo",
+	"help.worlds.text":
+	(
+		"Toca el botón de mundo en la pantalla de inicio para elegir un mundo y un tamaño "
+		+ "antes de Jugar, Entrenar o una sala de amigos. {free} de los {count} mundos son "
+		+ "gratis en Pequeño ({names}); los demás mundos y cada tamaño Mediano y Grande se "
+		+ "desbloquean con monedas de mundo. Mediano tiene unas {medium} veces el suelo de "
+		+ "Pequeño y Grande unas {large} veces, con más cobertura. Recibes {reward} monedas "
+		+ "de mundo cada vez que tus trofeos llegan por primera vez a los siguientes {step}, "
+		+ "y unos códigos hack especiales de monedas de mundo dan más (cada uno se puede "
+		+ "usar de nuevo después de {days} días). Un mundo bloqueado cuesta {smallPrice} monedas "
+		+ "de mundo hasta Pequeño, {mediumPrice} hasta Mediano y {largePrice} hasta Grande; "
+		+ "el siguiente tamaño de un mundo que tienes cuesta {next}. En una sala todos "
+		+ "juegan en el mundo del anfitrión, aunque lo tengan bloqueado."
+	),
 	"help.types.title": "Tipos de luchador",
 	"help.types.intro": "Cada luchador tiene un tipo que dice cómo ataca.",
 	"help.types.line": "{name}: {about}. Alcance {range} metros, Súper: {super}.",
@@ -525,7 +588,8 @@ const IT: Dictionary[String, String] = {
 		+ "sparano al bersaglio più vicino a portata ({range} metri) o dritto davanti a "
 		+ "te. V cambia la visuale della camera, da 1 a 8 ne scelgono una ({views}). "
 		+ "L cambia l'illuminazione ({lights}), K aumenta la saturazione. "
-		+ "C cambia i colori ({colours}). "
+		+ "C cambia i colori ({colours}) in {canyon} e in {sky} ({small}); gli altri mondi "
+		+ "mantengono il loro unico aspetto. "
 		+ "Indietro torna alla home."
 	),
 	"help.match.title": "Partita",
@@ -542,6 +606,21 @@ const IT: Dictionary[String, String] = {
 	"help.training.title": "Allenamento",
 	"help.training.text":
 	"Fai pratica su {dummies} manichini. Un manichino rotto torna dopo {respawn} secondi.",
+	"help.worlds.title": "Mondi e monete mondo",
+	"help.worlds.text":
+	(
+		"Tocca il pulsante del mondo nella schermata home per scegliere un mondo e una "
+		+ "dimensione prima di Gioca, Allenamento o una stanza con amici. {free} dei {count} "
+		+ "mondi sono gratis in Piccolo ({names}); gli altri mondi e ogni dimensione Media e "
+		+ "Grande si sbloccano con le monete mondo. Media ha circa {medium} volte il terreno "
+		+ "di Piccolo e Grande circa {large} volte, con più ripari. Ricevi {reward} monete "
+		+ "mondo ogni volta che i tuoi trofei raggiungono per la prima volta i successivi "
+		+ "{step}, e speciali codici hack di monete mondo ne danno di più (ognuno si può "
+		+ "usare di nuovo dopo {days} giorni). Un mondo bloccato costa {smallPrice} monete mondo "
+		+ "fino a Piccolo, {mediumPrice} fino a Media e {largePrice} fino a Grande; la "
+		+ "dimensione successiva di un mondo che hai costa {next}. In una stanza tutti "
+		+ "giocano nel mondo dell'ospitante, anche se per loro è bloccato."
+	),
 	"help.types.title": "Tipi di combattente",
 	"help.types.intro": "Ogni combattente ha un tipo che dice come attacca.",
 	"help.types.line": "{name}: {about}. Raggio {range} metri, Super: {super}.",

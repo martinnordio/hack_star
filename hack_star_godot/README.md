@@ -102,9 +102,9 @@ The versions are fixed in [tools/versions.json](tools/versions.json) for everybo
    **Shop** sells skins (see [Skins and the Shop](#skins-and-the-shop)). **Settings** (the gear) picks the bot level and the number of bots (see [Settings](#settings)). **Info** starts with "How to play"    (the controls, the match, Training, the fighter types, the Super, trophies,
    the Shop and the hack codes), then explains the words of the game. **Hack** opens the hack screen
    (see [Hack codes](#hack-codes)). Every screen has **Back** (top-left) that returns to the home
-   screen. The world button at the top (the world's name, **Canyon** at the start) opens the
-   world choice: **Canyon** or **Glimmer Isles**, used by **Play** and **Training** while the game
-   is open.
+   screen. The world button at the top (the world and size, **Canyon · Small** at the start) opens the
+   worlds screen: 13 worlds in three sizes, chosen for **Play**, **Training** and a room (see
+   [Worlds, sizes and world coins](#worlds-sizes-and-world-coins)).
 
 ## The look
 
@@ -162,7 +162,8 @@ Since the reopening of spec 09:
   waterfalls in the pack's colours and materials, still cel-shaded with the dark outline, lit by
   the pack's sky and sun (as delivered in the **Classic** preset, without the pack's fog; the
   default **Bright day** shows the pack's sky too).
-- **Colour variations:** `C` switches both worlds between **1 Original** (the look before the
+- **Colour variations:** `C` switches the worlds that have colour tables — Canyon and Sky Islands
+  (the former Glimmer Isles) in Small; the other worlds keep their one look and ignore `C` — between **1 Original** (the look before the
   palette, to compare), **2 Glimmer** (the default: the palette in Glimmer Isles; the canyon as
   in Original), **3 Lagoon** (a bright lagoon day; the canyon an oasis) and **4 Glow night** (a
   twilight night with glowing crystals, mushrooms and gold sparkles), all from the palette;
@@ -217,6 +218,65 @@ settings (match length, overtime length `overtime_seconds` — 0 switches overti
 whether it removes the cover `overtime_removes_cover`, healing, bush sight, trophies and credits per
 result, the bots' power level) are the values at the top of `game/match_settings.gd`; change a
 value there and the next match uses it. Training has no overtime and no bots.
+
+## Worlds, sizes and world coins
+
+Spec 18. Every match and every Training session is played in a **world** in a **size**. The game
+has **13 worlds**, each in **Small** (20 × 26 m, as big as the first arena), **Medium** (24 × 32 m,
+about 1.5 times the ground) and **Large** (28 × 38 m, about 2 times the ground); a bigger size has
+more cover too, so fighters walk further to meet. Every world has its own look and layout, made
+for this game. The rules of a match stay the same in all of them: the number of fighters, the
+match length, overtime (walls and cover break apart), bots that find and fight the others
+(measured in all 39 layouts), Training dummies, Supers and rewards.
+
+| World | At the start | World coins to unlock |
+|-------|--------------|-----------------------|
+| **Canyon** (the first arena), **Jungle Ruins**, **Neon Docks** | free in Small | Medium and Large cost coins |
+| **Lava Forge**, **Sky Islands**, **Crystal Caves**, **Mini City**, **Kata Jungle**, **Candy Factory**, **Robot Workshop**, **Pirate Cove**, **Moon Base**, **Desert Oasis** | locked | 500 up to Small, 750 up to Medium, 1000 up to Large |
+
+**World coins** (shown next to the credits on the home screen, on the worlds screen and in the
+result): a new account has 0.
+
+- **Earning:** each time the total trophies of the account reach the next multiple of 500 (500,
+  1000, 1500, …) for the first time, the account gets **250 world coins** at once and the result
+  screen shows "+250 world coins". Each step pays only once, even if the trophies fall and rise
+  again. An account saved before this spec gets the coins for the steps it had already reached,
+  once.
+- **Buying:** a locked world is bought in a package that unlocks everything up to a size (500,
+  750 or 1000 world coins), so nobody pays twice for a size. The next size of a world you own costs
+  **250** and needs the size before it. Without enough coins the button says "Need N more world
+  coins" and nothing changes. Credits and the hacks have no effect on world coins (`INFINITY`
+  gives no coins and `OPENSESAME` unlocks no world).
+- **Codes:** special hack codes give 500 or 1000 world coins. Each account can use a code once
+  every **30 days** (the refusal names the day it works again). The codes, the amounts and the 30
+  days are in **`game/world_coin_codes.gd`**, and the codes are printed on the password-protected
+  QR page (see [Hack codes](#hack-codes)). They are checked in the game, not by the server (the
+  server is unchanged), and are typed or scanned like other hack codes.
+- **Reset** puts the coins, the bought worlds and the choice back to the start and lets every
+  code be used again.
+
+**How to play a world.** On the home screen the world button (for example **Canyon · Small**) opens
+the worlds screen: a card per world (a strip of its colours, its name, a lock while no size is
+unlocked, and three size buttons). A size button is green with a tick when it is your choice,
+shows its price when you can buy it, or waits for the size before it. Pressing an unlocked size
+chooses it and goes home; the choice is kept for each account and used by **Play** and
+**Training**. In a room the **host's** world and size are used and friends play in it even if they
+have not unlocked it; a friend on a previous version of the game can join only a room in Canyon
+Small and is told to update for any other (see [Play with friends](#play-with-friends)). Colour
+variations (`C`) exist only in Canyon and Sky Islands Small; the lighting presets and the
+saturation boost (`L`, `K`) work in every world. The worlds screen, the world coins and the codes
+work with the mouse and with touch.
+
+**Where it is.** The rules are in `game/` (`Worlds`, `WorldSizes`, `WorldCoins`, `WorldCoinCodes`,
+`WorldAccount`, `WorldSave`, and the layouts `WorldRecipes`, `WorldLayoutGen`, `WorldLayoutCheck`
+and the looks `WorldStyles`), the scenery in `scenes/` (`Canyon`, `GlimmerIsles` for Sky Islands
+Small, and the generic `WorldBuilder` with `WorldProps` and `WorldLooks`), the worlds screen is
+`scenes/worlds_screen.tscn`; see [docs/architecture.md](docs/architecture.md). Tests (give a
+precise name to `-Select`): `world_sizes`, `world_layout_gen`, `world_layouts_all`,
+`world_styles`, `world_builder`, `world_budget` (the draw budget for an iPad), `world_coins`,
+`world_coin_codes`, `world_save`, `game_state_worlds`, `worlds_screen`, `home_worlds`,
+`result_worlds`, `hack_screen_worlds`, `qr_page_worlds`, `room_worlds`, `bot_worlds`,
+`worlds_flow`, `worlds_smoke` and `worlds_languages`.
 
 ## Fighters and types
 
@@ -480,12 +540,13 @@ The game speaks **English, German, Swiss German (Zurich German), Spanish and Ita
 takes the browser's language (`navigator.languages`; Swiss German for `gsw`, `gsw-*` and `de-CH`;
 English when none is known; on the computer `OS.get_locale()`). **Settings** has one button per
 language, and the choice belongs to the account; it switches every open screen at once. Fighter
-names, skin names, the hack codes, the title "Hack star", the world names, numbers and "C" are not
-translated.
+names, skin names, the hack codes, the title "Hack star", numbers and "C" are not
+translated; the 13 world names and the three size names are (for example Himmelsinseln, Islas del
+Cielo).
 
 **How to add or change a text.** The texts are plain GDScript, one file per area in
 `game/i18n/<area>.gd` (`common`, `accounts`, `creator`, `hacks`, `home`, `settings`, `types`,
-`fighters`, `shop`, `info`, `help`, `vocab`, `match`, `friends`, `toasts`, `qr`), each with five
+`fighters`, `shop`, `info`, `help`, `vocab`, `match`, `friends`, `toasts`, `qr`, `worlds`), each with five
 dictionaries `EN`, `DE`, `GSW`, `ES` and `IT`, registered in `Strings.AREAS`. A key is
 `area.thing`; `{name}` is a placeholder and `key.one` / `key.other` are the two forms of a count.
 In code write `Strings.t("area.thing", {"name": value})` (never a text between quotes: the test
@@ -636,7 +697,9 @@ may ask to allow Python through the firewall on private networks.
 
 On the home screen, **Hack** opens the hack screen. Type a code and press **Use code** (or Enter), or
 press **Scan QR code** and point the camera at a QR code (in the browser). The server checks the
-code; any letter case and spaces around it are fine.
+code; any letter case and spaces around it are fine. The world-coin codes (see
+[Worlds, sizes and world coins](#worlds-sizes-and-world-coins)) are checked in the game and are
+not in this table; they are printed on the QR page.
 
 **Scan QR code** works only in the browser version, where the browser has a camera. Elsewhere
 (the desktop run) the button is disabled and a line says "Camera scanning works in the browser
@@ -890,7 +953,9 @@ The rooms of [Play with friends](#play-with-friends) are specified in
 [spec 14](.specs/features/2026_11_22_14_play_with_friends_spec.md); the check of its last Step
 also runs `.\tools\test_rooms_e2e.ps1`. Accounts, created fighters, new fighters and skins, and
 the languages are specified in
-[spec 15](.specs/features/2026_11_22_15_accounts_fighters_and_languages_spec.md).
+[spec 15](.specs/features/2026_11_22_15_accounts_fighters_and_languages_spec.md). The worlds, sizes
+and world coins are specified in
+[spec 18](.specs/features/2026_11_22_18_worlds_and_world_coins_spec.md).
 
 `hack_star_godot/.specs/spec-nx.json` holds only a copy of the root `cost` block. Keep the two
 `cost` blocks equal when you change them.

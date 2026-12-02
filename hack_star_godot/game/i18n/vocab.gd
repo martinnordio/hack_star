@@ -1,6 +1,6 @@
 extends RefCounted
 ## The words of the Info page's vocabulary (spec 15 D2, area `vocab`; Step 22): `vocab.<id>.word`
-## and `vocab.<id>.meaning` for each of the 30 words, in the order of `Vocabulary.IDS`. `{level}`,
+## and `vocab.<id>.meaning` for each of the words, in the order of `Vocabulary.IDS`. `{level}`,
 ## `{max}`, `{hackMax}` and `{players}` are the numbers of the rules. The Svelte game's words are
 ## reused where the English is the same; the rest is written; Swiss German is Zurich German.
 
@@ -39,6 +39,18 @@ const EN: Dictionary[String, String] = {
 	"vocab.credits.word": "Credits",
 	"vocab.credits.meaning":
 	"Money you earn in matches to unlock fighters, raise their power level and buy skins.",
+	"vocab.world.word": "World",
+	"vocab.world.meaning":
+	(
+		"The place where a match is played. Hack star has {worlds} worlds, each in Small, "
+		+ "Medium and Large; you choose one before Play, Training or a room."
+	),
+	"vocab.worldCoins.word": "World coins",
+	"vocab.worldCoins.meaning":
+	(
+		"A second kind of money: you get {reward} for every {step} trophies, or from special "
+		+ "hack codes, and spend them to unlock worlds and bigger sizes."
+	),
 	"vocab.super.word": "Super",
 	"vocab.super.meaning":
 	(
@@ -172,6 +184,19 @@ const DE: Dictionary[String, String] = {
 	(
 		"Geld, das du in Matches verdienst, um Kämpfer freizuschalten, ihre Power-Stufe "
 		+ "zu erhöhen und Skins zu kaufen."
+	),
+	"vocab.world.word": "Welt",
+	"vocab.world.meaning":
+	(
+		"Der Ort, an dem ein Match gespielt wird. Hack star hat {worlds} Welten, jede in "
+		+ "Klein, Mittel und Gross; du wählst eine vor Spielen, Training oder einem Raum."
+	),
+	"vocab.worldCoins.word": "Weltmünzen",
+	"vocab.worldCoins.meaning":
+	(
+		"Eine zweite Art Geld: Du bekommst {reward} für alle {step} Trophäen oder von "
+		+ "besonderen Hack-Codes und gibst sie aus, um Welten und grössere Grössen "
+		+ "freizuschalten."
 	),
 	"vocab.super.word": "Super",
 	"vocab.super.meaning":
@@ -313,6 +338,19 @@ const GSW: Dictionary[String, String] = {
 		"Gäld, wo du i Matches verdiensch, zum Kämpfer freischalte, ihri Power-Stufe "
 		+ "erhöhe und Skins chaufe."
 	),
+	"vocab.world.word": "Wält",
+	"vocab.world.meaning":
+	(
+		"Dr Ort, wo es Match gspilt wird. Hack star het {worlds} Wälte, jedi i Chli, Mittel "
+		+ "und Gross; du wählsch eini vor em Spile, em Training oder emene Ruum."
+	),
+	"vocab.worldCoins.word": "Wältmünze",
+	"vocab.worldCoins.meaning":
+	(
+		"E zweiti Art Gäld: Du überchunnsch {reward} für alli {step} Trophäe oder vo "
+		+ "bsundrige Hack-Code und gisch si uus, zum Wälte und grösseri Grössine "
+		+ "freischalte."
+	),
 	"vocab.super.word": "Super",
 	"vocab.super.meaning":
 	(
@@ -452,6 +490,18 @@ const ES: Dictionary[String, String] = {
 	(
 		"Dinero que ganas en las partidas para desbloquear luchadores, subir su nivel de "
 		+ "poder y comprar skins."
+	),
+	"vocab.world.word": "Mundo",
+	"vocab.world.meaning":
+	(
+		"El lugar donde se juega una partida. Hack star tiene {worlds} mundos, cada uno en "
+		+ "Pequeño, Mediano y Grande; eliges uno antes de Jugar, Entrenar o una sala."
+	),
+	"vocab.worldCoins.word": "Monedas de mundo",
+	"vocab.worldCoins.meaning":
+	(
+		"Un segundo tipo de dinero: recibes {reward} por cada {step} trofeos, o de códigos "
+		+ "hack especiales, y las gastas para desbloquear mundos y tamaños más grandes."
 	),
 	"vocab.super.word": "Súper",
 	"vocab.super.meaning":
@@ -594,6 +644,18 @@ const IT: Dictionary[String, String] = {
 	(
 		"Soldi che guadagni nelle partite per sbloccare i combattenti, alzare il loro "
 		+ "livello di potenza e comprare skin."
+	),
+	"vocab.world.word": "Mondo",
+	"vocab.world.meaning":
+	(
+		"Il posto dove si gioca una partita. Hack star ha {worlds} mondi, ognuno in "
+		+ "Piccolo, Media e Grande; ne scegli uno prima di Gioca, Allenamento o una stanza."
+	),
+	"vocab.worldCoins.word": "Monete mondo",
+	"vocab.worldCoins.meaning":
+	(
+		"Un secondo tipo di soldi: ne ricevi {reward} ogni {step} trofei, o da speciali "
+		+ "codici hack, e li spendi per sbloccare mondi e dimensioni più grandi."
 	),
 	"vocab.super.word": "Super",
 	"vocab.super.meaning":

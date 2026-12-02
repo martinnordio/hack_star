@@ -36,6 +36,9 @@ static func how_to_play() -> Array[Dictionary]:
 				"views": ", ".join(_view_names()),
 				"lights": ", ".join(_light_names()),
 				"colours": ", ".join(_colour_names()),
+				"canyon": Worlds.world_name(Worlds.CANYON),
+				"sky": Worlds.world_name(Worlds.SKY_ISLANDS),
+				"small": WorldSizes.size_name(WorldSizes.SMALL),
 			}
 		),
 		_section(
@@ -56,6 +59,7 @@ static func how_to_play() -> Array[Dictionary]:
 			}
 		),
 		{"title": Strings.t("help.types.title"), "text": _types_text()},
+		_section("worlds", _worlds_numbers()),
 		_section(
 			"super",
 			{
@@ -126,6 +130,33 @@ static func _section(id: String, params: Dictionary = {}) -> Dictionary:
 		"title": Strings.t("help.%s.title" % id),
 		"text": Strings.t("help.%s.text" % id, params),
 	}
+
+
+# The numbers of the worlds section: the free worlds, the sizes, the earning and the prices.
+static func _worlds_numbers() -> Dictionary:
+	var free_names: PackedStringArray = []
+	for world_id: String in Worlds.ids():
+		if Worlds.is_free(world_id):
+			free_names.append(Worlds.world_name(world_id))
+	return {
+		"free": free_names.size(),
+		"count": Worlds.ids().size(),
+		"names": ", ".join(free_names),
+		"medium": _times(WorldSizes.ground_ratio(WorldSizes.MEDIUM)),
+		"large": _times(WorldSizes.ground_ratio(WorldSizes.LARGE)),
+		"reward": WorldCoins.STEP_REWARD,
+		"step": WorldCoins.STEP_TROPHIES,
+		"days": WorldCoinCodes.WAIT_DAYS,
+		"smallPrice": WorldCoins.PACKAGE_PRICES[0],
+		"mediumPrice": WorldCoins.PACKAGE_PRICES[1],
+		"largePrice": WorldCoins.PACKAGE_PRICES[2],
+		"next": WorldCoins.NEXT_SIZE_PRICE,
+	}
+
+
+# A ground ratio to the nearest half, "1.5" or "2" (the sizes are "about" that much).
+static func _times(ratio: float) -> String:
+	return String.num(snappedf(ratio, 0.5)).trim_suffix(".0")
 
 
 # One sentence for each fighter type: what it does, its range and its Super.

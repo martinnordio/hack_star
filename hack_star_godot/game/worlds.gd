@@ -3,9 +3,8 @@ extends RefCounted
 ## The worlds a match or Training can be played in (spec 09, W1, W2, D9; spec 18, S2–S4, D2): 13
 ## worlds, three of them free in Small for every account (the canyon, Jungle Ruins and Neon
 ## Docks) and ten to buy with world coins. The sizes are `WorldSizes`. `BUILT` lists what the game
-## can play now. `is_unlocked` follows the world-coin rules (`WorldCoins`); the old world choice
-## still lists every built world until the worlds screen of Step 16 replaces it. All 13 worlds
-## are built in the three sizes (39 entries).
+## can play now. `is_unlocked` follows the world-coin rules (`WorldCoins`); the worlds screen
+## chooses among the unlocked ones. All 13 worlds are built in the three sizes (39 entries).
 
 const CANYON: String = "canyon"
 const JUNGLE_RUINS: String = "jungle_ruins"

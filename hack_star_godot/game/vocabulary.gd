@@ -17,6 +17,8 @@ const IDS: Array[String] = [
 	"shop",
 	"skinOfTheDay",
 	"credits",
+	"world",
+	"worldCoins",
 	"super",
 	"gadget",
 	"starPower",
@@ -73,4 +75,7 @@ static func _numbers() -> Dictionary:
 		"cost": CreatedFighters.CHANGE_COST,
 		"fighters": CreatedFighters.MAX_CREATED,
 		"skins": CreatedSkins.MAX_SKINS,
+		"worlds": Worlds.ids().size(),
+		"reward": WorldCoins.STEP_REWARD,
+		"step": WorldCoins.STEP_TROPHIES,
 	}

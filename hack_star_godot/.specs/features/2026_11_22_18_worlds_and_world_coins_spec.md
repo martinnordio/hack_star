@@ -1,7 +1,7 @@
 # Worlds and World Coins Spec
 
 > **Author:** Martin Nordio
-> **Status:** 🔄 In progress
+> **Status:** ✅ Implemented — review and close pending
 > **Created:** 2026-11-21
 > **Last updated:** 2026-12-02
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
@@ -33,6 +33,7 @@
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 9.45 M (333 k in · 9.06 M cached · 59 k out) | CHF 1.95 (233 credits) | Step 18 done (sub-agent `s18-step18` from 11:25) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.78 M (166 k in · 2.59 M cached · 26 k out) | CHF 0.78 (93 credits) | Step 19 done (sub-agent `s18-step19` from 11:51) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.50 M (105 k in · 3.37 M cached · 29 k out) | CHF 0.74 (89 credits) | Step 20 done (sub-agent `s18-step20` from 12:36) |
+| 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 12.53 M (356 k in · 12.11 M cached · 59 k out) | CHF 2.25 (269 credits) | Step 21 done (sub-agent `s18-step21` from 12:43) |
 
 ---
 
@@ -216,7 +217,7 @@ _None — answered on 2026-11-16._
 | **18** | Rooms: the host's world and size, version check | ✅ Done | [→ Step 18](#step-18--rooms-the-hosts-world-and-size-version-check) |
 | **19** | Bots on large maps | ✅ Done | [→ Step 19](#step-19--bots-on-large-maps) |
 | **20** | End-to-end flow, arena smoke test and translation audit | ✅ Done | [→ Step 20](#step-20--end-to-end-flow-arena-smoke-test-and-translation-audit) |
-| **21** | Final check, README, architecture and vocabulary | ⬜ Not started | [→ Step 21](#step-21--final-check-readme-architecture-and-vocabulary) |
+| **21** | Final check, README, architecture and vocabulary | ✅ Done | [→ Step 21](#step-21--final-check-readme-architecture-and-vocabulary) |
 
 > **Step completion protocol (required):** every time a Step is finished, in the same edit:
 > 1. Tick its tasks `[x]` **and** set its row in this table to ✅ Done.
@@ -663,13 +664,18 @@ New `tests/test_worlds_flow.gd` (2, ~5 s, real clicks through `UiInput` from the
 What worked before still works, and the documents describe worlds, sizes, world coins, prices and the world-coin codes (S25; the old S24 is replaced by S25).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `hack_star_godot\README.md` (a section "Worlds, sizes and world coins": the 13 worlds, sizes, prices, earning, the codes' place `game/world_coin_codes.gd`, how to play a world, the `-Select` names of the new tests) and `docs\architecture.md` (the screens `WorldsScreen` / `WorldCard`, the scenery `Canyon` / `GlimmerIsles` / `WorldBuilder` / `WorldProps` / `WorldLooks`, the rules `WorldSizes`, `Worlds`, `WorldLayoutGen`, `WorldLayoutCheck`, `WorldRecipes`, `WorldStyles`, `WorldCoins`, `WorldCoinCodes`, `WorldSave`, `WorldAccount`, `ArenaLayout.use(world, size)`, the saved-progress paragraph with the new fields, the room `start` message with `size` and `v` 2, the Languages section's note on world names, the tests and the budget).
-- [ ] `Vocabulary` (`game\vocabulary.gd` and the vocab strings): "World" and "World coins" (and the test's word count); `ControlsHelp.how_to_play()` gets a short "Worlds" section; the Info texts that say there is one arena or that `C` changes colours name Canyon and Sky Islands Small (D7).
-- [ ] `hack_star_godot\.specs\features\README.md`: this spec's row to `implemented`.
-- [ ] Check: the whole `tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `hack_star_godot\README.md` (a section "Worlds, sizes and world coins": the 13 worlds, sizes, prices, earning, the codes' place `game/world_coin_codes.gd`, how to play a world, the `-Select` names of the new tests) and `docs\architecture.md` (the screens `WorldsScreen` / `WorldCard`, the scenery `Canyon` / `GlimmerIsles` / `WorldBuilder` / `WorldProps` / `WorldLooks`, the rules `WorldSizes`, `Worlds`, `WorldLayoutGen`, `WorldLayoutCheck`, `WorldRecipes`, `WorldStyles`, `WorldCoins`, `WorldCoinCodes`, `WorldSave`, `WorldAccount`, `ArenaLayout.use(world, size)`, the saved-progress paragraph with the new fields, the room `start` message with `size` and `v` 2, the Languages section's note on world names, the tests and the budget).
+- [x] `Vocabulary` (`game\vocabulary.gd` and the vocab strings): "World" and "World coins" (and the test's word count); `ControlsHelp.how_to_play()` gets a short "Worlds" section; the Info texts that say there is one arena or that `C` changes colours name Canyon and Sky Islands Small (D7).
+- [x] `hack_star_godot\.specs\features\README.md`: this spec's row to `implemented`.
+- [x] Check: the whole `tools\test.ps1`, `tools\lint.ps1` and `tools\export_web.ps1` pass.
 
 ### Notes
+Started: 2026-12-02 12:43
+**Full run.** `tools\test.ps1` collects its output and prints it only at the end, so the full suite was run with the same Godot command (`godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gprefix=test_ -gpre_run_script=res://tests/pre_run_hook.gd -gexit`) detached and writing a log that was polled (a first run through `test.ps1` as an attached async shell died after the import and was not counted). One run: **229 scripts, 2075 tests, 2075 passing, 314 955 asserts, 908 s (about 15 min)**, no hang, no failure, no leftover-node line; no Godot process before or after any run. No test was trimmed: the slowest scripts are the bot and world ones (`test_bot_worlds.gd` about 55 s, the rest seconds), the whole run is far inside the 40 minutes. `lint.ps1` OK (413 files); `export_web.ps1` OK (`build\web\`, `index.pck` 18.2 MB); `test_rooms_e2e.ps1` 6/6 (server unchanged).
+**Vocabulary and Info.** `Vocabulary.IDS` has `world` and `worldCoins` (after `credits`; 38 words; numbers `{worlds}`, `{reward}` and `{step}` from `Worlds` and `WorldCoins`), the texts in the five languages in `game/i18n/vocab.gd`. `ControlsHelp.how_to_play()` has a Worlds section ("Worlds and world coins", after Fighter types, 13 sections; key `help.worlds.*` in five languages): the free worlds, the sizes (about 1.5 and 2 times), 250 coins per 500 trophies, the 500 / 750 / 1000 packages, 250 for the next size, the 30 days of the codes, and that a room uses the host's world; the codes themselves are in no text. The Controls text says that `C` works in Canyon and in Sky Islands Small (the other worlds keep their one look); no Info text said there was one arena. Tests adapted on purpose: `test_vocabulary.gd` (the word list, the numbers, a new test for the two words) and `test_controls_help.gd` (13 sections, the colour sentence, a new Worlds-section test, the numbers in every language). `worlds.gd`'s header comment no longer says the old choice lists every built world.
+**Documents.** README: a section "Worlds, sizes and world coins" (the 13 worlds and the three sizes with their ground, free and bought worlds, the prices, earning, the codes' place `game/world_coin_codes.gd` and that they are printed on the password-protected QR page, how to play a world, the colour-variation limit, where the code lives, the `-Select` names), the home paragraph, the `C` bullet, the language note (world names are translated now), the `worlds` area, the hack-codes pointer and the spec 18 link; the codes are not listed. `docs/architecture.md`: the arena and match rows (chosen world and size, `WorldBuilder`, `use(world, size)`, `world_coins` in the result), the rules rows (`Worlds`, `WorldCoins`, `WorldCoinCodes`, `WorldAccount`, `WorldSave`, `WorldRecipes`, `WorldLayoutGen`, `WorldLayoutCheck`, `WorldStyles`), the `WorldBuilder` / `WorldProps` / `WorldLooks` row, a saved-progress paragraph with the six world fields, the world-coin codes next to the server's, the Languages note, the Controls and Vocabulary rows, a Worlds paragraph in the tests and the spec-order sentence. Headless, so no screenshots.
+**Done (2026-12-02 · ~92m · Claude Sonnet 5.5)** — whole feature checked and documented: full suite 229 scripts / 2075 tests pass (908 s), lint, web export and the room e2e pass; README, architecture, vocabulary (World, World coins), the Worlds how-to-play section and the `C` text in five languages; features README row 18 `implemented`. `tools\test.ps1` (full, streamed) 2075/2075 · `lint.ps1` OK · `export_web.ps1` OK · `test_rooms_e2e.ps1` 6/6 · 12.53 M · CHF 2.25
 <!-- On completion, append the Done line. -->
 
 ---
@@ -699,7 +705,7 @@ What worked before still works, and the documents describe worlds, sizes, world 
 
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
-- [ ] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
+- [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
 - [ ] Review · review page written; no Blocking finding open
 - [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

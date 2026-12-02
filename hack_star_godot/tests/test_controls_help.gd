@@ -11,7 +11,7 @@ func _all_text() -> String:
 
 func test_every_section_has_a_title_and_a_text() -> void:
 	var sections: Array[Dictionary] = ControlsHelp.how_to_play()
-	assert_eq(sections.size(), 12)
+	assert_eq(sections.size(), 13)
 	var titles: Array[String] = []
 	for section: Dictionary in sections:
 		assert_false(String(section["title"]).is_empty())
@@ -62,6 +62,7 @@ func test_the_controls_name_the_keys_and_the_sticks() -> void:
 		assert_true(controls.contains(LightPresets.preset_name(preset_id)), preset_id)
 	assert_true(ControlsHelp.keyboard_hint().contains("colours: C"), "the colour key (H8)")
 	assert_true(controls.contains("C switches the colours"), "the colour key (H8)")
+	assert_true(controls.contains("in Canyon and in Sky Islands Small"), "the worlds with colours")
 	for variation_id: String in ColourVariations.ids():
 		assert_true(controls.contains(ColourVariations.variation_name(variation_id)), variation_id)
 	assert_true(ControlsHelp.touch_hint().contains("stick"))
@@ -172,7 +173,7 @@ func test_the_shop_text_matches_the_shop_rules() -> void:
 	assert_lt(titles.find("Credits and power"), titles.find("Shop"))
 
 
-func test_every_language_has_the_twelve_sections_with_the_numbers_of_the_rules() -> void:
+func test_every_language_has_every_section_with_the_numbers_of_the_rules() -> void:
 	var english: Array[Dictionary] = ControlsHelp.how_to_play()
 	for language_id: String in ["de", "gsw", "es", "it"]:
 		Strings.use(language_id)
@@ -200,6 +201,11 @@ func test_every_language_has_the_twelve_sections_with_the_numbers_of_the_rules()
 			CreatedFighters.CHANGE_COST,
 			CreatedFighters.MAX_CREATED,
 			CreatedSkins.MAX_SKINS,
+			WorldCoins.STEP_REWARD,
+			WorldCoins.STEP_TROPHIES,
+			WorldCoinCodes.WAIT_DAYS,
+			WorldCoins.PACKAGE_PRICES[1],
+			WorldCoins.PACKAGE_PRICES[2],
 		]:
 			assert_true(text.contains(str(number)), "%s mentions %d" % [language_id, number])
 	Strings.use("en")
@@ -219,6 +225,25 @@ func test_the_types_section_names_every_type_in_every_language() -> void:
 	Strings.use("de")
 	assert_true(ControlsHelp.how_to_play()[3]["text"].contains("Kurze Reichweite"), "no lower case")
 	Strings.use("en")
+
+
+func test_the_worlds_section_matches_the_world_rules() -> void:
+	var text: String = ""
+	for section: Dictionary in ControlsHelp.how_to_play():
+		if section["title"] == "Worlds and world coins":
+			text = section["text"]
+	assert_false(text.is_empty())
+	assert_true(text.contains("3 of the 13 worlds are free in Small (Canyon, Jungle Ruins, Neon"))
+	assert_true(text.contains("%d world coins each time" % WorldCoins.STEP_REWARD))
+	assert_true(text.contains("next %d for the first time" % WorldCoins.STEP_TROPHIES))
+	assert_true(text.contains("again after %d days" % WorldCoinCodes.WAIT_DAYS))
+	assert_true(text.contains("costs %d world coins up to Small" % WorldCoins.PACKAGE_PRICES[0]))
+	assert_true(text.contains("%d up to Medium" % WorldCoins.PACKAGE_PRICES[1]))
+	assert_true(text.contains("%d up to Large" % WorldCoins.PACKAGE_PRICES[2]))
+	assert_true(text.contains("you own costs %d" % WorldCoins.NEXT_SIZE_PRICE))
+	assert_true(text.contains("about 1.5 times"))
+	assert_true(text.contains("about 2 times"))
+	assert_false(text.contains("{"), "every placeholder is filled")
 
 
 func test_the_start_hints_follow_the_language() -> void:
