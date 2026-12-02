@@ -57,7 +57,7 @@ func open() -> void:
 ## Makes `world_id` the world of Play and Training and closes the panel. The size stays when
 ## the world is built in it, else it is Small.
 func choose(world_id: String) -> void:
-	if Worlds.is_unlocked(world_id):
+	if Worlds.has_built_size(world_id):
 		GameState.world = world_id
 		if not Worlds.is_built(world_id, GameState.world_size):
 			GameState.world_size = WorldSizes.SMALL

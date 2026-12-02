@@ -3,9 +3,9 @@ extends RefCounted
 ## The worlds a match or Training can be played in (spec 09, W1, W2, D9; spec 18, S2–S4, D2): 13
 ## worlds, three of them free in Small for every account (the canyon, Jungle Ruins and Neon
 ## Docks) and ten to buy with world coins. The sizes are `WorldSizes`. `BUILT` lists what the game
-## can play now; the later Steps of spec 18 add the rest. World coins, prices and the save are
-## later Steps too: until then every built world is unlocked. All 13 worlds are built in the three
-## sizes (39 entries).
+## can play now. `is_unlocked` follows the world-coin rules (`WorldCoins`); the old world choice
+## still lists every built world until the worlds screen of Step 16 replaces it. All 13 worlds
+## are built in the three sizes (39 entries).
 
 const CANYON: String = "canyon"
 const JUNGLE_RUINS: String = "jungle_ruins"
@@ -92,7 +92,7 @@ static func ids() -> Array[String]:
 static func built_ids() -> Array[String]:
 	var result: Array[String] = []
 	for world_id: String in ids():
-		if is_unlocked(world_id):
+		if has_built_size(world_id):
 			result.append(world_id)
 	return result
 
@@ -115,7 +115,10 @@ static func world_name(world_id: String) -> String:
 
 ## True when the world is one of the three free ones (unlocked in Small for every account).
 static func is_free(world_id: String) -> bool:
-	return bool(get_world(world_id).get("free", false))
+	for world: Dictionary in LIST:
+		if world["id"] == world_id:
+			return world["free"]
+	return false
 
 
 ## True when the game can play this world in this size now.
@@ -123,9 +126,17 @@ static func is_built(world_id: String, size_id: String) -> bool:
 	return BUILT.has({"world": world_id, "size": size_id})
 
 
-## A built world is unlocked from the start; world coins and prices come with Step 14.
-static func is_unlocked(world_id: String) -> bool:
+## True when at least one size of the world is built.
+static func has_built_size(world_id: String) -> bool:
 	for built: Dictionary in BUILT:
 		if built["world"] == world_id:
 			return true
 	return false
+
+
+## True when the account has this world in this size (`WorldCoins.is_unlocked`): the free worlds
+## in Small always, anything else only when bought. `unlocked` is what the account bought.
+static func is_unlocked(
+	world_id: String, size_id: String, unlocked: Dictionary[String, int]
+) -> bool:
+	return WorldCoins.is_unlocked(unlocked, world_id, size_id)

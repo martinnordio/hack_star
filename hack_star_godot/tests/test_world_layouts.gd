@@ -17,10 +17,10 @@ func test_thirteen_worlds_three_free_with_the_canyon_first() -> void:
 	assert_eq(Worlds.ids()[0], Worlds.CANYON)
 	assert_eq(Worlds.get_world(Worlds.SKY_ISLANDS)["name"], "Sky Islands")
 	assert_eq(Worlds.get_world("moon"), {}, "an unknown world")
-	assert_true(Worlds.is_unlocked(Worlds.CANYON))
-	assert_true(Worlds.is_unlocked(Worlds.SKY_ISLANDS))
-	assert_true(Worlds.is_unlocked(Worlds.MOON_BASE), "every world is built")
-	assert_false(Worlds.is_unlocked("moon"))
+	assert_true(Worlds.has_built_size(Worlds.CANYON))
+	assert_true(Worlds.has_built_size(Worlds.SKY_ISLANDS))
+	assert_true(Worlds.has_built_size(Worlds.MOON_BASE), "every world is built")
+	assert_false(Worlds.has_built_size("moon"))
 
 
 func test_the_canyon_is_the_default_and_its_layout_is_unchanged() -> void:

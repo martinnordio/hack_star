@@ -3,7 +3,7 @@
 > **Author:** Martin Nordio
 > **Status:** 🔄 In progress
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-27
+> **Last updated:** 2026-12-02
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
 > **Moved from:** [2026_11_16_worlds_and_world_coins_spec.md](https://github.com/martinnordio/hack_star/blob/feature/worlds-and-world-coins/.specs/features/done/2026_11_16_worlds_and_world_coins_spec.md) (#24)
 
@@ -23,6 +23,7 @@
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.74 M (275 k in · 3.42 M cached · 43 k out) | CHF 1.22 (146 credits) | Step 8 done (sub-agent `s18-step8` from 16:30) |
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.47 M (926 k in · 5.50 M cached · 51 k out) | CHF 2.83 (337 credits) | Step 9 done (sub-agent `s18-step9` from 16:47) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.93 M (134 k in · 4.75 M cached · 45 k out) | CHF 1.06 (126 credits) | Step 10 done (sub-agent `s18-step10` from 09:14) |
+| 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 994 k (57 k in · 923 k cached · 14 k out) | CHF 0.32 (38 credits) | Step 11 done (sub-agent `s18-step11` from 09:40) |
 
 ---
 
@@ -196,7 +197,7 @@ _None — answered on 2026-11-16._
 | **8** | Looks: Kata Jungle, Candy Factory, Robot Workshop | ✅ Done | [→ Step 8](#step-8--looks-kata-jungle-candy-factory-robot-workshop) |
 | **9** | Looks: Pirate Cove, Moon Base, Desert Oasis | ✅ Done | [→ Step 9](#step-9--looks-pirate-cove-moon-base-desert-oasis) |
 | **10** | Performance budget for every world and size (iPad) | ✅ Done | [→ Step 10](#step-10--performance-budget-for-every-world-and-size-ipad) |
-| **11** | World-coin rules: steps, prices, buying | ⬜ Not started | [→ Step 11](#step-11--world-coin-rules-steps-prices-buying) |
+| **11** | World-coin rules: steps, prices, buying | ✅ Done | [→ Step 11](#step-11--world-coin-rules-steps-prices-buying) |
 | **12** | World-coin codes: the one data place and the 30-day rule | ⬜ Not started | [→ Step 12](#step-12--world-coin-codes-the-one-data-place-and-the-30-day-rule) |
 | **13** | Save format: world fields, old saves, merge, reset | ⬜ Not started | [→ Step 13](#step-13--save-format-world-fields-old-saves-merge-reset) |
 | **14** | `GameState` glue: wallet, earning, buying, redeeming | ⬜ Not started | [→ Step 14](#step-14--gamestate-glue-wallet-earning-buying-redeeming) |
@@ -461,13 +462,15 @@ Headless runs have no renderer and no iPad, so the budget is counted, not timed:
 The rules of earning and spending world coins exist as pure functions with tests, separate from credits and hacks (S9, S10, S11, S12, S13; D10).
 
 ### Tasks
-- [ ] Record the start time in Notes below.
-- [ ] `game/world_coins.gd` (`WorldCoins`, D10): the constants, `steps_to_pay`, `legacy_coins`, `highest`, `is_unlocked(unlocked, world, size)`, `price(unlocked, world, size)`, `try_buy(coins, unlocked, world, size)` (result dictionary with the new `coins` and `unlocked`, nothing changed when `ok` is false), `Worlds.is_unlocked` switches to these rules (free worlds at Small are always unlocked).
-- [ ] Tests: new `tests/test_world_coins.gd`: steps (499 → 0; 500 → 1 and 250; 1240 → 2 and 500; a jump over two steps pays both; the total falling and rising again pays nothing twice), `legacy_coins(1240) = 500`, the package prices 500 / 750 / 1000, 250 for the next size of an owned world (free worlds too), Large needs Medium (`needs_previous`) on an owned world, `owned` for something already unlocked, `coins` with the missing amount, a free world's Medium costs 250, nothing changes on a refusal, and that no function takes the hacks (the unlock-all and infinite-credits hacks have no effect: a test with both on gives the same numbers).
-- [ ] Check: `tools\test.ps1 -Select world_coins` and `tools\lint.ps1` pass.
+- [x] Record the start time in Notes below.
+- [x] `game/world_coins.gd` (`WorldCoins`, D10): the constants, `steps_to_pay`, `legacy_coins`, `highest`, `is_unlocked(unlocked, world, size)`, `price(unlocked, world, size)`, `try_buy(coins, unlocked, world, size)` (result dictionary with the new `coins` and `unlocked`, nothing changed when `ok` is false), `Worlds.is_unlocked` switches to these rules (free worlds at Small are always unlocked).
+- [x] Tests: new `tests/test_world_coins.gd`: steps (499 → 0; 500 → 1 and 250; 1240 → 2 and 500; a jump over two steps pays both; the total falling and rising again pays nothing twice), `legacy_coins(1240) = 500`, the package prices 500 / 750 / 1000, 250 for the next size of an owned world (free worlds too), Large needs Medium (`needs_previous`) on an owned world, `owned` for something already unlocked, `coins` with the missing amount, a free world's Medium costs 250, nothing changes on a refusal, and that no function takes the hacks (the unlock-all and infinite-credits hacks have no effect: a test with both on gives the same numbers).
+- [x] Check: `tools\test.ps1 -Select world_coins` and `tools\lint.ps1` pass.
 
 ### Notes
-<!-- On completion, append the Done line. -->
+Started: 2026-12-02 09:40
+New `game/world_coins.gd` (`WorldCoins`, pure, no function takes the hacks): `STEP_TROPHIES` 500, `STEP_REWARD` 250, `PACKAGE_PRICES` [500, 750, 1000], `NEXT_SIZE_PRICE` 250, `NO_PRICE` -1 and the reasons `REASON_COINS` / `REASON_OWNED` / `REASON_NEEDS_PREVIOUS` / `REASON_UNKNOWN`; `steps_to_pay(total, steps_paid)` → `{steps, coins, steps_paid}` (`steps_paid` is the highest step now paid, which the save of Step 13 keeps), `legacy_coins`, `highest(unlocked, world)` (-1 locked, free worlds at least 0), `is_unlocked`, `price` (`NO_PRICE` when owned, unknown or the size before it is missing), `try_buy` → `{ok, reason, cost, missing, coins, unlocked}` (copies, the argument is never changed; `unlocked` is a `Dictionary[String, int]` of the highest bought size index, as in D8). `Worlds.is_unlocked(world_id, size_id, unlocked)` now follows these rules; the old one-argument meaning ("some size is built") became `Worlds.has_built_size(world_id)`, used by `built_ids()`, the old `WorldChoice` (which still lists every built world until Step 16) and `test_world_layouts.gd` (adapted on purpose); `Worlds.is_free` reads the list directly. New `tests/test_world_coins.gd` (15 tests, ~1 s): steps, jump, fall and rise, legacy coins, free worlds at Small only, the three package prices, 250 for the next size (also of free worlds), Large needs Medium, owned, missing coins, refusals change nothing, and both hacks give the same numbers. `test.ps1` runs that pass: `world_coins` 15, `world_layouts` 24, `world_sizes` 7, `world_choice` 11; `lint.ps1` OK; no full run (not the last Step).
+**Done (2026-12-02 · ~5m · Claude Sonnet 5.5)** — `WorldCoins` rules (steps, legacy coins, prices, `try_buy`) and `Worlds.is_unlocked` switched to them, with 15 tests. `test.ps1 -Select world_coins` 15/15 · `lint.ps1` OK · 994 k · CHF 0.32
 
 ---
 
