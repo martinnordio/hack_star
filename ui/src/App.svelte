@@ -11,6 +11,7 @@
   import ShopScreen from './lib/ShopScreen.svelte'
   import SettingsScreen from './lib/SettingsScreen.svelte'
   import FriendsScreen from './lib/FriendsScreen.svelte'
+  import WorldScreen from './lib/WorldScreen.svelte'
   import { leaveRoom, room, type RoomConnection } from './lib/net/room'
   import { startInfo, type StartInfo } from './lib/net/shared'
   import { options } from './lib/options'
@@ -18,12 +19,13 @@
   import { untrack } from 'svelte'
   import { progress } from './lib/accounts'
   import { wornSkin } from './lib/game/shop'
+  import { chosenWorld } from './lib/game/worldShop'
   import { t } from './lib/i18n'
   import CreatorScreen from './lib/CreatorScreen.svelte'
   import { withCreated } from './lib/created'
   import { dismissSaveNotice, saveNotice } from './lib/saving'
 
-  type Screen = 'home' | 'fighters' | 'fighter' | 'creator' | 'shop' | 'info' | 'hack' | 'settings' | 'friends' | 'match' | 'training'
+  type Screen = 'home' | 'fighters' | 'fighter' | 'creator' | 'shop' | 'info' | 'hack' | 'settings' | 'friends' | 'worlds' | 'match' | 'training'
 
   // A QR code scanned with the camera app opens the game with `?hack=<CODE>` or `?room=<CODE>`.
   const params = new URLSearchParams(location.search)
@@ -46,6 +48,8 @@
   let entrance = $state(true)
   // Changing it mounts a fresh arena (Play again).
   let matchNumber = $state(0)
+  /** What the world screen's START begins. */
+  let worldsFor = $state<'match' | 'training' | 'room'>('match')
 
   function load() {
     error = false
@@ -70,9 +74,13 @@
   }
 
   function startShared() {
-    if (!$room?.info || !fighters) return
+    if (!$room?.info || !fighters) {
+      screen = 'friends'
+      return
+    }
     const settings = settingsFrom(location.search, SETTINGS, $options)
-    const start = startInfo(settings, $room.info.members, fighters)
+    const start = startInfo(settings, $room.info.members, fighters, Math.random, chosenWorld($progress))
+    room.update((s) => s && { ...s, removed: [] })
     $room.connection.send(start)
     playShared(start)
   }
@@ -107,9 +115,18 @@
     onEntranceEnd={() => (entrance = false)}
     onNavigate={(next) => {
       entrance = false
-      screen = next
+      if (next === 'match' || next === 'training') {
+        worldsFor = next
+        screen = 'worlds'
+      } else {
+        screen = next
+      }
     }}
   />
+{:else if screen === 'worlds'}
+  <Panel title={$t('panel.worlds')} onBack={() => (screen = worldsFor === 'room' ? 'friends' : 'home')}>
+    <WorldScreen onStart={() => (worldsFor === 'room' ? startShared() : (screen = worldsFor))} />
+  </Panel>
 {:else if screen === 'match' || screen === 'training'}
   {@const fighter = currentFighter($progress, fighters)}
   {#key `${screen}-${matchNumber}`}
@@ -190,7 +207,14 @@
       screen = 'home'
     }}
   >
-    <FriendsScreen {fighters} initialCode={roomInLink} onStart={startShared} />
+    <FriendsScreen
+      {fighters}
+      initialCode={roomInLink}
+      onStart={() => {
+        worldsFor = 'room'
+        screen = 'worlds'
+      }}
+    />
   </Panel>
 {:else if screen === 'hack'}
   <Panel

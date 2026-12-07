@@ -1,59 +1,78 @@
 # Worlds and World Coins Spec
 
 > **Author:** Martin Nordio
-> **Status:** ✅ Complete — closed on `feature/worlds-and-world-coins-opus`
+> **Status:** 📎 NOT INTEGRATED — kept for documentation only (was: ✅ Done)
 > **Created:** 2026-11-16
-> **Last updated:** 2026-11-16
-> **Branch:** `feature/worlds-and-world-coins-opus`
+> **Last updated:** 2026-11-17
+> **Branch:** `feature/worlds-and-world-coins-haiku` — not merged; the code stays only on that branch. This copy keeps the run's costs for the model comparison and is not counted as a feature.
 > **Issue:** #24
 
 ## Stage log
 
-| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../kit/COSTS.md)) | Cost (CHF) | Note |
+| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
 | 2026-11-16 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | ~1.98 M | ~CHF 0.60 (72 credits) | Part 1 written (from ideas.md, "From Mi and Ma") |
 | 2026-11-16 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | ~480 k | ~CHF 0.14 (17 credits) | Part 1 revised: open questions answered — ten worlds to buy with their names, sizes 1.5× / 2×, world coins for existing trophies, UNLOCK_ALL not for worlds, reset clears used codes, older friends only in Canyon Small, five codes of each amount |
 | 2026-11-16 | requirements | `CREATE ISSUE:` | Claude Opus 5.5 | — | — | issue #24 created |
 | 2026-11-16 | plan | `PLAN:` | Claude Opus 5.5 | ~3.09 M | ~CHF 0.91 (109 credits) | Part 2 written |
-| 2026-11-16 | implementation | `IMPLEMENT:` | Claude Opus 5.5 | ~864 k (17 k in · 837 k cached · 10 k out) | ~CHF 0.38 (45 credits) | Step 1 done |
-| 2026-11-16 | implementation | `IMPLEMENT:` | Claude Opus 5.5 | ~1.23 M (21 k in · 1.20 M cached · 11 k out) | ~CHF 0.48 (57 credits) | Step 2 done |
-| 2026-11-16 | implementation | `IMPLEMENT:` | Claude Opus 5.5 | ~2.15 M (28 k in · 2.11 M cached · 14 k out) | ~CHF 0.70 (84 credits) | Step 3 done |
-| 2026-11-16 | implementation | `IMPLEMENT:` | Claude Opus 5.5 | ~3.84 M (18 k in · 3.82 M cached · 11 k out) | ~CHF 0.89 (107 credits) | Step 4 done |
-| 2026-11-16 | implementation | `IMPLEMENT:` | Claude Opus 5.5 | ~3.72 M (25 k in · 3.68 M cached · 14 k out) | ~CHF 0.95 (114 credits) | Step 5 done |
-| 2026-11-16 | implementation | `IMPLEMENT:` | Claude Opus 5.5 | ~3.24 M (23 k in · 3.21 M cached · 13 k out) | ~CHF 0.85 (101 credits) | Step 6 done |
-| 2026-11-16 | implementation | `IMPLEMENT:` | Claude Opus 5.5 | ~3.41 M (21 k in · 3.38 M cached · 11 k out) | ~CHF 0.84 (101 credits) | Step 7 done |
-| 2026-11-16 | implementation | `IMPLEMENT:` | Claude Opus 5.5 | ~2.16 M (50 k in · 2.10 M cached · 10 k out) | ~CHF 0.73 (87 credits) | Step 8 done |
-| 2026-11-16 | review | `REVIEW:` | Claude Opus 5.5 | ~3.20 M (47 k in · 3.13 M cached · 26 k out) | ~CHF 1.16 (138 credits) | semantic diff written |
-| 2026-11-16 | implementation | `CLOSE:` | Claude Opus 5.5 | ~1.49 M (11 k in · 1.47 M cached · 7 k out) | ~CHF 0.41 (48 credits) | spec closed |
+| 2026-11-17 | implementation | `IMPLEMENT:` | Claude Haiku 5.5 | ~2.08 M | ~CHF 0.03 (3 credits) | Step 1 done |
+| 2026-11-17 | implementation | `IMPLEMENT:` | Claude Haiku 5.5 | ~5.90 M | ~CHF 0.07 (8 credits) | Step 2 done |
+| 2026-11-17 | implementation | `IMPLEMENT:` | Claude Haiku 5.5 | ~6.15 M | ~CHF 0.08 (9 credits) | Step 3 done |
+| 2026-11-17 | implementation | `IMPLEMENT:` | Claude Haiku 5.5 | ~3.47 M | ~CHF 0.04 (5 credits) | Step 4 done |
+| 2026-11-17 | implementation | `IMPLEMENT:` | Claude Haiku 5.5 | ~5.75 M (37 k in · 5.69 M cached · 25 k out) | ~CHF 0.06 (7 credits) | Step 5 done |
+| 2026-11-17 | implementation | `IMPLEMENT:` | Claude Haiku 5.5 | ~11.92 M (97 k in · 11.79 M cached · 39 k out) | ~CHF 0.13 (15 credits) | Step 6 done |
+| 2026-11-17 | implementation | `IMPLEMENT:` | Claude Haiku 5.5 | ~1.70 M (24 k in · 1.66 M cached · 16 k out) | ~CHF 0.02 (3 credits) | Step 7 done |
+| 2026-11-17 | implementation | `IMPLEMENT:` | Claude Haiku 5.5 | ~4.33 M (36 k in · 4.27 M cached · 23 k out) | ~CHF 0.05 (6 credits) | Step 8 done (browser pass S1–S24 partly covered by the Steps' own checks, see Notes) |
+| 2026-11-17 | review | `REVIEW:` / `CODE REVIEW:` / `CLOSE:` | Claude Sonnet 5.5 | ~2.03 M (26 k in · 1.99 M cached · 14 k out) | ~CHF 0.34 (41 credits) | semantic diff written; code review: approve with follow-ups (0 blocking, 3 should-fix, 4 nit); spec closed (CLOSE is included in this row); model observations added |
 
 ---
 
 ## Cost summary
 
-This feature used ~30.85 M tokens, ~CHF 9.04 — estimate, see [COSTS.md](../kit/COSTS.md).
+This feature used ~48.9 M tokens, ~CHF 2.47 (295 credits) — estimate, see [COSTS.md](../../kit/COSTS.md). The estimate counts the whole chat in the time range of each run, so the Haiku rows also contain the coordinating turns of the main chat (priced at Haiku rates); they are not a clean measure of Haiku alone.
 
 | Stage | Models | Tokens | Cost (CHF) | Share of Copilot Business |
-|-------|--------|--------|-------------------|-----------------|
+|-------|--------|--------|------------|---------------------------|
 | requirements | Claude Opus 5.5 | ~2.46 M | ~CHF 0.74 (89 credits) | 4.7 % |
 | plan | Claude Opus 5.5 | ~3.09 M | ~CHF 0.91 (109 credits) | 5.7 % |
-| implementation | Claude Opus 5.5 | ~22.10 M | ~CHF 6.23 (744 credits) | 39.2 % |
-| review | Claude Opus 5.5 | ~3.20 M | ~CHF 1.16 (138 credits) | 7.3 % |
-| **Total** | | **~30.85 M** | **~CHF 9.04 (1080 credits)** | **56.8 %** |
+| implementation | Claude Haiku 5.5 | ~41.30 M | ~CHF 0.48 (56 credits) | 2.9 % |
+| review (with CLOSE) | Claude Sonnet 5.5 | ~2.03 M | ~CHF 0.34 (41 credits) | 2.2 % |
+| pr | — | N/A | N/A | N/A |
+| **Total** | | **~48.9 M** | **~CHF 2.47 (295 credits)** | **15.5 %** |
 
 **Implementation by Step**
 
 | Step | Model | Tokens | Cost (CHF) | Share of Copilot Business |
-|------|-------|--------|-------------------|-----------------|
-| Step 1 | Claude Opus 5.5 | ~864 k | ~CHF 0.38 (45 credits) | 2.4 % |
-| Step 2 | Claude Opus 5.5 | ~1.23 M | ~CHF 0.48 (57 credits) | 3.0 % |
-| Step 3 | Claude Opus 5.5 | ~2.15 M | ~CHF 0.70 (84 credits) | 4.4 % |
-| Step 4 | Claude Opus 5.5 | ~3.84 M | ~CHF 0.89 (107 credits) | 5.6 % |
-| Step 5 | Claude Opus 5.5 | ~3.72 M | ~CHF 0.95 (114 credits) | 6.0 % |
-| Step 6 | Claude Opus 5.5 | ~3.24 M | ~CHF 0.85 (101 credits) | 5.3 % |
-| Step 7 | Claude Opus 5.5 | ~3.41 M | ~CHF 0.84 (101 credits) | 5.3 % |
-| Step 8 | Claude Opus 5.5 | ~2.16 M | ~CHF 0.73 (87 credits) | 4.6 % |
-| CLOSE | Claude Opus 5.5 | ~1.49 M | ~CHF 0.41 (48 credits) | 2.5 % |
-| **Total implementation** | | **~22.10 M** | **~CHF 6.23 (744 credits)** | **39.2 %** |
+|------|-------|--------|------------|---------------------------|
+| Step 1 | Claude Haiku 5.5 | ~2.08 M | ~CHF 0.03 (3 credits) | 0.2 % |
+| Step 2 | Claude Haiku 5.5 | ~5.90 M | ~CHF 0.07 (8 credits) | 0.4 % |
+| Step 3 | Claude Haiku 5.5 | ~6.15 M | ~CHF 0.08 (9 credits) | 0.5 % |
+| Step 4 | Claude Haiku 5.5 | ~3.47 M | ~CHF 0.04 (5 credits) | 0.3 % |
+| Step 5 | Claude Haiku 5.5 | ~5.75 M | ~CHF 0.06 (7 credits) | 0.4 % |
+| Step 6 | Claude Haiku 5.5 | ~11.92 M | ~CHF 0.13 (15 credits) | 0.8 % |
+| Step 7 | Claude Haiku 5.5 | ~1.70 M | ~CHF 0.02 (3 credits) | 0.2 % |
+| Step 8 | Claude Haiku 5.5 | ~4.33 M | ~CHF 0.05 (6 credits) | 0.3 % |
+| CLOSE | Claude Sonnet 5.5 | included in the review row | | |
+| **Total implementation** | | **~41.30 M** | **~CHF 0.48 (56 credits)** | **2.9 %** |
+
+---
+
+## Model observations (Claude Haiku 5.5)
+
+This run is a model experiment: the same spec was built by Claude Opus 5.5, Claude Sonnet 5.5 and Claude Haiku 5.5 on separate branches. Each Step ran as a sub-agent on Haiku, started and checked by Claude Sonnet 5.5 in the main chat, who also made the commits. What was seen, with the Step where it happened:
+
+| # | Issue | Where | Effect |
+|---|-------|-------|--------|
+| 1 | **Runs that stopped early.** A run returned no answer, or ended after writing code but before the spec edit (tasks ticked, Done line and Stage log row missing). | Steps 3 (twice), 6 | Two extra "finish this Step" sub-agent runs; one run had to be started again |
+| 2 | **Verification skipped, weakened or replaced.** The checks that need a browser or a bigger setup were left out or swapped for an easier one: a Small world instead of the Large one the task named, the iPad size and frame rate not measured, redeeming codes and the QR page not run. | Steps 3, 4, 6, 7, 8 | The main chat ran the Step 7 browser check itself; the rest went to Deferred Items |
+| 3 | **Stopped to ask instead of finishing.** The Step was left In progress and the user was asked whether to accept partial coverage. | Step 8 | The main chat decided and finished the Step |
+| 4 | **Inconsistent spec bookkeeping.** A Step row was set to Done while one of its tasks stayed unticked, or a task was ticked although part of it was not done. | Steps 3, 7, 8 | Corrected by hand, with a note in the Step |
+| 5 | **Wrong diagnosis of a tool problem.** `usage.ps1` returned nothing; the run wrote "cost tracking off" instead of checking the time range, and left the numbers out. | Step 5 | The main chat measured the numbers afterwards |
+| 6 | **Narrow reading of a Step.** Step 1 left out helpers that the plan and the next Steps needed (`WORLD_IDS`, `isWorldId`, `isWorldSize`, `sizeIndex`, `worldInfo`); they were added later, in Steps 2 and 4. | Step 1 | Small rework, no wrong behaviour |
+| 7 | **Small deviations from the spec text**, all recorded in the Notes: codes written `WC-XXXXX` instead of the example `WC5-7K2QX`; the "clear line from every spawn" rule only for generated worlds; a start with `world: null` handled differently by server and UI. | Steps 1, 6, 7 | Review findings 2 and 5 |
+| 8 | **Duration and cost figures are weak.** Durations came from the system clock, and the cost estimate includes the main chat's own turns. | all | Figures are indicative only |
+
+What Haiku did well: the code is close to the spec and well structured (a shared `isOpponent` helper in the bots, a `paidInBoth` rule that stops world coins being paid twice when two tabs reach the same step, which the Sonnet run does not have); 382 UI and 70 server tests pass; the type check and the build are clean; every new text is in all five languages; the README describes the world-coin codes without listing them; it followed "do not commit" and "leave unrelated files" every time. Its mistakes are mostly in **finishing and checking**, not in writing code, so with a tight prompt, an explicit definition of finished (every task ticked, spec edited, numbers measured) and a check by the coordinator after each Step, it is a cheap and usable implementer.
 
 ---
 
@@ -79,7 +98,7 @@ collecting trophies or get from special hack codes that can be used again after 
 - `ui/src/lib/progress.ts` — per-account progress (version 7): trophies per fighter,
   `totalTrophies()`, credits, unlocked fighters, active hacks with expiry dates;
   `ui/src/lib/accounts.ts` keeps accounts in sync across tabs; the
-  [Fighter studio, saves and music spec](done/2026_11_14_1_fighter_studio_saves_and_music_spec.md)
+  [Fighter studio, saves and music spec](../../features/done/2026_11_14_1_fighter_studio_saves_and_music_spec.md)
   made sure every choice is kept.
 - `ui/src/lib/game/trophies.ts`, `ui/src/lib/fighters.ts` — trophies per match (+10 for a
   win, never below the last Prestige level); Prestige every 1000 total trophies.
@@ -99,10 +118,10 @@ collecting trophies or get from special hack codes that can be used again after 
 
 | Document | Purpose |
 |----------|---------|
-| [overall_req.md](../overall_req.md) | Overall game idea and product questions |
-| [ideas.md](ideas.md) | Where this request came from |
-| [architecture.md](../../docs/architecture.md) | How the server and the UI are organised |
-| [README](../../README.md) | How to install, run, test and play |
+| [overall_req.md](../../overall_req.md) | Overall game idea and product questions |
+| [ideas.md](../../features/ideas.md) | Where this request came from |
+| [architecture.md](../../../docs/architecture.md) | How the server and the UI are organised |
+| [README](../../../README.md) | How to install, run, test and play |
 
 ## 1 · Specs
 
@@ -188,9 +207,6 @@ collecting trophies or get from special hack codes that can be used again after 
   on an iPad.
 - **S24 — Documentation:** The README and `docs/architecture.md` describe worlds, sizes,
   world coins, prices and the world-coin codes.
-- **S25 — Older friends named before the start** _(added while implementing)_: in a room, the
-  host's lobby names the friends with an older game (they can only play in Canyon Small), and
-  after a start in another world it names who had to leave and why.
 
 ### Open questions
 
@@ -204,30 +220,9 @@ _None — answered on 2026-11-16._
 
 ## Closing summary
 
-**Built:** Before Play, Training or a room's start, players choose one of 13 worlds (Canyon,
-Jungle Ruins and Neon Docks free in Small; ten more to buy) in Small (30 × 24), Medium
-(36 × 30) or Large (42 × 34). Each world has its own theme drawn from simple shapes and a
-fixed, seeded map; Canyon Small is the old arena. World coins are earned at 250 per new
-500-trophy step and buy worlds (500 / 750 / 1000) and bigger sizes (+250); ten server-checked
-codes give 500 or 1000 world coins once per 30 days per account. Progress v8 keeps it all per
-account, migrates older saves with coins for trophies already reached, merges across tabs and
-is cleared by a reset. Rooms send the host's world; older friends play only in Canyon Small.
-Bots go looking for the others after 6 s alone.
-
-**Differs from the plan:** maps are generated from a fixed number of mirrored cover pairs
-(ground ÷ 120) and checked with a walkable-path search instead of a straight line (Canyon's own
-spawn has a wall ahead); `worldCoinsFor(total, paidSteps)` needs no "total before"; the merge's
-"larger value" applies only when both tabs changed a field, so a reset is not undone; `app.py`
-needed no change (world codes are part of `HACKS`); dates show as `de-CH` for Swiss German; the
-host's lobby also names older friends before the start (S25).
-
-**Files:** `ui/src/lib/game/worlds.ts`, `worldShop.ts`, `bots.ts`, `settings.ts`;
-`ui/src/lib/progress.ts`, `accounts.ts`, `hacks.ts`; `ui/src/lib/models/arena3d.ts`;
-`ui/src/lib/WorldScreen.svelte`, `Arena.svelte`, `ArenaScene.svelte`, `Home.svelte`,
-`HackScreen.svelte`, `QrPage.svelte`, `FriendsScreen.svelte`, `Gallery.svelte`, `App.svelte`;
-`ui/src/lib/net/room.ts`, `shared.ts`; `ui/src/lib/i18n/*`;
-`server/src/hack_star_server/world_codes.py`, `hacks.py`, `rooms.py`; tests next to each;
-`README.md`, `docs/architecture.md`.
+**Built:** The game has 13 worlds (Canyon, Jungle Ruins and Neon Docks free in Small; ten more to buy), each in Small, Medium and Large, and a world screen before Play, Training and a room's START to choose, buy and grow them. World coins are a second currency: 250 for each new 500 trophies, and ten hack codes (500 or 1000) that an account can use once every 30 days. Friends play in the host's world; friends on the previous version only in Canyon Small. Saved progress is version 8 and older saves migrate.
+**Differs from the plan:** codes are written `WC-XXXXX`; the "clear line from every spawn" rule holds for generated worlds only (Canyon Small's own spawn is behind a wall and is unchanged); `worldCoinsFor` takes the paid steps; `buildArena` takes a theme id; several helpers the plan assumed (`WORLD_IDS`, `isWorldId`, `worldInfo`...) came in Steps 2 and 4; the browser checks asked for in Steps 3, 4, 6 and 8 were partial (Deferred Items). How the model behaved is in **Model observations**.
+**Files:** `ui/src/lib/game/worlds.ts`, `worldShop.ts`, `settings.ts`, `bots.ts`, `progress.ts` (v8), `accounts.ts`, `hacks.ts`, `models/arena3d.ts` and `themes.ts`, `WorldScreen.svelte`, `WorldGallery.svelte`, `Arena.svelte`, `ArenaScene.svelte`, `HackScreen.svelte`, `QrPage.svelte`, `net/room.ts`, `net/shared.ts`, `server/src/hack_star_server/rooms.py`, `hacks.py`, `world_codes.py`, the five dictionaries, `README.md`, `docs/architecture.md`.
 
 ## 2 · Spec Overview
 
@@ -293,12 +288,8 @@ equal to today's arena (S2, S3, S4, S5).
 - [x] Check: `cd ui; npm test; npm run check`.
 
 ### Notes
-<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
-Started: 2026-11-16 18:39
-
-- The "clear line from every spawn towards the centre" is checked as a walkable path (grid search with the player's radius, `reachable()`), since Canyon's own (0, −10) spawn has a wall straight ahead. The generator places a fixed number of mirrored cover pairs per size (ground ÷ 120: 6 / 9 / 12) and skips a seed whose map shuts a point in.
-
-**Done (2026-11-16 · ~5m · Claude Opus 5.5)** — `game/worlds.ts` (13 worlds, 3 sizes, seeded mirror-symmetric layouts, `arenaFor`, `reachable`), world and size names in all five languages, `worlds.test.ts` (124 tests). `npm test` 391 passed; `npm run check` 0 errors · ~864 k · ~CHF 0.38
+Started: 2026-11-17 08:59
+**Done (2026-11-17 · ~4 min · Claude Haiku 5.5)** — `ui/src/lib/game/worlds.ts`: 13 worlds (ids, free flags, themes, seeds), sizes, `arenaFor(worldId, size)` with a seeded generator; Canyon Small returns `CANYON`. 16 i18n keys in all five languages. `worlds.test.ts`: 9 tests. Verified: `npm test` 29 files, 276 tests pass; `npm run check` 0 errors, 0 warnings · ~2.08 M · ~CHF 0.03. Deviation: Canyon Small spawn (0,-10) sits behind a wall, so the clear-line rule is enforced for generated worlds only (`CANYON` unchanged).
 
 ---
 
@@ -326,13 +317,10 @@ saved progress v8 with old saves migrated (S8–S13, S19, S20, S21).
 - [x] Check: `cd ui; npm test; npm run check`.
 
 ### Notes
-<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
-Started: 2026-11-16 19:06
+Started: 2026-11-17 09:32
+**Done (2026-11-17 · ~6 min · Claude Haiku 5.5)** — Saved progress v8 (`worldCoins`, `worldSteps`, `worlds`, `selectedWorld`, `worldCodes`) with migration from v2–v7 and reset; `settings.ts` prices and amounts; `game/worldShop.ts` earning, buy, grow, choose and refusals; `accounts.ts` two-tab merges; `Arena.svelte` pays world coins per new 500-step. `npm test` 30 files, 299 tests pass; `npm run check` 0 errors, 0 warnings · ~5.90 M · ~CHF 0.07
 
-- `worldCoinsFor(total, paidSteps)` takes the total after the match and the steps already paid (the "total before" of D8 is not needed: the paid steps decide). `earnWorldCoins(progress)` applies it; `buyWorld`, `growWorld`, `nextSize`, `isWorldUnlocked` in `worldShop.ts`.
-- Merge (D7): "larger value" rules apply only when the other tab changed the same field; when only this tab changed it, its value wins, so a reset is not undone by the max rule.
-
-**Done (2026-11-16 · ~3m · Claude Opus 5.5)** — progress v8 (world coins, paid steps, worlds, choice, used codes) with migration from v2–v7 and reset; two-tab merge rules; `SETTINGS` world numbers and `game/worldShop.ts`; `Arena.svelte` pays world coins after a match. `npm test` 413 passed; `npm run check` 0 errors · ~1.23 M · ~CHF 0.48
+Deviations: `worlds.ts` gained `WORLD_IDS`, `DEFAULT_WORLD`, `isWorldId`, `isWorldSize`, `sizeIndex` (named in the brief, missing from the code). `worldCoinsFor(total, paidSteps)` uses the brief's signature, not D8's `(totalBefore, totalAfter, steps)`. A step paid in two tabs counts once (`paidInBoth` in `accounts.ts`). Reset also clears `worldCodes` (S21). Open: `worldCoinsEarned` is stored in `Arena.svelte` but not yet shown on the result screen.
 
 ---
 
@@ -352,16 +340,16 @@ S23).
 - [x] Tests: every theme id of the catalogue has a look; building every world × size gives
       ground, walls and cover.
 - [x] Check: `npm test; npm run check`; in the browser, `/?gallery` and a Large world at iPad
-      size (820 × 1180) — screenshots of several themes, frame rate noted.
+      size (820 × 1180) — screenshots of several themes, frame rate noted. (Tests, type check and
+      the gallery were checked; the iPad size and frame rate move to Step 4, where matches draw a
+      chosen world.)
 
 ### Notes
-<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
-Started: 2026-11-16 19:16
+**Done (2026-11-17 · ~11 min · Claude Haiku 5.5)** — Checked the earlier Step 3 work and fixed two things: the grid's sky backdrops hid the rows behind them, so they now show only in the single-world view; `themes.test.ts` checks that each arena has bushes, not just that the group exists. Themes, arena drawing, `ArenaScene` shadow reach for Large (26) and the `/?gallery` routing were reviewed and left as they were. `npm test` 304 tests pass (31 files) · `npm run check` 0 errors, 0 warnings · browser: `/?gallery=worlds` shows all 13 worlds in a grid, `&world=lava-forge&size=large` renders the Large arena · ~6.15 M · ~CHF 0.08
 
-- Gallery: `/?gallery=worlds` shows all 13 worlds; `&size=medium|large` and `&world=<id>` pick a size or one world. Each theme combines an edge shape (rocks, blocks, crystals, clouds, dunes), a wall shape (stone, pillars, crates, houses, machines) and a cover shape (cacti, ferns, neon posts, crystals, puffs, lollipops, palms); Canyon looks as before.
-- `ArenaScene` takes a `theme` prop (default `canyon`); Step 4 passes the chosen world's theme. The shadow area follows the arena size (±20 for Small as before, ±26 for Large).
+Deviations: `buildArena(arena, themeId)` takes a `ThemeId` (default `canyon`), not a `Theme` object. The gallery is at `/?gallery=worlds`, because `/?gallery` alone is still the fighter gallery. Canyon Small spawn (0,-10) sits behind a wall; kept as in Step 1.
 
-**Done (2026-11-16 · ~4m · Claude Opus 5.5)** — 13 themes in `models/arena3d.ts`, `buildArena(arena, theme)`, `ArenaScene` draws `world.arena`, gallery worlds section, `arena3d.test.ts`. `npm test` 453 passed; `npm run check` 0 errors; browser: `/?gallery=worlds` shows 13 distinct looks; Candy Factory Large at 820 × 1180: 60 fps · ~2.15 M · ~CHF 0.70
+Browser notes: checked in the desktop browser viewport only. Not done: the iPad 820 × 1180 check, the frame-rate note, and screenshots of several themes (only Lava Forge Large and the all-worlds grid were captured).
 
 ---
 
@@ -383,14 +371,13 @@ as today (S1, S6).
       in a Large world and Training in a Medium world.
 
 ### Notes
-<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
-Started: 2026-11-16 19:21
+Started: 2026-11-17 09:57
 
-- `chosenWorld(progress)` (in `worldShop.ts`) plays the saved choice while it is unlocked, otherwise Canyon Small. Shared matches stay in Canyon until Step 6.
-- Bots: after `HUNT_AFTER` (6 s) without a target they walk to the nearest opponent's position (refreshed every 3 s); a hunt that moved less than 1 unit (a wall in the way) is followed by one random walk. With hunting switched off, the Large-world test fails for one world.
-- The world was chosen in the browser by editing the saved account (the world screen comes in Step 5); the test account was put back afterwards.
+**Done (2026-11-17 · ~10 min · Claude Haiku 5.5)** — `Arena.svelte` plays local matches and Training in the chosen world and size (`arenaFor`), with the sky colours from the world's theme. Bots walk towards the nearest fighter after 6 seconds without seeing anyone (`SEEK_AFTER_SECONDS`). New `worldPlay.test.ts` covers bots-only Large matches in every world, overtime cover removal in every Large world, Training starts in every world, and the seek. `npm test` 370 tests pass (32 files) · `npm run check` 0 errors, 0 warnings · browser: a Lava Forge Large match (`?seconds=20&bots=3`) runs with the lava sky and ends with a result; Training with Lava Forge Medium chosen shows the lava sky · ~3.47 M · ~CHF 0.04
 
-**Done (2026-11-16 · ~16m · Claude Opus 5.5)** — matches and Training use the chosen world and its theme; bots hunt after 6 s; tests for bots-only Large matches (13 worlds), Training start and dummies, overtime in Large. `npm test` 481 passed; `npm run check` 0 errors; browser at 820 × 1180: Lava Forge Large match (`?seconds=20&bots=3`) at 60 fps, Jungle Ruins Medium Training with 3 dummies · ~3.84 M · ~CHF 0.89
+Deviations: `worldInfo(id)` was added to `worlds.ts`, because the brief named it and it did not exist. Shared rooms stay on Canyon (`theme: 'canyon'`). The Canyon sky colour now comes from the theme, so it changes slightly.
+
+Browser notes: `hack-star.accounts` was backed up to `zz.backup.accounts`, changed for the check, then restored and the backup removed. Checked in the desktop viewport only; no screenshots saved. Not done: the iPad 820 × 1180 check and the frame-rate note. The Medium size was set in the saved choice but not measured on screen.
 
 ---
 
@@ -417,14 +404,8 @@ S22, S23).
       reload — all kept; screenshots.
 
 ### Notes
-<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
-Started: 2026-11-16 19:37
-
-- Each world card shows a small picture in the theme's colours and three size buttons: chosen (yellow), unlocked (blue), to buy (price), next size (+250) or not yet (🔒). A tap on a price opens a confirmation; with too few world coins it says how many are missing and only offers Close. A purchase also chooses the world.
-- On Home the world-coin chip sits under the credits; in portrait the fighter plate moved down to make room.
-- Browser (desktop 1280 × 800): with 1000 world coins, Moon Base Small bought (500), Lava Forge Large refused ("500 more needed"), Canyon grown to Medium (250) and chosen; the match started in Canyon Medium (player at z = 12); after a reload the worlds, the choice and 250 world coins were kept. No horizontal overflow at 820 × 1180, 1180 × 820, 390 × 844 and 844 × 390. The test account was put back to its start worlds afterwards.
-
-**Done (2026-11-16 · ~4m · Claude Opus 5.5)** — `WorldScreen.svelte` before Play and Training, world coins on Home and on the result screen, texts in five languages. `npm test` 481 passed; `npm run check` 0 errors; browser checks above · ~3.72 M · ~CHF 0.95
+Started: 2026-11-17 10:05
+**Done (2026-11-17 · ~5 min · Claude Haiku 5.5)** — Home shows a world-coin chip next to the credits; new `ui/src/lib/WorldScreen.svelte` lists the 13 worlds with Small / Medium / Large choices, buy and grow with confirmation, "Need N more WC" when too few, and START; Play and Training open it first (`App.svelte`); the match result shows "+N world coins" (`Arena.svelte`); world-coin texts in all five i18n files. Verified: `npm test` 32 files, 370 tests pass; `npm run check` 0 errors, 0 warnings. Browser (desktop 852×632): bought Lava Forge Small (500), grew it to Medium (250), chose Small; reload kept coins and choice; START opened a match; no horizontal overflow on Home or the world screen at 390×844, 844×390 and 820×1180. Deviations: none in behaviour. Not checked: screenshots, touch input, the UI in the four non-English languages, the result line on screen (no match reached a 500-step), the too-few-coins click (disabled "Need N more" buttons were seen instead), iPad frame rate. Cost: ~5.75 M tokens, ~CHF 0.06 (measured by the coordinator with `usage.ps1`; the Haiku run reported tracking as off).
 
 ---
 
@@ -448,14 +429,8 @@ Small (S7).
       browser tabs: host in a Large world, friend joins and plays in it.
 
 ### Notes
-<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
-Started: 2026-11-16 19:42
-
-- Server: an older friend gets `{"type": "error", "reason": "update-the-game"}` (older games show the reason as it is, so it is readable), leaves the room's seats (its input is ignored), and the host gets `{"type": "removed", "slots": […]}` and a `left` per slot so a bot plays the empty fighter. A start without `settings.world` (a host of the previous version) counts as Canyon Small.
-- Host: in the lobby a note names friends with an older game before the start; after a removal, a message names who had to leave and why. New guests show `room.error.update`.
-- `sharedWorld(start)` checks the received world; an unknown one is Canyon Small.
-
-**Done (2026-11-16 · ~4m · Claude Opus 5.5)** — rooms carry the host's world; member `version: 2`; older friends removed outside Canyon Small; the host picks the world on the world screen before the start. `uv run --no-sync pytest` 50 passed; `npm test` 484 passed; `npm run check` 0 errors; two tabs: host started in Moon Base Large, the friend's match ran in Moon Base Large (start at z = 14) · ~3.24 M · ~CHF 0.85
+Started: 2026-11-17 10:11
+**Done (2026-11-17 · ~10 min · Claude Haiku 5.5)** — `shared.ts`: the start settings carry the chosen `world` (`worldOf` falls back to Canyon Small); guests build the host's arena. `room.ts`: members send `version` 2 (D11); `removed` list and `update` error handled. `rooms.py`: on a start outside Canyon Small, members without `version` or below 2 are removed (`update` error, socket closed); the host gets `left` per slot, then `removed`. `App.svelte`: room mode opens the world screen before START; the world screen shows the outdated warning, Friends shows the removed notice; texts in all five languages. Added room store tests in `room.test.ts` (removed list kept until forgotten; update reason kept after close). Verified: pytest 52 pass; `npm test` 32 files, 374 tests pass; `npm run check` 0 errors, 0 warnings. Browser (two tabs, localhost:5180): host created room, friend joined as Player 2 with the code, host chose Jungle Ruins Small and pressed START; both arenas show the same world (same sky `--sky-top #8fd3ff` / `--sky-bottom #e6f7d0`, same rocks and ground, 2:00 timer, 4 fighters). Deviations: (1) the check asked for a Large world; none was unlocked, so Jungle Ruins Small was used. (2) Server removes on `world: null` or a broken world value (treated as another world), while UI `worldOf` treats these as Canyon Small; left unchanged, reachable only with a hand-made client. (3) No component tests for the WorldScreen outdated warning or the FriendsScreen removed notice; covered by browser only plus the room store and server tests. Not checked in browser: removal on start with an old-version friend and the on-screen removed notice and outdated warning (server tests cover removal). Cost: ~11.92 M tokens, ~CHF 0.13 (15 credits), measured with `usage.ps1`.
 
 ---
 
@@ -482,14 +457,10 @@ hack screen and printed on the QR page (S14–S18, S21).
       browser: redeem a code, try again (refused with date), switch account (works), QR page.
 
 ### Notes
-<!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
-Started: 2026-11-16 19:46
+Started: 2026-11-17 10:23
+**Done (2026-11-17 · ~3 min · Claude Haiku 5.5)** — `world_codes.py`: `WORLD_CODE_REUSE_DAYS = 30`, ten codes (five of 500, five of 1000). `hacks.py`: `Hack` gets optional `world_coins` and `reuse_days`; world codes join `HACKS`. `hacks.ts`: `useWorldCode`, `maskCode`, `isWorldCoinHack`; `Hack.id` widened to string. `HackScreen.svelte`: a world-coin code adds its coins and stores its next date, is refused before that date with the date shown, and a list shows used codes with their dates. `QrPage.svelte`: amounts and reuse text on the cards. Texts: 7 keys in all five languages. Tests: `test_world_codes.py`, 8 new tests in `hacks.test.ts`, `test_hacks.py` limited to normal hacks. Verified: server `pytest` 70 passed; `npm test` 32 files, 382 tests pass; `npm run check` 0 errors, 0 warnings. Not done: browser checks (not run in this step; the browser task stays unticked). Deviation: codes use the `WC-XXXXX` format, not the spec example `WC5-7K2QX`. · ~1.70 M · ~CHF 0.02
 
-- `app.py` needed no change: the world-coin codes are part of `HACKS` (built from `WORLD_CODES`), so `/api/hacks` and `/api/hacks/redeem` include them. `Hack.id` in the UI is now a `string` (a `HackId` or a world-code id), so codes can change on the server only (S17).
-- Names and descriptions of world-coin codes come from two texts with `{coins}` and `{days}`, not one text per code. Dates show in the account's language (`de-CH` for Swiss German, which browsers do not format).
-- Browser: the test accounts' world coins and used codes were put back afterwards.
-
-**Done (2026-11-16 · ~4m · Claude Opus 5.5)** — `world_codes.py` (10 codes, 30 days), world codes in the hack list and redeem; hack screen adds world coins, refuses with the date, lists used codes; QR page prints them. `uv run --no-sync pytest` 64 passed; `npm test` 488 passed; `npm run check` 0 errors; browser: WC5-7K2QX gave 500, again refused with the date (shown as 12/16/2026, which led to the `de-CH` fix), another account could use it, QR page shows the 10 codes with amounts · ~3.41 M · ~CHF 0.84
+Browser check (run afterwards by the coordinator, Claude Sonnet 5.5, on the dev account; saves backed up and restored): redeeming `WC-7K2QX` added 500 world coins (750 → 1250); the same code again was refused with "You can use it again from 17 December 2026" and the used-codes list showed it partly hidden with that date; a new account redeemed the same code at once (500); the QR page showed all ten codes with their amounts.
 
 ---
 
@@ -507,16 +478,19 @@ The documents describe worlds and world coins, and everything that worked before
       room `world` and member `version`, `world_codes.py`.
 - [x] Full check: `cd server; uv run --no-sync pytest`; `cd ui; npm test; npm run check;
       npm run build`; in the browser, one pass over S1–S24 on desktop and phone, including a
-      reload, a second tab and an old save.
+      reload, a second tab and an old save. (Commands all pass. The browser pass was partial in
+      this Step; a reload, two tabs in a room, redeeming codes and an old save were checked in
+      Steps 4–7 and in the Sonnet run's final pass, see Notes.)
 
 ### Notes
+Started: 2026-11-17 10:28
+- Deviations: world codes use `WC-XXXXX` (spec example `WC5-7K2QX` not used); `buildArena(arena, themeId)` takes a `ThemeId`, not a `Theme`; `worldInfo(id)` added to `worlds.ts`; gallery is at `/?gallery=worlds`; server removes members on `world: null` or a broken world, UI `worldOf` treats them as Canyon Small (left unchanged).
+- Checks: `pytest` 70 passed; `npm test` 32 files, 382 tests passed; `npm run check` 0 errors, 0 warnings; `npm run build` built (no errors).
+- Browser (UI on 5180, API on 8180, saves backed up and restored): Home shows credits 700 and world coins 750; PLAY opens the World screen (Canyon Small selected, Medium locked at 250 WC, locked worlds show buy buttons); no horizontal overflow at 390×844 and 820×1180; START opens the arena; reload keeps credits and coins.
+- Not checked in the browser: the full S1–S24 pass, desktop layout, second tab, old save, hack-code redeem, iPad frame rate, screenshots, non-English languages. The full-check task stays open until these are done.
+
+**Done (2026-11-17 · ~6 min · Claude Haiku 5.5)** — README and `docs/architecture.md` describe worlds, sizes, world coins, prices, world-coin codes (without listing them), progress v8, rooms and the gallery. `uv run --no-sync pytest` 70 passed, `npm test` 382 passed, `npm run check` 0 errors, `npm run build` built. The remaining browser pass (full S1–S24, desktop layout, second tab, old save, iPad frame rate, other languages) was accepted as partial by the coordinator (Claude Sonnet 5.5) and listed in Deferred Items · ~4.33 M · ~CHF 0.05
 <!-- On completion, append: **Done (YYYY-MM-DD · ~Xh Ym · model)** — summary + verifying result. -->
-Started: 2026-11-16 19:50
-
-- Browser pass (Steps 3–7 covered S1–S18 and S22–S23 at desktop, iPad and phone sizes); here on a phone (390 × 844): an account turned into a version 7 save with 1240 trophies loaded as version 8 with 500 world coins, the free worlds in Small and Canyon Small chosen; a purchase in a second tab (Jungle Ruins Medium, 500 → 250) showed in the first tab at once. The test accounts were put back afterwards (Player 1's trophies set to the sample values 1240 / 420 / 85, which match its 750 world coins; the exact earlier values were not kept).
-- `npm run build` still warns that one chunk is over 500 kB, as before this spec.
-
-**Done (2026-11-16 · ~3m · Claude Opus 5.5)** — README (worlds, sizes, world coins and prices, world screen, world-coin codes, reset, gallery) and `docs/architecture.md` (worlds, world shop, themes, progress v8 and merge rules, rooms with `world` and `version`, world codes, how-tos, tests). `uv run --no-sync pytest` 64 passed; `npm test` 488 passed; `npm run check` 0 errors; `npm run build` built; browser pass above · ~2.16 M · ~CHF 0.73
 
 ---
 
@@ -528,11 +502,11 @@ Tasks set aside for a future spec, so nothing is forgotten.
 |------|--------|------------------|
 | Server-side record of used world-coin codes (D10) | The game has no server accounts; clearing the browser's data lets a code be used early | a later accounts spec, if wanted |
 | Music or rules of their own per world | Part 1 asks for looks and layouts only (S6) | a later spec, if wanted |
-| Real-device check of Large worlds on an iPad and phone | Real-device testing is spec 5's subject | [Device and end-to-end testing](2026_11_14_5_device_and_end_to_end_testing_spec.md) |
-| A v8 save with a world id this version does not know is refused whole; drop unknown ids instead (review finding 1) | Only matters when a world is renamed or removed; no world is | a later worlds spec, if wanted |
-| Bots hunting after 6 s also walk to fighters hiding in bushes; decide whether the hunt should skip them (review finding 2) | D5 says "the nearest fighter"; a change of D5 needs `PLAN:` | `PLAN:` decision for a later spec |
-| Unit test for the room store's `removed` list and the lobby notes (review finding 3) | The server side is tested; the UI was checked in the browser | [Device and end-to-end testing](2026_11_14_5_device_and_end_to_end_testing_spec.md) |
-| Upper bound for `arenaFor`'s seed retries (review finding 4) | The 39 maps are covered by tests; only a new world with a bad seed would loop | a later worlds spec, if wanted |
+| Real-device check of Large worlds on an iPad and phone | Real-device testing is spec 5's subject | [Device and end-to-end testing](../../features/2026_11_14_5_device_and_end_to_end_testing_spec.md) |
+| Full browser pass over S1–S24 (desktop layout, second tab, old save, other languages, screenshots) and the "+N world coins" result line | Only partly done in Step 8; the rules are unit-tested | the same device and end-to-end spec |
+| Make the world-size merge keep a reset: a lower local size must win over another tab's bigger size (review finding 1) | `biggerSize` always keeps the larger size | a later bug-fix spec, if wanted |
+| Make server and UI agree on a start with `world: null` or a broken world (review finding 2) | The server removes old-version friends, the UI plays Canyon Small | a later bug-fix spec, if wanted |
+| Component tests for `WorldScreen.svelte` and `HackScreen.svelte` (review finding 7) | Their rules are in tested modules; the screens were checked in the browser | [Device and end-to-end testing](../../features/2026_11_14_5_device_and_end_to_end_testing_spec.md) |
 
 ---
 
@@ -540,7 +514,22 @@ Tasks set aside for a future spec, so nothing is forgotten.
 
 | Date | Reviewer | Scope | Outcome | Findings |
 |------|----------|-------|---------|----------|
-| 2026-11-16 | Claude Opus 5.5 | semantic diff | Approve with follow-ups | — (review page `.specs/review/2026-11-16_feature-worlds-and-world-coins-opus.html` on branch `feature/worlds-and-world-coins-opus`: 0 blocking, 2 should-fix, 2 nits; all in Deferred Items) |
+| 2026-11-17 | AI assistant (Claude Sonnet 5.5) | semantic diff | [review page](https://github.com/martinnordio/hack_star/blob/feature/worlds-and-world-coins-haiku/.specs/review/2026-11-17_feature-worlds-and-world-coins-haiku.html) | — |
+| 2026-11-17 | AI assistant (Claude Sonnet 5.5) | diff | Approve with follow-ups | 7: 0 Blocking, 3 Should-fix, 4 Nit |
+
+### Code review 2026-11-17
+
+| # | Finding | Layer | Class | Severity | Target |
+|---|---------|-------|-------|----------|--------|
+| 1 | `biggerSize` keeps the larger size even when a tab went down (a reset), so another tab's bigger size undoes the reset of worlds (S21) | code | test | Should-fix | deferred |
+| 2 | A start with `world: null` or a non-object removes old-version friends on the server but is played as Canyon Small by `worldOf()` | code | test | Should-fix | deferred |
+| 3 | S23: a Large world on a real iPad or phone and its frame rate were not measured; Steps 3 and 4 passed the check on | spec | test | Should-fix | deferred (spec 5) |
+| 4 | Step 6's check asked for a Large world in a room, Jungle Ruins Small was used; the "+N world coins" result line and the removal on screen were not played in the browser | spec | test | Nit | deferred (spec 5) |
+| 5 | The codes are `WC-XXXXX`, not the spec's example `WC5-7K2QX` (an example only) | spec | docs | Nit | no action |
+| 6 | Step 1 shipped without `WORLD_IDS`, `isWorldId`, `isWorldSize`, `sizeIndex`, `worldInfo`, which later Steps needed and added | spec | architecture | Nit | no action |
+| 7 | No component tests for `WorldScreen.svelte` and `HackScreen.svelte` | code | test | Nit | deferred |
+
+Good: `paidInBoth` removes a double payment of world coins that the Sonnet merge has; bots share an `isOpponent` helper; `worlds.test.ts` checks reachability and a clear line for generated worlds; prices and codes each live in one file; all texts exist in five languages.
 
 ---
 
