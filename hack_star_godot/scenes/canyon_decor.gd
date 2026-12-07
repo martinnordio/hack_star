@@ -13,8 +13,10 @@ const WATER_SHADER: Shader = preload("res://scenes/toon/flowing_water.gdshader")
 
 const POLE_HEIGHT: float = 1.5
 const FLAG_SIZE: Vector2 = Vector2(0.9, 0.55)
-## Where along a high border wall the flags stand (shares of its length).
+## Where along a high border wall the flags stand (shares of its length); a bigger arena has
+## five on a wall.
 const FLAG_PLACES: Array[float] = [0.12, 0.5, 0.88]
+const FLAG_PLACES_BIG: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]
 
 const BIRD_COUNT: int = 5
 ## The birds circle this point, this far out and this high (metres), this fast (radians/second).
@@ -40,10 +42,18 @@ var _poles: Array[MeshInstance3D] = []
 var _cloths: Array[ShaderMaterial] = []
 var _bird_parts: Array[MeshInstance3D] = []
 var _stream: ShaderMaterial
+## How much bigger the arena is than Small (1.0 in Small): the birds' circles grow with it.
+var _reach: float = 1.0
+
+
+# How much bigger the active arena is than Small (1.0 in Small): the birds' circles grow with it.
+func _arena_scale() -> float:
+	return ArenaLayout.size().length() / WorldSizes.size_of(WorldSizes.SMALL).length()
 
 
 func _ready() -> void:
 	_rng.seed = Canyon.DECOR_SEED
+	_reach = _arena_scale()
 	_build_flags()
 	_build_birds()
 	_build_stream()
@@ -87,13 +97,16 @@ func _build_flags() -> void:
 	cloth.subdivide_width = 8
 	# The pole is at x = 0, the cloth's free end at its length (the shader's `length`).
 	cloth.center_offset = Vector3(FLAG_SIZE.x / 2.0, 0.0, 0.0)
+	var places: Array[float] = FLAG_PLACES
+	if ArenaLayout.size_id() != WorldSizes.SMALL:
+		places = FLAG_PLACES_BIG
 	var count: int = 0
 	for index: int in ArenaLayout.border_count():
 		var height: float = Canyon.wall_height(index)
 		if height <= Canyon.CAMERA_SIDE_WALL_HEIGHT:
 			continue
 		var rect: Rect2 = ArenaLayout.walls()[index]
-		for share: float in FLAG_PLACES:
+		for share: float in places:
 			var at: Vector2 = rect.get_center()
 			if rect.size.x >= rect.size.y:
 				at.x = rect.position.x + rect.size.x * share
@@ -163,7 +176,10 @@ func _place_birds() -> void:
 		var path: Vector4 = _bird_paths[index]
 		var angle: float = path.w + path.z * _time
 		var bird: Node3D = _birds[index]
-		bird.position = BIRD_CENTER + Vector3(cos(angle) * path.x, path.y, sin(angle) * path.x)
+		bird.position = (
+			BIRD_CENTER
+			+ Vector3(cos(angle) * path.x * _reach, path.y, sin(angle) * path.x * _reach)
+		)
 		# The way it flies: along the circle's tangent.
 		var ahead: Vector3 = Vector3(-sin(angle), 0.0, cos(angle)) * signf(path.z)
 		bird.rotation.y = atan2(-ahead.x, -ahead.z)
@@ -183,7 +199,7 @@ func _build_stream() -> void:
 	material.set_shader_parameter("flow", Vector2(0.0, 0.6))
 	material.set_shader_parameter("bands", Vector2(2.0, STREAM_SIZE.y / 2.5))
 	var stream: MeshInstance3D = _instance("Water", water, material)
-	stream.position = Vector3(ArenaLayout.SIZE.x / 2.0 + STREAM_BEYOND, -0.11, 0.0)
+	stream.position = Vector3(ArenaLayout.size().x / 2.0 + STREAM_BEYOND, -0.11, 0.0)
 	holder.add_child(stream)
 
 

@@ -8,6 +8,8 @@ const STAGE: PackedScene = preload("res://scenes/ui/fighter_stage.tscn")
 const PICTURE_SIZE: Vector2 = Vector2(256.0, 320.0)
 const FAR_AWAY: Vector2 = Vector2(-10000.0, -10000.0)
 const RENDER_FRAMES: int = 3
+## How many off-screen stages are rendered in one round.
+const BATCH: int = 12
 
 
 static func key(fighter_id: String, skin_id: String) -> String:
@@ -27,10 +29,11 @@ static func cached_skin(fighter_id: String, skin_id: String) -> Texture2D:
 	return GameState.pictures.get(key(fighter_id, skin_id))
 
 
-## Renders the pictures of every fighter in its chosen skin that are not cached yet.
+## Renders the pictures of every fighter (the account's created ones too) in its chosen skin that
+## are not cached yet.
 static func ensure(host: Node) -> void:
 	var pairs: Array[PackedStringArray] = []
-	for fighter_id: String in Fighters.ids():
+	for fighter_id: String in Fighters.all_ids():
 		pairs.append(PackedStringArray([fighter_id, GameState.selected_skins[fighter_id]]))
 	await _render(host, pairs)
 
@@ -43,16 +46,57 @@ static func ensure_skins(host: Node, fighter_id: String) -> void:
 	await _render(host, pairs)
 
 
-# A run without a renderer (headless) has nothing to draw and caches nothing.
+## Renders the picture of one fighter in one skin when it is not cached yet. A created fighter's
+## skin may be a look code (a friend's fighter, a preview), so it needs no catalogue row.
+static func ensure_one(host: Node, fighter_id: String, skin_id: String) -> void:
+	var pairs: Array[PackedStringArray] = [PackedStringArray([fighter_id, skin_id])]
+	await _render(host, pairs)
+
+
+## Renders the pictures of every skin of the Shop that are not cached yet.
+static func ensure_shop(host: Node) -> void:
+	var pairs: Array[PackedStringArray] = []
+	for skin: Dictionary in Shop.skins():
+		pairs.append(PackedStringArray([skin["fighter_id"], skin["skin_id"]]))
+	await _render(host, pairs)
+
+
+# A run without a renderer (headless) has nothing to draw and caches nothing. The pictures are
+# drawn in rounds of `BATCH` stages (spec 15 D26), so the 57 skins of the Shop never put that many
+# off-screen 3D views into one frame.
 static func _render(host: Node, pairs: Array[PackedStringArray]) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	var stages: Dictionary[String, FighterStage] = {}
+	var pending: Array[PackedStringArray] = []
+	var seen: Dictionary[String, bool] = {}
 	for pair: PackedStringArray in pairs:
 		var picture_key: String = key(pair[0], pair[1])
-		if CutoutFighters.has(pair[0]):
+		if CutoutFighters.has(pair[0]) or GameState.pictures.has(picture_key):
 			continue
-		if GameState.pictures.has(picture_key) or stages.has(picture_key):
+		if seen.has(picture_key):
+			continue
+		seen[picture_key] = true
+		pending.append(pair)
+	for batch: Array in batches(pending, BATCH):
+		if not is_instance_valid(host) or not host.is_inside_tree():
+			return
+		await _render_batch(host, batch)
+
+
+## The pairs cut into rounds of at most `size` (at least 1), in order. Pure.
+static func batches(pairs: Array[PackedStringArray], size: int) -> Array[Array]:
+	var rounds: Array[Array] = []
+	var step: int = maxi(size, 1)
+	for start: int in range(0, pairs.size(), step):
+		rounds.append(pairs.slice(start, start + step))
+	return rounds
+
+
+static func _render_batch(host: Node, batch: Array) -> void:
+	var stages: Dictionary[String, FighterStage] = {}
+	for pair: PackedStringArray in batch:
+		var picture_key: String = key(pair[0], pair[1])
+		if GameState.pictures.has(picture_key):
 			continue
 		var stage: FighterStage = STAGE.instantiate()
 		stage.position = FAR_AWAY

@@ -2,11 +2,15 @@ class_name Hacks
 extends RefCounted
 ## The hack rules: what each hack changes, computed from the list of active hack ids. Pure, so
 ## a test can call it without a scene. A hack never changes trophies, unlocks or power levels;
-## turning all hacks off brings the normal rules back.
+## it can charge the Super faster and make every Super a Hypercharge (`HYPERCHARGE`).
+## Turning all hacks off brings the normal rules back.
 
 const INFINITE_CREDITS: String = "infinite_credits"
 const UNLOCK_ALL: String = "unlock_all"
 const POWER22: String = "power22"
+const HYPERCHARGE: String = "hypercharge"
+## Lets the account create more fighters (`CreatedFighters`); it unlocks nothing itself.
+const CREATOR: String = "creator"
 
 const NORMAL_MAX_POWER: int = 11
 const HACKED_MAX_POWER: int = 22
@@ -24,31 +28,32 @@ const FOREVER: int = 0
 
 ## The ids of the hacks the game knows.
 static func ids() -> Array[String]:
-	return [INFINITE_CREDITS, UNLOCK_ALL, POWER22]
+	return [INFINITE_CREDITS, UNLOCK_ALL, POWER22, HYPERCHARGE, CREATOR]
 
 
 static func is_known(hack_id: String) -> bool:
 	return hack_id in ids()
 
 
-## The name shown in the list of active hacks; the same names the server gives, kept here so
-## the list also works without the server.
+## The name shown in the list of active hacks and on the QR page, in the current language
+## (`hack.<id>.name`, D5); an id the game does not know shows the id.
 static func display_name(hack_id: String) -> String:
-	match hack_id:
-		INFINITE_CREDITS:
-			return "Unlimited credits"
-		UNLOCK_ALL:
-			return "Unlock everything"
-		POWER22:
-			return "Power 22"
-	return hack_id
+	var key: String = "hack.%s.name" % hack_id
+	return Strings.t(key) if Strings.has_key(key) else hack_id
+
+
+## What the hack does, in the current language (`hack.<id>.description`); empty for an id the
+## game does not know. The server's own text is never shown (S35).
+static func description(hack_id: String) -> String:
+	var key: String = "hack.%s.description" % hack_id
+	return Strings.t(key) if Strings.has_key(key) else ""
 
 
 ## How long a hack stays on after it is entered: `TIMED_SECONDS` for a 3-day hack, `FOREVER`
 ## for a hack that never turns off. A new hack is one or the other by its entry here.
 static func duration_seconds(hack_id: String) -> int:
 	match hack_id:
-		INFINITE_CREDITS, UNLOCK_ALL:
+		INFINITE_CREDITS, UNLOCK_ALL, HYPERCHARGE, CREATOR:
 			return TIMED_SECONDS
 	return FOREVER
 
@@ -69,26 +74,22 @@ static func is_expired(until: int, now: int) -> bool:
 
 
 ## "Lasts for ever", "2 days 5 hours left", "1 day left", "5 hours left" or "Less than 1 hour
-## left"; whole hours, rounded down.
+## left" (in the current language); whole hours, rounded down.
 @warning_ignore("integer_division")
 static func time_left_text(until: int, now: int) -> String:
 	if until == FOREVER:
-		return "Lasts for ever"
+		return Strings.t("hackScreen.time.forever")
 	var hours: int = maxi(until - now, 0) / HOUR_SECONDS
 	var days: int = hours / 24
 	hours %= 24
 	if days == 0 and hours == 0:
-		return "Less than 1 hour left"
+		return Strings.t("hackScreen.time.lessThanHour")
 	var parts: PackedStringArray = []
 	if days > 0:
-		parts.append(_count(days, "day"))
+		parts.append(Strings.count("hackScreen.time.day", days))
 	if hours > 0:
-		parts.append(_count(hours, "hour"))
-	return "%s left" % " ".join(parts)
-
-
-static func _count(amount: int, unit: String) -> String:
-	return "%d %s%s" % [amount, unit, "" if amount == 1 else "s"]
+		parts.append(Strings.count("hackScreen.time.hour", hours))
+	return Strings.t("hackScreen.time.left", {"time": " ".join(parts)})
 
 
 ## A typed code as the server expects it: no surrounding spaces, upper case.
@@ -143,15 +144,36 @@ static func is_fighter_unlocked(
 	return UNLOCK_ALL in hacks or fighter_id in unlocked
 
 
-## Skins have no locks before the skins shop (spec 10), so every skin is available.
-static func is_skin_unlocked(_fighter_id: String, _skin_id: String, _hacks: Array[String]) -> bool:
-	return true
+## A skin is owned when it is the Default skin, with the unlock-everything hack, when its key
+## (`Fighters.skin_key`) is in the list of bought skins, or when it is a skin of a created fighter
+## the player made (never bought, spec 17 D9). The hack is never written into the list.
+static func is_skin_unlocked(
+	fighter_id: String, skin_id: String, owned: Array[String], hacks: Array[String]
+) -> bool:
+	return (
+		skin_id == Fighters.DEFAULT_SKIN
+		or UNLOCK_ALL in hacks
+		or Fighters.skin_key(fighter_id, skin_id) in owned
+		or (Fighters.is_created(fighter_id) and Fighters.has_skin(fighter_id, skin_id))
+	)
 
 
 static func max_power(hacks: Array[String]) -> int:
 	return HACKED_MAX_POWER if POWER22 in hacks else NORMAL_MAX_POWER
 
 
-## "7 / 11" (next to a power icon), or "7 / 22" with the 22-levels hack.
+## How fast the player's Super charges: `MatchSettings.HACK_CHARGE_GAIN` times with the
+## HYPERCHARGE hack, else 1.0.
+static func super_charge_gain(hacks: Array[String]) -> float:
+	return MatchSettings.HACK_CHARGE_GAIN if HYPERCHARGE in hacks else 1.0
+
+
+## True with the HYPERCHARGE hack: every Super of the player is a Hypercharge.
+static func always_hypercharge(hacks: Array[String]) -> bool:
+	return HYPERCHARGE in hacks
+
+
+## "7 / 11" (next to a power icon), or "7 / 22" with the 22-levels hack. A saved level above the
+## limit counts as the limit: level 15 without the hack shows "11 / 11".
 static func power_amount(level: int, hacks: Array[String]) -> String:
-	return "%d / %d" % [level, max_power(hacks)]
+	return "%d / %d" % [mini(level, max_power(hacks)), max_power(hacks)]

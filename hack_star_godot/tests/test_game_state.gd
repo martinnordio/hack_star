@@ -23,7 +23,7 @@ func after_all() -> void:
 
 func test_starts_from_the_sample_progress() -> void:
 	assert_eq(GameState.selected_fighter, "blaze")
-	assert_eq(GameState.selected_skin(), Fighters.DEFAULT_SKIN)
+	assert_eq(GameState.selected_skins[GameState.selected_fighter], Fighters.DEFAULT_SKIN)
 	assert_eq(GameState.credits, SampleProgress.CREDITS)
 	assert_eq(GameState.trophies["blaze"], 1240)
 	assert_eq(GameState.power_levels["rocko"], 4)
@@ -32,23 +32,25 @@ func test_starts_from_the_sample_progress() -> void:
 
 
 func test_total_trophies_adds_every_fighter() -> void:
-	assert_eq(GameState.total_trophies(), 1240 + 420 + 85)
+	assert_eq(Trophies.total(GameState.trophies), 1240 + 420 + 85)
 	GameState.trophies["pixel"] = 100
-	assert_eq(GameState.total_trophies(), 1240 + 420 + 85 + 100)
+	assert_eq(Trophies.total(GameState.trophies), 1240 + 420 + 85 + 100)
 
 
 func test_select_an_unlocked_fighter_and_skin() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	assert_true(GameState.select("rocko", "crystal"))
 	assert_eq(GameState.selected_fighter, "rocko")
-	assert_eq(GameState.selected_skin(), "crystal")
+	assert_eq(GameState.selected_skins["rocko"], "crystal")
 
 
 func test_the_choice_of_a_skin_is_kept_per_fighter() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("blaze", "lava"))
 	GameState.select("blaze", "lava")
 	GameState.select("rocko", "default")
 	GameState.select("blaze", "lava")
 	assert_eq(GameState.selected_skins["rocko"], "default")
-	assert_eq(GameState.selected_skin(), "lava")
+	assert_eq(GameState.selected_skins["blaze"], "lava")
 
 
 func test_a_locked_fighter_is_refused() -> void:
@@ -61,15 +63,17 @@ func test_an_unknown_skin_or_fighter_is_refused() -> void:
 	assert_false(GameState.select("blaze", "crystal"))
 	assert_false(GameState.select("nobody", "default"))
 	assert_eq(GameState.selected_fighter, "blaze")
-	assert_eq(GameState.selected_skin(), Fighters.DEFAULT_SKIN)
+	assert_eq(GameState.selected_skins["blaze"], Fighters.DEFAULT_SKIN)
 
 
 func test_reset_forgets_the_choices() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("turbo", "neon"))
 	GameState.select("turbo", "neon")
 	GameState.entrance_played = true
 	GameState.reset()
 	assert_eq(GameState.selected_fighter, "blaze")
 	assert_eq(GameState.selected_skins["turbo"], Fighters.DEFAULT_SKIN)
+	assert_eq(GameState.owned_skins, [])
 	assert_false(GameState.entrance_played)
 
 
@@ -84,7 +88,7 @@ func test_activate_a_hack_saves_it_and_a_new_start_loads_it() -> void:
 
 
 func test_unknown_or_active_hacks_are_ignored() -> void:
-	assert_false(GameState.activate_hack("hypercharge"))
+	assert_false(GameState.activate_hack("nope"))
 	GameState.activate_hack(Hacks.POWER22)
 	assert_false(GameState.activate_hack(Hacks.POWER22))
 	assert_eq(GameState.active_hacks, [Hacks.POWER22])
@@ -110,7 +114,6 @@ func test_reset_empties_the_hacks_in_memory_without_saving() -> void:
 
 
 func _saved_hacks() -> Array[String]:
-	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
 	var hacks: Array[String] = []
-	hacks.assign(SaveData.from_json(text, GameState.now())["hacks"].keys())
+	hacks.assign(SaveFiles.read(TEST_SAVE, int(GameState.clock.call()))["hacks"].keys())
 	return hacks

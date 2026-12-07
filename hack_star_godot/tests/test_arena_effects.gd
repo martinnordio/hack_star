@@ -67,6 +67,7 @@ func test_a_shot_plays_a_flash_and_when_it_ends_sparks() -> void:
 	assert_eq(_playing(ArenaEffects.FLASH), 0, "no flash before")
 	var fighter: Fighter = _arena.get_node("Fighter")
 	fighter.position = Vector3(0.0, 0.0, 3.0)
+	fighter.set_type("")
 	assert_true(_arena.fire(Vector2.UP), "fired")
 	assert_eq(_playing(ArenaEffects.FLASH), 1, "a flash")
 	var flash: CPUParticles3D = _effects.pool(ArenaEffects.FLASH)[0]

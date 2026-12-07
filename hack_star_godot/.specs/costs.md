@@ -1,9 +1,9 @@
 # Cost of the specs
 
 > Estimate — see [COSTS.md](../../.specs/kit/COSTS.md). **All costs are estimates and may be wrong.** Rebuilt by
-> `costs_ledger` from the Stage logs on 2026-11-24; do not edit by hand.
+> `costs_ledger` from the Stage logs on 2026-12-07; do not edit by hand.
 
-**All specs: 966.30 M · CHF 345.95 (41259 credits)**
+**All specs: 1567.30 M · CHF 489.31 (58354 credits)**
 
 | Spec | Status | Requirements | Plan | Implementation | Review | PR | Other | Total |
 |------|--------|--------------|------|----------------|--------|----|-------|-------|
@@ -17,16 +17,16 @@
 | [Trophies and Prestige](features/done/2026_11_21_08_trophies_spec.md) | ✅ Complete | included | 2.40 M · CHF 1.32 | 14.72 M · CHF 7.36 | 12.77 M · CHF 5.59 | included | — | 29.89 M · CHF 14.27 |
 | [Better Graphics](features/done/2026_11_21_09_better_graphics_spec.md) | ✅ Complete | 13.68 M · CHF 5.99 | 12.41 M · CHF 5.82 | 539.08 M · CHF 183.55 | 76.42 M · CHF 25.29 | 4.35 M · CHF 2.13 | — | 645.94 M · CHF 222.78 |
 | [Bug Fixes](features/done/2026_11_21_16_bug_fixes_spec.md) | ✅ Complete | included | 5.72 M · CHF 3.30 | 31.95 M · CHF 7.31 | 18.93 M · CHF 6.71 | 1.76 M · CHF 0.05 | — | 58.36 M · CHF 17.37 |
-| [Unlock and Upgrade](features/2026_11_22_09_unlock_and_upgrade_spec.md) | ⬜ Requirements in progress | included | — | — | — | — | — | included |
-| [Skins Shop](features/2026_11_22_10_skins_shop_spec.md) | ⬜ Requirements in progress | included | — | — | — | — | — | included |
-| [Overtime and Match Options](features/2026_11_22_11_overtime_and_match_options_spec.md) | ⬜ Requirements in progress | included | — | — | — | — | — | included |
-| [Super and Hypercharge](features/2026_11_22_12_super_and_hypercharge_spec.md) | ⬜ Requirements in progress | included | — | — | — | — | — | included |
-| [More Fighters](features/2026_11_22_13_more_fighters_spec.md) | ⬜ Requirements in progress | included | — | — | — | — | — | included |
-| [Play with Friends](features/2026_11_22_14_play_with_friends_spec.md) | ⬜ Requirements in progress | included | — | — | — | — | — | included |
-| [Accounts, Create a Fighter, New Fighters and Languages](features/2026_11_22_15_accounts_fighters_and_languages_spec.md) | ⬜ Requirements in progress | included | — | — | — | — | — | included |
-| [Fighter Studio, Saves and Music](features/2026_11_22_17_fighter_studio_saves_and_music_spec.md) | ⬜ Requirements in progress | included | — | — | — | — | — | included |
-| [Worlds and World Coins](features/2026_11_22_18_worlds_and_world_coins_spec.md) | ⬜ Requirements in progress | included | — | — | — | — | — | included |
-| **All specs** | | | | | | | | **966.30 M · CHF 345.95** |
+| [Unlock and Upgrade](features/done/2026_11_22_09_unlock_and_upgrade_spec.md) | ✅ Complete | included | 3.42 M · CHF 0.79 | 19.34 M · CHF 5.43 | — | — | — | 22.76 M · CHF 6.22 |
+| [Skins Shop](features/done/2026_11_22_10_skins_shop_spec.md) | ✅ Complete | included | 2.83 M · CHF 0.79 | 27.00 M · CHF 8.97 | — | — | — | 29.83 M · CHF 9.76 |
+| [Overtime and Match Options](features/done/2026_11_22_11_overtime_and_match_options_spec.md) | ✅ Complete | included | 4.27 M · CHF 1.03 | 20.87 M · CHF 6.24 | — | — | — | 25.14 M · CHF 7.27 |
+| [Super and Hypercharge](features/done/2026_11_22_12_super_and_hypercharge_spec.md) | ✅ Complete | included | 2.90 M · CHF 0.88 | 21.07 M · CHF 7.87 | — | — | — | 23.97 M · CHF 8.75 |
+| [More Fighters](features/done/2026_11_22_13_more_fighters_spec.md) | ✅ Complete | included | 6.19 M · CHF 1.46 | 52.64 M · CHF 12.26 | — | — | — | 58.83 M · CHF 13.72 |
+| [Play with Friends](features/done/2026_11_22_14_play_with_friends_spec.md) | ✅ Complete | included | 5.31 M · CHF 1.58 | 47.44 M · CHF 10.39 | — | — | — | 52.75 M · CHF 11.97 |
+| [Accounts, Create a Fighter, New Fighters and Languages](features/done/2026_11_22_15_accounts_fighters_and_languages_spec.md) | ✅ Complete | included | 5.22 M · CHF 1.86 | 185.12 M · CHF 36.53 | — | — | — | 190.34 M · CHF 38.39 |
+| [Fighter Studio, Saves and Music](features/done/2026_11_22_17_fighter_studio_saves_and_music_spec.md) | ✅ Complete | included | 5.57 M · CHF 1.48 | 76.76 M · CHF 17.18 | — | — | — | 82.33 M · CHF 18.66 |
+| [Worlds and World Coins](features/done/2026_11_22_18_worlds_and_world_coins_spec.md) | ✅ Complete | included | 4.62 M · CHF 1.44 | 110.44 M · CHF 27.18 | — | — | — | 115.06 M · CHF 28.62 |
+| **All specs** | | | | | | | | **1567.30 M · CHF 489.31** |
 
 ## Implementation by Step
 
@@ -146,3 +146,115 @@
 | Bug Fixes | 8 | Claude Sonnet 5.5 | 2.48 M | CHF 0.33 (39 credits) |
 | Bug Fixes | 9 | Claude Sonnet 5.5 | 2.29 M | CHF 0.32 (38 credits) |
 | Bug Fixes | 10 | Claude Haiku 5.5 | 2.27 M | CHF 0.04 (4 credits) |
+| Unlock and Upgrade | 1 | Claude Sonnet 5.5 | 1.47 M | CHF 0.48 (57 credits) |
+| Unlock and Upgrade | 2 | Claude Sonnet 5.5 | 846 k | CHF 0.27 (33 credits) |
+| Unlock and Upgrade | 3 | Claude Sonnet 5.5 | 6.59 M | CHF 1.25 (149 credits) |
+| Unlock and Upgrade | 4 | Claude Sonnet 5.5 | 2.40 M | CHF 0.50 (59 credits) |
+| Unlock and Upgrade | 5 | Claude Sonnet 5.5 | 3.74 M | CHF 0.76 (90 credits) |
+| Skins Shop | 1 | Claude Sonnet 5.5 | 1.37 M | CHF 0.42 (50 credits) |
+| Skins Shop | 2 | Claude Sonnet 5.5 | 2.61 M | CHF 0.58 (69 credits) |
+| Skins Shop | 3 | Claude Sonnet 5.5 | 2.37 M | CHF 0.59 (71 credits) |
+| Skins Shop | 4 | Claude Sonnet 5.5 | 6.16 M | CHF 1.43 (170 credits) |
+| Skins Shop | 5 | Claude Sonnet 5.5 | 4.22 M | CHF 0.87 (104 credits) |
+| Skins Shop | 6 | Claude Sonnet 5.5 | 2.50 M | CHF 0.58 (70 credits) |
+| Skins Shop | 7 | Claude Sonnet 5.5 | 2.79 M | CHF 0.65 (78 credits) |
+| Overtime and Match Options | 1 | Claude Sonnet 5.5 | 1.88 M | CHF 0.31 (37 credits) |
+| Overtime and Match Options | 2 | Claude Sonnet 5.5 | 1.21 M | CHF 0.27 (32 credits) |
+| Overtime and Match Options | 3 | Claude Sonnet 5.5 | 2.88 M | CHF 0.65 (77 credits) |
+| Overtime and Match Options | 4 | Claude Sonnet 5.5 | 1.43 M | CHF 0.32 (38 credits) |
+| Overtime and Match Options | 5 | Claude Sonnet 5.5 | 859 k | CHF 0.26 (31 credits) |
+| Overtime and Match Options | 6 | Claude Sonnet 5.5 | 2.16 M | CHF 0.57 (68 credits) |
+| Overtime and Match Options | 7 | Claude Sonnet 5.5 | 1.53 M | CHF 0.35 (42 credits) |
+| Overtime and Match Options | 8 | Claude Sonnet 5.5 | 1.03 M | CHF 0.30 (36 credits) |
+| Overtime and Match Options | 9 | Claude Sonnet 5.5 | 4.18 M | CHF 0.80 (95 credits) |
+| Super and Hypercharge | 1 | Claude Sonnet 5.5 | 1.21 M | CHF 0.30 (36 credits) |
+| Super and Hypercharge | 2 | Claude Sonnet 5.5 | 1.69 M | CHF 0.43 (51 credits) |
+| Super and Hypercharge | 3 | Claude Sonnet 5.5 | 737 k | CHF 0.21 (24 credits) |
+| Super and Hypercharge | 4 | Claude Sonnet 5.5 | 1.52 M | CHF 0.38 (45 credits) |
+| Super and Hypercharge | 5 | Claude Sonnet 5.5 | 3.98 M | CHF 0.99 (118 credits) |
+| Super and Hypercharge | 6 | Claude Sonnet 5.5 | 3.10 M | CHF 0.67 (80 credits) |
+| Super and Hypercharge | 7 | Claude Sonnet 5.5 | 2.06 M | CHF 0.61 (73 credits) |
+| Super and Hypercharge | 8 | Claude Sonnet 5.5 | 3.61 M | CHF 0.75 (90 credits) |
+| More Fighters | 1 | Claude Sonnet 5.5 | 2.34 M | CHF 0.63 (75 credits) |
+| More Fighters | 2 | Claude Sonnet 5.5 | 1.05 M | CHF 0.32 (39 credits) |
+| More Fighters | 3 | Claude Sonnet 5.5 | 5.28 M | CHF 1.04 (124 credits) |
+| More Fighters | 4 | Claude Sonnet 5.5 | 3.11 M | CHF 0.67 (80 credits) |
+| More Fighters | 5 | Claude Sonnet 5.5 | 2.12 M | CHF 0.50 (60 credits) |
+| More Fighters | 6 | Claude Sonnet 5.5 | 12.34 M | CHF 3.12 (372 credits) |
+| More Fighters | 7 | Claude Sonnet 5.5 | 1.95 M | CHF 0.48 (57 credits) |
+| More Fighters | 8 | Claude Sonnet 5.5 | 1.64 M | CHF 0.43 (52 credits) |
+| More Fighters | 9 | Claude Sonnet 5.5 | 14.68 M | CHF 3.77 (450 credits) |
+| More Fighters | 10 | Claude Sonnet 5.5 | 8.13 M | CHF 1.30 (155 credits) |
+| Play with Friends | 1 | Claude Sonnet 5.5 | 3.05 M | CHF 0.68 (82 credits) |
+| Play with Friends | 2 | Claude Sonnet 5.5 | 1.54 M | CHF 0.42 (50 credits) |
+| Play with Friends | 3 | Claude Sonnet 5.5 | 1.38 M | CHF 0.43 (52 credits) |
+| Play with Friends | 4 | Claude Sonnet 5.5 | 1.40 M | CHF 0.45 (54 credits) |
+| Play with Friends | 5 | Claude Sonnet 5.5 | 3.64 M | CHF 0.92 (110 credits) |
+| Play with Friends | 6 | Claude Sonnet 5.5 | 3.13 M | CHF 0.67 (80 credits) |
+| Play with Friends | 7 | Claude Sonnet 5.5 | 5.64 M | CHF 1.11 (132 credits) |
+| Play with Friends | 8 | Claude Sonnet 5.5 | 4.72 M | CHF 1.01 (120 credits) |
+| Play with Friends | 9 | Claude Sonnet 5.5 | 3.84 M | CHF 1.20 (144 credits) |
+| Play with Friends | 10 | Claude Sonnet 5.5 | 5.32 M | CHF 1.03 (123 credits) |
+| Play with Friends | 11 | Claude Sonnet 5.5 | 4.68 M | CHF 1.05 (125 credits) |
+| Play with Friends | 12 | Claude Sonnet 5.5 | 9.10 M | CHF 1.42 (170 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 1 | Claude Sonnet 5.5 | 2.87 M | CHF 0.63 (76 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 2 | Claude Sonnet 5.5 | 2.25 M | CHF 0.55 (65 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 3 | Claude Sonnet 5.5 | 2.67 M | CHF 0.62 (74 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 4 | Claude Sonnet 5.5 | 7.30 M | CHF 1.43 (171 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 5 | Claude Sonnet 5.5 | 2.93 M | CHF 0.62 (73 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 6 | Claude Sonnet 5.5 | 2.34 M | CHF 0.67 (80 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 7 | Claude Sonnet 5.5 | 4.50 M | CHF 0.88 (104 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 8 | Claude Sonnet 5.5 | 2.32 M | CHF 0.55 (65 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 9 | Claude Sonnet 5.5 | 4.45 M | CHF 0.85 (101 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 10 | Claude Sonnet 5.5 | 5.11 M | CHF 1.88 (224 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 11 | Claude Sonnet 5.5 | 10.23 M | CHF 1.76 (210 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 12 | Claude Sonnet 5.5 | 5.23 M | CHF 1.03 (123 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 13 | Claude Sonnet 5.5 | 7.82 M | CHF 1.50 (179 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 14 | Claude Sonnet 5.5 | 4.28 M | CHF 0.84 (100 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 15 | Claude Sonnet 5.5 | 4.41 M | CHF 0.90 (107 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 16 | Claude Sonnet 5.5 | 8.60 M | CHF 1.95 (233 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 17 | Claude Sonnet 5.5 | 14.36 M | CHF 2.64 (315 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 18 | Claude Sonnet 5.5 | 10.16 M | CHF 1.92 (229 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 19 | Claude Sonnet 5.5 | 8.64 M | CHF 1.61 (191 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 20 | Claude Sonnet 5.5 | 13.20 M | CHF 2.28 (272 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 21 | Claude Sonnet 5.5 | 9.00 M | CHF 2.22 (264 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 22 | Claude Sonnet 5.5 | 7.36 M | CHF 1.66 (198 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 23 | Claude Sonnet 5.5 | 13.35 M | CHF 3.02 (361 credits) |
+| Accounts, Create a Fighter, New Fighters and Languages | 24 | Claude Sonnet 5.5 | 31.74 M | CHF 4.52 (539 credits) |
+| Fighter Studio, Saves and Music | 1 | Claude Sonnet 5.5 | 1.71 M | CHF 0.36 (42 credits) |
+| Fighter Studio, Saves and Music | 2 | Claude Sonnet 5.5 | 2.16 M | CHF 0.61 (73 credits) |
+| Fighter Studio, Saves and Music | 3 | Claude Sonnet 5.5 | 2.28 M | CHF 0.53 (63 credits) |
+| Fighter Studio, Saves and Music | 4 | Claude Sonnet 5.5 | 2.55 M | CHF 0.58 (69 credits) |
+| Fighter Studio, Saves and Music | 5 | Claude Sonnet 5.5 | 3.21 M | CHF 0.70 (83 credits) |
+| Fighter Studio, Saves and Music | 6 | Claude Sonnet 5.5 | 13.40 M | CHF 2.69 (321 credits) |
+| Fighter Studio, Saves and Music | 7 | Claude Sonnet 5.5 | 4.09 M | CHF 0.77 (92 credits) |
+| Fighter Studio, Saves and Music | 8 | Claude Sonnet 5.5 | 2.88 M | CHF 0.61 (73 credits) |
+| Fighter Studio, Saves and Music | 9 | Claude Sonnet 5.5 | 2.08 M | CHF 1.08 (129 credits) |
+| Fighter Studio, Saves and Music | 10 | Claude Sonnet 5.5 | 1.06 M | CHF 0.25 (29 credits) |
+| Fighter Studio, Saves and Music | 11 | Claude Sonnet 5.5 | 3.31 M | CHF 0.74 (89 credits) |
+| Fighter Studio, Saves and Music | 12 | Claude Sonnet 5.5 | 4.95 M | CHF 1.00 (120 credits) |
+| Fighter Studio, Saves and Music | 13 | Claude Sonnet 5.5 | 3.81 M | CHF 0.79 (94 credits) |
+| Fighter Studio, Saves and Music | 14 | Claude Sonnet 5.5 | 2.68 M | CHF 0.67 (80 credits) |
+| Fighter Studio, Saves and Music | 15 | Claude Sonnet 5.5 | 5.20 M | CHF 1.06 (126 credits) |
+| Fighter Studio, Saves and Music | 16 | Claude Sonnet 5.5 | 21.39 M | CHF 4.74 (566 credits) |
+| Worlds and World Coins | 1 | Claude Sonnet 5.5 | 7.65 M | CHF 1.78 (212 credits) |
+| Worlds and World Coins | 2 | Claude Sonnet 5.5 | 6.09 M | CHF 1.27 (151 credits) |
+| Worlds and World Coins | 3 | Claude Sonnet 5.5 | 2.66 M | CHF 0.62 (74 credits) |
+| Worlds and World Coins | 4 | Claude Sonnet 5.5 | 4.12 M | CHF 1.08 (128 credits) |
+| Worlds and World Coins | 5 | Claude Sonnet 5.5 | 8.21 M | CHF 2.29 (273 credits) |
+| Worlds and World Coins | 6 | Claude Sonnet 5.5 | 5.50 M | CHF 1.63 (194 credits) |
+| Worlds and World Coins | 7 | Claude Sonnet 5.5 | 5.95 M | CHF 1.51 (180 credits) |
+| Worlds and World Coins | 8 | Claude Sonnet 5.5 | 3.74 M | CHF 1.22 (146 credits) |
+| Worlds and World Coins | 9 | Claude Sonnet 5.5 | 6.47 M | CHF 2.83 (337 credits) |
+| Worlds and World Coins | 10 | Claude Sonnet 5.5 | 4.93 M | CHF 1.06 (126 credits) |
+| Worlds and World Coins | 11 | Claude Sonnet 5.5 | 994 k | CHF 0.32 (38 credits) |
+| Worlds and World Coins | 12 | Claude Sonnet 5.5 | 1.20 M | CHF 0.32 (38 credits) |
+| Worlds and World Coins | 13 | Claude Sonnet 5.5 | 3.76 M | CHF 0.84 (100 credits) |
+| Worlds and World Coins | 14 | Claude Sonnet 5.5 | 3.85 M | CHF 0.71 (84 credits) |
+| Worlds and World Coins | 15 | Claude Sonnet 5.5 | 3.44 M | CHF 0.78 (93 credits) |
+| Worlds and World Coins | 16 | Claude Sonnet 5.5 | 6.49 M | CHF 1.67 (199 credits) |
+| Worlds and World Coins | 17 | Claude Sonnet 5.5 | 7.13 M | CHF 1.53 (183 credits) |
+| Worlds and World Coins | 18 | Claude Sonnet 5.5 | 9.45 M | CHF 1.95 (233 credits) |
+| Worlds and World Coins | 19 | Claude Sonnet 5.5 | 2.78 M | CHF 0.78 (93 credits) |
+| Worlds and World Coins | 20 | Claude Sonnet 5.5 | 3.50 M | CHF 0.74 (89 credits) |
+| Worlds and World Coins | 21 | Claude Sonnet 5.5 | 12.53 M | CHF 2.25 (269 credits) |

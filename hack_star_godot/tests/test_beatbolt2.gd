@@ -63,9 +63,7 @@ func test_an_old_save_gets_beatbolt2_unlocked() -> void:
 	var player_save: String = GameState.save_path
 	GameState.save_path = TEST_SAVE
 	var progress: Dictionary = {"unlocked": ["blaze", "rocko"], "credits": 9}
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"version": 2, "hacks": [], "progress": progress}))
-	file.close()
+	SaveFiles.write(TEST_SAVE, progress)
 	GameState.load_saved()
 	GameState.save_path = player_save
 	DirAccess.remove_absolute(TEST_SAVE)

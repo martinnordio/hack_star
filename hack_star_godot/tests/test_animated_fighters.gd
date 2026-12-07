@@ -54,9 +54,7 @@ func test_an_old_save_gets_magmax_unlocked() -> void:
 	var player_save: String = GameState.save_path
 	GameState.save_path = TEST_SAVE
 	var progress: Dictionary = {"unlocked": ["blaze", "rocko"], "credits": 7}
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"version": 2, "hacks": [], "progress": progress}))
-	file.close()
+	SaveFiles.write(TEST_SAVE, progress)
 	GameState.load_saved()
 	GameState.save_path = player_save
 	DirAccess.remove_absolute(TEST_SAVE)
@@ -136,7 +134,7 @@ func test_magmax_card_is_on_his_card_and_skin_button() -> void:
 	GameState.viewed_fighter = "magmax"
 	var fighter_screen: Control = autofree(FIGHTER_SCREEN.instantiate())
 	add_child(fighter_screen)
-	var skin_row: Node = fighter_screen.get_node("Margin/Column/Body/Details/SkinRow")
+	var skin_row: Node = fighter_screen.get_node("Margin/Column/Body/Details/SkinScroll/SkinRow")
 	assert_eq(skin_row.get_child_count(), 1, "one Default skin")
 	assert_eq((skin_row.get_child(0) as SkinButton).icon, card)
 

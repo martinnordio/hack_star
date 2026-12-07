@@ -40,7 +40,16 @@ func test_unlock_all_unlocks_every_fighter() -> void:
 	assert_false(Hacks.is_fighter_unlocked("luna", unlocked, _none))
 	assert_true(Hacks.is_fighter_unlocked("blaze", unlocked, _none))
 	assert_true(Hacks.is_fighter_unlocked("luna", unlocked, _unlock))
-	assert_true(Hacks.is_skin_unlocked("luna", "galaxy", _none), "skins have no locks yet")
+
+
+func test_a_skin_is_owned_when_default_bought_or_with_unlock_all() -> void:
+	var owned: Array[String] = ["luna:galaxy"]
+	assert_true(Hacks.is_skin_unlocked("luna", "default", [], _none), "Default is always owned")
+	assert_true(Hacks.is_skin_unlocked("luna", "galaxy", owned, _none))
+	assert_false(Hacks.is_skin_unlocked("luna", "supernova", owned, _none))
+	assert_false(Hacks.is_skin_unlocked("blaze", "galaxy", owned, _none), "the key has the fighter")
+	assert_true(Hacks.is_skin_unlocked("luna", "supernova", [], _unlock), "OPENSESAME")
+	assert_false(Hacks.is_skin_unlocked("luna", "supernova", [], _credits))
 
 
 func test_power_22_raises_the_maximum_and_shows_it() -> void:
@@ -58,10 +67,15 @@ func test_a_qr_link_carries_the_code_and_reads_back_as_the_code() -> void:
 
 func test_known_ids() -> void:
 	assert_true(Hacks.is_known("power22"))
-	assert_false(Hacks.is_known("hypercharge"))
+	assert_true(Hacks.is_known("hypercharge"))
+	assert_true(Hacks.is_known("creator"))
+	assert_false(Hacks.is_known("nope"))
+	assert_eq(Hacks.ids().size(), 5)
 
 
 func test_every_known_hack_has_a_name_for_the_list() -> void:
+	assert_eq(Hacks.display_name(Hacks.CREATOR), "Creator")
 	assert_eq(Hacks.display_name(Hacks.INFINITE_CREDITS), "Unlimited credits")
 	assert_eq(Hacks.display_name(Hacks.UNLOCK_ALL), "Unlock everything")
 	assert_eq(Hacks.display_name(Hacks.POWER22), "Power 22")
+	assert_eq(Hacks.display_name(Hacks.HYPERCHARGE), "Hypercharge")

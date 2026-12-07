@@ -8,6 +8,20 @@ const PROGRESS: Dictionary = {
 	"credits": 500,
 	"selected_fighter": "luna",
 	"selected_skins": {"blaze": "lava", "luna": "galaxy"},
+	"owned_skins": ["blaze:lava", "luna:galaxy"],
+}
+## What an old progress with these trophies (1762: 3 steps of 500) reads as: the S20 migration
+## adds the world fields (spec 18).
+const READ: Dictionary = {
+	"trophies": {"blaze": 1250, "rocko": 420, "turbo": 85, "frosty": 0, "luna": 0, "pixel": 7},
+	"power_levels": {"blaze": 7, "rocko": 4, "turbo": 2, "frosty": 1, "luna": 1, "pixel": 3},
+	"unlocked": ["blaze", "rocko", "turbo", "luna"],
+	"credits": 500,
+	"selected_fighter": "luna",
+	"selected_skins": {"blaze": "lava", "luna": "galaxy"},
+	"owned_skins": ["blaze:lava", "luna:galaxy"],
+	"world_coins": 750,
+	"steps_paid": 3,
 }
 
 
@@ -15,14 +29,14 @@ func test_round_trip_keeps_hacks_and_progress() -> void:
 	var hacks: Dictionary[String, int] = {"power22": 0}
 	var loaded: Dictionary = SaveData.from_json(SaveData.to_json(hacks, PROGRESS, 1), NOW)
 	assert_eq_deep(loaded["hacks"], hacks)
-	assert_eq_deep(loaded["progress"], PROGRESS)
+	assert_eq_deep(loaded["progress"], READ)
 
 
 func test_a_version_2_file_keeps_its_hacks_and_its_progress() -> void:
 	var text: String = JSON.stringify({"version": 2, "hacks": ["power22"], "progress": PROGRESS})
 	var loaded: Dictionary = SaveData.from_json(text, NOW)
 	assert_eq(loaded["hacks"].keys(), ["power22"])
-	assert_eq_deep(loaded["progress"], PROGRESS)
+	assert_eq_deep(loaded["progress"], READ)
 
 
 func test_a_version_1_file_keeps_its_hacks_with_an_empty_progress() -> void:

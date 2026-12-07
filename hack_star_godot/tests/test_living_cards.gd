@@ -29,6 +29,8 @@ func after_each() -> void:
 
 
 func _show_list() -> Control:
+	# Everything unlocked keeps the catalogue order: the animated fighters are in the middle.
+	GameState.unlocked.assign(Fighters.ids())
 	var screen: Control = autofree(LIST.instantiate())
 	add_child(screen)
 	await wait_process_frames(2)
@@ -40,8 +42,8 @@ func _card(screen: Control, fighter_id: String) -> FighterCard:
 	return card
 
 
-func _scroll_to_end(screen: Control) -> void:
-	(screen.get_node("Margin/Column/Scroll") as ScrollContainer).scroll_vertical = 100000
+func _scroll_to(screen: Control, card: FighterCard) -> void:
+	(screen.get_node("Margin/Column/Scroll") as ScrollContainer).ensure_control_visible(card)
 	await wait_process_frames(2)
 
 
@@ -51,7 +53,10 @@ func _progress(card: FighterCard) -> float:
 
 func test_only_the_animated_fighters_cards_live() -> void:
 	var screen: Control = await _show_list()
-	for card: FighterCard in screen.get_node(GRID_PATH).get_children():
+	for child: Node in screen.get_node(GRID_PATH).get_children():
+		if not child is FighterCard:
+			continue
+		var card: FighterCard = child
 		var animated: bool = CutoutFighters.has(card.fighter_id)
 		assert_eq(card.is_living(), animated, card.fighter_id)
 		assert_eq(card.get_figure() != null, animated, "%s: a figure" % card.fighter_id)
@@ -59,8 +64,8 @@ func test_only_the_animated_fighters_cards_live() -> void:
 
 func test_the_figure_idles_then_walks_on_the_card() -> void:
 	var screen: Control = await _show_list()
-	await _scroll_to_end(screen)
 	var card: FighterCard = _card(screen, "magmax")
+	await _scroll_to(screen, card)
 	card.set_process(false)
 	var figure: TextureRect = card.get_figure()
 	assert_eq(figure.texture, CutoutFighters.frame("magmax", "idle_down"), "the front idle")
@@ -92,9 +97,9 @@ func test_the_figure_idles_then_walks_on_the_card() -> void:
 
 func test_a_light_sweep_in_the_rarity_colour_crosses_every_few_seconds() -> void:
 	var screen: Control = await _show_list()
-	await _scroll_to_end(screen)
 	var echo: FighterCard = _card(screen, "echo")
 	var magmax: FighterCard = _card(screen, "magmax")
+	await _scroll_to(screen, magmax)
 	var material: ShaderMaterial = echo.get_sweep().material
 	assert_eq(material.shader, FighterCard.SWEEP_SHADER)
 	assert_eq(
@@ -130,15 +135,16 @@ func test_only_cards_in_the_visible_part_of_the_list_animate() -> void:
 	card._process(1.7)
 	assert_eq(card.get_figure().scale, scale, "still off screen")
 	assert_eq(_progress(card), progress)
-	await _scroll_to_end(screen)
+	await _scroll_to(screen, card)
 	assert_true(card.is_on_screen())
 	card._process(FighterCard.FIGURE_IDLE_SECONDS + 0.05)
 	assert_ne(card.get_figure().texture, CutoutFighters.frame("echo", "idle_down"), "walks")
 
 
 func test_a_locked_card_stays_grey_and_still() -> void:
-	GameState.unlocked.erase("echo")
 	var screen: Control = await _show_list()
+	GameState.unlocked.erase("echo")
+	GameState.progress_changed.emit()
 	var card: FighterCard = _card(screen, "echo")
 	assert_false(card.is_living())
 	assert_false(card.is_processing(), "nothing runs")

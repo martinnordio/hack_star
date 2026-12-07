@@ -67,6 +67,7 @@ func test_the_player_out_with_two_bots_left_is_place_3() -> void:
 
 
 func test_time_up_with_bots_left_is_a_draw() -> void:
+	_settings.overtime_seconds = 0.0
 	var match_state: Match = _fighting()
 	match_state.advance(120.0)
 	assert_eq(match_state.result, Match.Result.TIME_UP)
@@ -75,6 +76,7 @@ func test_time_up_with_bots_left_is_a_draw() -> void:
 
 func test_time_up_as_a_defeat_is_place_1_as_nobody_knocked_the_player_out() -> void:
 	_settings.time_up_result = MatchSettings.TIME_UP_DEFEAT
+	_settings.overtime_seconds = 0.0
 	var match_state: Match = _fighting()
 	match_state.knock_out(2)
 	match_state.advance(120.0)

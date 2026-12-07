@@ -72,7 +72,7 @@ func test_trophies_and_credits_are_icon_chips() -> void:
 	var credits: IconChip = screen.get_node("Margin/Column/TopBar/CreditsChip")
 	assert_eq(trophies.get_node("Row/Icon").texture, Icons.get_icon("trophy"))
 	assert_eq(credits.get_node("Row/Icon").texture, Icons.get_icon("coin"))
-	assert_eq(trophies.text, str(GameState.total_trophies()))
+	assert_eq(trophies.text, str(Trophies.total(GameState.trophies)))
 	assert_eq(credits.text, "77")
 
 

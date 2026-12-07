@@ -22,5 +22,5 @@ func test_a_newer_file_gives_no_hacks() -> void:
 
 
 func test_unknown_ids_and_duplicates_are_dropped() -> void:
-	var text: String = '{"version": 1, "hacks": ["power22", "nope", 3, "power22", "creator"]}'
+	var text: String = '{"version": 1, "hacks": ["power22", "nope", 3, "power22", "teleport"]}'
 	assert_eq(SaveData.from_json(text, NOW)["hacks"].keys(), ["power22"])

@@ -1,92 +1,81 @@
 class_name Vocabulary
 extends RefCounted
 ## The words of the info page: each word the kids use, with a one-sentence meaning a parent
-## understands (spec S9). English only until spec 15 adds translations.
+## understands (spec S9). The texts are in the area `vocab` of `Strings` (spec 15 Step 22, S19);
+## the numbers in them come from the rules.
 
-const LIST: Array[Dictionary] = [
-	{"word": "Brawler / fighter", "meaning": "A character you play with."},
-	{
-		"word": "Trophies",
-		"meaning": "Points a fighter wins in matches; they show how good you are with it.",
-	},
-	{
-		"word": "Prestige",
-		"meaning":
-		"A level a fighter reaches at every 1000 trophies, shown as a badge with a number.",
-	},
-	{
-		"word": "Power level",
-		"meaning": "How strong a fighter is (1 to 11; up to 22 in Hack star with a hack code).",
-	},
-	{
-		"word": "Rarity",
-		"meaning": "How rare a fighter or skin is: Rare, Super Rare, Epic, Mythic, Legendary.",
-	},
-	{
-		"word": "Skin",
-		"meaning": "A different look (costume) for a fighter; it does not make it stronger.",
-	},
-	{
-		"word": "Legendary skin",
-		"meaning": "The rarest and most special-looking skins.",
-	},
-	{"word": "Credits", "meaning": "Money used to unlock new fighters."},
-	{
-		"word": "Super",
-		"meaning": "A special attack that charges up by hitting enemies.",
-	},
-	{
-		"word": "Gadget",
-		"meaning": "A small extra ability you can use a few times per match.",
-	},
-	{
-		"word": "Star Power",
-		"meaning": "A passive bonus a fighter gets at a high power level.",
-	},
-	{
-		"word": "Hypercharge",
-		"meaning": "A boosted Super that makes the fighter extra strong for a short time.",
-	},
-	{
-		"word": "Showdown",
-		"meaning": "Mode where the last fighter standing wins.",
-	},
-	{
-		"word": "Gem Grab",
-		"meaning": "Team mode: collect and hold 10 gems to win.",
-	},
-	{
-		"word": "Brawl Ball",
-		"meaning": "Team mode: score two goals, like football.",
-	},
-	{"word": "Bush", "meaning": "Tall grass where fighters hide."},
-	{
-		"word": "Main",
-		"meaning": "The fighter a kid plays the most.",
-	},
-	{
-		"word": "Push / pushing",
-		"meaning": "Playing a lot to win trophies with one fighter.",
-	},
-	{
-		"word": "Camping",
-		"meaning": "Hiding (often in a bush) and waiting for others.",
-	},
-	{"word": "Tank", "meaning": "A fighter with a lot of health."},
-	{
-		"word": "Starr Drop",
-		"meaning": "A surprise reward box.",
-	},
-	{
-		"word": "Brawl Pass",
-		"meaning": "Season pass with rewards for playing.",
-	},
-	{
-		"word": "GG",
-		"meaning": '"Good game", said at the end of a match.',
-	},
-	{
-		"word": "Hack code",
-		"meaning": "Hack star only: a secret code (typed or QR) that gives extras.",
-	},
+## The ids of the words, in the order of the page; the keys are `vocab.<id>.word` and
+## `vocab.<id>.meaning`.
+const IDS: Array[String] = [
+	"fighter",
+	"trophies",
+	"prestige",
+	"powerLevel",
+	"rarity",
+	"skin",
+	"legendarySkin",
+	"shop",
+	"skinOfTheDay",
+	"credits",
+	"world",
+	"worldCoins",
+	"super",
+	"gadget",
+	"starPower",
+	"hypercharge",
+	"showdown",
+	"gemGrab",
+	"brawlBall",
+	"bush",
+	"main",
+	"push",
+	"camping",
+	"tank",
+	"sharpshooter",
+	"thrower",
+	"starrDrop",
+	"brawlPass",
+	"gg",
+	"overtime",
+	"hackCode",
+	"room",
+	"account",
+	"reset",
+	"createFighter",
+	"creator",
+	"music",
+	"about",
 ]
+
+
+## Every word with its meaning in the current language, each `{"word", "meaning"}`.
+static func list() -> Array[Dictionary]:
+	var words: Array[Dictionary] = []
+	for id: String in IDS:
+		(
+			words
+			. append(
+				{
+					"word": Strings.t("vocab.%s.word" % id),
+					"meaning": Strings.t("vocab.%s.meaning" % id, _numbers()),
+				}
+			)
+		)
+	return words
+
+
+# The numbers of the rules that the meanings name.
+static func _numbers() -> Dictionary:
+	return {
+		"level": Prestige.TROPHIES_PER_LEVEL,
+		"max": Hacks.NORMAL_MAX_POWER,
+		"hackMax": Hacks.HACKED_MAX_POWER,
+		"players": RoomProtocol.MAX_MEMBERS,
+		"accounts": Accounts.MAX_ACCOUNTS,
+		"cost": CreatedFighters.CHANGE_COST,
+		"fighters": CreatedFighters.MAX_CREATED,
+		"skins": CreatedSkins.MAX_SKINS,
+		"worlds": Worlds.ids().size(),
+		"reward": WorldCoins.STEP_REWARD,
+		"step": WorldCoins.STEP_TROPHIES,
+	}

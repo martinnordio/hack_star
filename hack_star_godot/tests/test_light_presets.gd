@@ -46,7 +46,7 @@ func _sun(arena: Arena) -> DirectionalLight3D:
 
 func _shows_pack_sky(world: String, preset_id: String) -> bool:
 	return (
-		world == Worlds.GLIMMER_ISLES
+		world == Worlds.SKY_ISLANDS
 		and GameState.colour_variation == GlimmerLooks.GLIMMER
 		and LightPresets.get_preset(preset_id).get("pack_sky", false)
 	)
@@ -139,7 +139,7 @@ func test_the_boost_stays_on_when_the_preset_changes() -> void:
 
 
 func test_every_preset_changes_the_sun_the_sky_and_the_colour_balance_in_both_worlds() -> void:
-	for world: String in Worlds.ids():
+	for world: String in Worlds.built_ids():
 		var arena: Arena = await _show(ARENA_SCENE, world)
 		arena.set_light_preset(LightPresets.CLASSIC)
 		var classic: Dictionary = _look(arena)
@@ -163,14 +163,15 @@ func test_every_preset_changes_the_sun_the_sky_and_the_colour_balance_in_both_wo
 
 
 func test_classic_brings_back_the_worlds_own_light() -> void:
-	for world: String in Worlds.ids():
+	for world: String in Worlds.built_ids():
 		GameState.light_preset = LightPresets.CLASSIC
 		var arena: Arena = await _show(ARENA_SCENE, world)
 		var own: Dictionary = _look(arena)
-		# Only a world with its own colour balance (Glimmer Isles in the pack's light) keeps one.
+		# Only a world lit by the pack's environment (Glimmer Isles and the worlds of
+		# `WorldBuilder`) keeps a colour balance; the canyon's own light has none.
 		assert_eq(
 			_environment(arena).adjustment_enabled,
-			world == Worlds.GLIMMER_ISLES,
+			world != Worlds.CANYON,
 			"a colour balance pass in Classic only from the world's own light"
 		)
 		arena.set_light_preset(LightPresets.NEON_NIGHT)
@@ -181,7 +182,7 @@ func test_classic_brings_back_the_worlds_own_light() -> void:
 
 
 func test_only_neon_night_glows_and_classic_with_the_worlds_own_glow() -> void:
-	var arena: Arena = await _show(ARENA_SCENE, Worlds.GLIMMER_ISLES)
+	var arena: Arena = await _show(ARENA_SCENE, Worlds.SKY_ISLANDS)
 	for preset_id: String in LightPresets.ids():
 		arena.set_light_preset(preset_id)
 		# Glimmer Isles' own light (the pack's environment) glows, so its Classic does too.
@@ -207,7 +208,7 @@ func test_the_preset_and_the_boost_are_kept_for_the_next_match_and_training() ->
 	arena.queue_free()
 	await wait_process_frames(1)
 	for scene: PackedScene in [MATCH_SCENE, ARENA_SCENE]:
-		var next: Arena = await _show(scene, Worlds.GLIMMER_ISLES)
+		var next: Arena = await _show(scene, Worlds.SKY_ISLANDS)
 		assert_eq(next.lighting().preset(), LightPresets.CANDY_POP)
 		assert_true(next.lighting().boost())
 		assert_almost_eq(

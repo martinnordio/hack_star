@@ -54,8 +54,8 @@ func _open_match(bot_count: int = 1) -> MatchArena:
 
 
 func _saved_trophies(fighter_id: String) -> int:
-	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
-	return SaveData.from_json(text, GameState.now())["progress"]["trophies"][fighter_id]
+	var saved: Dictionary = SaveFiles.read(TEST_SAVE, int(GameState.clock.call()))
+	return saved["progress"]["trophies"][fighter_id]
 
 
 func test_a_victory_gives_ten_trophies_saved_before_the_result_screen() -> void:
@@ -76,12 +76,13 @@ func test_the_trophies_go_to_the_selected_fighter_only() -> void:
 	arena.bots()[0].knock_out()
 	assert_eq(GameState.trophies["rocko"], 430)
 	assert_eq(GameState.trophies["blaze"], 1240)
-	assert_eq(GameState.total_trophies(), 1240 + 430 + 85)
+	assert_eq(Trophies.total(GameState.trophies), 1240 + 430 + 85)
 
 
 func test_a_defeat_changes_no_trophies() -> void:
 	var arena: MatchArena = await _open_match(3)
-	arena.get_node("Fighter").hit(MatchSettings.FIGHTER_HEALTH)
+	var player: Fighter = arena.get_node("Fighter")
+	player.hit(int(player.max_health))
 	assert_eq(GameState.last_result["outcome"], Match.Result.DEFEAT)
 	assert_eq(GameState.last_result["reward"]["change"], 0)
 	assert_eq(GameState.trophies["blaze"], 1240)
@@ -89,6 +90,7 @@ func test_a_defeat_changes_no_trophies() -> void:
 
 func test_a_time_up_changes_no_trophies_unless_it_counts_as_a_defeat() -> void:
 	GameState.match_settings.match_seconds = 1.0
+	GameState.match_settings.overtime_seconds = 0.0
 	var arena: MatchArena = await _open_match()
 	await wait_until(func() -> bool: return not GameState.last_result.is_empty(), 5.0)
 	assert_eq(GameState.last_result["outcome"], Match.Result.TIME_UP)
@@ -99,6 +101,7 @@ func test_a_time_up_changes_no_trophies_unless_it_counts_as_a_defeat() -> void:
 
 func test_a_time_up_counted_as_a_defeat_gets_the_trophies_of_a_defeat() -> void:
 	GameState.match_settings.match_seconds = 1.0
+	GameState.match_settings.overtime_seconds = 0.0
 	GameState.match_settings.time_up_result = MatchSettings.TIME_UP_DEFEAT
 	GameState.match_settings.trophies_per_defeat = -20
 	await _open_match()
@@ -111,7 +114,8 @@ func test_the_prestige_floor_holds_after_a_defeat_with_a_loss() -> void:
 	GameState.match_settings.trophies_per_defeat = -20
 	GameState.trophies["blaze"] = 1005
 	var arena: MatchArena = await _open_match(3)
-	arena.get_node("Fighter").hit(MatchSettings.FIGHTER_HEALTH)
+	var player: Fighter = arena.get_node("Fighter")
+	player.hit(int(player.max_health))
 	assert_eq(GameState.trophies["blaze"], 1000)
 
 
@@ -142,7 +146,7 @@ func test_training_changes_no_trophies() -> void:
 
 func test_a_hack_changes_no_trophies() -> void:
 	GameState.activate_hack(Hacks.UNLOCK_ALL)
-	var before: int = GameState.total_trophies()
+	var before: int = Trophies.total(GameState.trophies)
 	var arena: MatchArena = await _open_match()
 	arena.bots()[0].knock_out()
-	assert_eq(GameState.total_trophies(), before + 10, "only the win counts")
+	assert_eq(Trophies.total(GameState.trophies), before + 10, "only the win counts")

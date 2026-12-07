@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/prestige_badge.tscn" id="3_badge"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="4_background"]
 [ext_resource type="PackedScene" path="res://scenes/ui/icon_chip.tscn" id="5_chip"]
-[ext_resource type="PackedScene" path="res://scenes/ui/world_choice.tscn" id="6_world"]
+[ext_resource type="PackedScene" path="res://scenes/ui/accounts_panel.tscn" id="7_accounts"]
 
 [node name="Home" type="Control"]
 layout_mode = 3
@@ -43,28 +43,51 @@ layout_mode = 2
 size_flags_vertical = 4
 text = "0"
 
+[node name="AccountButton" type="Button" parent="Margin/Column/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_vertical = 4
+
 [node name="Spacer" type="Control" parent="Margin/Column/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="WorldButton" type="Button" parent="Margin/Column/TopBar"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"TealButton"
-text = "Canyon"
 
 [node name="SpacerRight" type="Control" parent="Margin/Column/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
+[node name="FriendsButton" type="Button" parent="Margin/Column/TopBar"]
+custom_minimum_size = Vector2(88, 76)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"BlueButton"
+
+[node name="WorldCoinsChip" parent="Margin/Column/TopBar" instance=ExtResource("5_chip")]
+layout_mode = 2
+size_flags_vertical = 4
+icon_name = "world_coin"
+text = "0"
+
 [node name="CreditsChip" parent="Margin/Column/TopBar" instance=ExtResource("5_chip")]
 layout_mode = 2
 size_flags_vertical = 4
 icon_name = "coin"
 text = "0"
+
+[node name="AccountRow" type="HBoxContainer" parent="Margin/Column"]
+visible = false
+layout_mode = 2
+alignment = 1
 
 [node name="Title" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
@@ -96,6 +119,7 @@ size_flags_vertical = 3
 [node name="Controls" type="VBoxContainer" parent="Margin/Column/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
 theme_override_constants/separation = 16
 alignment = 2
 
@@ -107,7 +131,6 @@ alignment = 1
 [node name="NameLabel" type="Label" parent="Margin/Column/Body/Controls/NameRow"]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-text = "Blaze"
 
 [node name="PrestigeBadge" parent="Margin/Column/Body/Controls/NameRow" instance=ExtResource("3_badge")]
 layout_mode = 2
@@ -120,36 +143,40 @@ theme_override_constants/v_separation = 16
 alignment = 1
 
 [node name="TrainingButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
-custom_minimum_size = Vector2(260, 84)
+custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 theme_type_variation = &"PinkButton"
-text = "Training"
 
 [node name="FightersButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
-custom_minimum_size = Vector2(260, 84)
+custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 theme_type_variation = &"BlueButton"
-text = "Fighters"
+
+[node name="SettingsButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
+custom_minimum_size = Vector2(88, 84)
+layout_mode = 2
+
+[node name="ShopButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
+custom_minimum_size = Vector2(200, 84)
+layout_mode = 2
+theme_type_variation = &"TealButton"
 
 [node name="InfoButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
-custom_minimum_size = Vector2(260, 84)
+custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
-text = "Info"
 
 [node name="HackButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
-custom_minimum_size = Vector2(260, 84)
+custom_minimum_size = Vector2(200, 84)
 layout_mode = 2
 theme_type_variation = &"GreenButton"
-text = "Hack"
 
 [node name="PlayButton" type="Button" parent="Margin/Column/Body/Controls"]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
 size_flags_horizontal = 8
 theme_type_variation = &"PlayButton"
-text = "Play"
 
-[node name="WorldChoice" parent="." instance=ExtResource("6_world")]
+[node name="AccountsPanel" parent="." instance=ExtResource("7_accounts")]
 layout_mode = 1
 
 [node name="Flash" type="ColorRect" parent="."]
@@ -177,6 +204,5 @@ offset_right = 120.0
 offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
-text = "Tap to skip"
 horizontal_alignment = 1
 vertical_alignment = 1

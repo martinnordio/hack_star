@@ -1,15 +1,17 @@
 class_name ArenaEffects
 extends Node3D
 ## Small one-shot particle effects of the arena: dust under running feet, a flash at the
-## muzzle and sparks where a shot ends. A few `CPUParticles3D` per kind are built once and
+## muzzle, sparks where a shot ends and debris where cover breaks apart. A few `CPUParticles3D`
+## per kind are built once and
 ## reused in turn (`play`), so nothing is created while playing.
 
 const DUST: String = "dust"
 const FLASH: String = "flash"
 const SPARKS: String = "sparks"
 const KNOCKOUT: String = "knockout"
-## How many particle nodes each kind owns.
-const POOL_SIZES: Dictionary = {DUST: 4, FLASH: 3, SPARKS: 4, KNOCKOUT: 3}
+const DEBRIS: String = "debris"
+## How many particle nodes each kind owns. Debris: the most pieces of cover of one world (12).
+const POOL_SIZES: Dictionary = {DUST: 4, FLASH: 3, SPARKS: 4, KNOCKOUT: 3, DEBRIS: 12}
 
 ## Shared by all effects: one unshaded material that takes its colour from the particle.
 static var _material: StandardMaterial3D
@@ -97,6 +99,17 @@ func _make(kind: String) -> CPUParticles3D:
 			particles.scale_amount_min = 1.2
 			particles.scale_amount_max = 2.4
 			particles.mesh = _sphere(KNOCKOUT, 0.22)
+		DEBRIS:
+			particles.amount = 10
+			particles.lifetime = 0.9
+			particles.explosiveness = 1.0
+			particles.spread = 60.0
+			particles.gravity = Vector3(0.0, -12.0, 0.0)
+			particles.initial_velocity_min = 3.0
+			particles.initial_velocity_max = 6.5
+			particles.scale_amount_min = 1.0
+			particles.scale_amount_max = 2.0
+			particles.mesh = _chip(DEBRIS, 0.22)
 		_:
 			particles.amount = 12
 			particles.lifetime = 0.4
@@ -119,6 +132,14 @@ static func _sphere(kind: String, radius: float) -> SphereMesh:
 		sphere.radial_segments = 6
 		sphere.rings = 3
 		_meshes[kind] = sphere
+	return _meshes[kind]
+
+
+static func _chip(kind: String, size: float) -> BoxMesh:
+	if not _meshes.has(kind):
+		var chip: BoxMesh = BoxMesh.new()
+		chip.size = Vector3(size, size * 0.7, size)
+		_meshes[kind] = chip
 	return _meshes[kind]
 
 

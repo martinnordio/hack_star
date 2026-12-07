@@ -33,12 +33,13 @@ func test_shows_the_values_of_game_state() -> void:
 	GameState.credits = 321
 	var screen: Control = _show_home()
 	var trophies_text: String = screen.get_node("Margin/Column/TopBar/TrophiesChip").text
-	assert_eq(trophies_text, str(GameState.total_trophies()))
+	assert_eq(trophies_text, str(Trophies.total(GameState.trophies)))
 	assert_eq(screen.get_node("Margin/Column/TopBar/CreditsChip").text, "321")
 	assert_eq(screen.get_node("Margin/Column/Body/Controls/NameRow/NameLabel").text, "Blaze")
 
 
 func test_shows_the_selected_fighter_and_skin() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.select("rocko", "crystal")
 	var screen: Control = _show_home()
 	var stage: FighterStage = screen.get_node("Margin/Column/Body/FighterStage")
@@ -64,10 +65,11 @@ func test_info_opens_the_info_page_by_click_and_by_touch() -> void:
 	await _assert_opens("Info", Screens.INFO, "Margin/Column/Body/Controls/MoreRow/InfoButton")
 
 
-func test_fighters_opens_the_fighter_list_by_click_and_by_touch() -> void:
+func test_fighters_and_shop_open_their_screens_by_click_and_by_touch() -> void:
 	await _assert_opens(
 		"Fighters", Screens.FIGHTERS, "Margin/Column/Body/Controls/MoreRow/FightersButton"
 	)
+	await _assert_opens("Shop", Screens.SHOP, "Margin/Column/Body/Controls/MoreRow/ShopButton")
 
 
 func _assert_opens(label: String, scene_path: String, button_path: String) -> void:

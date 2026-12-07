@@ -4,6 +4,14 @@ extends RefCounted
 ## `Match.Result.DEFEAT` when it gets here.
 
 
+## The trophies of all fighters together.
+static func total(per_fighter: Dictionary[String, int]) -> int:
+	var sum: int = 0
+	for fighter_trophies: int in per_fighter.values():
+		sum += fighter_trophies
+	return sum
+
+
 ## The trophies a result gives: the win number, the defeat number, or 0.
 static func change_for(outcome: Match.Result, settings: MatchSettings) -> int:
 	match outcome:

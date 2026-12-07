@@ -41,6 +41,8 @@ func _open(bot_count: int = MatchSettings.BOT_COUNT, countdown: int = 3) -> Matc
 	arena.rng.seed = SEED
 	arena.read_player_input = countdown > 0
 	placeholder.add_child(arena)
+	# The plain shot for the player: the default fighter is a Spreader that fires a fan.
+	arena.get_node("Fighter").set_type("")
 	await wait_process_frames(2)
 	return arena
 
@@ -81,6 +83,7 @@ func _record_shots(arena: MatchArena) -> Array[Vector3]:
 
 
 func test_three_bots_by_default_at_their_own_starts_without_dummies() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.select("rocko", "crystal")
 	var arena: MatchArena = await _open()
 	var bots: Array[Fighter] = arena.bots()
@@ -94,7 +97,9 @@ func test_three_bots_by_default_at_their_own_starts_without_dummies() -> void:
 		assert_eq(bot.model.skin_id, Fighters.DEFAULT_SKIN)
 		assert_eq(Vector2(bot.position.x, bot.position.z), ArenaLayout.STARTS[i + 1])
 		assert_eq(bot.health_bar().fixed_color, Combat.COLOR_RED, "a bot's bar is red")
-		assert_eq(bot.max_health, float(MatchSettings.FIGHTER_HEALTH))
+		assert_eq(
+			bot.max_health, float(Economy.stats(MatchSettings.BOT_POWER, bot.type_id)["health"])
+		)
 	assert_eq(arena.get_node("Dummies").get_child_count(), 0, "no dummies")
 	assert_false(arena.training)
 
@@ -145,12 +150,12 @@ func test_knocking_out_the_last_bot_is_a_victory_then_the_match_leaves() -> void
 	await wait_physics_frames(2)
 	assert_true(arena.fire(Vector2.RIGHT), "the player fires")
 	await wait_until(func() -> bool: return bot.health < bot.max_health, 1.0)
-	assert_eq(bot.health, bot.max_health - Combat.DAMAGE, "the player's shot hit the bot")
+	assert_eq(bot.health, bot.max_health - _player(arena).damage, "the player's shot hit the bot")
 	bot.hit(int(bot.health))
 	assert_eq(GameState.last_result["outcome"], Match.Result.VICTORY)
 	assert_eq(GameState.last_result["place"], 1)
 	assert_eq(GameState.last_result["fighter"], GameState.selected_fighter)
-	assert_eq(GameState.last_result["skin"], GameState.selected_skin())
+	assert_eq(GameState.last_result["skin"], GameState.selected_skins[GameState.selected_fighter])
 	assert_false(arena.player_can_act(), "nobody acts after the end")
 	_player(arena).hit(int(_player(arena).max_health))
 	assert_false(_player(arena).knocked_out, "the result is final: no more hits")
@@ -171,6 +176,7 @@ func test_the_player_out_with_two_bots_left_is_a_defeat_in_third_place() -> void
 
 func test_time_up_with_a_bot_left_is_a_draw() -> void:
 	GameState.match_settings.match_seconds = 3.0
+	GameState.match_settings.overtime_seconds = 0.0
 	var arena: MatchArena = await _open(1, 0)
 	var bush: Vector2 = ArenaLayout.BUSHES[3].get_center()
 	_place(_player(arena), bush)

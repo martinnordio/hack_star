@@ -24,7 +24,7 @@ func _arena(world_id: String) -> Arena:
 
 
 func _world(arena: Arena) -> Node3D:
-	if ArenaLayout.world() == Worlds.GLIMMER_ISLES:
+	if ArenaLayout.world() == Worlds.SKY_ISLANDS:
 		return arena.get_node("GlimmerIsles")
 	return arena.get_node("Canyon")
 
@@ -83,7 +83,7 @@ func test_the_canyon_birds_fly_and_flap_and_the_flags_and_the_stream_move() -> v
 
 
 func test_glimmer_isles_has_four_new_kinds_and_no_collider() -> void:
-	var arena: Arena = await _arena(Worlds.GLIMMER_ISLES)
+	var arena: Arena = await _arena(Worlds.SKY_ISLANDS)
 	var decor: GlimmerDecor = arena.get_node("GlimmerIsles/Decor")
 	var flies: CPUParticles3D = decor.get_node("Fireflies")
 	assert_true(flies.emitting, "fireflies")
@@ -95,7 +95,7 @@ func test_glimmer_isles_has_four_new_kinds_and_no_collider() -> void:
 
 
 func test_glimmer_isles_waterfalls_are_outside_and_crystals_and_islands_move() -> void:
-	var arena: Arena = await _arena(Worlds.GLIMMER_ISLES)
+	var arena: Arena = await _arena(Worlds.SKY_ISLANDS)
 	var decor: GlimmerDecor = arena.get_node("GlimmerIsles/Decor")
 	for fall: Node3D in decor.get_node("Waterfalls").get_children():
 		var at: Vector3 = fall.global_position

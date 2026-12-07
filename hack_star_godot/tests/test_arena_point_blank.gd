@@ -16,6 +16,8 @@ func before_each() -> void:
 	_arena = ARENA_SCENE.instantiate()
 	add_child_autofree(_arena)
 	_fighter = _arena.get_node("Fighter")
+	# The plain shot: the default fighter is a Spreader that fires a fan.
+	_fighter.set_type("")
 	_arena.read_player_input = false
 
 

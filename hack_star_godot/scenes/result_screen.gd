@@ -1,6 +1,7 @@
 extends Control
 ## The result screen after a match (spec 07, D10): Victory, Defeat with the place, or Time's up,
-## the player's fighter, **Play again** and **Home**. It reads `GameState.last_result`; with no
+## the player's fighter, the credits of the match ("+100 C" with the coin icon, hidden without a
+## `credits` key), **Play again** and **Home**. It reads `GameState.last_result`; with no
 ## result it goes home. The trophy part shows the reward of the match
 ## (`last_result["reward"]`): the change, the count and the bar count up; a new Prestige is
 ## celebrated.
@@ -17,9 +18,13 @@ const LOSS_COLOR: Color = Color(1.0, 0.5, 0.5)
 var _reward: Dictionary = {}
 var _count_tween: Tween
 var _celebrated: bool = false
+# The trophies the count shows now.
+var _shown: int = 0
 
 @onready var _heading: Label = $Margin/Column/Heading
 @onready var _line: Label = $Margin/Column/Line
+@onready var _credits_chip: IconChip = $Margin/Column/CreditsChip
+@onready var _world_coins_chip: IconChip = $Margin/Column/WorldCoinsChip
 @onready var _body: BoxContainer = $Margin/Column/Body
 @onready var _stage: FighterStage = $Margin/Column/Body/FighterStage
 @onready var _trophy_panel: Control = $Margin/Column/TrophyPanel
@@ -50,6 +55,7 @@ func _ready() -> void:
 	resized.connect(_arrange)
 	_arrange()
 	_show_result(result)
+	Profile.language_changed.connect(_apply_texts)
 
 
 # Wide: the fighter on the left, the buttons on the right. Tall: one column.
@@ -68,18 +74,44 @@ func _arrange() -> void:
 func _show_result(result: Dictionary) -> void:
 	match result["outcome"]:
 		Match.Result.VICTORY:
-			_heading.text = "Victory!"
 			_heading.add_theme_color_override("font_color", VICTORY_COLOR)
-			_line.text = "You are the last one standing!"
 		Match.Result.DEFEAT:
-			_heading.text = "Defeat"
 			_heading.add_theme_color_override("font_color", DEFEAT_COLOR)
-			_line.text = "You finished %s" % Match.ordinal(result["place"])
-		_:
-			_heading.text = "Time's up!"
-			_line.text = "It's a draw"
 	_stage.show_fighter(result["fighter"], result["skin"])
+	_credits_chip.visible = result.has("credits")
+	_world_coins_chip.visible = int(result.get("world_coins", 0)) > 0
 	_show_trophies(result.get("reward", {}))
+	_apply_texts()
+
+
+# Writes every text of this screen in the current language (also when the language changes).
+func _apply_texts() -> void:
+	var result: Dictionary = GameState.last_result
+	if result.is_empty():
+		return
+	var team: bool = result.get("team_size", 1) > 1
+	match result["outcome"]:
+		Match.Result.VICTORY:
+			_heading.text = Strings.t("match.victory")
+			_line.text = Strings.t("match.teamWon" if team else "match.youWon")
+		Match.Result.DEFEAT:
+			_heading.text = Strings.t("match.defeat")
+			_line.text = Strings.t(
+				"match.teamFinished" if team else "match.youFinished",
+				{"place": Match.ordinal(result["place"])}
+			)
+		_:
+			_heading.text = Strings.t("match.timeUp")
+			_line.text = Strings.t("match.draw")
+	_credits_chip.text = Strings.t("match.credits", {"credits": result.get("credits", 0)})
+	_world_coins_chip.text = Strings.t(
+		"worlds.resultCoins", {"coins": int(result.get("world_coins", 0))}
+	)
+	_play_again_button.text = Strings.t("match.playAgain")
+	_home_button.text = Strings.t("match.home")
+	if not _reward.is_empty():
+		_prestige_label.text = Strings.t("match.prestige", {"level": _reward["prestige_after"]})
+		_write_change()
 
 
 func _show_trophies(reward: Dictionary) -> void:
@@ -90,7 +122,6 @@ func _show_trophies(reward: Dictionary) -> void:
 	var after: int = reward["after"]
 	_bar.min_value = Prestige.floor_of(after)
 	_bar.max_value = Prestige.next_at(after)
-	_prestige_label.text = "PRESTIGE %d!" % reward["prestige_after"]
 	_badge.show_for_trophies(after)
 	_apply_count(0.0)
 	_count_tween = create_tween()
@@ -110,8 +141,9 @@ func finish_count() -> void:
 func _apply_count(progress: float) -> void:
 	var before: int = _reward["before"]
 	var after: int = _reward["after"]
-	var shown: int = roundi(lerpf(before, after, progress))
-	_change_label.text = "%+d trophies" % (shown - before)
+	_shown = roundi(lerpf(before, after, progress))
+	var shown: int = _shown
+	_write_change()
 	var change_color: Color = Color.WHITE
 	if shown > before:
 		change_color = GAIN_COLOR
@@ -123,6 +155,12 @@ func _apply_count(progress: float) -> void:
 	if not _celebrated and _reward["prestige_after"] > _reward["prestige_before"]:
 		if shown >= Prestige.floor_of(after):
 			_celebrate()
+
+
+func _write_change() -> void:
+	_change_label.text = Strings.t(
+		"match.trophies", {"change": "%+d" % (_shown - int(_reward["before"]))}
+	)
 
 
 func _celebrate() -> void:
@@ -140,8 +178,16 @@ func _celebrate() -> void:
 
 
 func _on_play_again_pressed() -> void:
-	Screens.go_to(Screens.MATCH)
+	if not GameState.last_result.get("room", false):
+		Screens.go_to(Screens.MATCH)
+		return
+	# A room match: back to the lobby; the host tells the friends, who wait there.
+	if RoomClient.role == RoomClient.Role.HOST:
+		RoomClient.send(RoomProtocol.lobby())
+	Screens.go_to(Screens.LOBBY)
 
 
 func _on_home_pressed() -> void:
+	if GameState.last_result.get("room", false):
+		RoomClient.leave()
 	Screens.go_home()

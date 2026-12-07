@@ -45,12 +45,14 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HeadingLabel"
-text = "Fighter"
 horizontal_alignment = 1
 
-[node name="Balance" type="Control" parent="Margin/Column/Header"]
+[node name="CreditsChip" parent="Margin/Column/Header" instance=ExtResource("6_chip")]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
+size_flags_vertical = 4
+icon_name = "coin"
+text = "0"
 
 [node name="Body" type="BoxContainer" parent="Margin/Column"]
 layout_mode = 2
@@ -70,15 +72,28 @@ layout_mode = 2
 [node name="Details" type="VBoxContainer" parent="Margin/Column/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 4
 alignment = 1
 
 [node name="RarityLabel" type="Label" parent="Margin/Column/Body/Details"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "Rare"
 horizontal_alignment = 1
 uppercase = true
+
+[node name="TypeLabel" type="Label" parent="Margin/Column/Body/Details"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.84, 0.97, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="UnlockedLabel" type="Label" parent="Margin/Column/Body/StageFrame"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Stats" type="HFlowContainer" parent="Margin/Column/Body/Details"]
 layout_mode = 2
@@ -96,6 +111,17 @@ icon_name = "bolt"
 icon_color = Color(1, 0.6, 0.15, 1)
 text = "1 / 11"
 
+[node name="HealthChip" parent="Margin/Column/Body/Details/Stats" instance=ExtResource("6_chip")]
+layout_mode = 2
+icon_name = "heart"
+icon_color = Color(1, 0.35, 0.4, 1)
+text = "3200"
+
+[node name="DamageChip" parent="Margin/Column/Body/Details/Stats" instance=ExtResource("6_chip")]
+layout_mode = 2
+icon_name = "sword"
+icon_color = Color(0.7, 0.85, 1, 1)
+text = "480"
 [node name="PrestigeBadge" parent="Margin/Column/Body/Details/Stats" instance=ExtResource("4_badge")]
 layout_mode = 2
 size_flags_vertical = 4
@@ -103,18 +129,84 @@ size_flags_vertical = 4
 [node name="SkinsLabel" type="Label" parent="Margin/Column/Body/Details"]
 layout_mode = 2
 theme_type_variation = &"RarityLabel"
-text = "Skins"
 horizontal_alignment = 1
 
-[node name="SkinRow" type="HFlowContainer" parent="Margin/Column/Body/Details"]
+[node name="SkinScroll" type="ScrollContainer" parent="Margin/Column/Body/Details"]
 layout_mode = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 14
+vertical_scroll_mode = 0
+
+[node name="SkinRow" type="HBoxContainer" parent="Margin/Column/Body/Details/SkinScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
 alignment = 1
 
+[node name="SkinActions" type="HFlowContainer" parent="Margin/Column/Body/Details"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+alignment = 1
+
+[node name="ChangeButton" type="Button" parent="Margin/Column/Body/Details/SkinActions"]
+visible = false
+custom_minimum_size = Vector2(200, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="MakeSkinButton" type="Button" parent="Margin/Column/Body/Details/SkinActions"]
+visible = false
+custom_minimum_size = Vector2(200, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_font_sizes/font_size = 24
+
+[node name="ChangeSkinButton" type="Button" parent="Margin/Column/Body/Details/SkinActions"]
+visible = false
+custom_minimum_size = Vector2(200, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_font_sizes/font_size = 24
+
+[node name="UnlockButton" type="Button" parent="Margin/Column/Body/Details"]
+visible = false
+custom_minimum_size = Vector2(320, 76)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BlueButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="UpgradeButton" type="Button" parent="Margin/Column/Body/Details"]
+custom_minimum_size = Vector2(320, 76)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BlueButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
 [node name="SelectButton" type="Button" parent="Margin/Column/Body/Details"]
-custom_minimum_size = Vector2(320, 100)
+custom_minimum_size = Vector2(320, 76)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"GreenButton"
-text = "Select"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="BuySkinButton" type="Button" parent="Margin/Column/Body/Details"]
+visible = false
+custom_minimum_size = Vector2(320, 76)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BlueButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="InactiveLabel" type="Label" parent="Margin/Column/Body/Details"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3

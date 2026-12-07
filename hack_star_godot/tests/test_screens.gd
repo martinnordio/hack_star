@@ -13,7 +13,9 @@ func test_each_screen_constant_names_an_existing_scene() -> void:
 		Screens.HACK,
 		Screens.QR,
 		Screens.MATCH,
-		Screens.RESULT
+		Screens.RESULT,
+		Screens.SHOP,
+		Screens.WORLDS
 	]:
 		assert_true(ResourceLoader.exists(path), "%s exists" % path)
 		assert_true(load(path) is PackedScene, "%s is a scene" % path)

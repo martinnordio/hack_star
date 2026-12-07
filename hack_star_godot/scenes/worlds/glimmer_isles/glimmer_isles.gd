@@ -22,6 +22,9 @@ const CRYSTAL_HEIGHT: float = Canyon.ROCK_HEIGHT
 const FLOOR_THICKNESS: float = Canyon.FLOOR_THICKNESS
 ## The crystal clusters stand on rock plinths this high (where the scatter puts them).
 const PLINTH_HEIGHT: float = 0.25
+## How far around a broken ridge or fern patch the baked parts are hidden too.
+const CRYSTAL_MARGIN: float = 0.2
+const FERN_MARGIN: float = 0.3
 const TILE_SIZE: float = 2.0
 const PATH_STEP: float = 1.1
 ## The same island every time.
@@ -94,11 +97,41 @@ func apply_variation(variation_id: String) -> void:
 	_decor.apply_variation(variation)
 
 
+## Breaks the crystal ridges and the fern patches apart (spec 11, S6, D11), once, in overtime:
+## `removed` is what `ArenaLayout.remove_cover()` returned. The ridge blocks and the fern grounds
+## are freed, the baked crystal clusters, ferns and small mushrooms that stand on them are hidden,
+## and `effects` (if any) plays a debris burst for each in its colour. The border stays.
+func break_cover(removed: Dictionary, effects: ArenaEffects) -> void:
+	var ridges: Array[Rect2] = []
+	ridges.assign(removed.get("walls", []))
+	var patches: Array[Rect2] = []
+	patches.assign(removed.get("bushes", []))
+	CoverBreak.free_bodies(walls)
+	_painted = CoverBreak.free_role(_painted, "fern_ground")
+	for child: Node in _baked.get_children():
+		var instances: MultiMeshInstance3D = child
+		var kind: String = instances.get_meta("kind")
+		if kind == "crystal_cluster":
+			CoverBreak.hide_inside(instances, ridges, CRYSTAL_MARGIN)
+		elif kind == "glow_fern" or kind == "small_mushroom":
+			CoverBreak.hide_inside(instances, patches, FERN_MARGIN)
+	if effects == null:
+		return
+	for ridge: Rect2 in ridges:
+		var at: Vector2 = ridge.get_center()
+		var color: Color = GlimmerLooks.color("plinth", variation)
+		effects.play(ArenaEffects.DEBRIS, Vector3(at.x, CRYSTAL_HEIGHT / 2.0, at.y), color)
+	for patch: Rect2 in patches:
+		var at: Vector2 = patch.get_center()
+		var color: Color = GlimmerLooks.color("fern_ground", variation)
+		effects.play(ArenaEffects.DEBRIS, Vector3(at.x, 0.5, at.y), color)
+
+
 ## Height of a wall of `ArenaLayout.walls()` (by index), as in the canyon.
 static func wall_height(index: int) -> float:
 	if index >= ArenaLayout.border_count():
 		return CRYSTAL_HEIGHT
-	if ArenaLayout.walls()[index].end.y >= ArenaLayout.SIZE.y / 2.0:
+	if ArenaLayout.walls()[index].end.y >= ArenaLayout.size().y / 2.0:
 		return CAMERA_SIDE_WALL_HEIGHT
 	return WALL_HEIGHT
 
@@ -186,7 +219,7 @@ static func _sky_color(role: String) -> Color:
 
 
 func _build_floor() -> void:
-	var size: Vector2 = ArenaLayout.SIZE
+	var size: Vector2 = ArenaLayout.size()
 	floor_body.position = Vector3(0.0, -FLOOR_THICKNESS / 2.0, 0.0)
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	shape.name = "Collision"
@@ -306,7 +339,7 @@ func _build_path() -> void:
 	stone.radial_segments = 8
 	stone.rings = 1
 	var transforms: Array[Transform3D] = []
-	var half: Vector2 = ArenaLayout.SIZE / 2.0 - Vector2(1.5, 1.5)
+	var half: Vector2 = ArenaLayout.size() / 2.0 - Vector2(1.5, 1.5)
 	var lines: Array[Array] = [
 		[Vector2(0.0, half.y), Vector2(0.0, -half.y)], [Vector2(-half.x, 0.0), Vector2(half.x, 0.0)]
 	]

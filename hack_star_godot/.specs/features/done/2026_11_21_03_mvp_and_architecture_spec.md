@@ -138,12 +138,12 @@ names and logos are copyrighted and are not used.
 | F3 | Graphics demo: one fighter runs and shoots in an animated 3D arena | [graphics demo](2026_11_21_06_graphics_demo_spec.md) | ✅ |
 | F4 | First real match: last fighter standing against bots, win or lose | [first match](2026_11_21_07_first_match_spec.md) | ✅ |
 | F5 | Trophies after each match and Prestige levels, saved between visits | [trophies](2026_11_21_08_trophies_spec.md) | ✅ |
-| F6 | Unlock fighters with credits; power levels change health and damage | [unlock and upgrade](../2026_11_22_09_unlock_and_upgrade_spec.md) | later |
-| F7 | Skins shop | [skins shop](../2026_11_22_10_skins_shop_spec.md) | later |
-| F8 | Overtime (one more minute without walls) and a Settings screen for bot level and number of bots | [overtime and match options](../2026_11_22_11_overtime_and_match_options_spec.md) | later |
-| F9 | More fighters (10) with fighter types and different attacks | [more fighters](../2026_11_22_13_more_fighters_spec.md) | later |
-| F10 | Super, Hypercharge and the HYPERCHARGE hack code | [super and hypercharge](../2026_11_22_12_super_and_hypercharge_spec.md) | later |
-| F11 | Play with up to 2 friends on their own devices | [play with friends](../2026_11_22_14_play_with_friends_spec.md) | later |
+| F6 | Unlock fighters with credits; power levels change health and damage | [unlock and upgrade](2026_11_22_09_unlock_and_upgrade_spec.md) | later |
+| F7 | Skins shop | [skins shop](2026_11_22_10_skins_shop_spec.md) | later |
+| F8 | Overtime (one more minute without walls) and a Settings screen for bot level and number of bots | [overtime and match options](2026_11_22_11_overtime_and_match_options_spec.md) | later |
+| F9 | More fighters (10) with fighter types and different attacks | [more fighters](2026_11_22_13_more_fighters_spec.md) | later |
+| F10 | Super, Hypercharge and the HYPERCHARGE hack code | [super and hypercharge](2026_11_22_12_super_and_hypercharge_spec.md) | later |
+| F11 | Play with up to 2 friends on their own devices | [play with friends](2026_11_22_14_play_with_friends_spec.md) | later |
 | F12 | A second mode (Gem Grab or another, Mattia to choose) | — | later |
 | F13 | Bug fixes: created-fighter creation, account-tab sync, timed hack status and room identity | [bug fixes](2026_11_21_16_bug_fixes_spec.md) | only the fixes that fit what is built (its S0) |
 

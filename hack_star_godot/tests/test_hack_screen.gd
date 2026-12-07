@@ -47,8 +47,8 @@ func _answer(status: int, body: String) -> void:
 
 func _listed(screen: Control) -> Array[String]:
 	var texts: Array[String] = []
-	for row: Label in screen.get_node(LIST_PATH).get_children():
-		texts.append(row.text)
+	for row: Control in screen.get_node(LIST_PATH).get_children():
+		texts.append((row.get_node("Title") as Label).text)
 	return texts
 
 
@@ -63,6 +63,14 @@ func test_a_correct_code_unlocks_lists_and_saves_the_hack() -> void:
 	assert_eq(screen.get_node(EDIT_PATH).text, "", "the code is cleared")
 	assert_eq(_saved_hacks(), [Hacks.UNLOCK_ALL], "saved")
 	assert_not_null(screen.get_node_or_null("Stars"), "the celebration plays")
+
+
+func test_the_creator_code_is_accepted_and_lasts_3_days() -> void:
+	_answer(200, '{"id": "creator", "code": "CREATOR", "name": "Creator"}')
+	var screen: Control = _show_screen()
+	await screen.submit("creator")
+	assert_true(GameState.has_hack(Hacks.CREATOR))
+	assert_eq(_listed(screen), ["Creator · 3 days left"])
 
 
 func test_an_unknown_code_changes_nothing() -> void:
@@ -249,7 +257,6 @@ func test_the_code_of_a_qr_link_is_redeemed_when_the_screen_opens() -> void:
 
 
 func _saved_hacks() -> Array[String]:
-	var text: String = FileAccess.get_file_as_string(TEST_SAVE)
 	var hacks: Array[String] = []
-	hacks.assign(SaveData.from_json(text, GameState.now())["hacks"].keys())
+	hacks.assign(SaveFiles.read(TEST_SAVE, int(GameState.clock.call()))["hacks"].keys())
 	return hacks

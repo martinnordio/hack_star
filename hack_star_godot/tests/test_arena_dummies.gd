@@ -10,6 +10,8 @@ var _arena: Node3D
 func before_each() -> void:
 	_arena = ARENA_SCENE.instantiate()
 	add_child_autofree(_arena)
+	# The plain shot: the default fighter is a Spreader that fires a fan.
+	_arena.get_node("Fighter").set_type("")
 
 
 func _dummies() -> Array[Node]:

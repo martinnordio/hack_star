@@ -20,7 +20,7 @@ func _show(fighter_id: String) -> Control:
 
 
 func _skin_button(screen: Control, skin_name: String) -> SkinButton:
-	return screen.get_node(BODY + "/Details/SkinRow").get_node(skin_name)
+	return screen.get_node(BODY + "/Details/SkinScroll/SkinRow").get_node(skin_name)
 
 
 func _select(screen: Control) -> Button:
@@ -55,11 +55,14 @@ func test_shows_the_fighter_and_its_values() -> void:
 
 func test_one_button_per_skin_with_its_rarity() -> void:
 	var screen: Control = _show("blaze")
-	var row: Node = screen.get_node(BODY + "/Details/SkinRow")
-	assert_eq(row.get_child_count(), 3)
+	var row: Node = screen.get_node(BODY + "/Details/SkinScroll/SkinRow")
+	assert_eq(row.get_child_count(), 6)
 	assert_eq(_skin_button(screen, "Default").text, "Default")
-	assert_eq(_skin_button(screen, "Lava").text, "Lava\nEpic")
-	assert_eq(_skin_button(screen, "Phoenix").text, "Phoenix\nLegendary")
+	for skin_name: String in ["Lava", "Phoenix"]:
+		var button: SkinButton = _skin_button(screen, skin_name)
+		var rarity: String = Fighters.get_skin("blaze", button.skin_id)["rarity"]
+		var price: int = GameState.skin_price("blaze", button.skin_id)
+		assert_eq(button.text, "%s\n%s\n%d C" % [skin_name, rarity, price])
 
 
 func test_only_the_legendary_skin_has_the_gold_frame() -> void:
@@ -81,7 +84,9 @@ func test_every_skin_has_its_picture_in_a_frame_of_its_rarity_colour() -> void:
 			GameState.pictures[FighterPictures.key(fighter_id, skin["id"])] = texture
 			textures[skin["id"]] = texture
 		var screen: Control = _show(fighter_id)
-		for button: SkinButton in screen.get_node(BODY + "/Details/SkinRow").get_children():
+		for button: SkinButton in (
+			screen.get_node(BODY + "/Details/SkinScroll/SkinRow").get_children()
+		):
 			assert_eq(button.icon, textures[button.skin_id], "%s picture" % button.skin_id)
 			var rarity: String = Fighters.get_skin(fighter_id, button.skin_id)["rarity"]
 			if rarity.is_empty():
@@ -112,6 +117,7 @@ func test_a_click_or_a_touch_on_a_skin_previews_it() -> void:
 
 
 func test_starts_on_the_chosen_skin() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.select("rocko", "crystal")
 	var screen: Control = _show("rocko")
 	assert_true(_skin_button(screen, "Crystal").button_pressed)
@@ -120,6 +126,7 @@ func test_starts_on_the_chosen_skin() -> void:
 
 
 func test_clicking_crystal_and_select_chooses_rocko_and_goes_home() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.viewed_fighter = "rocko"
 	var opened: Dictionary = await UiInput.open(self, SCREEN)
 	var screen: Control = opened["screen"]
@@ -128,7 +135,7 @@ func test_clicking_crystal_and_select_chooses_rocko_and_goes_home() -> void:
 	var shown: Node = await UiInput.settle(self, opened)
 	assert_eq(shown.scene_file_path, Screens.HOME)
 	assert_eq(GameState.selected_fighter, "rocko")
-	assert_eq(GameState.selected_skin(), "crystal")
+	assert_eq(GameState.selected_skins[GameState.selected_fighter], "crystal")
 	await UiInput.close(self, shown)
 	var home: Control = autofree(HOME.instantiate())
 	add_child(home)
@@ -138,6 +145,7 @@ func test_clicking_crystal_and_select_chooses_rocko_and_goes_home() -> void:
 
 
 func test_touching_select_chooses_the_fighter_and_goes_home() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("turbo", "neon"))
 	GameState.viewed_fighter = "turbo"
 	var opened: Dictionary = await UiInput.open(self, SCREEN)
 	var screen: Control = opened["screen"]
@@ -146,7 +154,7 @@ func test_touching_select_chooses_the_fighter_and_goes_home() -> void:
 	var shown: Node = await UiInput.settle(self, opened)
 	assert_eq(shown.scene_file_path, Screens.HOME)
 	assert_eq(GameState.selected_fighter, "turbo")
-	assert_eq(GameState.selected_skin(), "neon")
+	assert_eq(GameState.selected_skins[GameState.selected_fighter], "neon")
 	await UiInput.close(self, shown)
 
 
@@ -172,6 +180,7 @@ func test_a_locked_fighter_cannot_be_selected() -> void:
 
 
 func test_the_choice_stays_after_the_arena_and_back() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("turbo", "neon"))
 	GameState.select("turbo", "neon")
 	var shown: Node = await _scene_after(
 		func(_placeholder: Node) -> void: Screens.go_to(Screens.ARENA)
@@ -181,7 +190,7 @@ func test_the_choice_stays_after_the_arena_and_back() -> void:
 	shown = await _scene_after(func(_placeholder: Node) -> void: Screens.go_home())
 	assert_eq(shown.scene_file_path, Screens.HOME)
 	assert_eq(GameState.selected_fighter, "turbo")
-	assert_eq(GameState.selected_skin(), "neon")
+	assert_eq(GameState.selected_skins[GameState.selected_fighter], "neon")
 	shown.queue_free()
 	await wait_process_frames(1)
 

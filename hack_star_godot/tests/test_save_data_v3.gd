@@ -3,7 +3,9 @@ extends GutTest
 
 const NOW: int = 1_764_000_000
 const LATER: int = NOW + 3600
-const PROGRESS: Dictionary = {"credits": 500, "selected_fighter": "luna", "unlocked": ["luna"]}
+const PROGRESS: Dictionary = {
+	"credits": 500, "selected_fighter": "luna", "unlocked": ["luna"], "owned_skins": []
+}
 
 
 func test_the_file_has_version_3_with_each_hack_its_until_and_the_revision() -> void:

@@ -11,12 +11,12 @@ const TEST_SAVE: String = "user://test/drawn_fighter_save.json"
 ## The six original fighters as they were before any drawn fighter: id, name, rarity, skins,
 ## start trophies, start power level, unlocked at the start.
 const ORIGINALS: Array[Array] = [
-	["blaze", "Blaze", "Rare", 3, 1240, 7, true],
-	["rocko", "Rocko", "Rare", 2, 420, 4, true],
-	["turbo", "Turbo", "Super Rare", 2, 85, 2, true],
-	["frosty", "Frosty", "Epic", 2, 0, 1, false],
-	["luna", "Luna", "Mythic", 3, 0, 1, false],
-	["pixel", "Pixel", "Legendary", 2, 0, 1, false],
+	["blaze", "Blaze", "Rare", 6, 1240, 7, true],
+	["rocko", "Rocko", "Rare", 5, 420, 4, true],
+	["turbo", "Turbo", "Super Rare", 5, 85, 2, true],
+	["frosty", "Frosty", "Epic", 5, 0, 1, false],
+	["luna", "Luna", "Mythic", 6, 0, 1, false],
+	["pixel", "Pixel", "Legendary", 5, 0, 1, false],
 ]
 
 var _previous: Node
@@ -36,6 +36,15 @@ func after_each() -> void:
 		_previous = null
 		await wait_process_frames(1)
 	GameState.reset()
+
+
+## The fighters that are not drawn, pictures or shape fighters (the six originals).
+func _is_original(fighter: Dictionary) -> bool:
+	return (
+		not fighter.get("drawn", false)
+		and not fighter.get("cutout", false)
+		and not fighter.get("shapes", false)
+	)
 
 
 ## The drawn fighters' ids; with none, the test passes with a note (nothing to check).
@@ -62,13 +71,11 @@ func _model(fighter_id: String) -> FighterModel:
 	return model
 
 
-## Loads a save file with this content as a new game start would.
-func _load_save(data: Dictionary) -> void:
+## Loads a save file with this progress as a new game start would.
+func _load_save(progress: Dictionary) -> void:
 	var player_save: String = GameState.save_path
 	GameState.save_path = TEST_SAVE
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string(JSON.stringify(data))
-	file.close()
+	SaveFiles.write(TEST_SAVE, progress)
 	GameState.load_saved()
 	GameState.save_path = player_save
 	DirAccess.remove_absolute(TEST_SAVE)
@@ -104,7 +111,9 @@ func test_every_drawn_fighter_has_one_look_file_and_every_look_file_a_drawn_figh
 		assert_eq(
 			DrawnFighters.has(fighter["id"]), drawn, "%s: a look file if drawn" % fighter["id"]
 		)
-		var shapes: bool = not drawn and not fighter.get("cutout", false)
+		var shapes: bool = (
+			not drawn and not fighter.get("cutout", false) and not fighter.get("shapes", false)
+		)
 		assert_eq(FighterModel.LOOKS.has(fighter["id"]), shapes, fighter["id"])
 	for fighter_id: String in DrawnFighters.MODELS:
 		assert_true(Fighters.get_fighter(fighter_id).get("drawn", false), fighter_id)
@@ -125,7 +134,7 @@ func test_every_drawn_fighter_builds_with_the_parts_of_its_drawing() -> void:
 
 func test_an_old_save_without_the_drawn_fighters_gets_them_unlocked() -> void:
 	var progress: Dictionary = {"unlocked": ["blaze", "rocko", "turbo"], "credits": 10}
-	_load_save({"version": 2, "hacks": [], "progress": progress})
+	_load_save(progress)
 	assert_eq(GameState.credits, 10, "the old save is read")
 	for fighter_id: String in _drawn_ids():
 		assert_true(GameState.is_unlocked(fighter_id), fighter_id)
@@ -140,7 +149,7 @@ func test_a_save_that_chose_a_removed_drawn_fighter_falls_back_to_the_default() 
 		"credits": 42,
 		"selected_skins": {"removedbolt": "default"},
 	}
-	_load_save({"version": 3, "revision": 1, "hacks": [], "progress": progress})
+	_load_save(progress)
 	assert_eq(GameState.selected_fighter, SampleProgress.SELECTED_FIGHTER, "the default fighter")
 	assert_false(GameState.trophies.has("removedbolt"), "the removed fighter is dropped")
 	assert_false("removedbolt" in GameState.unlocked)
@@ -153,7 +162,7 @@ func test_a_save_that_chose_a_removed_drawn_fighter_falls_back_to_the_default() 
 func test_drawn_fighters_change_no_other_fighter() -> void:
 	var originals: Array[Dictionary] = []
 	for fighter: Dictionary in Fighters.LIST:
-		if not fighter.get("drawn", false) and not fighter.get("cutout", false):
+		if _is_original(fighter):
 			originals.append(fighter)
 	assert_eq(originals.size(), ORIGINALS.size())
 	for index: int in ORIGINALS.size():

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/hack_screen.gd" id="1_hack"]
 [ext_resource type="PackedScene" path="res://scenes/ui/back_button.tscn" id="2_back"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="9_background"]
+[ext_resource type="Script" path="res://scenes/ui/screen_header.gd" id="10_header"]
 
 [sub_resource type="StyleBoxFlat" id="Dialog_panel"]
 content_margin_left = 16.0
@@ -41,6 +42,7 @@ theme_override_constants/separation = 16
 
 [node name="Header" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
+script = ExtResource("10_header")
 
 [node name="BackButton" parent="Margin/Column/Header" instance=ExtResource("2_back")]
 layout_mode = 2
@@ -49,7 +51,6 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HeadingLabel"
-text = "Hack"
 horizontal_alignment = 1
 
 [node name="Balance" type="Control" parent="Margin/Column/Header"]
@@ -75,25 +76,21 @@ theme_override_constants/separation = 16
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "Type a code"
 max_length = 100
 
 [node name="UseButton" type="Button" parent="Margin/Column/Scroll/Content/CodeRow"]
 custom_minimum_size = Vector2(260, 80)
 layout_mode = 2
 theme_type_variation = &"GreenButton"
-text = "Use code"
 
 [node name="ScanButton" type="Button" parent="Margin/Column/Scroll/Content"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 theme_type_variation = &"BlueButton"
-text = "Scan QR code"
 
 [node name="ScanHint" type="Label" parent="Margin/Column/Scroll/Content"]
 visible = false
 layout_mode = 2
-text = "Camera scanning works in the browser version — type the code here"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -108,10 +105,19 @@ autowrap_mode = 3
 [node name="ActiveTitle" type="Label" parent="Margin/Column/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = &"SubheadingLabel"
-text = "Active hacks"
 horizontal_alignment = 1
 
 [node name="ActiveList" type="VBoxContainer" parent="Margin/Column/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="WorldTitle" type="Label" parent="Margin/Column/Scroll/Content"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="WorldList" type="VBoxContainer" parent="Margin/Column/Scroll/Content"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
@@ -120,16 +126,11 @@ custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 theme_type_variation = &"PinkButton"
 disabled = true
-text = "Turn all hacks off"
 
 [node name="QrButton" type="Button" parent="Margin/Column/Scroll/Content"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-text = "QR codes"
 
 [node name="ConfirmDialog" type="ConfirmationDialog" parent="."]
 theme_override_styles/panel = SubResource("Dialog_panel")
-title = "Turn all hacks off?"
-ok_button_text = "Turn off"
-dialog_text = "Turn all hacks off?"
-cancel_button_text = "Cancel"
+dialog_autowrap = true

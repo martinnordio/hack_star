@@ -13,6 +13,8 @@ func test_infinity_and_opensesame_last_3_days_and_power22_for_ever() -> void:
 	assert_eq(Hacks.duration_seconds(Hacks.POWER22), Hacks.FOREVER)
 	assert_true(Hacks.is_timed(Hacks.INFINITE_CREDITS))
 	assert_true(Hacks.is_timed(Hacks.UNLOCK_ALL))
+	assert_eq(Hacks.duration_seconds(Hacks.CREATOR), Hacks.TIMED_SECONDS, "CREATOR lasts 3 days")
+	assert_eq(Hacks.until_for(Hacks.CREATOR, NOW), NOW + 3 * DAY)
 	assert_false(Hacks.is_timed(Hacks.POWER22))
 
 

@@ -173,7 +173,7 @@ kids use, so adults can understand them. This is F1 / Spec 1 in
   that saves (05 or 08, `docs/architecture.md`). _(added 2026-11-21: the Godot game saves
   nothing yet.)_
 - **S14 — Language:** All new text is in English; translations come with
-  [spec 15](../2026_11_22_15_accounts_fighters_and_languages_spec.md). _(added 2026-11-21: the
+  [spec 15](2026_11_22_15_accounts_fighters_and_languages_spec.md). _(added 2026-11-21: the
   Godot game has no languages yet, `docs/architecture.md`.)_
 
 ### Vocabulary for the info page
@@ -544,9 +544,9 @@ Started: 2026-11-21 17:01
 | Save the chosen fighter, skin and progress between visits | Nothing is saved yet; the first saving spec defines the file (D4, S13) | [05 Hack codes](2026_11_21_05_hack_codes_spec.md) / [08 Trophies](2026_11_21_08_trophies_spec.md) |
 | The selected fighter and skin in the arena | The arena keeps spec 01's fighter (D6) | [06 Graphics demo](2026_11_21_06_graphics_demo_spec.md) (its S2) |
 | **Hack** button on the home screen | F2 | [05 Hack codes](2026_11_21_05_hack_codes_spec.md) (its S1) |
-| Unlocking fighters with credits | F6 | [09 Unlock and upgrade](../2026_11_22_09_unlock_and_upgrade_spec.md) |
-| Music and sound effects with a mute button | Left out of this spec (Open questions) | [17 Fighter studio, saves and music](../2026_11_22_17_fighter_studio_saves_and_music_spec.md) |
-| Translations of the new text | English only (S14, D11) | [15 Accounts, fighters and languages](../2026_11_22_15_accounts_fighters_and_languages_spec.md) |
+| Unlocking fighters with credits | F6 | [09 Unlock and upgrade](2026_11_22_09_unlock_and_upgrade_spec.md) |
+| Music and sound effects with a mute button | Left out of this spec (Open questions) | [17 Fighter studio, saves and music](2026_11_22_17_fighter_studio_saves_and_music_spec.md) |
+| Translations of the new text | English only (S14, D11) | [15 Accounts, fighters and languages](2026_11_22_15_accounts_fighters_and_languages_spec.md) |
 | Play-test on a real iPad and phone (touch, ≥ 30 fps on home and the list) | Needs a person with the devices (spec 03, D6) | the author, before spec 08 is closed |
 
 ---

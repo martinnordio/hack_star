@@ -67,6 +67,23 @@ func test_healing_never_goes_above_full_health() -> void:
 	assert_eq(Combat.heal(3150.0, full, 9.0, 1.0, 3.0, 0.13), full)
 
 
+func test_in_blast_lists_the_points_within_the_radius() -> void:
+	var points: Array[Vector2] = [
+		Vector2(1.0, 0.0), Vector2(3.0, 0.0), Vector2(0.0, 1.4), Vector2.ONE * 5.0
+	]
+	assert_eq(Combat.in_blast(Vector2.ZERO, 1.4, points), [0, 2] as Array[int])
+	assert_eq(Combat.in_blast(Vector2.ZERO, 3.0, points), [0, 1, 2] as Array[int])
+	assert_eq(Combat.in_blast(Vector2.ZERO, 0.5, points).size(), 0)
+	var none: Array[Vector2] = []
+	assert_eq(Combat.in_blast(Vector2.ZERO, 3.0, none).size(), 0)
+
+
+func test_a_dash_touches_a_fighter_within_one_metre() -> void:
+	assert_true(Combat.dash_contact(0.4))
+	assert_true(Combat.dash_contact(Combat.DASH_CONTACT_DISTANCE))
+	assert_false(Combat.dash_contact(Combat.DASH_CONTACT_DISTANCE + 0.1))
+
+
 func test_a_longer_cooldown_fires_later() -> void:
 	var slow: float = Combat.COOLDOWN * MatchSettings.level("easy")["cooldown"]
 	assert_false(Combat.can_fire(1.0 + Combat.COOLDOWN, 1.0, slow))

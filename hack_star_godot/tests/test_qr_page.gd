@@ -8,7 +8,8 @@ const LIST_BODY: String = (
 	'[{"id": "infinite_credits", "code": "INFINITY", "name": "Unlimited credits"},'
 	+ '{"id": "hypercharge", "code": "HYPERCHARGE", "name": "Hypercharge"},'
 	+ '{"id": "unlock_all", "code": "OPENSESAME", "name": "Unlock everything"},'
-	+ '{"id": "power22", "code": "POWER22", "name": "Power 22"}]'
+	+ '{"id": "power22", "code": "POWER22", "name": "Power 22"},'
+	+ '{"id": "creator", "code": "CREATOR", "name": "Creator"}]'
 )
 
 
@@ -26,6 +27,7 @@ func _show_page() -> Control:
 	var page: Control = autofree(QR_PAGE.instantiate())
 	page.save_folder = SAVE_FOLDER
 	add_child(page)
+	page.submit_password(QrPassword.PASSWORD)
 	await wait_process_frames(2)
 	return page
 
@@ -34,10 +36,13 @@ func test_each_known_hack_has_a_row_with_name_code_and_a_big_picture() -> void:
 	_answer(200, LIST_BODY)
 	var page: Control = await _show_page()
 	var rows: Node = page.get_node(ROWS_PATH)
-	assert_eq(rows.get_child_count(), 3, "hypercharge from the server is not shown")
-	assert_null(rows.get_node_or_null("HYPERCHARGE"))
+	assert_eq(rows.get_child_count(), 5, "the five hacks of the list")
 	var expected: Dictionary = {
-		"INFINITY": "Unlimited credits", "OPENSESAME": "Unlock everything", "POWER22": "Power 22"
+		"INFINITY": "Unlimited credits",
+		"OPENSESAME": "Unlock everything",
+		"POWER22": "Power 22",
+		"HYPERCHARGE": "Hypercharge",
+		"CREATOR": "Creator",
 	}
 	for code: String in expected:
 		var row: Node = rows.get_node(code)

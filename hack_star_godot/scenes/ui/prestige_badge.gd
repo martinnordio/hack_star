@@ -9,4 +9,4 @@ extends PanelContainer
 func show_for_trophies(trophies: int) -> void:
 	var level: int = Prestige.level(trophies)
 	visible = level >= 1
-	_label.text = "Prestige %d" % level
+	_label.text = Strings.t("fighters.prestige", {"level": level})

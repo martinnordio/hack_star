@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Godot specs 09–18 · short summary</title>
+<style>
+  body { margin: 0; padding: 1.5rem; font: 15px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; color: #1a1d21; background: #f7f8fa; }
+  main { max-width: 1000px; margin: 0 auto; }
+  h1 { border-left: 5px solid #2563eb; padding-left: 0.75rem; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 0.9rem; }
+  th, td { border: 1px solid #d5d9e0; padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: #f7f8fa; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; font-variant-ligatures: none; }
+  a { color: #1d4ed8; }
+  .note { background: #fff8e1; border: 1px solid #f0d27a; padding: 0.6rem 0.9rem; border-radius: 6px; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e6e8eb; background: #111418; } table { background: #1a1e24; }
+    th { background: #111418; } th, td { border-color: #343a44; } a { color: #6ea2ff; }
+    .note { background: #2a2411; border-color: #6b5a1e; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Godot specs 09–18 · short summary</h1>
+  <p>Branch <code>feature/godot-unlock-to-worlds</code> (one branch for all nine specs, by the author's request), based on <code>main</code> at <code>4dd77a5</code>.
+     About 670 files, +60 000 lines, all in <code>hack_star_godot/</code> (the Python server and the Svelte UI are unchanged).
+     Last full run: 229 test scripts, 2075 tests, 0 failing; lint, web export and the rooms end-to-end test (6/6) pass.</p>
+  <p class="note"><strong>This is not a code review.</strong> The specs were closed without the review stage. This page only says what was built.
+     Headless tests cannot render, so looks (worlds, fighters, skins, creator parts) were checked by structure and budgets only, not by eye.</p>
+
+  <table>
+    <thead><tr><th>Spec</th><th>What was built</th><th>Steps</th></tr></thead>
+    <tbody>
+      <tr><td><a href="../features/done/2026_11_22_09_unlock_and_upgrade_spec.md">09 Unlock and Upgrade</a></td>
+          <td>Credits earned in matches, unlock prices by rarity, power upgrades, health and damage by power level; the hack codes now really pay off.</td><td>5</td></tr>
+      <tr><td><a href="../features/done/2026_11_22_10_skins_shop_spec.md">10 Skins Shop</a></td>
+          <td>Owned skins, a Shop with the skin of the day, "NEW SKIN!" celebration, buy on the fighter screen.</td><td>7</td></tr>
+      <tr><td><a href="../features/done/2026_11_22_11_overtime_and_match_options_spec.md">11 Overtime and Match Options</a></td>
+          <td>Settings screen (bot level, number of bots, saved), one more minute of overtime with the walls and cover breaking apart, in both worlds.</td><td>9</td></tr>
+      <tr><td><a href="../features/done/2026_11_22_12_super_and_hypercharge_spec.md">12 Super and Hypercharge</a></td>
+          <td>Super meter and blast (E, right mouse button, touch button), Hypercharge, the <code>HYPERCHARGE</code> 3-day hack, bots use Supers.</td><td>8</td></tr>
+      <tr><td><a href="../features/done/2026_11_22_13_more_fighters_spec.md">13 More Fighters</a></td>
+          <td>Four new fighters (Coco, Sparky, Sir Clank, Kira), five fighter types with their own attacks and Supers, a seeded bot-only fairness test (every type wins 10–30%).</td><td>10</td></tr>
+      <tr><td><a href="../features/done/2026_11_22_14_play_with_friends_spec.md">14 Play with Friends</a></td>
+          <td>Rooms over the existing FastAPI server (unchanged): lobby with code and QR, host-authoritative match with snapshots, a friend's match view, teams, leaving rules, an end-to-end script.</td><td>12</td></tr>
+      <tr><td><a href="../features/done/2026_11_22_15_accounts_fighters_and_languages_spec.md">15 Accounts, Fighters and Languages</a></td>
+          <td>Up to 5 accounts with reset, the fighter creator and <code>CREATOR</code> hack, five new detailed fighters, 57 skins, QR password, five languages (<code>Strings</code>), test isolation between scripts.</td><td>24</td></tr>
+      <tr><td><a href="../features/done/2026_11_22_17_fighter_studio_saves_and_music_spec.md">17 Fighter Studio, Saves and Music</a></td>
+          <td>More creator parts and own skins, saving checks and the blocked-saving notice, music (settings, About, developer mode and page; tracks stay in the git-ignored <code>assets/music/</code>).</td><td>16</td></tr>
+      <tr><td><a href="../features/done/2026_11_22_18_worlds_and_world_coins_spec.md">18 Worlds and World Coins</a></td>
+          <td>13 worlds in three sizes from seeded layouts and a data-driven builder, world coins, ten world-coin codes (30-day rule), the worlds screen, worlds in rooms.</td><td>21</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Left to the author</h2>
+  <ul>
+    <li>Play-test: the 13 worlds × 3 sizes, the new fighters and skins, the creator parts, music, and a real two-device room.</li>
+    <li>iPad smoothness, the right mouse button and the keep-data request in the web build.</li>
+    <li>A native check of the Swiss German, Spanish and Italian texts.</li>
+    <li>Known test notes are in each spec's Deferred Items (for example the rare full-suite hang cause found in spec 17: GUT's signal watcher on freed nodes).</li>
+  </ul>
+</main>
+</body>
+</html>

@@ -7,6 +7,7 @@ const HOME_SCENE: PackedScene = preload("res://scenes/home.tscn")
 const RESULT_PATHS: Array[String] = [
 	"Margin/Column/Heading",
 	"Margin/Column/Line",
+	"Margin/Column/CreditsChip",
 	"Margin/Column/TrophyPanel",
 	"Margin/Column/TrophyPanel/Trophies/Celebration",
 	"Margin/Column/Body/FighterStage",
@@ -91,6 +92,7 @@ func _set_result(outcome: Match.Result, place: int, before: int = 1240) -> void:
 		"fighter": "blaze",
 		"skin": "default",
 		"reward": Trophies.reward(before, outcome, GameState.match_settings),
+		"credits": 100,
 	}
 
 
@@ -127,6 +129,8 @@ func _assert_press(scene: PackedScene, path: String, size: Vector2i) -> void:
 		else:
 			UiInput.click(shown[0], button)
 		assert_signal_emit_count(button, "pressed", 1, "%s (touch: %s)" % [path, use_touch])
+		# The watcher keeps the button as a dictionary key: freed keys make GUT's clear loop forever.
+		clear_signal_watcher()
 		shown[0].queue_free()
 
 

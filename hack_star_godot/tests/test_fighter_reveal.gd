@@ -80,7 +80,7 @@ func test_the_fighter_screen_reveals_on_opening_and_on_another_skin() -> void:
 	_assert_revealing(stage, RARITIES[2][1], "opening")
 	await wait_until(func() -> bool: return not stage.is_revealing(), 2.0)
 	_assert_settled(stage, "opening")
-	var skins: Node = screen.get_node("Margin/Column/Body/Details/SkinRow")
+	var skins: Node = screen.get_node("Margin/Column/Body/Details/SkinScroll/SkinRow")
 	(skins.get_child(1) as SkinButton).pressed.emit()
 	_assert_revealing(stage, RARITIES[2][1], "another skin")
 

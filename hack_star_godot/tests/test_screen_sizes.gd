@@ -9,6 +9,7 @@ const FIGHTER_SCENE: PackedScene = preload("res://scenes/fighter_screen.tscn")
 const INFO_SCENE: PackedScene = preload("res://scenes/info.tscn")
 const HACK_SCENE: PackedScene = preload("res://scenes/hack_screen.tscn")
 const QR_SCENE: PackedScene = preload("res://scenes/qr_page.tscn")
+const SHOP_SCENE: PackedScene = preload("res://scenes/shop.tscn")
 const ARENA_SCENE: PackedScene = preload("res://scenes/arena.tscn")
 const MIN_BUTTON_HEIGHT: float = 44.0
 const MIN_TEXT_SIZE: float = 14.0
@@ -75,6 +76,7 @@ func test_home_fits_every_size() -> void:
 		"Margin/Column/Body/Controls/PlayButton",
 		"Margin/Column/Body/Controls/MoreRow/TrainingButton",
 		"Margin/Column/Body/Controls/MoreRow/FightersButton",
+		"Margin/Column/Body/Controls/MoreRow/ShopButton",
 		"Margin/Column/Body/Controls/MoreRow/InfoButton",
 		"Margin/Column/Body/Controls/MoreRow/HackButton",
 		"SkipHint",
@@ -111,14 +113,18 @@ func test_fighter_screen_fits_every_size() -> void:
 	var paths: Array[String] = [
 		"Margin/Column/Header/BackButton",
 		"Margin/Column/Header/Title",
+		"Margin/Column/Header/CreditsChip",
 		"Margin/Column/Body/StageFrame/FighterStage",
 		"Margin/Column/Body/Details/RarityLabel",
 		"Margin/Column/Body/Details/Stats/TrophiesChip",
 		"Margin/Column/Body/Details/Stats/PowerChip",
+		"Margin/Column/Body/Details/Stats/HealthChip",
+		"Margin/Column/Body/Details/Stats/DamageChip",
 		"Margin/Column/Body/Details/Stats/PrestigeBadge",
-		"Margin/Column/Body/Details/SkinRow/Default",
-		"Margin/Column/Body/Details/SkinRow/Lava",
-		"Margin/Column/Body/Details/SkinRow/Phoenix",
+		"Margin/Column/Body/Details/SkinScroll/SkinRow/Default",
+		"Margin/Column/Body/Details/SkinScroll/SkinRow/Lava",
+		"Margin/Column/Body/Details/SkinScroll/SkinRow/Phoenix",
+		"Margin/Column/Body/Details/UpgradeButton",
 		"Margin/Column/Body/Details/SelectButton",
 	]
 	GameState.viewed_fighter = "blaze"
@@ -128,11 +134,116 @@ func test_fighter_screen_fits_every_size() -> void:
 		var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
 		for path: String in paths:
 			_assert_inside(shown[1].get_node(path), visible_rect, "%s %s" % [label, path])
+		await _assert_buy_skin_fits(shown[1], "Lava", size, label)
 		shown[0].queue_free()
+
+
+func test_locked_fighter_screen_fits_every_size() -> void:
+	var paths: Array[String] = [
+		"Margin/Column/Header/CreditsChip",
+		"Margin/Column/Body/Details/Stats/HealthChip",
+		"Margin/Column/Body/Details/Stats/DamageChip",
+		"Margin/Column/Body/Details/SkinScroll/SkinRow/Default",
+		"Margin/Column/Body/Details/UnlockButton",
+		"Margin/Column/Body/Details/SelectButton",
+	]
+	GameState.viewed_fighter = "pixel"
+	for label: String in SIZES:
+		var size: Vector2i = SIZES[label]
+		var shown: Array = await _show_in_viewport(FIGHTER_SCENE, size)
+		var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
+		for path: String in paths:
+			_assert_inside(shown[1].get_node(path), visible_rect, "%s %s" % [label, path])
+		await _assert_buy_skin_fits(shown[1], "Glitch", size, label)
+		shown[0].queue_free()
+
+
+# A skin that is not owned is tried on: its button with the lock and price, and **Buy** in the
+# place of **Select**, stay inside the screen.
+func _assert_buy_skin_fits(
+	screen: Control, skin_name: String, size: Vector2i, label: String
+) -> void:
+	screen.get_node("Margin/Column/Body/Details/SkinScroll/SkinRow/" + skin_name).pressed.emit()
+	await wait_process_frames(2)
+	var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
+	var details: String = "Margin/Column/Body/Details/"
+	assert_true(screen.get_node(details + "BuySkinButton").visible, label)
+	assert_false(screen.get_node(details + "SelectButton").visible, label)
+	for path: String in [
+		"SkinScroll/SkinRow/Default", "SkinScroll/SkinRow/" + skin_name, "BuySkinButton"
+	]:
+		_assert_inside(screen.get_node(details + path), visible_rect, "%s %s" % [label, path])
+	var scale: float = UiScale.total(Vector2(size), _base_size())
+	_assert_minimums(screen.get_node(details + "BuySkinButton"), scale, label)
 
 
 func test_back_on_the_list_reacts_to_mouse_click_and_touch() -> void:
 	var shown: Array = await _show_in_viewport(LIST_SCENE, Vector2i(844, 390))
+	var button: Button = shown[1].get_node("Margin/Column/Header/BackButton")
+	_drop_handlers(button)
+	watch_signals(button)
+	UiInput.click(shown[0], button)
+	assert_signal_emit_count(button, "pressed", 1, "a click presses Back")
+	UiInput.touch(shown[0], button)
+	assert_signal_emit_count(button, "pressed", 2, "a touch presses Back")
+
+
+func test_shop_fits_every_size() -> void:
+	var player_save_path: String = GameState.save_path
+	GameState.save_path = "user://test/screen_sizes_shop.json"
+	for label: String in SIZES:
+		var size: Vector2i = SIZES[label]
+		GameState.owned_skins.clear()
+		GameState.credits = 5000
+		var shown: Array = await _show_in_viewport(SHOP_SCENE, size)
+		var screen: Control = shown[1]
+		var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
+		for path: String in ["BackButton", "Title", "CreditsChip"]:
+			_assert_inside(screen.get_node("Margin/Column/Header/" + path), visible_rect, label)
+		var scroll: ScrollContainer = screen.get_node("Margin/Column/Scroll")
+		_assert_inside(scroll, visible_rect, "%s scroll" % label)
+		var content: Control = scroll.get_node("Content")
+		assert_lte(content.size.x, scroll.size.x + 0.5, "%s content fits the width" % label)
+		var grid: GridContainer = content.get_node("Grid")
+		assert_lte(grid.size.x, scroll.size.x + 0.5, "%s grid is not wider than the screen" % label)
+		var cards: Array[Node] = grid.get_children() + content.get_node("DailyBox").get_children()
+		assert_eq(cards.size(), 57)
+		for card: Control in cards:
+			var rect: Rect2 = card.get_global_rect()
+			var in_width: bool = rect.position.x >= -0.5 and rect.end.x <= visible_rect.end.x + 0.5
+			assert_true(in_width, "%s card %s %s fits the width" % [label, card.name, rect])
+		await _assert_celebration_fits(screen, size, label)
+		shown[0].queue_free()
+	DirAccess.remove_absolute(GameState.save_path)
+	GameState.save_path = player_save_path
+	GameState.reset()
+
+
+# The "NEW SKIN!" panel after a buy: inside the screen, below the header, big enough to tap.
+func _assert_celebration_fits(screen: Control, size: Vector2i, label: String) -> void:
+	screen.get_node("Margin/Column/Scroll/Content/Grid").get_child(0).buy_button().pressed.emit()
+	await wait_process_frames(2)
+	var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
+	var layer: Control = screen.get_node("Celebration")
+	assert_true(layer.visible, label)
+	for path: String in ["BackButton", "Title", "CreditsChip"]:
+		var header_rect: Rect2 = screen.get_node("Margin/Column/Header/" + path).get_global_rect()
+		assert_false(layer.get_global_rect().intersects(header_rect), "%s %s" % [label, path])
+	var panel: String = "Celebration/Center/Panel"
+	for path: String in [
+		"",
+		"/Column/NewSkinLabel",
+		"/Column/SkinLabel",
+		"/Column/FighterLabel",
+		"/Column/Buttons/WearButton",
+		"/Column/Buttons/LaterButton"
+	]:
+		_assert_inside(screen.get_node(panel + path), visible_rect, "%s %s" % [label, path])
+	_assert_minimums(layer, UiScale.total(Vector2(size), _base_size()), label)
+
+
+func test_back_on_the_shop_reacts_to_mouse_click_and_touch() -> void:
+	var shown: Array = await _show_in_viewport(SHOP_SCENE, Vector2i(390, 844))
 	var button: Button = shown[1].get_node("Margin/Column/Header/BackButton")
 	_drop_handlers(button)
 	watch_signals(button)
@@ -228,6 +339,7 @@ func test_qr_page_fits_every_size() -> void:
 		var size: Vector2i = SIZES[label]
 		var shown: Array = await _show_in_viewport(QR_SCENE, size)
 		var screen: Control = shown[1]
+		screen.submit_password(QrPassword.PASSWORD)
 		await wait_process_frames(2)
 		var visible_rect: Rect2 = Rect2(Vector2.ZERO, _content_size(size))
 		_assert_inside(screen.get_node("Margin/Column/Header/BackButton"), visible_rect, label)
@@ -378,6 +490,7 @@ func test_buttons_and_text_have_a_minimum_size_at_every_size() -> void:
 		"info": INFO_SCENE,
 		"hack": HACK_SCENE,
 		"qr": QR_SCENE,
+		"shop": SHOP_SCENE,
 		"arena": ARENA_SCENE,
 	}
 	for label: String in SIZES:

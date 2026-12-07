@@ -12,6 +12,13 @@ var _arena: Node3D
 func before_each() -> void:
 	_arena = ARENA_SCENE.instantiate()
 	add_child_autofree(_arena)
+	# The plain shot: the default fighter is a Spreader that fires a fan.
+	_arena.get_node("Fighter").set_type("")
+
+
+func after_each() -> void:
+	# The test that chooses Rocko must not leave the Tank chosen for the next script.
+	GameState.reset()
 
 
 func test_arena_has_fighter_camera_and_walls() -> void:
@@ -44,6 +51,7 @@ func test_walls_are_built_from_the_layout() -> void:
 
 
 func test_the_selected_fighter_stands_in_the_arena() -> void:
+	GameState.owned_skins.append(Fighters.skin_key("rocko", "crystal"))
 	GameState.select("rocko", "crystal")
 	var arena: Node3D = ARENA_SCENE.instantiate()
 	add_child_autofree(arena)
@@ -102,6 +110,7 @@ func _arena_in_viewport() -> Array:
 	add_child_autofree(viewport)
 	var arena: Node3D = ARENA_SCENE.instantiate()
 	viewport.add_child(arena)
+	arena.get_node("Fighter").set_type("")
 	await wait_process_frames(2)
 	return [viewport, arena]
 

@@ -1,13 +1,17 @@
 class_name Arena
 extends Node3D
-## The arena: the chosen world (`GameState.world`: the canyon, `Canyon`, or Glimmer Isles,
-## `GlimmerIsles`, each built from its `ArenaLayout`), one fighter, a camera above
+## The arena: the chosen world and size (`_chosen_world()`, by default `GameState.world`: the
+## canyon, `Canyon`, Sky Islands in
+## Small, `GlimmerIsles`, or another world drawn by `WorldBuilder`, each built from its
+## `ArenaLayout`), one fighter, a camera above
 ## and behind it, and the HUD. With `training` (the Training arena) the three target dummies
 ## stand in it; `MatchArena` (`match.tscn`) inherits the scene for a match.
 ## Keyboard and touch joystick feed the same movement rule (`game/movement.gd`), turned from the
 ## screen to the ground by the camera's yaw (`to_world`, D50); Space (the
 ## `shoot` action, held to keep firing) and the right stick (`AimJoystick`, drag and release or a
 ## quick tap) fire shots (`Shot`) under the rules of `game/combat.gd`. The mouse does not fire.
+## The `super` action (E or the right mouse button) spends a full Super meter (`use_super`) on
+## the Super blast, aimed like Space.
 ## `V` and `1`–`8` switch the camera view (`CameraViews`, spec 09 V1–V6, X1–X6), kept in
 ## `GameState.camera_view`; `L` switches the lighting preset and `K` the saturation boost
 ## (`LightPresets`, `WorldLighting`, L3–L6), `C` the colour variation (`ColourVariations`,
@@ -57,6 +61,8 @@ const DUMMY_SCENE: PackedScene = preload("res://scenes/target_dummy.tscn")
 const DUST_INTERVAL: float = 0.25
 const DUST_COLOR: Color = Color(1.0, 0.98, 0.9, 0.85)
 const SPARK_COLOR: Color = Color(1.0, 0.95, 0.7)
+## The meta that remembers which world and size the scenery was built for.
+const SCENERY_META: StringName = &"scenery_place"
 
 ## Only the Training arena places the target dummies.
 @export var training: bool = true
@@ -85,11 +91,13 @@ var _blend_left: float = 0.0
 var _toast: HudToast
 var _lighting: WorldLighting
 var _dust_left: float = 0.0
-
+var _cover_broken: bool = false
+var _next_shot_id: int = 0
 @onready var _fighter: Fighter = $Fighter
 @onready var _camera: Camera3D = $Camera
 @onready var _joystick: TouchJoystick = $Hud/TouchJoystick
 @onready var _aim_joystick: TouchJoystick = $Hud/AimJoystick
+@onready var _super_button: SuperButton = $Hud/SuperButton
 @onready var _aim_line: MeshInstance3D = $AimLine
 @onready var _shots: Node3D = $Shots
 @onready var _dummies: Node3D = $Dummies
@@ -105,31 +113,84 @@ func _notification(what: int) -> void:
 		_use_world()
 
 
-## Makes the chosen world (`GameState.world`) the active layout and, for Glimmer Isles, puts
-## `GlimmerIsles` in place of the scene's `Canyon`, on the same floor and walls.
+## The world and size this arena plays in (`{world, size}`): the player's own choice
+## (`GameState.world`, `world_size`). `GuestArena` overrides it with the host's (spec 18, D15), so a
+## friend's own saved choice is never touched. It runs before any child is ready.
+func _chosen_world() -> Dictionary:
+	return {"world": GameState.world, "size": GameState.world_size}
+
+
+## Makes the chosen world and size (`_chosen_world()`) the active layout and, for any
+## world but the canyon, puts its own scenery in place of the scene's `Canyon`, on the same floor
+## and walls: `GlimmerIsles` for Sky Islands in Small, a `WorldBuilder` (node `World`) otherwise.
 func _use_world() -> void:
-	ArenaLayout.use(GameState.world)
+	var chosen: Dictionary = _chosen_world()
+	ArenaLayout.use(chosen["world"], chosen["size"])
+	var place: String = "%s/%s" % [ArenaLayout.world(), ArenaLayout.size_id()]
+	# An inherited scene (`match.tscn`, `guest_match.tscn`) gets the notification once per scene
+	# level, each time with that level's script: a level that chooses another place (a friend in
+	# a room) takes the earlier scenery out first.
+	if has_meta(SCENERY_META) and get_meta(SCENERY_META) != place:
+		_restore_canyon()
+	set_meta(SCENERY_META, place)
 	if has_node("Canyon"):
 		(get_node("Canyon") as Canyon).variation = GameState.colour_variation
-	# An inherited scene (`match.tscn`) gets the notification once per scene level.
 	if ArenaLayout.world() == Worlds.CANYON or not has_node("Canyon"):
 		return
 	var canyon: Node = get_node("Canyon")
-	var isles: GlimmerIsles = GlimmerIsles.new()
-	isles.name = "GlimmerIsles"
-	isles.variation = GameState.colour_variation
-	isles.floor_body = get_node("Floor")
-	isles.walls = get_node("Walls")
-	add_child(isles)
-	move_child(isles, canyon.get_index())
+	var built: Node3D
+	if ArenaLayout.world() == Worlds.SKY_ISLANDS and ArenaLayout.size_id() == WorldSizes.SMALL:
+		var isles: GlimmerIsles = GlimmerIsles.new()
+		isles.name = "GlimmerIsles"
+		isles.variation = GameState.colour_variation
+		isles.floor_body = get_node("Floor")
+		isles.walls = get_node("Walls")
+		built = isles
+	else:
+		var builder: WorldBuilder = WorldBuilder.new()
+		builder.name = "World"
+		builder.world_id = ArenaLayout.world()
+		builder.floor_body = get_node("Floor")
+		builder.walls = get_node("Walls")
+		built = builder
+	add_child(built)
+	move_child(built, canyon.get_index())
 	remove_child(canyon)
 	canyon.free()
 
 
+# Puts a fresh `Canyon` in place of the scenery of another world (nothing is built yet: the
+# scene is not in the tree).
+func _restore_canyon() -> void:
+	var scenery: Node = get_node_or_null("GlimmerIsles")
+	if scenery == null:
+		scenery = get_node_or_null("World")
+	if scenery == null:
+		return
+	var canyon: Canyon = Canyon.new()
+	canyon.name = "Canyon"
+	canyon.floor_body = get_node("Floor")
+	canyon.walls = get_node("Walls")
+	add_child(canyon)
+	move_child(canyon, scenery.get_index())
+	remove_child(scenery)
+	scenery.free()
+
+
 func _ready() -> void:
-	_fighter.position = Vector3(ArenaLayout.start().x, 0.0, ArenaLayout.start().y)
-	_fighter.set_look(GameState.selected_fighter, GameState.selected_skin())
+	var start: Vector2 = _start_point()
+	_fighter.position = Vector3(start.x, 0.0, start.y)
+	_fighter.set_look(
+		GameState.selected_fighter, GameState.selected_skins[GameState.selected_fighter]
+	)
+	_fighter.set_type(FighterTypes.of_fighter(GameState.selected_fighter))
+	_fighter.damage = roundi(
+		float(Combat.DAMAGE) * float(FighterTypes.numbers(_fighter.type_id)["damage"])
+	)
 	_aim_joystick.released.connect(_on_aim_released)
+	_super_button.visible = touch_controls
+	_super_button.segments = GameState.match_settings.supers_per_hypercharge
+	_super_button.pressed.connect(_on_super_pressed)
 	_toast = HudToast.new()
 	$Hud.add_child(_toast)
 	_view = GameState.camera_view
@@ -152,6 +213,16 @@ func _ready() -> void:
 	_fps_label.visible = GameState.show_fps
 	_update_fps_label()
 	_show_controls_hint()
+	# Read once, so a hack turning off in the middle of the fight changes nothing (D12).
+	_fighter.meter.gain = Hacks.super_charge_gain(GameState.active_hacks)
+	_fighter.meter.always_hyper = Hacks.always_hypercharge(GameState.active_hacks)
+	_fighter.show_super_bar()
+	Music.start()
+
+
+## Where the player's fighter starts; a match with a team starts it with the team.
+func _start_point() -> Vector2:
+	return ArenaLayout.start()
 
 
 func _show_controls_hint() -> void:
@@ -160,12 +231,12 @@ func _show_controls_hint() -> void:
 		# The sticks stand at the bottom corners; the hint goes above their height. Only the
 		# sticks are named and the box grows upwards to its text, so the hint stays small
 		# enough to clear the countdown.
-		lines.append(ControlsHelp.TOUCH_HINT)
+		lines.append(ControlsHelp.touch_hint())
 		_controls_hint.offset_bottom = -HINT_ABOVE_STICKS
 		_controls_hint.offset_top = _controls_hint.offset_bottom
 	else:
-		lines.append(ControlsHelp.KEYBOARD_HINT)
-		lines.append(ControlsHelp.MORE_IN_INFO)
+		lines.append(ControlsHelp.keyboard_hint())
+		lines.append(ControlsHelp.more_in_info())
 	_controls_hint_label.text = "\n".join(lines)
 	($Hud/ControlsHint/Row/Icon as TextureRect).texture = Icons.get_icon("info")
 	_controls_hint.modulate.a = 1.0
@@ -187,6 +258,12 @@ func _process(delta: float) -> void:
 	if read_player_input and Input.is_action_pressed("shoot"):
 		fire(_aim_direction())
 	_update_aim_line()
+	_super_button.show_state(
+		_fighter.meter.charge,
+		_fighter.meter.hyper_charge,
+		_fighter.meter.hyper_ready(),
+		_fighter.meter.is_hyper()
+	)
 	_dust_left -= delta
 	if _fighter.model.running and _dust_left <= 0.0:
 		_dust_left = DUST_INTERVAL
@@ -209,6 +286,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("view_next"):
 		set_view(CameraViews.next(_view))
+		return
+	if event.is_action_pressed("super"):
+		if player_can_act():
+			use_super(_fighter, _aim_direction())
 		return
 	var all: Array[String] = CameraViews.ids()
 	for index: int in all.size():
@@ -260,25 +341,45 @@ func set_saturation_boost(boost: bool) -> void:
 	_toast.show_text(LightPresets.boost_text(boost))
 
 
-## The world built in the arena (`Canyon` or `GlimmerIsles`).
+## The world built in the arena (`Canyon`, `GlimmerIsles` or a `WorldBuilder` named `World`).
 func world() -> Node3D:
 	if has_node("GlimmerIsles"):
 		return get_node("GlimmerIsles")
+	if has_node("World"):
+		return get_node("World")
 	return get_node("Canyon")
 
 
 ## Gives the world the colour variation `variation_id` (spec 09 H1–H6, D48), kept for the next
 ## match and Training, and names it in the toast: the world repaints itself and lights the arena
 ## with its own light again, then the lighting preset and the boost apply on top as before; the
-## view and the camera stay.
+## view and the camera stay. A world with no colour variations (`WorldBuilder`, spec 18 D7)
+## ignores it: nothing changes and nothing is said.
 func set_colour_variation(variation_id: String) -> void:
-	if not ColourVariations.has(variation_id):
+	if not ColourVariations.has(variation_id) or not world().has_method("apply_variation"):
 		return
 	world().call("apply_variation", variation_id)
 	GameState.colour_variation = variation_id
 	_lighting.setup($WorldEnvironment, $Sun)
 	_lighting.apply(GameState.light_preset, GameState.saturation_boost)
 	_toast.show_text(ColourVariations.title(variation_id))
+
+
+## Breaks the walls and bushes of the active world apart (overtime, spec 11 D10, D11): the
+## layout loses its cover, so the rules and the bots see the open arena at once, and the world
+## frees its bodies and hides its scenery with a debris burst. Does nothing the second time.
+func break_cover() -> void:
+	if _cover_broken:
+		return
+	_cover_broken = true
+	var removed: Dictionary = ArenaLayout.remove_cover()
+	world().call("break_cover", removed, _effects)
+
+
+func _exit_tree() -> void:
+	Music.stop()
+	# The layout is shared static state: it never stays without its cover.
+	ArenaLayout.use(GameState.world, GameState.world_size)
 
 
 func _physics_process(_delta: float) -> void:
@@ -315,7 +416,7 @@ func to_screen(world_direction: Vector2) -> Vector2:
 func fire(direction: Vector2) -> bool:
 	if not player_can_act():
 		return false
-	return fire_from(_fighter, direction, Combat.COOLDOWN)
+	return fire_from(_fighter, direction, Attacks.cooldown(_fighter.type_id, Combat.COOLDOWN))
 
 
 ## Whether the player may move and fire now; always in Training, a match locks it outside the
@@ -335,24 +436,89 @@ func tap_targets() -> Array[Vector2]:
 	return targets
 
 
-## Like `fire`, for any fighter with its own `cooldown`; a knocked-out fighter does not fire.
+## Like `fire`, for any fighter with its own `cooldown`; a knocked-out fighter does not fire. The
+## shots are those of the fighter's type (`Attacks.normal`: one shot, a fan or a lobbed one) and
+## together do the fighter's `damage`.
 func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if (
 		fighter.knocked_out
+		or fighter.is_dashing()
 		or direction.is_zero_approx()
 		or not Combat.can_fire(now, fighter.last_fire_seconds, cooldown)
 	):
 		return false
 	fighter.last_fire_seconds = now
 	fighter.note_action()
+	_aim_fighter(fighter, direction)
+	for attack: Dictionary in Attacks.normal(fighter.type_id, direction, fighter.shot_damage()):
+		var shot: Shot = Shot.new()
+		shot.max_range = attack["range"]
+		shot.speed = attack["speed"]
+		shot.size_scale = attack["size"]
+		shot.through_walls = attack["through_walls"]
+		shot.pierce = attack["pierce"]
+		shot.blast_radius = attack["blast"]
+		shot.blast_by = fighter
+		_launch_shot(fighter, shot, attack["direction"], attack["damage"])
+		# A normal shot that hits charges its shooter's Super (a pellet by its share); Super
+		# shots never do.
+		shot.hit_target.connect(_on_normal_shot_hit.bind(fighter, float(attack["charge"])))
+	_effects.play(ArenaEffects.FLASH, fighter.muzzle.global_position, Color(1.0, 0.95, 0.7))
+	return true
+
+
+## Spends the fighter's full Super meter on the Super of its type (`Attacks.super_shots`): the
+## blast (a fan of big shots), the shockwave (a ring), the beam (one piercing shot), the bomb (one
+## big lobbed shot) or, for a Speedy fighter, the dash (`Fighter.start_dash`); a Hypercharge makes
+## it bigger. The shots go through walls and rocks towards `direction` and never charge the
+## meter. False when the fighter is knocked out or dashing, the direction is zero or the meter is
+## not full.
+func use_super(fighter: Fighter, direction: Vector2) -> bool:
+	if fighter.knocked_out or fighter.is_dashing() or direction.is_zero_approx():
+		return false
+	var used: Dictionary = fighter.meter.use()
+	if not used["used"]:
+		return false
+	var hyper: bool = used["hyper"]
+	fighter.note_action()
+	_aim_fighter(fighter, direction)
+	if FighterTypes.numbers(fighter.type_id)["super"] == "dash":
+		var dash: Dictionary = Attacks.dash(fighter.type_id, hyper, fighter.shot_damage())
+		fighter.start_dash(direction, dash["seconds"], dash["speed"], dash["damage"])
+	else:
+		_fire_super_shots(fighter, hyper, direction)
+	_play_super_burst(fighter, hyper)
+	return true
+
+
+func _fire_super_shots(fighter: Fighter, hyper: bool, direction: Vector2) -> void:
+	for attack: Dictionary in Attacks.super_shots(
+		fighter.type_id, hyper, direction, fighter.shot_damage(), GameState.match_settings
+	):
+		var shot: Shot = Shot.new()
+		shot.max_range = attack["range"]
+		shot.speed = attack["speed"]
+		shot.size_scale = attack["size"]
+		shot.through_walls = attack["through_walls"]
+		shot.pierce = attack["pierce"]
+		shot.blast_radius = attack["blast"]
+		shot.blast_by = fighter
+		_launch_shot(fighter, shot, attack["direction"], attack["damage"])
+
+
+# Turns the fighter towards `direction` and plays its shoot animation.
+func _aim_fighter(fighter: Fighter, direction: Vector2) -> void:
 	fighter.rotation.y = Movement.facing_yaw(direction)
 	var on_screen: Vector2 = to_screen(direction)
 	fighter.face(on_screen)
 	fighter.model.play_shoot(on_screen)
 	fighter.model.play_attack()
 	fighter.model.muzzle_flash()
-	var shot: Shot = Shot.new()
+
+
+# Sets `shot` off from the fighter's muzzle along `direction` and adds it to the arena.
+func _launch_shot(fighter: Fighter, shot: Shot, direction: Vector2, hit_damage: int) -> void:
 	var muzzle: Vector3 = fighter.muzzle.global_position
 	# The first ray starts at the fighter's body, so a wall or dummy it touches is hit.
 	var body: Vector3 = Vector3(fighter.global_position.x, muzzle.y, fighter.global_position.z)
@@ -360,11 +526,32 @@ func fire_from(fighter: Fighter, direction: Vector2, cooldown: float) -> bool:
 	var picture: Texture2D = null
 	if CutoutFighters.has(fighter.model.fighter_id):
 		picture = CutoutFighters.projectile(fighter.model.fighter_id)
-	shot.launch(muzzle, Vector3(direction.x, 0.0, direction.y), color, body, fighter, picture)
+	shot.launch(
+		muzzle, Vector3(direction.x, 0.0, direction.y), color, body, fighter, picture, hit_damage
+	)
+	_next_shot_id += 1
+	shot.net_id = _next_shot_id
+	shot.shooter = fighter
+	shot.team = fighter.team
 	_shots.add_child(shot)
 	shot.ended.connect(_on_shot_ended.bind(color))
+
+
+func _play_super_burst(fighter: Fighter, hyper: bool) -> void:
+	var muzzle: Vector3 = fighter.muzzle.global_position
 	_effects.play(ArenaEffects.FLASH, muzzle, Color(1.0, 0.95, 0.7))
-	return true
+	if hyper:
+		# A bigger burst: every flash of the pool at once, around the fighter.
+		var flashes: int = ArenaEffects.POOL_SIZES[ArenaEffects.FLASH]
+		for step: int in flashes:
+			_effects.play(ArenaEffects.FLASH, muzzle + Vector3.UP * 0.3 * step, SuperMeter.CYAN)
+		if fighter == _fighter:
+			_toast.show_text(Strings.t("match.hypercharge"))
+
+
+func _on_normal_shot_hit(_target: Object, shooter: Object, share: float) -> void:
+	if is_instance_valid(shooter):
+		(shooter as Fighter).meter.register_hit(share)
 
 
 func _on_shot_ended(end_position: Vector3, _hit: bool, color: Color) -> void:
@@ -383,6 +570,16 @@ func watch_knock_out(fighter: Fighter) -> void:
 	)
 
 
+func _on_super_pressed() -> void:
+	if not player_can_act():
+		return
+	var aim: Vector2 = _aim_joystick.direction
+	if _aim_joystick.is_held() and aim.length() >= Combat.AIM_DEAD_ZONE:
+		use_super(_fighter, to_world(aim))
+	else:
+		use_super(_fighter, _aim_direction())
+
+
 func _on_aim_released(direction: Vector2, held_seconds: float) -> void:
 	var aim: Vector2 = Combat.release_aim(direction, held_seconds)
 	if aim == Combat.NO_SHOT:
@@ -398,7 +595,7 @@ func _on_aim_released(direction: Vector2, held_seconds: float) -> void:
 func _aim_direction() -> Vector2:
 	var from: Vector2 = Vector2(_fighter.position.x, _fighter.position.z)
 	var targets: Array[Vector2] = tap_targets()
-	var nearest: int = Combat.nearest_target(from, targets, Combat.SHOT_RANGE)
+	var nearest: int = Combat.nearest_target(from, targets, _fighter.attack_range())
 	if nearest >= 0 and not targets[nearest].is_equal_approx(from):
 		return targets[nearest] - from
 	var forward: Vector3 = -_fighter.global_basis.z
@@ -413,9 +610,12 @@ func _update_aim_line() -> void:
 	if not aiming:
 		return
 	var unit: Vector2 = to_world(aim).normalized()
-	var middle: Vector2 = unit * Combat.SHOT_RANGE / 2.0
+	var reach: float = _fighter.attack_range()
+	var middle: Vector2 = unit * reach / 2.0
 	_aim_line.position = _fighter.position + Vector3(middle.x, 0.04, middle.y)
 	_aim_line.rotation = Vector3(0.0, Movement.facing_yaw(unit), 0.0)
+	# The line's mesh is `Combat.SHOT_RANGE` long.
+	_aim_line.scale = Vector3(1.0, 1.0, reach / Combat.SHOT_RANGE)
 
 
 func _wanted_camera_target() -> Vector3:
@@ -535,6 +735,11 @@ func _frame_camera() -> void:
 		near_wall_z() - _near_wall_offset(view_size.y, close["pitch_degrees"], _close_distance())
 	)
 	_frame_overview(view_size)
+	# The sun's shadows reach the far corner of the arena in Overview, also in a Large arena.
+	var sun: DirectionalLight3D = $Sun
+	sun.directional_shadow_max_distance = maxf(
+		sun.directional_shadow_max_distance, _overview_distance + ArenaLayout.size().length() / 2.0
+	)
 	_place_camera()
 
 
@@ -597,4 +802,4 @@ func _box_inside(allowed: Rect2, center: Vector3, half_size: Vector2 = VIEW_HALF
 
 
 func _update_fps_label() -> void:
-	_fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+	_fps_label.text = Strings.t("toasts.fps", {"fps": Engine.get_frames_per_second()})

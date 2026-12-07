@@ -1,7 +1,12 @@
 extends Control
-## The home screen: the chosen fighter and skin, the player's trophies and credits, the
-## fighter's Prestige, **Play** (a match), **Training**, **Fighters**, **Info** and **Hack**, and
-## the world button that opens the world choice (`WorldChoice`) for Play and Training.
+## The home screen: the chosen fighter and skin, the player's trophies, credits and world coins
+## (always the number, also with the infinite-credits hack), the fighter's Prestige, **Play** (a
+## match), **Training**, **Fighters**, a gear button for the
+## **Settings** screen (bot level, number of bots), **Shop**, **Info** and **Hack**, an icon
+## button in the top bar for **Play with friends** (the button rows are full on a phone), and
+## the world button ("Canyon · Small") that opens the worlds screen (`Screens.WORLDS`) to choose
+## the world and size for Play and Training, and the
+## account button (the current account's name) that opens the accounts panel (`AccountsPanel`).
 ## At each game start it first plays the entrance: the fighter drops in with a bounce, a light
 ## burst and sparkles, the title pops in; a click, a touch or a key skips to the end state.
 
@@ -14,14 +19,20 @@ const DROP_SCALE: float = 0.3
 const TITLE_POP: float = 1.0
 const UI_FADE_IN: float = 1.5
 const BURST_COLOR: Color = Color(1.0, 0.9, 0.55)
+## The least width the account and world buttons keep when the top bar is full (the icon).
+const MIN_BUTTON_WIDTH: float = 88.0
 ## The icon of each home button (`Icons`), by the button's node name.
 const BUTTON_ICONS: Dictionary[String, String] = {
 	"PlayButton": "play",
 	"TrainingButton": "training",
 	"FightersButton": "fighters",
+	"ShopButton": "coin",
 	"InfoButton": "info",
+	"SettingsButton": "settings",
 	"HackButton": "hack",
+	"FriendsButton": "fighters",
 	"WorldButton": "world",
+	"AccountButton": "person",
 }
 
 ## True while the entrance plays.
@@ -30,9 +41,12 @@ var entrance_playing: bool = false
 var _tween: Tween
 var _effects: Node3D
 
+@onready var _margin: MarginContainer = $Margin
 @onready var _trophies_chip: IconChip = $Margin/Column/TopBar/TrophiesChip
 @onready var _credits_chip: IconChip = $Margin/Column/TopBar/CreditsChip
+@onready var _world_coins_chip: IconChip = $Margin/Column/TopBar/WorldCoinsChip
 @onready var _top_bar: Control = $Margin/Column/TopBar
+@onready var _account_row: HBoxContainer = $Margin/Column/AccountRow
 @onready var _title: Control = $Margin/Column/Title
 @onready var _stage: FighterStage = $Margin/Column/Body/FighterStage
 @onready var _name_label: Label = $Margin/Column/Body/Controls/NameRow/NameLabel
@@ -43,9 +57,13 @@ var _effects: Node3D
 @onready var _training_button: Button = $Margin/Column/Body/Controls/MoreRow/TrainingButton
 @onready var _fighters_button: Button = $Margin/Column/Body/Controls/MoreRow/FightersButton
 @onready var _info_button: Button = $Margin/Column/Body/Controls/MoreRow/InfoButton
+@onready var _settings_button: Button = $Margin/Column/Body/Controls/MoreRow/SettingsButton
+@onready var _shop_button: Button = $Margin/Column/Body/Controls/MoreRow/ShopButton
 @onready var _hack_button: Button = $Margin/Column/Body/Controls/MoreRow/HackButton
+@onready var _friends_button: Button = $Margin/Column/TopBar/FriendsButton
 @onready var _world_button: Button = $Margin/Column/TopBar/WorldButton
-@onready var _world_choice: WorldChoice = $WorldChoice
+@onready var _account_button: Button = %AccountButton
+@onready var _accounts_panel: AccountsPanel = $AccountsPanel
 @onready var _flash: ColorRect = $Flash
 @onready var _skip_hint: Label = $SkipHint
 
@@ -55,18 +73,41 @@ func _ready() -> void:
 	if not GameState.start_code.is_empty():
 		Screens.go_to.call_deferred(Screens.HACK)
 		return
+	# Opened from a room link: straight to the Friends screen, which joins the room.
+	if not RoomClient.start_room.is_empty():
+		Screens.go_to.call_deferred(Screens.FRIENDS)
+		return
+	# Opened with `?dev` or `-- --dev`: straight to the developer page, once.
+	if Screens.start_dev:
+		Screens.start_dev = false
+		Screens.go_to.call_deferred(Screens.DEV)
+		return
 	_play_button.pressed.connect(_on_play_pressed)
 	_training_button.pressed.connect(_on_training_pressed)
 	_fighters_button.pressed.connect(_on_fighters_pressed)
 	_info_button.pressed.connect(_on_info_pressed)
+	_settings_button.pressed.connect(_on_settings_pressed)
+	_shop_button.pressed.connect(_on_shop_pressed)
 	_hack_button.pressed.connect(_on_hack_pressed)
-	_world_button.pressed.connect(_world_choice.open)
-	_world_choice.chosen.connect(_on_world_chosen)
+	_friends_button.pressed.connect(_on_friends_pressed)
+	_world_button.pressed.connect(_on_world_pressed)
+	_account_button.pressed.connect(_accounts_panel.open)
 	for button: Button in [
-		_play_button, _training_button, _fighters_button, _info_button, _hack_button, _world_button
+		_play_button,
+		_training_button,
+		_fighters_button,
+		_shop_button,
+		_info_button,
+		_settings_button,
+		_hack_button,
+		_friends_button,
+		_world_button,
+		_account_button
 	]:
 		button.icon = Icons.get_icon(BUTTON_ICONS[button.name])
 	GameState.progress_changed.connect(_refresh)
+	Profile.account_changed.connect(_refresh)
+	Profile.language_changed.connect(_apply_texts)
 	resized.connect(_arrange)
 	_title.resized.connect(_center_title_pivot)
 	_arrange()
@@ -98,16 +139,81 @@ func _arrange() -> void:
 	_body.vertical = not wide
 	_controls.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_FILL
 	_play_button.size_flags_horizontal = Control.SIZE_SHRINK_END if wide else Control.SIZE_FILL
+	# The top bar has no room for the account name and the world on a tall screen: they move to
+	# their own row.
+	var home: Control = _top_bar if wide else _account_row
+	if _account_button.get_parent() != home:
+		_account_button.reparent(home, false)
+		_world_button.reparent(home, false)
+		if wide:
+			_top_bar.move_child(_account_button, 1)
+			_top_bar.move_child(_world_button, 3)
+	_account_row.visible = not wide
+	_fit_top_buttons()
 
 
 func _refresh() -> void:
 	var fighter_id: String = GameState.selected_fighter
-	_trophies_chip.text = str(GameState.total_trophies())
+	_trophies_chip.text = str(Trophies.total(GameState.trophies))
 	_credits_chip.text = Hacks.credits_amount(GameState.credits, GameState.active_hacks)
+	_world_coins_chip.text = str(GameState.worlds.coins)
 	_name_label.text = Fighters.get_fighter(fighter_id)["name"]
 	_badge.show_for_trophies(GameState.trophies[fighter_id])
-	_stage.show_fighter(fighter_id, GameState.selected_skin())
-	_world_button.text = Worlds.get_world(GameState.world)["name"]
+	_stage.show_fighter(fighter_id, GameState.selected_skins[fighter_id])
+	_apply_texts()
+
+
+# Writes every text of this screen that has a `Strings` key, in the current language; the account
+# button shows the current account's name and its tooltip is a translated sentence.
+func _apply_texts() -> void:
+	_play_button.text = Strings.t("home.play")
+	_training_button.text = Strings.t("home.training")
+	_fighters_button.text = Strings.t("home.fighters")
+	_shop_button.text = Strings.t("home.shop")
+	_info_button.text = Strings.t("home.info")
+	_hack_button.text = Strings.t("home.hack")
+	_settings_button.tooltip_text = Strings.t("home.settings")
+	_friends_button.tooltip_text = Strings.t("home.friends")
+	_skip_hint.text = Strings.t("home.tapToSkip")
+	_account_button.text = Profile.current_name()
+	_account_button.tooltip_text = Strings.t("accounts.change", {"name": Profile.current_name()})
+	_world_button.text = Strings.t(
+		"worlds.choice",
+		{
+			"world": Worlds.world_name(GameState.world),
+			"size": WorldSizes.size_name(GameState.world_size)
+		}
+	)
+	_world_button.tooltip_text = _world_button.text
+	_fit_top_buttons()
+
+
+# The account button and the world button share one row (the top bar, or on a tall screen their
+# own row) and take the room the row has left, never wider: a long text is clipped (the world
+# button keeps its icon), and when both do not fit the shorter one keeps its text and the longer
+# one gets the rest.
+func _fit_top_buttons() -> void:
+	var buttons: Array[Button] = [_account_button, _world_button]
+	var natural: Dictionary[Button, float] = {}
+	for button: Button in buttons:
+		button.clip_text = false
+		button.custom_minimum_size.x = 0.0
+		natural[button] = button.get_minimum_size().x
+	var row: BoxContainer = _account_button.get_parent()
+	var others: float = 0.0
+	for child: Control in row.get_children():
+		if not (child is Button and buttons.has(child)):
+			others += child.get_combined_minimum_size().x
+	var room: float = size.x - 2.0 * _margin.get_theme_constant("margin_left")
+	room -= others + row.get_theme_constant("separation") * (row.get_child_count() - 1)
+	buttons.sort_custom(func(a: Button, b: Button) -> bool: return natural[a] < natural[b])
+	# The button with the shorter text takes what it needs first, the next one the rest.
+	for index: int in buttons.size():
+		var width: float = minf(natural[buttons[index]], room / (buttons.size() - index))
+		width = maxf(width, MIN_BUTTON_WIDTH)
+		buttons[index].clip_text = true
+		buttons[index].custom_minimum_size.x = width
+		room -= width
 
 
 func _center_title_pivot() -> void:
@@ -130,12 +236,24 @@ func _on_info_pressed() -> void:
 	Screens.go_to(Screens.INFO)
 
 
+func _on_settings_pressed() -> void:
+	Screens.go_to(Screens.SETTINGS)
+
+
+func _on_shop_pressed() -> void:
+	Screens.go_to(Screens.SHOP)
+
+
 func _on_hack_pressed() -> void:
 	Screens.go_to(Screens.HACK)
 
 
-func _on_world_chosen(_world_id: String) -> void:
-	_refresh()
+func _on_friends_pressed() -> void:
+	Screens.go_to(Screens.FRIENDS)
+
+
+func _on_world_pressed() -> void:
+	Screens.go_to(Screens.WORLDS)
 
 
 static func _is_skip(event: InputEvent) -> bool:
@@ -165,6 +283,7 @@ func _play_entrance() -> void:
 	# Hidden, not scaled: the column resets its children's scale when it lays them out.
 	_title.modulate.a = 0.0
 	_top_bar.modulate.a = 0.0
+	_account_row.modulate.a = 0.0
 	_controls.modulate.a = 0.0
 	_flash.visible = true
 	_skip_hint.visible = true
@@ -218,6 +337,7 @@ func _play_entrance() -> void:
 		. set_ease(Tween.EASE_OUT)
 	)
 	_tween.tween_property(_top_bar, "modulate:a", 1.0, 0.5).set_delay(UI_FADE_IN)
+	_tween.tween_property(_account_row, "modulate:a", 1.0, 0.5).set_delay(UI_FADE_IN)
 	_tween.tween_property(_controls, "modulate:a", 1.0, 0.5).set_delay(UI_FADE_IN)
 	_tween.tween_interval(ENTRANCE_SECONDS)
 	_tween.finished.connect(_finish_entrance)
@@ -234,6 +354,7 @@ func _finish_entrance() -> void:
 	_title.scale = Vector2.ONE
 	_title.modulate.a = 1.0
 	_top_bar.modulate.a = 1.0
+	_account_row.modulate.a = 1.0
 	_controls.modulate.a = 1.0
 	_flash.visible = false
 	_flash.color.a = 0.0

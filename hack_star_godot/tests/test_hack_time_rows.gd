@@ -49,8 +49,8 @@ func _show_screen() -> Control:
 
 func _listed(screen: Control) -> Array[String]:
 	var texts: Array[String] = []
-	for row: Label in screen.get_node(LIST_PATH).get_children():
-		texts.append(row.text)
+	for row: Control in screen.get_node(LIST_PATH).get_children():
+		texts.append((row.get_node("Title") as Label).text)
 	return texts
 
 
@@ -114,7 +114,7 @@ func test_the_hack_screen_with_three_rows_fits_every_size() -> void:
 		var visible: Rect2 = Rect2(Vector2.ZERO, content_size)
 		var rows: Array[Node] = screen.get_node(LIST_PATH).get_children()
 		assert_eq(rows.size(), 3, label)
-		for row: Label in rows:
+		for row: Control in rows:
 			scroll.ensure_control_visible(row)
 			await wait_process_frames(2)
 			var rect: Rect2 = row.get_global_rect()
@@ -123,8 +123,8 @@ func test_the_hack_screen_with_three_rows_fits_every_size() -> void:
 			)
 			assert_lte(row.get_minimum_size().x, scroll.size.x + 0.5, "%s row text fits" % label)
 		for i: int in range(1, rows.size()):
-			var upper: Rect2 = (rows[i - 1] as Label).get_global_rect()
-			assert_lte(upper.end.y, (rows[i] as Label).get_global_rect().position.y + 0.5, label)
+			var upper: Rect2 = (rows[i - 1] as Control).get_global_rect()
+			assert_lte(upper.end.y, (rows[i] as Control).get_global_rect().position.y + 0.5, label)
 
 
 func _base_size() -> Vector2:

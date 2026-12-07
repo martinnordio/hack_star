@@ -18,14 +18,19 @@ func _card(screen: Control, fighter_id: String) -> FighterCard:
 	return screen.get_node(GRID_PATH).get_node(fighter_id.capitalize())
 
 
-func test_has_a_card_per_fighter_in_catalogue_order() -> void:
+func test_has_a_card_per_fighter_in_list_order() -> void:
 	var screen: Control = _show_list()
 	var ids: Array[String] = []
-	for card: FighterCard in screen.get_node(GRID_PATH).get_children():
-		ids.append(card.fighter_id)
-	assert_eq(ids, Fighters.ids())
+	for card: Node in screen.get_node(GRID_PATH).get_children():
+		if card is FighterCard:
+			ids.append(card.fighter_id)
+	var order: Array[String] = CreatedFighters.list_order(
+		Fighters.ids(), GameState.created, GameState.unlocked, GameState.active_hacks
+	)
+	assert_eq(ids, order, "the unlocked fighters come before the locked ones")
+	assert_eq(ids.size(), Fighters.ids().size())
 	var extra: int = DrawnFighters.MODELS.size() + CutoutFighters.FIGHTERS.size()
-	assert_eq(ids.size(), 6 + extra, "the six, the drawn and the picture fighters")
+	assert_eq(ids.size(), 15 + extra, "the ten, the five new ones, the drawn and the picture ones")
 
 
 func test_card_shows_name_rarity_trophies_and_power() -> void:
@@ -41,6 +46,26 @@ func test_card_shows_name_rarity_trophies_and_power() -> void:
 func test_rarity_is_shown_in_its_colour() -> void:
 	var label: Label = _card(_show_list(), "pixel").get_node("Column/RarityLabel")
 	assert_eq(label.get_theme_color("font_color"), Rarity.color("Legendary"))
+
+
+func test_locked_cards_show_the_unlock_price_in_the_lock_chip() -> void:
+	var screen: Control = _show_list()
+	for fighter_id: String in ["frosty", "luna", "pixel"]:
+		var price: int = Economy.unlock_price(Fighters.get_fighter(fighter_id)["rarity"])
+		var chip: IconChip = _card(screen, fighter_id).get_node("Column/LockChip")
+		assert_eq(chip.text, "%d C" % price, "%s price" % fighter_id)
+	assert_eq(_card(screen, "pixel").get_node("Column/LockChip").text, "3800 C")
+
+
+func test_the_price_follows_the_unlimited_credits_hack_and_a_purchase() -> void:
+	var screen: Control = _show_list()
+	GameState.active_hacks.append(Hacks.INFINITE_CREDITS)
+	GameState.progress_changed.emit()
+	assert_eq(_card(screen, "pixel").get_node("Column/LockChip").text, "free")
+	GameState.active_hacks.clear()
+	GameState.unlocked.append("luna")
+	GameState.progress_changed.emit()
+	assert_false(_card(screen, "luna").get_node("Column/LockChip").visible)
 
 
 func test_blaze_shows_prestige_1_and_the_others_no_badge() -> void:

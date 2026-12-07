@@ -79,7 +79,28 @@ editor and in the bake tool — the game loads only its baked result. `web/qr_sc
 
 ## Music
 
-The Godot folder has no music. Developers may add tracks in `assets/music/` on their own
-computer; they are git-ignored and never committed. The rules are in the README
-(**Resources outside the folder**) and in
-[ui/public/assets/LICENSES.md](../ui/public/assets/LICENSES.md).
+The repository has no music: no track, no track list and no choice is committed, and this file
+names no track. Music is made for the project or uses a free licence (CC0 or CC BY, credited in the
+game's About panel). Each developer may add tracks in the git-ignored folder `assets/music/` on
+their own computer (the layout is in the README, **Music and the developer page**); they are never
+committed.
+
+**Recommended licences and what each needs**
+
+| Licence | What it needs |
+|---------|---------------|
+| Made for the project | The authors' own rights; credited as "Made for Hack star" |
+| CC0 | Nothing (credit is welcome) |
+| CC BY (with its version, for example CC BY 4.0) | The credit the source asks for: the title linked to its source, the author, and the licence linked to its official Creative Commons page |
+
+Never used: a licence that forbids commercial use (NC) or changes (ND) or asks for share-alike (SA),
+and any track that copies or samples an existing recording, melody or lyrics.
+
+**How a new track is checked.** Whoever adds a track reads the licence on the track's source page,
+keeps a dated copy of that page outside the repository, copies the exact credit the source asks for
+into the local list, and is responsible for the track. The developer page refuses a licence outside
+the table above; that is a format check, not a licence review.
+
+The About panel (Settings) shows the credit of every track in the local list `assets/music/tracks.json`,
+so the credits always match the tracks in the build; the web export ships the tracks of the
+computer that exports. The tracks are unchanged and are not under the game's MIT licence.

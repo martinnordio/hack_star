@@ -72,9 +72,7 @@ func test_an_old_save_gets_them_unlocked() -> void:
 	var player_save: String = GameState.save_path
 	GameState.save_path = TEST_SAVE
 	var progress: Dictionary = {"unlocked": ["blaze", "rocko", "turbo"], "credits": 10}
-	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"version": 2, "hacks": [], "progress": progress}))
-	file.close()
+	SaveFiles.write(TEST_SAVE, progress)
 	GameState.load_saved()
 	GameState.save_path = player_save
 	DirAccess.remove_absolute(TEST_SAVE)
@@ -95,7 +93,7 @@ func test_the_card_picture_is_the_delivered_card_on_the_card_and_the_skin_button
 	GameState.viewed_fighter = "flarekid"
 	var fighter_screen: Control = autofree(FIGHTER_SCREEN.instantiate())
 	add_child(fighter_screen)
-	var skin_row: Node = fighter_screen.get_node("Margin/Column/Body/Details/SkinRow")
+	var skin_row: Node = fighter_screen.get_node("Margin/Column/Body/Details/SkinScroll/SkinRow")
 	assert_eq(skin_row.get_child_count(), 1, "one Default skin")
 	assert_eq((skin_row.get_child(0) as SkinButton).icon, load(EXPECTED[0][4]))
 

@@ -19,10 +19,15 @@ func _opponent(at: Vector2, in_bush: bool = false, id: Variant = null) -> Dictio
 
 ## Thinks once to see the target, then again after the reaction time.
 func _think_after_reaction(
-	brain: BotBrain, me: Vector2, opponents: Array[Dictionary], level: Dictionary
+	brain: BotBrain,
+	me: Vector2,
+	opponents: Array[Dictionary],
+	level: Dictionary,
+	attack_range: float = Combat.SHOT_RANGE,
+	super_reach: float = -1.0
 ) -> Dictionary:
-	brain.think(0.0, me, opponents, level)
-	return brain.think(level["reaction"] + 0.01, me, opponents, level)
+	brain.think(0.0, me, opponents, level, attack_range, super_reach)
+	return brain.think(level["reaction"] + 0.01, me, opponents, level, attack_range, super_reach)
 
 
 func test_can_see_within_sight_only() -> void:
@@ -162,6 +167,57 @@ func test_every_wander_point_is_free() -> void:
 	for i: int in 100:
 		brain.think(float(i) * BotBrain.WANDER_SECONDS, ArenaLayout.START, none, EASY)
 		assert_true(ArenaLayout.is_free(brain.wander_point, BotBrain.WANDER_CLEARANCE))
+
+
+func test_the_super_flag_is_true_with_a_target_in_range_after_the_reaction() -> void:
+	var brain: BotBrain = _brain()
+	var opponents: Array[Dictionary] = [_opponent(Vector2(5.0, 0.0))]
+	assert_false(brain.think(0.0, Vector2.ZERO, opponents, EASY)["super"], "reacting")
+	assert_false(brain.think(0.5, Vector2.ZERO, opponents, EASY)["super"], "still reacting")
+	assert_true(brain.think(0.61, Vector2.ZERO, opponents, EASY)["super"], "ready")
+
+
+func test_the_super_flag_is_false_without_a_target_or_out_of_range() -> void:
+	var none: Array[Dictionary] = []
+	assert_false(_brain().think(0.0, ArenaLayout.START, none, HARD)["super"], "no target")
+	var far: Array[Dictionary] = [_opponent(Vector2(Combat.SHOT_RANGE + 0.5, 0.0))]
+	assert_false(_think_after_reaction(_brain(), Vector2.ZERO, far, HARD)["super"], "too far")
+
+
+func test_the_attack_range_sets_chase_hold_and_back_off_distances() -> void:
+	var at_seven: Array[Dictionary] = [_opponent(Vector2(7.0, 0.0))]
+	var at_two: Array[Dictionary] = [_opponent(Vector2(2.4, 0.0))]
+	var short_choice: Dictionary = _think_after_reaction(
+		_brain(), Vector2.ZERO, at_seven, EASY, 5.5
+	)
+	assert_almost_eq(
+		short_choice["move"], Vector2.RIGHT, Vector2(0.001, 0.001), "short range closes in"
+	)
+	assert_eq(short_choice["aim"], Combat.NO_SHOT, "and holds fire out of range")
+	var long_choice: Dictionary = _think_after_reaction(
+		_brain(), Vector2.ZERO, at_seven, EASY, 12.5
+	)
+	var move: Vector2 = long_choice["move"]
+	assert_almost_eq(move.x, 0.0, 0.001, "long range holds its distance")
+	assert_ne(long_choice["aim"], Combat.NO_SHOT)
+	var short_close: Dictionary = _think_after_reaction(_brain(), Vector2.ZERO, at_two, EASY, 5.5)
+	assert_almost_eq(absf(short_close["move"].x), 0.0, 0.001, "2.4 m is no back-off for 5.5 m")
+	var default_close: Dictionary = _think_after_reaction(_brain(), Vector2.ZERO, at_two, EASY)
+	assert_almost_eq(default_close["move"], Vector2.LEFT, Vector2(0.001, 0.001))
+
+
+func test_the_super_is_used_only_within_the_super_reach() -> void:
+	var near: Array[Dictionary] = [_opponent(Vector2(4.0, 0.0))]
+	var far: Array[Dictionary] = [_opponent(Vector2(8.0, 0.0))]
+	assert_true(_think_after_reaction(_brain(), Vector2.ZERO, near, HARD, 12.5, 4.5)["super"])
+	assert_false(_think_after_reaction(_brain(), Vector2.ZERO, far, HARD, 12.5, 4.5)["super"])
+	assert_ne(
+		_think_after_reaction(_brain(), Vector2.ZERO, far, HARD, 12.5, 4.5)["aim"], Combat.NO_SHOT
+	)
+	assert_true(
+		_think_after_reaction(_brain(), Vector2.ZERO, far, HARD, 12.5)["super"], "range by default"
+	)
+	assert_true(_think_after_reaction(_brain(), Vector2.ZERO, far, HARD)["super"], "old defaults")
 
 
 func _largest_spread(level: Dictionary, opponents: Array[Dictionary]) -> float:

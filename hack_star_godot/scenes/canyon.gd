@@ -17,11 +17,19 @@ const ROCK_HEIGHT: float = 1.4
 const FLOOR_THICKNESS: float = 0.2
 const TILE_SIZE: float = 2.0
 const OUTSIDE_SIZE: float = 90.0
+const OUTSIDE_BOULDERS: int = 40
 const CACTUS_SPACING: float = 0.85
 ## The same canyon every time; the decoration added in the reopening has its own seed, so the
 ## older pieces keep their places.
 const LOOK_SEED: int = 6
 const DECOR_SEED: int = 61
+## How far (metres) around a removed rock or bush patch the boulders and cacti are hidden; the
+## border boulders stand on the border walls, out of reach of every rock.
+const BOULDER_MARGIN: float = 0.2
+const CACTUS_MARGIN: float = 0.45
+const CACTUS_NODES: Array[String] = [
+	"CactusTrunks", "CactusArms", "CactusFlowers", "CactusBlossoms"
+]
 
 @export var floor_body: StaticBody3D
 @export var walls: Node3D
@@ -104,17 +112,43 @@ func _glowing(role: String) -> ShaderMaterial:
 	return ToonMaterials.instanced(true, CanyonLooks.look(role, variation)["glow_strength"])
 
 
-## Height of a wall of `ArenaLayout.WALLS` (by index).
+## Breaks the cover apart (overtime, spec 11 D11): `removed` is what `ArenaLayout.remove_cover()`
+## returned. The rock bodies and the cactus patches' ground go, the boulders stacked on the rocks
+## and the cacti on the patches are hidden, and `effects` plays a debris burst at each piece in
+## the colour of that cover. The border, its boulders and the decoration stay.
+func break_cover(removed: Dictionary, effects: ArenaEffects) -> void:
+	var rocks: Array[Rect2] = []
+	rocks.assign(removed.get("walls", []))
+	var bushes: Array[Rect2] = []
+	bushes.assign(removed.get("bushes", []))
+	CoverBreak.free_bodies(walls)
+	_painted = CoverBreak.free_role(_painted, "bush_ground")
+	CoverBreak.hide_inside(get_node("Boulders"), rocks, BOULDER_MARGIN)
+	for node_name: String in CACTUS_NODES:
+		CoverBreak.hide_inside(get_node(node_name), bushes, CACTUS_MARGIN)
+	if effects == null:
+		return
+	for rock: Rect2 in rocks:
+		var at: Vector2 = rock.get_center()
+		var color: Color = CanyonLooks.color("rock", variation)
+		effects.play(ArenaEffects.DEBRIS, Vector3(at.x, ROCK_HEIGHT / 2.0, at.y), color)
+	for bush: Rect2 in bushes:
+		var at: Vector2 = bush.get_center()
+		var color: Color = CanyonLooks.color("cactus", variation)
+		effects.play(ArenaEffects.DEBRIS, Vector3(at.x, 0.5, at.y), color)
+
+
+## Height of a wall of `ArenaLayout.walls()` (by index).
 static func wall_height(index: int) -> float:
-	if index >= ArenaLayout.BORDER_COUNT:
+	if index >= ArenaLayout.border_count():
 		return ROCK_HEIGHT
-	if ArenaLayout.WALLS[index].end.y >= ArenaLayout.SIZE.y / 2.0:
+	if ArenaLayout.walls()[index].end.y >= ArenaLayout.size().y / 2.0:
 		return CAMERA_SIDE_WALL_HEIGHT
 	return WALL_HEIGHT
 
 
 func _build_floor() -> void:
-	var size: Vector2 = ArenaLayout.SIZE
+	var size: Vector2 = ArenaLayout.size()
 	floor_body.position = Vector3(0.0, -FLOOR_THICKNESS / 2.0, 0.0)
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	shape.name = "Collision"
@@ -124,10 +158,10 @@ func _build_floor() -> void:
 	floor_body.add_child(shape)
 	_mesh(floor_body, "Mesh", _box(box.size), "sand", Vector3.ZERO, false)
 	var outside: PlaneMesh = PlaneMesh.new()
-	outside.size = Vector2(OUTSIDE_SIZE, OUTSIDE_SIZE)
+	outside.size = Vector2(OUTSIDE_SIZE, OUTSIDE_SIZE) + size - WorldSizes.size_of(WorldSizes.SMALL)
 	_mesh(self, "Outside", outside, "outside", Vector3(0.0, -0.15, 0.0), false)
 	_build_sand_tiles(size)
-	for bush: Rect2 in ArenaLayout.BUSHES:
+	for bush: Rect2 in ArenaLayout.bushes():
 		var patch: PlaneMesh = PlaneMesh.new()
 		patch.size = bush.size + Vector2(0.4, 0.4)
 		var at: Vector2 = bush.get_center()
@@ -159,11 +193,12 @@ func _build_sand_tiles(size: Vector2) -> void:
 
 
 func _build_walls() -> void:
-	for index: int in ArenaLayout.WALLS.size():
-		var rect: Rect2 = ArenaLayout.WALLS[index]
+	var all_walls: Array[Rect2] = ArenaLayout.walls()
+	for index: int in all_walls.size():
+		var rect: Rect2 = all_walls[index]
 		var height: float = wall_height(index)
 		var body: StaticBody3D = StaticBody3D.new()
-		body.name = "Border%d" % index if index < ArenaLayout.BORDER_COUNT else "Rock%d" % index
+		body.name = "Border%d" % index if index < ArenaLayout.border_count() else "Rock%d" % index
 		var center: Vector2 = rect.get_center()
 		body.position = Vector3(center.x, height / 2.0, center.y)
 		var shape: CollisionShape3D = CollisionShape3D.new()
@@ -197,10 +232,13 @@ func _stack_boulders(rect: Rect2, height: float) -> void:
 		_add_boulder(Vector3(at.x, height + 0.05, at.y), radius)
 
 
-## Big boulders just outside the arena, so the canyon goes on beyond the walls.
+## Big boulders just outside the arena, so the canyon goes on beyond the walls: 40 round a Small
+## arena, more round a bigger one (in proportion to its border).
 func _build_outside_boulders() -> void:
-	var half: Vector2 = ArenaLayout.SIZE / 2.0
-	for step: int in 40:
+	var half: Vector2 = ArenaLayout.size() / 2.0
+	var small: Vector2 = WorldSizes.size_of(WorldSizes.SMALL)
+	var count: int = roundi(OUTSIDE_BOULDERS * (half.x + half.y) / ((small.x + small.y) / 2.0))
+	for step: int in count:
 		var side: int = step % 4
 		var along: float = _rng.randf_range(-1.0, 1.0)
 		var out: float = _rng.randf_range(0.8, 5.0)
@@ -234,7 +272,7 @@ func _build_cacti() -> void:
 	var flower_colors: Array[Array] = []
 	var blossoms: Array[Transform3D] = []
 	var blossom_colors: Array[Array] = []
-	for bush: Rect2 in ArenaLayout.BUSHES:
+	for bush: Rect2 in ArenaLayout.bushes():
 		var columns: int = maxi(1, roundi(bush.size.x / CACTUS_SPACING))
 		var rows: int = maxi(1, roundi(bush.size.y / CACTUS_SPACING))
 		for column: int in columns:
@@ -298,8 +336,9 @@ func _build_decoration() -> void:
 	var holder: Node3D = Node3D.new()
 	holder.name = "Decoration"
 	add_child(holder)
-	for index: int in ArenaLayout.DECORATION.size():
-		var spot: Dictionary = ArenaLayout.DECORATION[index]
+	var spots: Array[Dictionary] = ArenaLayout.decoration()
+	for index: int in spots.size():
+		var spot: Dictionary = spots[index]
 		var at: Vector2 = spot["at"]
 		var item: Node3D = Node3D.new()
 		item.name = "%s%d" % [String(spot["kind"]).capitalize(), index]
@@ -386,6 +425,7 @@ func _add_multimesh(
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.name = node_name
 	instance.multimesh = multimesh
+	instance.set_meta("transforms", transforms.duplicate())
 	instance.material_override = material
 	add_child(instance)
 	_recipes[instance] = colors

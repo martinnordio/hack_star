@@ -8,7 +8,6 @@ func test_defaults() -> void:
 	assert_eq(settings.bot_level, "easy")
 	assert_eq(settings.time_up_result, "draw")
 	assert_true(settings.bots_fight_each_other)
-	assert_eq(settings.fighter_health, 3200)
 	assert_eq(settings.bush_sight, 2.5)
 
 
@@ -51,3 +50,80 @@ func test_trophy_settings_are_clamped() -> void:
 	assert_eq(settings.trophies_per_defeat, 0)
 	settings.trophies_per_defeat = -7
 	assert_eq(settings.trophies_per_defeat, -7)
+
+
+func test_super_defaults() -> void:
+	var settings: MatchSettings = MatchSettings.new()
+	assert_eq(settings.hits_to_super, 5)
+	assert_eq(settings.supers_per_hypercharge, 2)
+	assert_eq(settings.hypercharge_seconds, 5.0)
+	assert_eq(settings.hypercharge_boost, 0.25)
+	assert_eq(settings.super_shots, 5)
+	assert_eq(settings.hyper_super_shots, 7)
+	assert_eq(settings.super_damage, 1.2)
+	assert_eq(settings.super_range_factor, 1.3)
+	assert_eq(settings.super_spread, 0.14)
+	assert_eq(settings.super_shot_size, 2.0)
+	assert_eq(settings.hack_charge_gain, 3.0)
+
+
+func test_super_settings_are_kept_sane() -> void:
+	var settings: MatchSettings = MatchSettings.new()
+	settings.hits_to_super = 0
+	settings.supers_per_hypercharge = -3
+	settings.super_shots = 0
+	settings.hyper_super_shots = 0
+	assert_eq(settings.hits_to_super, 1)
+	assert_eq(settings.supers_per_hypercharge, 1)
+	assert_eq(settings.super_shots, 1)
+	assert_eq(settings.hyper_super_shots, 1)
+	settings.hypercharge_seconds = -2.0
+	settings.hypercharge_boost = -1.0
+	settings.super_damage = -1.0
+	settings.super_range_factor = -1.0
+	settings.super_spread = -1.0
+	settings.super_shot_size = 0.0
+	settings.hack_charge_gain = -1.0
+	assert_eq(settings.hypercharge_seconds, 0.0)
+	assert_eq(settings.hypercharge_boost, 0.0)
+	assert_eq(settings.super_damage, 0.0)
+	assert_eq(settings.super_range_factor, 0.0)
+	assert_eq(settings.super_spread, 0.0)
+	assert_gt(settings.super_shot_size, 0.0)
+	assert_eq(settings.hack_charge_gain, 0.0)
+	settings.hits_to_super = 8
+	settings.hypercharge_seconds = 2.5
+	assert_eq(settings.hits_to_super, 8)
+	assert_eq(settings.hypercharge_seconds, 2.5)
+
+
+func test_only_medium_and_hard_bots_can_hypercharge() -> void:
+	assert_false(MatchSettings.level("easy")["hyper"])
+	assert_true(MatchSettings.level("medium")["hyper"])
+	assert_true(MatchSettings.level("hard")["hyper"])
+
+
+func test_game_state_reset_restores_the_super_numbers() -> void:
+	GameState.match_settings.hits_to_super = 9
+	GameState.reset()
+	assert_eq(GameState.match_settings.hits_to_super, MatchSettings.HITS_TO_SUPER)
+
+
+func test_credit_and_bot_power_settings() -> void:
+	var settings: MatchSettings = MatchSettings.new()
+	assert_eq(settings.credits_per_win, 100)
+	assert_eq(settings.credits_per_defeat, 20)
+	assert_eq(settings.credits_per_time_up, 20)
+	assert_eq(settings.bot_power, 5)
+	settings.credits_per_win = -1
+	settings.credits_per_defeat = -1
+	settings.credits_per_time_up = -1
+	assert_eq(settings.credits_per_win, 0)
+	assert_eq(settings.credits_per_defeat, 0)
+	assert_eq(settings.credits_per_time_up, 0)
+	settings.bot_power = 0
+	assert_eq(settings.bot_power, 1)
+	settings.bot_power = 40
+	assert_eq(settings.bot_power, 22)
+	settings.bot_power = 11
+	assert_eq(settings.bot_power, 11)
