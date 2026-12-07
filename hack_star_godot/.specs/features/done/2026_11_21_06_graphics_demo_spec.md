@@ -160,7 +160,7 @@ trophies) are kept out on purpose and come from F4 on. This is F3 in the
 - **S11 — One arena:** There is one arena with a sunny canyon theme (sand, rocks, cacti as
   bushes); the target dummies stand still.
 - **S12 — Language:** All new text (the damage numbers and any label) is in English;
-  translations come with [spec 15](../2026_11_22_15_accounts_fighters_and_languages_spec.md).
+  translations come with [spec 15](2026_11_22_15_accounts_fighters_and_languages_spec.md).
   _(added 2026-11-21: the Godot game has no languages yet, `docs/architecture.md`.)_
 - **S13 — What worked before:** Home, the fighter list, the fighter screen, the info page,
   the hack screen and the QR page work as before, and the arena keeps its FPS label. _(added
@@ -573,9 +573,9 @@ Started: 2026-11-21 19:46
 |------|--------|------------------|
 | Play-test on a real iPad and phone (both sticks, ≥ 30 frames per second, arena within 5 s after Play) | Needs a person with the devices (spec 03, D6) | the author, before spec 08 is closed |
 | Shots that hurt fighters, winning and losing | The demo has no rules on purpose (Context) | [07 First match](2026_11_21_07_first_match_spec.md) |
-| Super attacks | Not part of the demo | [12 Super and hypercharge](../2026_11_22_12_super_and_hypercharge_spec.md) |
+| Super attacks | Not part of the demo | [12 Super and hypercharge](2026_11_22_12_super_and_hypercharge_spec.md) |
 | More arenas and moving targets | One arena with still dummies (S11) | a later spec (not in the ordered list yet) |
-| Translations of new text | English only (S12, D12) | [15 Accounts, fighters and languages](../2026_11_22_15_accounts_fighters_and_languages_spec.md) |
+| Translations of new text | English only (S12, D12) | [15 Accounts, fighters and languages](2026_11_22_15_accounts_fighters_and_languages_spec.md) |
 | Browser and iPad check of S10: "playable within 5 seconds after Play" (time from tapping **Play** to a playable arena in the web export), and ≥ 30 frames per second on a recent iPad and phone | Needs a browser and the devices; the agents had no browser session (D15). Measured only: a windowed desktop run, arena ready in 249 ms, 59.8 fps (code review) | the author, with the play-test (spec 03, D6) |
 | Windowed FPS run and browser check of the web export (FPS ≥ 30 while running and shooting; Play to the arena ≤ 5 s; home, fighter list, fighter screen, info, hack screen and QR page open as before) | Needs a display and a desktop browser; not run in Step 8 (the checks and the export pass) | the author, with the device play-test (spec 03, D6) |
 

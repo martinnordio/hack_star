@@ -1,17 +1,17 @@
 # Fighter Studio, Saves and Music Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ✅ Implemented — review and close pending
+> **Status:** ✅ Complete — closed on feature/godot-unlock-to-worlds (no review)
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-27
+> **Last updated:** 2026-12-07
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
-> **Moved from:** [2026_11_14_1_fighter_studio_saves_and_music_spec.md](../../../.specs/features/done/2026_11_14_1_fighter_studio_saves_and_music_spec.md) (#19)
+> **Moved from:** [2026_11_14_1_fighter_studio_saves_and_music_spec.md](../../../../.specs/features/done/2026_11_14_1_fighter_studio_saves_and_music_spec.md) (#19)
 
 ## Stage log
 
-| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
+| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
-| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_14_1_fighter_studio_saves_and_music_spec.md (requirements only) |
+| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_14_1_fighter_studio_saves_and_music_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.57 M (211 k in · 5.28 M cached · 71 k out) | CHF 1.48 (176 credits) | Part 2 written (sub-agent `p17-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.71 M (50 k in · 1.65 M cached · 13 k out) | CHF 0.36 (42 credits) | Step 1 done (sub-agent `s17-step1` from 13:49) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.16 M (80 k in · 2.05 M cached · 33 k out) | CHF 0.61 (73 credits) | Step 2 done (sub-agent `s17-step2` from 13:58) |
@@ -28,7 +28,47 @@
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.81 M (104 k in · 3.67 M cached · 31 k out) | CHF 0.79 (94 credits) | Step 13 done (sub-agent `s17-step13` from 09:41) |
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.68 M (87 k in · 2.56 M cached · 32 k out) | CHF 0.67 (80 credits) | Step 14 done (sub-agent `s17-step14` from 09:51) |
 | 2026-12-01 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.20 M (124 k in · 5.03 M cached · 45 k out) | CHF 1.06 (126 credits) | Step 15 done (sub-agent `s17-step15` from 10:03) |
-| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 21.39 M (1.01 M in · 20.27 M cached · 111 k out) | CHF 4.74 (566 credits) | Step 16 done (sub-agents `s17-step16` and `fix-hang`, with the hang fix) |---
+| 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 21.39 M (1.01 M in · 20.27 M cached · 111 k out) | CHF 4.74 (566 credits) | Step 16 done (sub-agents `s17-step16` and `fix-hang`, with the hang fix) |
+| 2026-12-07 | implementation | `CLOSE:` | Claude Sonnet 5.5 | included in the batch run of the PR | included in the batch run of the PR | spec closed without review (batch close of specs 09–18) |
+
+---
+
+## Cost summary
+
+This feature used 82.33 M tokens, CHF 18.66 (2225 credits) — measured, see [COSTS.md](../../../../.specs/kit/COSTS.md).
+
+| Stage | Models | Tokens | Cost (CHF) | Share of Copilot Business |
+|-------|--------|--------|------------|---------------------------|
+| requirements | Claude Sonnet 5.5 | included in 02 | included in 02 | 0 % |
+| plan | Claude Sonnet 5.5 | 5.57 M | CHF 1.48 (176 credits) | 9.3 % |
+| implementation | Claude Sonnet 5.5 | 76.76 M | CHF 17.18 (2049 credits) | 107.8 % |
+| review | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| **Total** | | **82.33 M** | **CHF 18.66 (2225 credits)** | **117.1 %** |
+
+**Implementation by Step**
+
+| Step | Model | Tokens | Cost (CHF) | Share of Copilot Business |
+|------|-------|--------|------------|---------------------------|
+| Step 1 | Claude Sonnet 5.5 | 1.71 M | CHF 0.36 (42 credits) | 2.2 % |
+| Step 2 | Claude Sonnet 5.5 | 2.16 M | CHF 0.61 (73 credits) | 3.8 % |
+| Step 3 | Claude Sonnet 5.5 | 2.28 M | CHF 0.53 (63 credits) | 3.3 % |
+| Step 4 | Claude Sonnet 5.5 | 2.55 M | CHF 0.58 (69 credits) | 3.6 % |
+| Step 5 | Claude Sonnet 5.5 | 3.21 M | CHF 0.70 (83 credits) | 4.4 % |
+| Step 6 | Claude Sonnet 5.5 | 13.40 M | CHF 2.69 (321 credits) | 16.9 % |
+| Step 7 | Claude Sonnet 5.5 | 4.09 M | CHF 0.77 (92 credits) | 4.8 % |
+| Step 8 | Claude Sonnet 5.5 | 2.88 M | CHF 0.61 (73 credits) | 3.8 % |
+| Step 9 | Claude Sonnet 5.5 | 2.08 M | CHF 1.08 (129 credits) | 6.8 % |
+| Step 10 | Claude Sonnet 5.5 | 1.06 M | CHF 0.25 (29 credits) | 1.5 % |
+| Step 11 | Claude Sonnet 5.5 | 3.31 M | CHF 0.74 (89 credits) | 4.7 % |
+| Step 12 | Claude Sonnet 5.5 | 4.95 M | CHF 1.00 (120 credits) | 6.3 % |
+| Step 13 | Claude Sonnet 5.5 | 3.81 M | CHF 0.79 (94 credits) | 4.9 % |
+| Step 14 | Claude Sonnet 5.5 | 2.68 M | CHF 0.67 (80 credits) | 4.2 % |
+| Step 15 | Claude Sonnet 5.5 | 5.20 M | CHF 1.06 (126 credits) | 6.6 % |
+| Step 16 | Claude Sonnet 5.5 | 21.39 M | CHF 4.74 (566 credits) | 29.8 % |
+| CLOSE | Claude Sonnet 5.5 | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| **Total implementation** | | **76.76 M** | **CHF 17.18 (2049 credits)** | **107.8 %** |
+
+---
 
 # Part 1 · Requirements
 
@@ -44,8 +84,8 @@ adds the basics of a hidden developer page and a developer mode; spec 2 adds the
 review to the same page.
 
 **Already in the repository** (found by the requirements stage — reuse, don't rebuild):
-- How the Python + Svelte game did it: [original spec](../../../.specs/features/done/2026_11_14_1_fighter_studio_saves_and_music_spec.md) (#19).
-- [Bug fixes spec](done/2026_11_21_16_bug_fixes_spec.md) — created-fighter collection, stable
+- How the Python + Svelte game did it: [original spec](../../../../.specs/features/done/2026_11_14_1_fighter_studio_saves_and_music_spec.md) (#19).
+- [Bug fixes spec](2026_11_21_16_bug_fixes_spec.md) — created-fighter collection, stable
   ids, account saving and cross-tab sync; this spec builds on it.
 - [Accounts, fighters and languages spec](2026_11_22_15_accounts_fighters_and_languages_spec.md)
   — up to 5 accounts per browser, each with its own name, language and progress; the
@@ -55,13 +95,13 @@ review to the same page.
   level and number of bots saved in the Settings.
 - [Play with friends spec](2026_11_22_14_play_with_friends_spec.md) — friends in a room see
   each other's fighter and skin.
-- [First match spec](done/2026_11_21_07_first_match_spec.md) — rewards are given only when a match
+- [First match spec](2026_11_21_07_first_match_spec.md) — rewards are given only when a match
   ends.
-- [Hack codes spec](done/2026_11_21_05_hack_codes_spec.md) — the QR page asks for a code every time
+- [Hack codes spec](2026_11_21_05_hack_codes_spec.md) — the QR page asks for a code every time
   (a lock for kids, not security).
 - The Settings have language, bots and account reset; no sound yet. There is no music in the
   repository (spec 01, D13: music goes to the git-ignored `hack_star_godot/assets/music/`).
-- The game's licence is the MIT licence ([LICENSE](../../../LICENSE)); only original or CC0 art.
+- The game's licence is the MIT licence ([LICENSE](../../../../LICENSE)); only original or CC0 art.
 
 **New:**
 - Hands and legs as parts, and more choices for every part.
@@ -75,9 +115,9 @@ review to the same page.
 
 | Document | Purpose |
 |----------|---------|
-| [overall_req.md](../../../.specs/overall_req.md) | Overall game idea and product questions |
+| [overall_req.md](../../../../.specs/overall_req.md) | Overall game idea and product questions |
 | `hack_star_godot/docs/architecture.md` | How the Godot game is organised (spec 03) |
-| [README](../../README.md) | How to open, run, test and export the Godot game |
+| [README](../../../README.md) | How to open, run, test and export the Godot game |
 
 ## 1 · Specs
 
@@ -264,6 +304,12 @@ with a free tool, and free-music libraries under CC0 or CC BY._
 ---
 
 # Part 2 · Plan
+
+## Closing summary
+
+**Built:** Created fighters can have five heads and bodies and three hands and legs (old looks keep their 16-character codes), and up to five of the player's own skins each (free; make, change, delete; worn at home, in matches and in rooms). Every change is saved at once and a notice appears once per visit when the browser blocks saving (with a request to keep the data); a device block in the v4 save holds device settings shared by all accounts. Music: a git-ignored `assets/music/` folder with 5 chosen tracks, a `Music` autoload that plays in Training, matches and rooms (off by switch, paused with the hidden tab), a Music block, an **About** panel (version `0.17.0`, track credits, MIT licence) and a **Developer mode** in Settings, and a developer page (`?dev` / `-- --dev`) to listen, choose, delete and write the music request, refused unless it is a desktop run from the project folder.
+**Differs from the plan:** Nothing in the behaviour. Step 8 needed no code change (the tests prove the saving and rename rules already held). Step 16 found a full-suite hang and fixed it in the tests (`clear_signal_watcher()` in two tests). Part 1 got no new statements.
+**Files:** `CreatedFighters`, `CreatedSkins`, `MusicLibrary`, `DeviceSettings`, `AccountsData`, `DeveloperMode`, `AboutCredits`, `MusicTools`, `MusicRequest` (in `game/` and `game/dev/`), `CreatedModel`, the autoloads `Music`, `SaveGuard`, `Profile` and `GameState`, the creator, fighter and skin screens, Settings, About and developer screens, `export_presets.cfg`, `tests/` (many new scripts), `README.md`, `docs/architecture.md`, `LICENSES.md`. **Left to the author:** a manual play-test (the look of the new parts, music on a real device, the developer page); the headless tests could not do it.
 
 ## 2 · Spec Overview
 
@@ -714,6 +760,6 @@ Started: 2026-12-01 10:19
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
 - [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
-- [ ] Review · review page written; no Blocking finding open
-- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Review · skipped by the author (closed without review)
+- [x] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

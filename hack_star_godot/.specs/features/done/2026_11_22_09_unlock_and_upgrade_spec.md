@@ -1,18 +1,18 @@
 # Unlock and Upgrade Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ✅ Implemented — review and close pending
+> **Status:** ✅ Complete — closed on feature/godot-unlock-to-worlds (no review)
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-27
+> **Last updated:** 2026-12-07
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
-> **Moved from:** [2026_11_12_unlock_and_upgrade_spec.md](../../../.specs/features/done/2026_11_12_unlock_and_upgrade_spec.md) (#7)
+> **Moved from:** [2026_11_12_unlock_and_upgrade_spec.md](../../../../.specs/features/done/2026_11_12_unlock_and_upgrade_spec.md) (#7)
 
 ## Stage log
 
-| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
+| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
-| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_unlock_and_upgrade_spec.md (requirements only) |
-| 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S13 added from spec 16 (its S0: bugs whose feature comes with this spec) |
+| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_unlock_and_upgrade_spec.md (requirements only) |
+| 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](2026_11_21_16_bug_fixes_spec.md) | included in [16](2026_11_21_16_bug_fixes_spec.md) | S13 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 3.42 M (170 k in · 3.23 M cached · 19 k out) | CHF 0.79 (94 credits) | Part 2 written; includes the one-off reading of the kit and of the specs 09–18 for the whole run; suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.47 M (114 k in · 1.34 M cached · 15 k out) | CHF 0.48 (57 credits) | Step 1 done (sub-agent `s09-step1` from 07:48) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 846 k (42 k in · 789 k cached · 15 k out) | CHF 0.27 (33 credits) | Step 2 done (sub-agent `s09-step2` from 08:16) |
@@ -20,6 +20,34 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.40 M (54 k in · 2.32 M cached · 23 k out) | CHF 0.50 (59 credits) | Step 4 done (sub-agent `s09-step4` from 08:36) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.74 M (104 k in · 3.61 M cached · 28 k out) | CHF 0.76 (90 credits) | Step 5 done (sub-agent `s09-step5` from 08:45) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.29 M (820 k in · 3.46 M cached · 19 k out) | CHF 2.17 (258 credits) | orchestrator of the run (Steps 1–5, 07:48–08:52, main chat: checks and commits) |
+| 2026-12-07 | implementation | `CLOSE:` | Claude Sonnet 5.5 | included in the batch run of the PR | included in the batch run of the PR | spec closed without review (batch close of specs 09–18) |
+---
+
+## Cost summary
+
+This feature used 22.76 M tokens, CHF 6.22 — see [COSTS.md](../../../../.specs/kit/COSTS.md).
+
+| Stage | Models | Tokens | Cost (CHF) | Share of plan |
+|-------|--------|--------|------------|---------------|
+| requirements | Claude Sonnet 5.5, Claude Opus 5.5 | included in 02 and 16 | included in 02 and 16 | included in 02 and 16 |
+| plan | Claude Sonnet 5.5 | 3.42 M | CHF 0.79 (94 credits) | 4.9 % |
+| implementation | Claude Sonnet 5.5 | 19.34 M | CHF 5.43 (646 credits) | 34.0 % |
+| review | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| **Total** | | **22.76 M** | **CHF 6.22 (740 credits)** | **38.9 %** |
+
+**Implementation by Step**
+
+| Step | Model | Tokens | Cost (CHF) | Share of plan |
+|------|-------|--------|------------|---------------|
+| Step 1 | Claude Sonnet 5.5 | 1.47 M | CHF 0.48 (57 credits) | 3.0 % |
+| Step 2 | Claude Sonnet 5.5 | 0.85 M | CHF 0.27 (33 credits) | 1.7 % |
+| Step 3 | Claude Sonnet 5.5 | 6.59 M | CHF 1.25 (149 credits) | 7.8 % |
+| Step 4 | Claude Sonnet 5.5 | 2.40 M | CHF 0.50 (59 credits) | 3.1 % |
+| Step 5 | Claude Sonnet 5.5 | 3.74 M | CHF 0.76 (90 credits) | 4.7 % |
+| orchestrator | Claude Sonnet 5.5 | 4.29 M | CHF 2.17 (258 credits) | 13.6 % |
+| CLOSE | Claude Sonnet 5.5 | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| **Total implementation** | | **19.34 M** | **CHF 5.43 (646 credits)** | **34.0 %** |
+
 ---
 
 # Part 1 · Requirements
@@ -30,19 +58,19 @@ Credits and power levels are shown but do nothing: Frosty, Luna and Pixel can on
 with a hack, and power 22 is just a number. This spec lets players earn credits in matches,
 spend them to unlock fighters and upgrade power levels, and makes power levels change health and
 damage in matches — so the hack codes "unlimited credits" and "power 22" really pay off. It is F6
-in the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md).
+in the [MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md).
 
 **Already in the repository** (found by the requirements stage — reuse, don't rebuild):
-- How the Python + Svelte game did it: [original spec](../../../.specs/features/done/2026_11_12_unlock_and_upgrade_spec.md) (#7).
-- [Hack codes spec](done/2026_11_21_05_hack_codes_spec.md) — `INFINITY` (credits shown as ∞),
+- How the Python + Svelte game did it: [original spec](../../../../.specs/features/done/2026_11_12_unlock_and_upgrade_spec.md) (#7).
+- [Hack codes spec](2026_11_21_05_hack_codes_spec.md) — `INFINITY` (credits shown as ∞),
   `OPENSESAME` (all unlocked), `POWER22` (max power 22). Its S12 said power 22 only changes
   what is shown "until F6" — this spec is F6.
-- [Basic UI spec](done/2026_11_21_04_basic_ui_spec.md) — credits (500 at start), power levels and
+- [Basic UI spec](2026_11_21_04_basic_ui_spec.md) — credits (500 at start), power levels and
   unlocked fighters in the saved progress; fighter list and fighter screen.
-- [First match spec](done/2026_11_21_07_first_match_spec.md) and
-  [trophies spec](done/2026_11_21_08_trophies_spec.md) — matches, fixed health 3200 and damage
+- [First match spec](2026_11_21_07_first_match_spec.md) and
+  [trophies spec](2026_11_21_08_trophies_spec.md) — matches, fixed health 3200 and damage
   480, settings, rewards after a match.
-- [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
+- [MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
   architecture document `hack_star_godot/docs/architecture.md` (where the parts are) and how
   to run the game (S12–S14).
 
@@ -52,9 +80,9 @@ in the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.
 
 | Document | Purpose |
 |----------|---------|
-| [overall_req.md](../../../.specs/overall_req.md) | Overall game idea and the questions to Mattia |
+| [overall_req.md](../../../../.specs/overall_req.md) | Overall game idea and the questions to Mattia |
 | `hack_star_godot/docs/architecture.md` | How the Godot game is organised (spec 03) |
-| [README](../../README.md) | How to open, run, test and export the Godot game |
+| [README](../../../README.md) | How to open, run, test and export the Godot game |
 
 ## 1 · Specs
 
@@ -96,7 +124,7 @@ in the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.
   `hack_star_godot/docs/architecture.md` describe credits, unlocking, upgrades and power.
 - **S13 — Bought with a code stays:** Fighters unlocked and power levels bought while INFINITY or
   OPENSESAME was active stay when the code turns off by itself after its 3 days
-  ([spec 16](done/2026_11_21_16_bug_fixes_spec.md), S16), as after resetting the hacks (S9).
+  ([spec 16](2026_11_21_16_bug_fixes_spec.md), S16), as after resetting the hacks (S9).
   _(added from spec 16, 2026-11-22)_
 
 ### Open questions
@@ -109,6 +137,12 @@ at power 5 (S6, S10)._
 ---
 
 # Part 2 · Plan
+
+## Closing summary
+
+**Built:** A match now pays credits (100 for a win, 20 for a defeat or time up) that are saved at once and shown on the result screen as "+100 C". Locked fighters show their price on the card and can be unlocked on the fighter screen (**Unlock · price**, "Need N more C", free with INFINITY, an "UNLOCKED!" celebration); unlocked fighters can be upgraded with **Upgrade · cost** up to power 22 (only with the power-22 hack above 11). Health and damage come from the power level (`Economy.stats`, +10 % per level); bots play at `bot_power` 5. What was bought stays when a hack ends. README, architecture, vocabulary and the how-to-play text describe it.
+**Differs from the plan:** Almost nothing. The "UNLOCKED!" pop was moved from the hack screen into a shared `Celebration` (the hack screen uses it too). The action buttons and stat chips were made a little smaller to fit a phone held sideways. The unused `MatchSettings.fighter_health` field was removed (constant `FIGHTER_HEALTH` stays). Existing match tests were adapted to the new health (the sample Blaze is at power 7). The screenshot of the fighter screen in Step 3 could not be taken (headless tests); the five-size layout tests cover it.
+**Files:** `game/economy.gd`, `game/match_settings.gd`, `game/game_state.gd`, `game/hacks.gd`, `game/fighter.gd`, `game/shot.gd`, `scenes/ui/celebration.gd`, `scenes/ui/fighter_card`, `fighter_screen.tscn` / `.gd`, `match_arena.gd`, `result_screen`, `tests/test_economy.gd`, `test_game_state_buying.gd`, `test_fighter_screen_buying.gd`, `test_match_credits_power.gd`, `README.md`, `docs/architecture.md`. Left to the author: a visual and play-test check of the fighter screen at a desktop and a phone size, and of the feel of bot power 5.
 
 ## 2 · Spec Overview
 
@@ -265,6 +299,6 @@ Started: 2026-11-27 08:45
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
 - [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
-- [ ] Review · review page written; no Blocking finding open
-- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Review · skipped by the author (closed without review)
+- [x] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

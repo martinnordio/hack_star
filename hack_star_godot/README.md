@@ -950,12 +950,12 @@ cd ..
 For a stage's cost, run `.specs\kit\tools\usage.ps1` from the same folder.
 
 The rooms of [Play with friends](#play-with-friends) are specified in
-[spec 14](.specs/features/2026_11_22_14_play_with_friends_spec.md); the check of its last Step
+[spec 14](.specs/features/done/2026_11_22_14_play_with_friends_spec.md); the check of its last Step
 also runs `.\tools\test_rooms_e2e.ps1`. Accounts, created fighters, new fighters and skins, and
 the languages are specified in
-[spec 15](.specs/features/2026_11_22_15_accounts_fighters_and_languages_spec.md). The worlds, sizes
+[spec 15](.specs/features/done/2026_11_22_15_accounts_fighters_and_languages_spec.md). The worlds, sizes
 and world coins are specified in
-[spec 18](.specs/features/2026_11_22_18_worlds_and_world_coins_spec.md).
+[spec 18](.specs/features/done/2026_11_22_18_worlds_and_world_coins_spec.md).
 
 `hack_star_godot/.specs/spec-nx.json` holds only a copy of the root `cost` block. Keep the two
 `cost` blocks equal when you change them.

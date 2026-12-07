@@ -1,17 +1,17 @@
 # Overtime and Match Options Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ✅ Implemented — review and close pending
+> **Status:** ✅ Complete — closed on feature/godot-unlock-to-worlds (no review)
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-27
+> **Last updated:** 2026-12-07
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
-> **Moved from:** [2026_11_12_overtime_and_match_options_spec.md](../../../.specs/features/done/2026_11_12_overtime_and_match_options_spec.md) (#9)
+> **Moved from:** [2026_11_12_overtime_and_match_options_spec.md](../../../../.specs/features/done/2026_11_12_overtime_and_match_options_spec.md) (#9)
 
 ## Stage log
 
-| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
+| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
-| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_overtime_and_match_options_spec.md (requirements only) |
+| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_overtime_and_match_options_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 4.27 M (153 k in · 4.07 M cached · 44 k out) | CHF 1.03 (123 credits) | Part 2 written (sub-agent `p11-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.88 M (36 k in · 1.83 M cached · 9 k out) | CHF 0.31 (37 credits) | Step 1 done (sub-agent `s11-step1` from 10:09) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (43 k in · 1.16 M cached · 10 k out) | CHF 0.27 (32 credits) | Step 2 done (sub-agent `s11-step2` from 10:11) |
@@ -23,27 +23,60 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.03 M (59 k in · 959 k cached · 11 k out) | CHF 0.30 (36 credits) | Step 8 done (sub-agent `s11-step8` from 10:34) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.18 M (108 k in · 4.05 M cached · 27 k out) | CHF 0.80 (95 credits) | Step 9 done (sub-agent `s11-step9` from 10:36) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.71 M (998 k in · 2.70 M cached · 11 k out) | CHF 2.41 (287 credits) | orchestrator of the run (plan and Steps 1–9, 10:03–10:45, main chat: checks and commits) |
+| 2026-12-07 | implementation | `CLOSE:` | Claude Sonnet 5.5 | included in the batch run of the PR | included in the batch run of the PR | spec closed without review (batch close of specs 09–18) |
+
+---
+
+## Cost summary
+
+This feature used 25.14 M tokens, CHF 7.27 (866 credits) — measured, see [COSTS.md](../../../../.specs/kit/COSTS.md).
+
+| Stage | Models | Tokens | Cost (CHF) | Share of Copilot Business |
+|-------|--------|--------|------------|---------------------------|
+| requirements | Claude Sonnet 5.5 | included in 02 | included in 02 | 0 % |
+| plan | Claude Sonnet 5.5 | 4.27 M | CHF 1.03 (123 credits) | 6.5 % |
+| implementation | Claude Sonnet 5.5 | 20.87 M | CHF 6.24 (743 credits) | 39.1 % |
+| review | N/A | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A |
+| **Total** | | **25.14 M** | **CHF 7.27 (866 credits)** | **45.6 %** |
+
+**Implementation by Step**
+
+| Step | Model | Tokens | Cost (CHF) | Share of Copilot Business |
+|------|-------|--------|------------|---------------------------|
+| Step 1 | Claude Sonnet 5.5 | 1.88 M | CHF 0.31 (37 credits) | 1.9 % |
+| Step 2 | Claude Sonnet 5.5 | 1.21 M | CHF 0.27 (32 credits) | 1.7 % |
+| Step 3 | Claude Sonnet 5.5 | 2.88 M | CHF 0.65 (77 credits) | 4.1 % |
+| Step 4 | Claude Sonnet 5.5 | 1.43 M | CHF 0.32 (38 credits) | 2.0 % |
+| Step 5 | Claude Sonnet 5.5 | 859 k | CHF 0.26 (31 credits) | 1.6 % |
+| Step 6 | Claude Sonnet 5.5 | 2.16 M | CHF 0.57 (68 credits) | 3.6 % |
+| Step 7 | Claude Sonnet 5.5 | 1.53 M | CHF 0.35 (42 credits) | 2.2 % |
+| Step 8 | Claude Sonnet 5.5 | 1.03 M | CHF 0.30 (36 credits) | 1.9 % |
+| Step 9 | Claude Sonnet 5.5 | 4.18 M | CHF 0.80 (95 credits) | 5.0 % |
+| orchestrator | Claude Sonnet 5.5 | 3.71 M | CHF 2.41 (287 credits) | 15.1 % |
+| CLOSE | Claude Sonnet 5.5 | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| **Total implementation** | | **20.87 M** | **CHF 6.24 (743 credits)** | **39.1 %** |
+
 ---
 
 # Part 1 · Requirements
 
 ## Context
 
-Mattia's feedback ([overall_req.md](../../../.specs/overall_req.md), "Feedback from Mattia"): matches stay
+Mattia's feedback ([overall_req.md](../../../../.specs/overall_req.md), "Feedback from Mattia"): matches stay
 2 minutes against 3 bots that also fight each other, but the **bot level should be chosen in a
 configuration**, and when time runs out with bots still in, **the match goes on for another
 minute without walls**. This is F8 in the
-[MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md).
+[MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md).
 
 **Already in the repository** (reuse, don't rebuild):
-- How the Python + Svelte game did it: [original spec](../../../.specs/features/done/2026_11_12_overtime_and_match_options_spec.md) (#9).
-- [First match spec](done/2026_11_21_07_first_match_spec.md) — the match (countdown, timer,
+- How the Python + Svelte game did it: [original spec](../../../../.specs/features/done/2026_11_12_overtime_and_match_options_spec.md) (#9).
+- [First match spec](2026_11_21_07_first_match_spec.md) — the match (countdown, timer,
   results), the match settings with the bot levels easy/medium/hard, the arena with its walls,
   the bots.
-- [Trophies spec](done/2026_11_21_08_trophies_spec.md) and
+- [Trophies spec](2026_11_21_08_trophies_spec.md) and
   [unlock and upgrade spec](2026_11_22_09_unlock_and_upgrade_spec.md) — rewards for the
   "time's up" result, and the saved progress they extend.
-- [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
+- [MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
   architecture document `hack_star_godot/docs/architecture.md` (where the parts are) and how
   to run the game (S12–S14).
 
@@ -53,9 +86,9 @@ minute without walls**. This is F8 in the
 
 | Document | Purpose |
 |----------|---------|
-| [overall_req.md](../../../.specs/overall_req.md) | Overall game idea and Mattia's answers |
+| [overall_req.md](../../../../.specs/overall_req.md) | Overall game idea and Mattia's answers |
 | `hack_star_godot/docs/architecture.md` | How the Godot game is organised (spec 03) |
-| [README](../../README.md) | How to open, run, test and export the Godot game |
+| [README](../../../README.md) | How to open, run, test and export the Godot game |
 
 ## 1 · Specs
 
@@ -100,6 +133,13 @@ minute without walls**. This is F8 in the
 ---
 
 # Part 2 · Plan
+
+## Closing summary
+
+**Built:** A **Settings** button (gear icon) on the home screen opens a Settings screen where the player picks the bot level (Easy, Medium, Hard) and the number of bots (1–5); the choice is saved at once with the progress (optional `settings` field, `SaveData.VERSION` stays 3, old saves give Easy and 3 bots), is used by every match and is shown in the countdown ("Hard · 3 bots"). When the 2 minutes end with more than one fighter in, the match goes on for one more minute: an "OVERTIME!" banner shows, the timer counts the overtime minute, and every rock, crystal ridge and bush in both worlds breaks apart with a debris effect (the border stays). One fighter left gives the normal result; more than one at the end is a draw (`TIME_UP`, 0 trophies, 20 credits). The overtime length and the no-cover rule live in `MatchSettings`; the Info vocabulary ("Overtime"), the Match help text, README and `docs/architecture.md` are updated.
+**Differs from the plan:** Nearly nothing. The home `SettingsButton` is an icon-only gear (tooltip "Settings") after Fighters, because a text button made the home overflow on phone landscape (Step 3). `hide_inside` works on the MultiMesh `transforms` metadata (the canyon now stores it like Glimmer's `Baked`), because a headless MultiMesh cannot be read back (Step 6). Headless tests cannot render screenshots, so the screen layouts were checked as rectangles at the five sizes.
+**Files:** `game/match_settings.gd`, `game/match.gd`, `game/arena_layout.gd`, `game/save_data.gd`, `game/game_state.gd`, `game/vocabulary.gd`, `scenes/settings.tscn` + `settings.gd`, `scenes/home.tscn` + `home.gd`, `scenes/match.tscn`, `scenes/match_arena.gd`, `scenes/cover_break.gd`, `scenes/canyon.gd`, `scenes/glimmer_isles.gd`, `scenes/arena_effects.gd`, `Icons`/`Screens`, new tests (`test_match_options`, `test_save_data_settings`, `test_game_state_settings`, `test_settings_screen*`, `test_match_overtime*`, `test_cover_removal`), `README.md`, `docs/architecture.md`.
+**Left to the author:** the visual look of overtime (banner, debris, empty arena in both worlds) in the editor or a web run (Step 8) and the Settings screen on real devices; headless tests could not check them. Review was skipped on purpose.
 
 ## 2 · Spec Overview
 
@@ -339,6 +379,6 @@ Started: 2026-11-27 10:36
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
 - [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
-- [ ] Review · review page written; no Blocking finding open
-- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Review · skipped by the author (closed without review)
+- [x] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

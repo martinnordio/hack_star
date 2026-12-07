@@ -1,17 +1,17 @@
 # Worlds and World Coins Spec
 
 > **Author:** Martin Nordio
-> **Status:** ✅ Implemented — review and close pending
+> **Status:** ✅ Complete — closed on feature/godot-unlock-to-worlds (no review)
 > **Created:** 2026-11-21
-> **Last updated:** 2026-12-02
+> **Last updated:** 2026-12-07
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
 > **Moved from:** [2026_11_16_worlds_and_world_coins_spec.md](https://github.com/martinnordio/hack_star/blob/feature/worlds-and-world-coins/.specs/features/done/2026_11_16_worlds_and_world_coins_spec.md) (#24)
 
 ## Stage log
 
-| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
+| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
-| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_16_worlds_and_world_coins_spec.md on the branch feature/worlds-and-world-coins (requirements only) |
+| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_16_worlds_and_world_coins_spec.md on the branch feature/worlds-and-world-coins (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 4.62 M (218 k in · 4.33 M cached · 73 k out) | CHF 1.44 (171 credits) | Part 2 written (sub-agent `p18-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.65 M (321 k in · 7.27 M cached · 59 k out) | CHF 1.78 (212 credits) | Step 1 done (sub-agent `s18-step1` from 13:01) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 6.09 M (112 k in · 5.92 M cached · 64 k out) | CHF 1.27 (151 credits) | Step 2 done (sub-agent `s18-step2` from 13:23) |
@@ -34,7 +34,49 @@
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.78 M (166 k in · 2.59 M cached · 26 k out) | CHF 0.78 (93 credits) | Step 19 done (sub-agent `s18-step19` from 11:51) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.50 M (105 k in · 3.37 M cached · 29 k out) | CHF 0.74 (89 credits) | Step 20 done (sub-agent `s18-step20` from 12:36) |
 | 2026-12-02 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 12.53 M (356 k in · 12.11 M cached · 59 k out) | CHF 2.25 (269 credits) | Step 21 done (sub-agent `s18-step21` from 12:43) |
+| 2026-12-07 | implementation | `CLOSE:` | Claude Sonnet 5.5 | included in the batch run of the PR | included in the batch run of the PR | spec closed without review (batch close of specs 09–18) |
 
+---
+
+## Cost summary
+
+This feature used 115.06 M tokens, CHF 28.62 (3411 credits) — measured, see [COSTS.md](../../../../.specs/kit/COSTS.md).
+
+| Stage | Models | Tokens | Cost (CHF) | Share of Copilot Business |
+|-------|--------|--------|------------|---------------------------|
+| requirements | Claude Sonnet 5.5 | included in 02 | included in 02 | 0 % |
+| plan | Claude Sonnet 5.5 | 4.62 M | CHF 1.44 (171 credits) | 9.0 % |
+| implementation | Claude Sonnet 5.5 | 110.44 M | CHF 27.18 (3240 credits) | 170.5 % |
+| review | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| **Total** | | **115.06 M** | **CHF 28.62 (3411 credits)** | **179.5 %** |
+
+**Implementation by Step**
+
+| Step | Model | Tokens | Cost (CHF) | Share of Copilot Business |
+|------|-------|--------|------------|---------------------------|
+| Step 1 | Claude Sonnet 5.5 | 7.65 M | CHF 1.78 (212 credits) | 11.2 % |
+| Step 2 | Claude Sonnet 5.5 | 6.09 M | CHF 1.27 (151 credits) | 7.9 % |
+| Step 3 | Claude Sonnet 5.5 | 2.66 M | CHF 0.62 (74 credits) | 3.9 % |
+| Step 4 | Claude Sonnet 5.5 | 4.12 M | CHF 1.08 (128 credits) | 6.7 % |
+| Step 5 | Claude Sonnet 5.5 | 8.21 M | CHF 2.29 (273 credits) | 14.4 % |
+| Step 6 | Claude Sonnet 5.5 | 5.50 M | CHF 1.63 (194 credits) | 10.2 % |
+| Step 7 | Claude Sonnet 5.5 | 5.95 M | CHF 1.51 (180 credits) | 9.5 % |
+| Step 8 | Claude Sonnet 5.5 | 3.74 M | CHF 1.22 (146 credits) | 7.7 % |
+| Step 9 | Claude Sonnet 5.5 | 6.47 M | CHF 2.83 (337 credits) | 17.7 % |
+| Step 10 | Claude Sonnet 5.5 | 4.93 M | CHF 1.06 (126 credits) | 6.6 % |
+| Step 11 | Claude Sonnet 5.5 | 994 k | CHF 0.32 (38 credits) | 2.0 % |
+| Step 12 | Claude Sonnet 5.5 | 1.20 M | CHF 0.32 (38 credits) | 2.0 % |
+| Step 13 | Claude Sonnet 5.5 | 3.76 M | CHF 0.84 (100 credits) | 5.3 % |
+| Step 14 | Claude Sonnet 5.5 | 3.85 M | CHF 0.71 (84 credits) | 4.4 % |
+| Step 15 | Claude Sonnet 5.5 | 3.44 M | CHF 0.78 (93 credits) | 4.9 % |
+| Step 16 | Claude Sonnet 5.5 | 6.49 M | CHF 1.67 (199 credits) | 10.5 % |
+| Step 17 | Claude Sonnet 5.5 | 7.13 M | CHF 1.53 (183 credits) | 9.6 % |
+| Step 18 | Claude Sonnet 5.5 | 9.45 M | CHF 1.95 (233 credits) | 12.3 % |
+| Step 19 | Claude Sonnet 5.5 | 2.78 M | CHF 0.78 (93 credits) | 4.9 % |
+| Step 20 | Claude Sonnet 5.5 | 3.50 M | CHF 0.74 (89 credits) | 4.7 % |
+| Step 21 | Claude Sonnet 5.5 | 12.53 M | CHF 2.25 (269 credits) | 14.2 % |
+| CLOSE | Claude Sonnet 5.5 | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| **Total implementation** | | **110.44 M** | **CHF 27.18 (3240 credits)** | **170.5 %** |
 ---
 
 # Part 1 · Requirements
@@ -52,8 +94,8 @@ collecting trophies or get from special hack codes that can be used again after 
 - One arena, `CANYON` (30 × 24, with walls, bushes, decorations, Training dummies, start and
   spawn points), read for the movement limits; overtime removes its walls and bushes. Today's
   arena becomes the first free world in Small. In the Godot game: spec 01's arena and
-  [graphics demo spec](done/2026_11_21_06_graphics_demo_spec.md),
-  [first match spec](done/2026_11_21_07_first_match_spec.md) and
+  [graphics demo spec](2026_11_21_06_graphics_demo_spec.md),
+  [first match spec](2026_11_21_07_first_match_spec.md) and
   [overtime and match options spec](2026_11_22_11_overtime_and_match_options_spec.md).
 - **Play** and **Training** start the same arena in a different mode (spec 07).
 - [Play with friends spec](2026_11_22_14_play_with_friends_spec.md) — the host sends the match
@@ -63,13 +105,13 @@ collecting trophies or get from special hack codes that can be used again after 
   active hacks with expiry dates; accounts kept in sync across tabs; the
   [Fighter studio, saves and music spec](2026_11_22_17_fighter_studio_saves_and_music_spec.md)
   made sure every choice is kept.
-- [Trophies spec](done/2026_11_21_08_trophies_spec.md) — trophies per match (+10 for a win, never
+- [Trophies spec](2026_11_21_08_trophies_spec.md) — trophies per match (+10 for a win, never
   below the last Prestige level); Prestige every 1000 total trophies.
 - [Unlock and upgrade spec](2026_11_22_09_unlock_and_upgrade_spec.md) and
   [skins shop spec](2026_11_22_10_skins_shop_spec.md) — credits: earning, paying, prices;
   refusal when there are not enough.
-- [Hack codes spec](done/2026_11_21_05_hack_codes_spec.md) — hack codes are checked and applied to
-  the account; timed hacks last 72 hours (3 days, [bug fixes spec](done/2026_11_21_16_bug_fixes_spec.md));
+- [Hack codes spec](2026_11_21_05_hack_codes_spec.md) — hack codes are checked and applied to
+  the account; timed hacks last 72 hours (3 days, [bug fixes spec](2026_11_21_16_bug_fixes_spec.md));
   the QR page (password `M6D2`) prints every code. There is no per-code "already used" record
   today.
 - Five languages (English, Deutsch, Schwiizerdütsch, Español, Italiano) — spec
@@ -83,10 +125,10 @@ collecting trophies or get from special hack codes that can be used again after 
 
 | Document | Purpose |
 |----------|---------|
-| [overall_req.md](../../../.specs/overall_req.md) | Overall game idea and product questions |
-| [ideas.md](../../../.specs/features/ideas.md) | Where this request came from |
+| [overall_req.md](../../../../.specs/overall_req.md) | Overall game idea and product questions |
+| [ideas.md](../../../../.specs/features/ideas.md) | Where this request came from |
 | `hack_star_godot/docs/architecture.md` | How the Godot game is organised (spec 03) |
-| [README](../../README.md) | How to open, run, test and export the Godot game |
+| [README](../../../README.md) | How to open, run, test and export the Godot game |
 
 ## 1 · Specs
 
@@ -192,6 +234,12 @@ _None — answered on 2026-11-16._
 ---
 
 # Part 2 · Plan
+
+## Closing summary
+
+**Built:** The game has 13 worlds, each in three arena sizes (Small, Medium, Large; 39 layouts made by a seeded generator with eight patterns and proven by checks), drawn by a data-driven `WorldBuilder` from `WorldStyles` (Canyon keeps its own scenery). A new currency, world coins, is earned per 500 trophies, spent on unlocking worlds and sizes (`WorldCoins`), and also given by ten QR codes with a 30-day rule (`WorldCoinCodes`); it is saved per account (`WorldSave`, old saves migrate) and reset with the account. A worlds screen replaces the old world popup (choose, lock, buy), the home and result screens show the world coins and the chosen world, rooms play the host's world and size (message version 2, "Update the game" text), and bots were measured on all 39 layouts. All texts are in five languages.
+**Differs from the plan:** Nothing in the behaviour. Bots needed no new search rule: measurements showed they meet within 4.4 s and decide at least 9 of 10 matches on every layout (Step 19). Sky Islands Medium and Large use the generic builder instead of baked ProtonScatter props (Deferred Items). Part 1 got no new statements.
+**Files:** `Worlds`, `WorldSizes`, `ArenaLayout`, `WorldLayoutGen`, `WorldLayoutCheck`, `WorldRecipes`, `WorldStyles` (and the Shore variant), `WorldLooks`, `WorldProps` (and the Toys and Shore variants), `WorldBuilder`, `WorldCoins`, `WorldCoinCodes`, `WorldSave`, `WorldAccount`, `MatchRewards`, `RoomMatch`, `BotMatchSim`, `GameState`, `SaveData`, `Progress`, `AccountsData`, the worlds screen, home, result, hack, QR and lobby screens, the `worlds` i18n area, `tests/` (many new scripts), `README.md`, `docs/architecture.md`. **Left to the author:** the look of the 13 worlds, the smoothness on a real iPad (a budget test stands in, Deferred Items), and a play-test of the worlds screen, world coins and a room with a larger world; the headless tests could not do these.
 
 ## 2 · Spec Overview
 
@@ -706,6 +754,6 @@ Started: 2026-12-02 12:43
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
 - [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
-- [ ] Review · review page written; no Blocking finding open
-- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Review · skipped by the author (closed without review)
+- [x] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

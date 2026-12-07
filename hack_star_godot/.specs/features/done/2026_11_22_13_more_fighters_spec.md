@@ -1,17 +1,17 @@
 # More Fighters Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ✅ Implemented — review and close pending
+> **Status:** ✅ Complete — closed on feature/godot-unlock-to-worlds (no review)
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-27
+> **Last updated:** 2026-12-07
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
-> **Moved from:** [2026_11_12_more_fighters_spec.md](../../../.specs/features/done/2026_11_12_more_fighters_spec.md) (#10)
+> **Moved from:** [2026_11_12_more_fighters_spec.md](../../../../.specs/features/done/2026_11_12_more_fighters_spec.md) (#10)
 
 ## Stage log
 
-| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
+| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
-| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_more_fighters_spec.md (requirements only) |
+| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_more_fighters_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 6.19 M (207 k in · 5.92 M cached · 64 k out) | CHF 1.46 (175 credits) | Part 2 written (sub-agent `p13-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.34 M (88 k in · 2.22 M cached · 31 k out) | CHF 0.63 (75 credits) | Step 1 done (sub-agent `s13-step1` from 12:02) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.05 M (52 k in · 978 k cached · 16 k out) | CHF 0.32 (39 credits) | Step 2 done (sub-agent `s13-step2` from 12:07) |
@@ -23,7 +23,37 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.64 M (71 k in · 1.55 M cached · 18 k out) | CHF 0.43 (52 credits) | Step 8 done (sub-agent `s13-step8` from 13:54) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 14.68 M (941 k in · 13.67 M cached · 78 k out) | CHF 3.77 (450 credits) | Step 9 done (sub-agent `s13-step9` from 14:01) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 8.13 M (141 k in · 7.95 M cached · 40 k out) | CHF 1.30 (155 credits) | Step 10 done (sub-agent `s13-step10` from 11:31) |
+| 2026-12-07 | implementation | `CLOSE:` | Claude Sonnet 5.5 | included in the batch run of the PR | included in the batch run of the PR | spec closed without review (batch close of specs 09–18) |
 ---
+
+## Cost summary
+
+This feature used 58.83 M tokens, CHF 13.72 (1639 credits) — measured, see [COSTS.md](../../../../.specs/kit/COSTS.md).
+
+| Stage | Models | Tokens | Cost (CHF) | Share of Copilot Business |
+|-------|--------|--------|------------|---------------------------|
+| requirements | Claude Sonnet 5.5 | included in 02 | included in 02 | 0 % |
+| plan | Claude Sonnet 5.5 | 6.19 M | CHF 1.46 (175 credits) | 9.2 % |
+| implementation | Claude Sonnet 5.5 | 52.64 M | CHF 12.26 (1464 credits) | 77.1 % |
+| review | N/A | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A |
+| **Total** | | **58.83 M** | **CHF 13.72 (1639 credits)** | **86.3 %** |
+
+**Implementation by Step**
+
+| Step | Model | Tokens | Cost (CHF) | Share of Copilot Business |
+|------|-------|--------|------------|---------------------------|
+| Step 1 | Claude Sonnet 5.5 | 2.34 M | CHF 0.63 (75 credits) | 3.9 % |
+| Step 2 | Claude Sonnet 5.5 | 1.05 M | CHF 0.32 (39 credits) | 2.1 % |
+| Step 3 | Claude Sonnet 5.5 | 5.28 M | CHF 1.04 (124 credits) | 6.5 % |
+| Step 4 | Claude Sonnet 5.5 | 3.11 M | CHF 0.67 (80 credits) | 4.2 % |
+| Step 5 | Claude Sonnet 5.5 | 2.12 M | CHF 0.50 (60 credits) | 3.2 % |
+| Step 6 | Claude Sonnet 5.5 | 12.34 M | CHF 3.12 (372 credits) | 19.6 % |
+| Step 7 | Claude Sonnet 5.5 | 1.95 M | CHF 0.48 (57 credits) | 3.0 % |
+| Step 8 | Claude Sonnet 5.5 | 1.64 M | CHF 0.43 (52 credits) | 2.7 % |
+| Step 9 | Claude Sonnet 5.5 | 14.68 M | CHF 3.77 (450 credits) | 23.7 % |
+| Step 10 | Claude Sonnet 5.5 | 8.13 M | CHF 1.30 (155 credits) | 8.2 % |
+| CLOSE | Claude Sonnet 5.5 | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A |
+| **Total implementation** | | **52.64 M** | **CHF 12.26 (1464 credits)** | **77.1 %** |
 
 # Part 1 · Requirements
 
@@ -32,19 +62,19 @@
 Mattia asked to "add more figures". Today there are 6 fighters that all fight the same way, so
 the only difference is their look. This spec adds **4 new fighters** and gives every fighter its
 own way of attacking, so choosing, unlocking and upgrading a fighter really matters. It is F9 in
-the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md).
+the [MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md).
 
 **Already in the repository** (reuse, don't rebuild):
-- How the Python + Svelte game did it: [original spec](../../../.specs/features/done/2026_11_12_more_fighters_spec.md) (#10).
-- [Basic UI spec](done/2026_11_21_04_basic_ui_spec.md) — the 6 fighters (Blaze, Rocko, Turbo, Frosty,
+- How the Python + Svelte game did it: [original spec](../../../../.specs/features/done/2026_11_12_more_fighters_spec.md) (#10).
+- [Basic UI spec](2026_11_21_04_basic_ui_spec.md) — the 6 fighters (Blaze, Rocko, Turbo, Frosty,
   Luna, Pixel) with rarity and skins, their 3D looks and portraits.
-- [First match spec](done/2026_11_21_07_first_match_spec.md) — match rules (one kind of shot for
+- [First match spec](2026_11_21_07_first_match_spec.md) — match rules (one kind of shot for
   everyone) and bots; [unlock and upgrade spec](2026_11_22_09_unlock_and_upgrade_spec.md) —
   unlock prices by rarity and the power level numbers; [skins shop spec](2026_11_22_10_skins_shop_spec.md)
   — the Shop (skins by rarity).
 - [Super and hypercharge spec](2026_11_22_12_super_and_hypercharge_spec.md) — the Super blast
   every fighter has so far.
-- [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
+- [MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
   architecture document `hack_star_godot/docs/architecture.md` (where the parts are) and how
   to run the game (S12–S14).
 
@@ -54,9 +84,9 @@ the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md)
 
 | Document | Purpose |
 |----------|---------|
-| [overall_req.md](../../../.specs/overall_req.md) | Overall game idea and Mattia's answers |
+| [overall_req.md](../../../../.specs/overall_req.md) | Overall game idea and Mattia's answers |
 | `hack_star_godot/docs/architecture.md` | How the Godot game is organised (spec 03) |
-| [README](../../README.md) | How to open, run, test and export the Godot game |
+| [README](../../../README.md) | How to open, run, test and export the Godot game |
 
 ## 1 · Specs
 
@@ -101,6 +131,12 @@ the [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md)
 ---
 
 # Part 2 · Plan
+
+## Closing summary
+
+**Built:** The game has 4 new fighters (Coco, Sparky, Kira, Sir Clank), drawn in code with their own skins, so there are 10 catalogue fighters (15 cards with the extra ones) and 12 Shop skins. Every fighter has a type — Tank, Sharpshooter, Speedy, Thrower or Spreader — shown on the card and the fighter screen, with its own health, damage, speed and reload factors, its own normal attack and its own Super (shockwave ring, piercing beam, bomb, dash, or the blast), in Training, matches and for bots. A bot-only simulation (`BotMatchSim`) runs 100 matches in about 4 s and a fairness test checks that no type wins too little or too much.
+**Differs from the plan:** The type numbers in `FighterTypes` were tuned after the first fairness run (Tank won 5%, Sharpshooter 34%). `fighter_model.gd` was too tight, so the sparkles moved to `scenes/legendary_sparkles.gd`. A Shop column layout bug found in Step 3 was fixed in `scenes/shop.gd`. On a phone held sideways the type joins the rarity line (D13 fallback). A Spreader's three pellets charge by share, so they can give 1.38 hits. Several older tests were adapted. Step 10's Done line is dated 2026-11-29. The looks, screens and aim line were checked by structure and layout only (headless runs cannot render).
+**Files:** `scenes/shapes/*` (`shape_fighters.gd`, `kira_model.gd`, `clank_model.gd`, Coco and Sparky models), `scenes/legendary_sparkles.gd`, `game/fighter_types.gd`, `game/attacks.gd`, `game/ballistics.gd`, `game/bot_match_sim.gd`, `game/combat.gd`, `game/economy.gd`, `game/bot_brain.gd`, `game/super_meter.gd`, `game/fighters.gd`, `scenes/shot.gd`, `scenes/fighter.gd`, `scenes/arena.gd`, `scenes/match_arena.gd`, `scenes/shop.gd`, the card and fighter screen, `Vocabulary`, `ControlsHelp`, README, `docs/architecture.md`, and the new tests (`test_new_fighters`, `test_attacks`, `test_arena_types`, `test_super_types`, `test_super_dash`, `test_bot_match_sim`, `test_type_fairness`, …). Left to the author: look at the four new fighters and their skins, and play-test the type attacks and Supers by eye.
 
 ## 2 · Spec Overview
 
@@ -380,6 +416,6 @@ Started: 2026-11-29 11:31
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
 - [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
-- [ ] Review · review page written; no Blocking finding open
-- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Review · skipped by the author (closed without review)
+- [x] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

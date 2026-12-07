@@ -1,18 +1,18 @@
 # Super and Hypercharge Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ✅ Implemented — review and close pending
+> **Status:** ✅ Complete — closed on feature/godot-unlock-to-worlds (no review)
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-27
+> **Last updated:** 2026-12-07
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
-> **Moved from:** [2026_11_12_super_and_hypercharge_spec.md](../../../.specs/features/done/2026_11_12_super_and_hypercharge_spec.md) (#11)
+> **Moved from:** [2026_11_12_super_and_hypercharge_spec.md](../../../../.specs/features/done/2026_11_12_super_and_hypercharge_spec.md) (#11)
 
 ## Stage log
 
-| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
+| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
-| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_super_and_hypercharge_spec.md (requirements only) |
-| 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S11 added from spec 16 (its S0: bugs whose feature comes with this spec) |
+| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_super_and_hypercharge_spec.md (requirements only) |
+| 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](2026_11_21_16_bug_fixes_spec.md) | included in [16](2026_11_21_16_bug_fixes_spec.md) | S11 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 2.90 M (155 k in · 2.70 M cached · 40 k out) | CHF 0.88 (105 credits) | Part 2 written (sub-agent `p12-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.21 M (41 k in · 1.15 M cached · 14 k out) | CHF 0.30 (36 credits) | Step 1 done (sub-agent `s12-step1` from 10:51) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.69 M (69 k in · 1.60 M cached · 18 k out) | CHF 0.43 (51 credits) | Step 2 done (sub-agent `s12-step2` from 10:53) |
@@ -23,7 +23,36 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.06 M (156 k in · 1.89 M cached · 15 k out) | CHF 0.61 (73 credits) | Step 7 done (sub-agent `s12-step7` from 11:31) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.61 M (114 k in · 3.47 M cached · 27 k out) | CHF 0.75 (90 credits) | Step 8 done (sub-agent `s12-step8` from 11:46) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.16 M (1.59 M in · 1.56 M cached · 7 k out) | CHF 3.53 (421 credits) | orchestrator of the run (plan and Steps 1–8, 10:45–11:53, main chat: checks and commits) |
+| 2026-12-07 | implementation | `CLOSE:` | Claude Sonnet 5.5 | included in the batch run of the PR | included in the batch run of the PR | spec closed without review (batch close of specs 09–18) |
 ---
+
+## Cost summary
+
+This feature used 23.97 M tokens, CHF 8.75 (1043 credits) — measured, see [COSTS.md](../../../../.specs/kit/COSTS.md).
+
+| Stage | Models | Tokens | Cost (CHF) | Share of Copilot Business |
+|-------|--------|--------|------------|---------------------------|
+| requirements | Claude Sonnet 5.5, Claude Opus 5.5 | included in 02, 16 | included in 02, 16 | 0 % |
+| plan | Claude Sonnet 5.5 | 2.90 M | CHF 0.88 (105 credits) | 5.5 % |
+| implementation | Claude Sonnet 5.5 | 21.07 M | CHF 7.87 (938 credits) | 49.4 % |
+| review | N/A | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A |
+| **Total** | | **23.97 M** | **CHF 8.75 (1043 credits)** | **54.9 %** |
+
+**Implementation by Step**
+
+| Step | Model | Tokens | Cost (CHF) | Share of Copilot Business |
+|------|-------|--------|------------|---------------------------|
+| Step 1 | Claude Sonnet 5.5 | 1.21 M | CHF 0.30 (36 credits) | 1.9 % |
+| Step 2 | Claude Sonnet 5.5 | 1.69 M | CHF 0.43 (51 credits) | 2.7 % |
+| Step 3 | Claude Sonnet 5.5 | 737 k | CHF 0.21 (24 credits) | 1.3 % |
+| Step 4 | Claude Sonnet 5.5 | 1.52 M | CHF 0.38 (45 credits) | 2.4 % |
+| Step 5 | Claude Sonnet 5.5 | 3.98 M | CHF 0.99 (118 credits) | 6.2 % |
+| Step 6 | Claude Sonnet 5.5 | 3.10 M | CHF 0.67 (80 credits) | 4.2 % |
+| Step 7 | Claude Sonnet 5.5 | 2.06 M | CHF 0.61 (73 credits) | 3.8 % |
+| Step 8 | Claude Sonnet 5.5 | 3.61 M | CHF 0.75 (90 credits) | 4.7 % |
+| orchestrator | Claude Sonnet 5.5 | 3.16 M | CHF 3.53 (421 credits) | 22.2 % |
+| CLOSE | Claude Sonnet 5.5 | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A |
+| **Total implementation** | | **21.07 M** | **CHF 7.87 (938 credits)** | **49.4 %** |
 
 # Part 1 · Requirements
 
@@ -33,19 +62,19 @@ Mattia asked for a **Hypercharge QR code**. In Brawl Stars a fighter charges its
 special attack) by hitting enemies, and a **Hypercharge** makes the Super extra strong for a
 short time. Hack star has neither yet, so this spec adds the Super, the Hypercharge, and a hack
 code that gives Hypercharge. It is F10 in the
-[MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md) (it was planned as
+[MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md) (it was planned as
 part of F8).
 
 **Already in the repository** (reuse, don't rebuild):
-- How the Python + Svelte game did it: [original spec](../../../.specs/features/done/2026_11_12_super_and_hypercharge_spec.md) (#11).
-- [Hack codes spec](done/2026_11_21_05_hack_codes_spec.md) — codes typed or scanned as QR, the
+- How the Python + Svelte game did it: [original spec](../../../../.specs/features/done/2026_11_12_super_and_hypercharge_spec.md) (#11).
+- [Hack codes spec](2026_11_21_05_hack_codes_spec.md) — codes typed or scanned as QR, the
   printable QR codes, the list of hack codes, **Reset all hacks**.
-- [First match spec](done/2026_11_21_07_first_match_spec.md) — match rules, bots, HUD and joysticks;
-  [graphics demo spec](done/2026_11_21_06_graphics_demo_spec.md) — the arena, touch controls and
+- [First match spec](2026_11_21_07_first_match_spec.md) — match rules, bots, HUD and joysticks;
+  [graphics demo spec](2026_11_21_06_graphics_demo_spec.md) — the arena, touch controls and
   Training.
 - Fighter types come later with the [more fighters spec](2026_11_22_13_more_fighters_spec.md)
   (each type can have its own Super then); this spec does not need them.
-- [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
+- [MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
   architecture document `hack_star_godot/docs/architecture.md` (where the parts are) and how
   to run the game (S12–S14).
 
@@ -54,9 +83,9 @@ part of F8).
 
 | Document | Purpose |
 |----------|---------|
-| [overall_req.md](../../../.specs/overall_req.md) | Overall game idea and Mattia's answers |
+| [overall_req.md](../../../../.specs/overall_req.md) | Overall game idea and Mattia's answers |
 | `hack_star_godot/docs/architecture.md` | How the Godot game is organised (spec 03) |
-| [README](../../README.md) | How to open, run, test and export the Godot game |
+| [README](../../../README.md) | How to open, run, test and export the Godot game |
 
 ## 1 · Specs
 
@@ -92,7 +121,7 @@ part of F8).
 - **S11 — HYPERCHARGE lasts 3 days:** HYPERCHARGE is a 3-day code: it turns off by itself 3 days
   after it is entered, entering it again while it is active starts a new 3 days, and the hack
   screen shows its time left, like INFINITY and OPENSESAME
-  ([spec 16](done/2026_11_21_16_bug_fixes_spec.md), S16–S18). _(added from spec 16, 2026-11-22)_
+  ([spec 16](2026_11_21_16_bug_fixes_spec.md), S16–S18). _(added from spec 16, 2026-11-22)_
 
 ### Open questions
 
@@ -104,6 +133,12 @@ part of F8).
 ---
 
 # Part 2 · Plan
+
+## Closing summary
+
+**Built:** Fighters now charge a Super meter by hitting enemies (5 hits fill it; the bar shows over the fighter and, on touch screens, as a ring around a new Super button above the aim stick). A full meter fires the Super blast — a fan of 5 big shots that fly farther, go through walls and hurt more — with the E key, the right mouse button or the touch button; 2 Supers fill the Hypercharge meter and the third Super is a Hypercharge (5 s of glow, +25% speed and damage, 7 shots). Bots charge and use Supers too (Hypercharge on medium and hard, never on easy). The `HYPERCHARGE` hack code (typed or scanned, 3 days) triples the player's charge speed and makes every Super a Hypercharge. All numbers live in `MatchSettings`; Info texts, README and `docs/architecture.md` are updated.
+**Differs from the plan:** Mostly nothing. `Arena` ended with 19 public methods and `use_super` needed no separate `super_blast.gd`. `ControlsHelp.TOUCH_HINT` became two lines so it still clears the countdown on a phone in landscape. While hypercharged the Super bar shows the Hypercharge time left (the charge is 0 then). The bot test does not put a wall in the way (the wall rule is tested in `test_super_blast`). Broad `-Select match` was not run (it can hang); match scripts were run by name. The web build's right mouse button (no browser context menu) was not opened in a browser.
+**Files:** `game/super_meter.gd`, `game/match_settings.gd`, `game/hacks.gd`, `game/bot_brain.gd`, `scenes/shot.gd`, `scenes/fighter.gd`, `scenes/arena.gd`, `scenes/match_arena.gd`, `scenes/ui/super_button.tscn` + `.gd`, `scenes/arena.tscn`, `project.godot` (`super` action), `ControlsHelp`, `Vocabulary`, README, `docs/architecture.md`, and the new tests (`test_super_meter`, `test_hack_hypercharge`, `test_shot_super`, `test_fighter_super`, `test_super_blast`, `test_super_button`, `test_screen_sizes_super`, `test_match_super`). Left to the author: play-test the look (glow, bars, button) and the right mouse button in a browser, which headless tests could not check.
 
 ## 2 · Spec Overview
 
@@ -330,6 +365,6 @@ Started: 2026-11-27 11:46
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
 - [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
-- [ ] Review · review page written; no Blocking finding open
-- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Review · skipped by the author (closed without review)
+- [x] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

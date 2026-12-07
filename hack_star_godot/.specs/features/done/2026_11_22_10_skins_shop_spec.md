@@ -1,18 +1,18 @@
 # Skins Shop Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ✅ Implemented — review and close pending
+> **Status:** ✅ Complete — closed on feature/godot-unlock-to-worlds (no review)
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-27
+> **Last updated:** 2026-12-07
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
-> **Moved from:** [2026_11_12_skins_shop_spec.md](../../../.specs/features/done/2026_11_12_skins_shop_spec.md) (#8)
+> **Moved from:** [2026_11_12_skins_shop_spec.md](../../../../.specs/features/done/2026_11_12_skins_shop_spec.md) (#8)
 
 ## Stage log
 
-| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
+| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
-| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_skins_shop_spec.md (requirements only) |
-| 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S13 added from spec 16 (its S0: bugs whose feature comes with this spec) |
+| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_skins_shop_spec.md (requirements only) |
+| 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](2026_11_21_16_bug_fixes_spec.md) | included in [16](2026_11_21_16_bug_fixes_spec.md) | S13 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 2.83 M (127 k in · 2.67 M cached · 36 k out) | CHF 0.79 (94 credits) | Part 2 written (sub-agent `p10-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.37 M (51 k in · 1.29 M cached · 25 k out) | CHF 0.42 (50 credits) | Step 1 done (sub-agent `s10-step1` from 08:57) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.61 M (80 k in · 2.51 M cached · 24 k out) | CHF 0.58 (69 credits) | Step 2 done (sub-agent `s10-step2` from 09:00) |
@@ -22,8 +22,36 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.50 M (78 k in · 2.39 M cached · 26 k out) | CHF 0.58 (70 credits) | Step 6 done (sub-agent `s10-step6` from 09:49) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.79 M (101 k in · 2.66 M cached · 26 k out) | CHF 0.65 (78 credits) | Step 7 done (sub-agent `s10-step7` from 09:55) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.98 M (1.63 M in · 3.34 M cached · 19 k out) | CHF 3.85 (459 credits) | orchestrator of the run (plan and Steps 1–7, 08:52–10:03, main chat: checks and commits) |
+| 2026-12-07 | implementation | `CLOSE:` | Claude Sonnet 5.5 | included in the batch run of the PR | included in the batch run of the PR | spec closed without review (batch close of specs 09–18) |
 ---
 
+## Cost summary
+
+This feature used 29.83 M tokens, CHF 9.76 (1165 credits) — measured, see [COSTS.md](../../../../.specs/kit/COSTS.md).
+
+| Stage | Models | Tokens | Cost (CHF) | Share of plan |
+|-------|--------|--------|------------|---------------|
+| requirements | Claude Sonnet 5.5, Claude Opus 5.5 | included in 02 and 16 | included in 02 and 16 | included in 02 and 16 |
+| plan | Claude Sonnet 5.5 | 2.83 M | CHF 0.79 (94 credits) | 4.9 % |
+| implementation | Claude Sonnet 5.5 | 27.00 M | CHF 8.97 (1071 credits) | 56.4 % |
+| review | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| pr | N/A | N/A — counted in the PR run | N/A | N/A |
+| **Total** | | **29.83 M** | **CHF 9.76 (1165 credits)** | **61.3 %** |
+
+**Implementation by Step**
+
+| Step | Model | Tokens | Cost (CHF) | Share of plan |
+|------|-------|--------|------------|---------------|
+| Step 1 | Claude Sonnet 5.5 | 1.37 M | CHF 0.42 (50 credits) | 2.6 % |
+| Step 2 | Claude Sonnet 5.5 | 2.61 M | CHF 0.58 (69 credits) | 3.6 % |
+| Step 3 | Claude Sonnet 5.5 | 2.37 M | CHF 0.59 (71 credits) | 3.7 % |
+| Step 4 | Claude Sonnet 5.5 | 6.16 M | CHF 1.43 (170 credits) | 8.9 % |
+| Step 5 | Claude Sonnet 5.5 | 4.22 M | CHF 0.87 (104 credits) | 5.5 % |
+| Step 6 | Claude Sonnet 5.5 | 2.50 M | CHF 0.58 (70 credits) | 3.7 % |
+| Step 7 | Claude Sonnet 5.5 | 2.79 M | CHF 0.65 (78 credits) | 4.1 % |
+| orchestrator | Claude Sonnet 5.5 | 4.98 M | CHF 3.85 (459 credits) | 24.2 % |
+| CLOSE | Claude Sonnet 5.5 | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| **Total implementation** | | **27.00 M** | **CHF 8.97 (1071 credits)** | **56.4 %** |
 # Part 1 · Requirements
 
 ## Context
@@ -32,18 +60,18 @@ Kids love skins, especially Legendary ones ("something like a costume"), and in 
 are bought, which makes them special. In Hack star every skin is free to pick today. This spec
 adds a **Shop** where skins are bought with credits, with a "skin of the day" on offer, and makes
 the "unlock everything" hack really unlock every skin. It is F7 in the
-[MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md).
+[MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md).
 
 **Already in the repository** (found by the requirements stage — reuse, don't rebuild):
-- How the Python + Svelte game did it: [original spec](../../../.specs/features/done/2026_11_12_skins_shop_spec.md) (#8).
-- [Basic UI spec](done/2026_11_21_04_basic_ui_spec.md) — the skins of the fighters with their
+- How the Python + Svelte game did it: [original spec](../../../../.specs/features/done/2026_11_12_skins_shop_spec.md) (#8).
+- [Basic UI spec](2026_11_21_04_basic_ui_spec.md) — the skins of the fighters with their
   rarities (Default, Epic, Mythic, Legendary), their 3D looks and portraits, the skin choice on
   the fighter screen (S7) and the chosen skins in the saved progress.
-- [Hack codes spec](done/2026_11_21_05_hack_codes_spec.md) — `OPENSESAME` "unlocks every fighter
+- [Hack codes spec](2026_11_21_05_hack_codes_spec.md) — `OPENSESAME` "unlocks every fighter
   and every skin" (S5), `INFINITY` unlimited credits.
 - [Unlock and upgrade spec](2026_11_22_09_unlock_and_upgrade_spec.md) — credits earned in
   matches, purchases, "UNLOCKED!" celebrations.
-- [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
+- [MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
   architecture document `hack_star_godot/docs/architecture.md` (where the parts are) and how
   to run the game (S12–S14).
 
@@ -52,9 +80,9 @@ the "unlock everything" hack really unlock every skin. It is F7 in the
 
 | Document | Purpose |
 |----------|---------|
-| [overall_req.md](../../../.specs/overall_req.md) | Overall game idea and the questions to Mattia |
+| [overall_req.md](../../../../.specs/overall_req.md) | Overall game idea and the questions to Mattia |
 | `hack_star_godot/docs/architecture.md` | How the Godot game is organised (spec 03) |
-| [README](../../README.md) | How to open, run, test and export the Godot game |
+| [README](../../../README.md) | How to open, run, test and export the Godot game |
 
 ## 1 · Specs
 
@@ -90,7 +118,7 @@ the "unlock everything" hack really unlock every skin. It is F7 in the
   `hack_star_godot/docs/architecture.md` and the Info vocabulary ("Shop", "Skin of the day") are
   updated.
 - **S13 — Skins bought with a code stay:** Skins bought while INFINITY was active stay owned when
-  the code turns off by itself after its 3 days ([spec 16](done/2026_11_21_16_bug_fixes_spec.md),
+  the code turns off by itself after its 3 days ([spec 16](2026_11_21_16_bug_fixes_spec.md),
   S16), as after resetting the hacks (S8); when OPENSESAME turns off, the skins that were not
   bought are no longer owned. _(added from spec 16, 2026-11-22)_
 
@@ -103,6 +131,13 @@ _None._
 ---
 
 # Part 2 · Plan
+
+## Closing summary
+
+**Built:** A **Shop** button on the home screen opens a Shop with the 8 non-default skins (picture, skin and fighter name, rarity, price or "Owned"; Legendary cards glow in gold). Skins cost Epic 300, Mythic 600, Legendary 1500 credits; one unowned skin is "Skin of the day" at 30% off, shown first and kept all day even after it is bought. **Buy** charges the credits, saves the skin in the new `owned_skins` field of the progress (v3 file, with a migration from the already chosen skins and a union across tabs) and shows a "NEW SKIN!" celebration with **Wear it** / **Later**; a missing-credits state, "Unlock <fighter> first" for locked fighters and "free" with INFINITY are covered. On the fighter screen unowned skins show a lock and price, can still be tried on in 3D, and **Select** becomes **Buy · N C**. OPENSESAME owns every skin only while active; bought skins stay, other worn skins fall back to Default. README, architecture, Info vocabulary and "How to play" describe it.
+**Differs from the plan:** Small changes only: `GameState.total_trophies`, `selected_skin` and `now` left the public API (`now` became the private `_now()`) to stay within gdlint's 20 public methods, with call sites and tests adapted (D7 still names `GameState.now()`); `REASON_OWNED` was added; `Shop.buy_text` and `Shop.price_text` were added so the Shop and fighter screen share texts; the home `MoreRow` buttons got a 200 px minimum width for the fifth button; the fighter-screen skin button keeps its 190 px height; some new checks sit in existing tests as private helpers because of gdlint's method limit; `test_mvp_flow.gd` needed to own its skin (missed by D15).
+**Files:** `game/shop.gd`, `game/fighters.gd`, `game/hacks.gd`, `game/game_state.gd`, `game/save_data.gd`, `scenes/shop.tscn` / `shop.gd`, `scenes/ui/shop_card.*`, `scenes/ui/skin_button.*`, `scenes/fighter_screen.*`, `scenes/home.*`, `FighterPictures`, `Vocabulary`, `ControlsHelp`, `README.md`, `docs/architecture.md`, and tests (`test_shop*.gd`, `test_game_state_shop.gd`, `test_game_state_skins.gd`, `test_save_data_skins.gd`, `test_fighter_screen_skins.gd`, `test_screen_sizes.gd`).
+**Left to the author:** no screenshot of the Shop, the celebration or the fighter screen at desktop and phone sizes was taken (headless runs have no renderer) — look at them in a play-test, including the gold glow.
 
 ## 2 · Spec Overview
 
@@ -303,6 +338,6 @@ Started: 2026-11-27 09:55
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
 - [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
-- [ ] Review · review page written; no Blocking finding open
-- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Review · skipped by the author (closed without review)
+- [x] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

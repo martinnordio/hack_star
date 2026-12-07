@@ -1,17 +1,17 @@
 # Play with Friends Spec
 
 > **Author:** Martin Nordio and Mattia Nordio
-> **Status:** ✅ Implemented — review and close pending
+> **Status:** ✅ Complete — closed on feature/godot-unlock-to-worlds (no review)
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-27
+> **Last updated:** 2026-12-07
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
-> **Moved from:** [2026_11_12_play_with_friends_spec.md](../../../.specs/features/done/2026_11_12_play_with_friends_spec.md) (#12)
+> **Moved from:** [2026_11_12_play_with_friends_spec.md](../../../../.specs/features/done/2026_11_12_play_with_friends_spec.md) (#12)
 
 ## Stage log
 
-| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
+| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
-| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_play_with_friends_spec.md (requirements only) |
+| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_12_play_with_friends_spec.md (requirements only) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.31 M (234 k in · 5.00 M cached · 80 k out) | CHF 1.58 (188 credits) | Part 2 written (sub-agent `p14-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 3.05 M (102 k in · 2.92 M cached · 27 k out) | CHF 0.68 (82 credits) | Step 1 done (sub-agent `s14-step1` from 12:16) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 1.54 M (59 k in · 1.46 M cached · 20 k out) | CHF 0.42 (50 credits) | Step 2 done (sub-agent `s14-step2` from 12:20) |
@@ -25,8 +25,40 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 5.32 M (130 k in · 5.15 M cached · 39 k out) | CHF 1.03 (123 credits) | Step 10 done (sub-agent `s14-step10` from 13:24) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 4.68 M (138 k in · 4.50 M cached · 46 k out) | CHF 1.05 (125 credits) | Step 11 done (sub-agent `s14-step11` from 13:35) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 9.10 M (159 k in · 8.90 M cached · 41 k out) | CHF 1.42 (170 credits) | Step 12 done (sub-agent `s14-step12` from 13:42) |
+| 2026-12-07 | implementation | `CLOSE:` | Claude Sonnet 5.5 | included in the batch run of the PR | included in the batch run of the PR | spec closed without review (batch close of specs 09–18) |
 
 ---
+
+## Cost summary
+
+This feature used 52.75 M tokens, CHF 11.97 (1430 credits) — measured, see [COSTS.md](../../../../.specs/kit/COSTS.md).
+
+| Stage | Models | Tokens | Cost (CHF) | Share of Copilot Business |
+|-------|--------|--------|------------|---------------------------|
+| requirements | Claude Sonnet 5.5 | included in 02 | included in 02 | 0 % |
+| plan | Claude Sonnet 5.5 | 5.31 M | CHF 1.58 (188 credits) | 9.9 % |
+| implementation | Claude Sonnet 5.5 | 47.44 M | CHF 10.39 (1242 credits) | 65.4 % |
+| review | N/A | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A |
+| **Total** | | **52.75 M** | **CHF 11.97 (1430 credits)** | **75.3 %** |
+
+**Implementation by Step**
+
+| Step | Model | Tokens | Cost (CHF) | Share of Copilot Business |
+|------|-------|--------|------------|---------------------------|
+| Step 1 | Claude Sonnet 5.5 | 3.05 M | CHF 0.68 (82 credits) | 4.3 % |
+| Step 2 | Claude Sonnet 5.5 | 1.54 M | CHF 0.42 (50 credits) | 2.6 % |
+| Step 3 | Claude Sonnet 5.5 | 1.38 M | CHF 0.43 (52 credits) | 2.7 % |
+| Step 4 | Claude Sonnet 5.5 | 1.40 M | CHF 0.45 (54 credits) | 2.8 % |
+| Step 5 | Claude Sonnet 5.5 | 3.64 M | CHF 0.92 (110 credits) | 5.8 % |
+| Step 6 | Claude Sonnet 5.5 | 3.13 M | CHF 0.67 (80 credits) | 4.2 % |
+| Step 7 | Claude Sonnet 5.5 | 5.64 M | CHF 1.11 (132 credits) | 6.9 % |
+| Step 8 | Claude Sonnet 5.5 | 4.72 M | CHF 1.01 (120 credits) | 6.3 % |
+| Step 9 | Claude Sonnet 5.5 | 3.84 M | CHF 1.20 (144 credits) | 7.6 % |
+| Step 10 | Claude Sonnet 5.5 | 5.32 M | CHF 1.03 (123 credits) | 6.5 % |
+| Step 11 | Claude Sonnet 5.5 | 4.68 M | CHF 1.05 (125 credits) | 6.6 % |
+| Step 12 | Claude Sonnet 5.5 | 9.10 M | CHF 1.42 (170 credits) | 8.9 % |
+| CLOSE | Claude Sonnet 5.5 | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A |
+| **Total implementation** | | **47.44 M** | **CHF 10.39 (1242 credits)** | **65.4 %** |
 
 # Part 1 · Requirements
 
@@ -36,28 +68,28 @@ Mattia: "the players should have up to 2 friends to play". Today Hack star is si
 against bots, all in the browser. Playing with friends means each kid plays on their own device
 (iPad, phone, computer) in the same match, so the Python server must connect the devices (Python + Svelte game; see S0 / spec 03's server question). This
 is the biggest change so far; it is F11 in the
-[MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md).
+[MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md).
 
 **Already in the repository** (found by the requirements stage — reuse, don't rebuild):
-- How the Python + Svelte game did it: [original spec](../../../.specs/features/done/2026_11_12_play_with_friends_spec.md) (#12).
-- [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
+- How the Python + Svelte game did it: [original spec](../../../../.specs/features/done/2026_11_12_play_with_friends_spec.md) (#12).
+- [MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
   architecture document `hack_star_godot/docs/architecture.md` (where the parts are, rooms
   included), how to run the game and play from an iPad or phone on the same Wi-Fi (S12–S14),
   and its open question about the server for rooms.
-- [First match spec](done/2026_11_21_07_first_match_spec.md) and
+- [First match spec](2026_11_21_07_first_match_spec.md) and
   [overtime and match options spec](2026_11_22_11_overtime_and_match_options_spec.md) — the
   match rules, bots, the number of bots and the bot level in the Settings, overtime.
 - Saved progress per device (no login) — each kid keeps their own fighters and trophies (specs
-  [08](done/2026_11_21_08_trophies_spec.md), [09](2026_11_22_09_unlock_and_upgrade_spec.md)).
+  [08](2026_11_21_08_trophies_spec.md), [09](2026_11_22_09_unlock_and_upgrade_spec.md)).
 
 **New:**
 - A **room** a player creates and friends join; a shared match between up to 3 devices.
 
 | Document | Purpose |
 |----------|---------|
-| [overall_req.md](../../../.specs/overall_req.md) | Overall game idea and Mattia's answers |
+| [overall_req.md](../../../../.specs/overall_req.md) | Overall game idea and Mattia's answers |
 | `hack_star_godot/docs/architecture.md` | How the Godot game is organised (spec 03) |
-| [README](../../README.md) | How to open, run, test and export the Godot game |
+| [README](../../../README.md) | How to open, run, test and export the Godot game |
 
 ## 1 · Specs
 
@@ -100,7 +132,7 @@ is the biggest change so far; it is F11 in the
 - **Q3 (Martin) — server for rooms (Godot):** Rooms need a server that connects the devices. Does
   the Godot game use the existing FastAPI server (`server/`) for them, or something in Godot?
   This is the open question of the
-  [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md) ("Server for rooms and
+  [MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md) ("Server for rooms and
   hack codes"); answer it there first. Suggestion: keep the FastAPI server (same rooms and codes
   as the Python game).
 
@@ -109,6 +141,12 @@ is the biggest change so far; it is F11 in the
 ---
 
 # Part 2 · Plan
+
+## Closing summary
+
+**Built:** Up to 2 friends can play with one player in a room, each on their own device, on the same Wi-Fi. The home screen has a Play-with-friends button and a Friends screen (create a room, join by code, scan the QR or open `?room=`), then a lobby (code, QR, members, Settings summary, Start). The host's game runs the whole match as the authority: friends' input goes in, snapshots come out and friends see smooth motion; the three form one team against the bots (team result, teammates' shots pass each other), and Play again goes back to the lobby. A bot takes the place of a friend who leaves. It uses the existing Python rooms server unchanged (`git diff --stat -- server` is empty), through a WebSocket transport with a memory transport and a fake server for tests; `tools\test_rooms_e2e.ps1` runs 5 checks against the real server. README, `docs/architecture.md` and the Info texts (**Room**, **Play with friends**) are updated.
+**Differs from the plan:** Nothing important. One test-pollution fix was found by the full run (`test_match_team.gd` now frees its placeholder scene). The full `test.ps1` buffers its output, so the Godot command was run with streaming output instead. The manual play-through with a friend on a second tab or device was not done (no second device was available to the agent).
+**Files:** `game/room_protocol.gd`, `room_link.gd`, `teams.gd`, `room_match.gd`, `room_host.gd`, `room_snapshot.gd`, `snapshot_buffer.gd`, `room_state.gd`, `match.gd`, `arena_layout.gd`; `scenes/autoload/room_client.gd` with `RoomTransport`, `MemoryTransport`, `WebSocketTransport`, `FakeRoomServer`; `scenes/match_arena.gd`, `RoomHostDriver`, `guest_match.tscn` + `GuestArena`, `scenes/fighter.gd`, `scenes/shot.gd`, `MatchRewards`, `FriendsScreen`, `LobbyScreen`, the home screen and result screen, `tests/e2e/e2e_rooms.gd`, `tools/test_rooms_e2e.ps1`, README, `docs/architecture.md`, and about 20 new test scripts. Left to the author: the play-through with a friend on a second device through `tools\serve_web.ps1`, and the look and feel of the screens.
 
 ## 2 · Spec Overview
 
@@ -436,6 +474,6 @@ README: new section **Play with friends** (serve_web at the Wi-Fi address, rooms
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
 - [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
-- [ ] Review · review page written; no Blocking finding open
-- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Review · skipped by the author (closed without review)
+- [x] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted

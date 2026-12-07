@@ -168,7 +168,7 @@ settings with a default, so his answers change one value each.
   "the nearest target" of a tap becomes a bot in a match.)_
 - **S15 — Language:** All new text (countdown, timer, fighters left, the results, the buttons)
   is in English; translations come with
-  [spec 15](../2026_11_22_15_accounts_fighters_and_languages_spec.md). _(added 2026-11-21: the
+  [spec 15](2026_11_22_15_accounts_fighters_and_languages_spec.md). _(added 2026-11-21: the
   Godot game has no languages yet, `docs/architecture.md`.)_
 - **S16 — What worked before:** Home, the fighter list, the fighter screen, the info page, the
   hack screen and the QR page work as before; **Back** in a match goes home at any time without
@@ -477,9 +477,9 @@ suggested: light (Claude Haiku 5.5) · ran: Claude Haiku 5.5 · 2.18 M · CHF 0.
 |------|--------|------------------|
 | Play-test on a real iPad and phone (a full match with 3 bots at ≥ 30 frames per second, both sticks) and the browser check of the web export | Needs a person with the devices and a browser (spec 03, D6) | the author, before spec 08 is closed |
 | Trophies and credits for a result | Not part of the first match (S16) | [08 Trophies](2026_11_21_08_trophies_spec.md) |
-| Overtime and choosing match length, bot count and level in the game; address overrides of the settings (`?seconds=…`) | The defaults are set in code (S10, D12) | [11 Overtime and match options](../2026_11_22_11_overtime_and_match_options_spec.md) |
-| Bot Supers and Hypercharge | Not part of the first match | [12 Super and hypercharge](../2026_11_22_12_super_and_hypercharge_spec.md) |
-| Translations of new text | English only (S15, D12) | [15 Accounts, fighters and languages](../2026_11_22_15_accounts_fighters_and_languages_spec.md) |
+| Overtime and choosing match length, bot count and level in the game; address overrides of the settings (`?seconds=…`) | The defaults are set in code (S10, D12) | [11 Overtime and match options](2026_11_22_11_overtime_and_match_options_spec.md) |
+| Bot Supers and Hypercharge | Not part of the first match | [12 Super and hypercharge](2026_11_22_12_super_and_hypercharge_spec.md) |
+| Translations of new text | English only (S15, D12) | [15 Accounts, fighters and languages](2026_11_22_15_accounts_fighters_and_languages_spec.md) |
 
 ---
 

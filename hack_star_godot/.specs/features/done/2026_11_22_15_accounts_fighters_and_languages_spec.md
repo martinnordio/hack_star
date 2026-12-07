@@ -1,18 +1,18 @@
 # Accounts, Create a Fighter, New Fighters and Languages Spec
 
 > **Author:** Martin Nordio
-> **Status:** ✅ Implemented — review and close pending
+> **Status:** ✅ Complete — closed on feature/godot-unlock-to-worlds (no review)
 > **Created:** 2026-11-21
-> **Last updated:** 2026-11-27
+> **Last updated:** 2026-12-07
 > **Branch:** `feature/godot-unlock-to-worlds` (one branch for the specs 09–18, by the author's request)
-> **Moved from:** [2026_11_13_accounts_fighters_and_languages_spec.md](../../../.specs/features/done/2026_11_13_accounts_fighters_and_languages_spec.md) (#15)
+> **Moved from:** [2026_11_13_accounts_fighters_and_languages_spec.md](../../../../.specs/features/done/2026_11_13_accounts_fighters_and_languages_spec.md) (#15)
 
 ## Stage log
 
-| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
+| Date | Stage | Command | Model | Tokens (estimate — see [COSTS.md](../../../../.specs/kit/COSTS.md)) | Cost (CHF) | Note |
 |------|-------|---------|-------|--------|------|------|
-| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](done/2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_13_accounts_fighters_and_languages_spec.md (requirements only) |
-| 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | included in [16](done/2026_11_21_16_bug_fixes_spec.md) | S25–S40 added from spec 16 (its S0: bugs whose feature comes with this spec) |
+| 2026-11-21 | requirements | move | Claude Sonnet 5.5 | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | included in [02](2026_11_21_02_move_specs_to_godot_spec.md) | moved from 2026_11_13_accounts_fighters_and_languages_spec.md (requirements only) |
+| 2026-11-22 | requirements | `REQUIREMENTS:` | Claude Opus 5.5 | included in [16](2026_11_21_16_bug_fixes_spec.md) | included in [16](2026_11_21_16_bug_fixes_spec.md) | S25–S40 added from spec 16 (its S0: bugs whose feature comes with this spec) |
 | 2026-11-27 | plan | `PLAN:` | Claude Sonnet 5.5 | 5.22 M (265 k in · 4.84 M cached · 108 k out) | CHF 1.86 (222 credits) | Part 2 written (sub-agent `p15-plan`); suggested: fixed Claude Opus 5.5 · ran: Claude Sonnet 5.5 |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.87 M (77 k in · 2.76 M cached · 29 k out) | CHF 0.63 (76 credits) | Step 1 done (sub-agent `s15-step1` from 14:33) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 2.25 M (79 k in · 2.15 M cached · 24 k out) | CHF 0.55 (65 credits) | Step 2 done (sub-agent `s15-step2` from 14:38) |
@@ -38,6 +38,51 @@
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 7.36 M (179 k in · 7.10 M cached · 82 k out) | CHF 1.66 (198 credits) | Step 22 done (sub-agent `s15-step22` from 11:43) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 13.35 M (629 k in · 12.64 M cached · 77 k out) | CHF 3.02 (361 credits) | Step 23 done (sub-agent `s15-step23` from 11:58) |
 | 2026-11-27 | implementation | `IMPLEMENT:` | Claude Sonnet 5.5 | 31.74 M (461 k in · 31.17 M cached · 112 k out) | CHF 4.52 (539 credits) | Step 24 done (sub-agent `s15-step24` from 12:37) |
+| 2026-12-07 | implementation | `CLOSE:` | Claude Sonnet 5.5 | included in the batch run of the PR | included in the batch run of the PR | spec closed without review (batch close of specs 09–18) |
+---
+
+## Cost summary
+
+This feature used 190.34 M tokens, CHF 38.39 (4576 credits) — measured, see [COSTS.md](../../../../.specs/kit/COSTS.md).
+
+| Stage | Models | Tokens | Cost (CHF) | Share of Copilot Business |
+|-------|--------|--------|------------|---------------------------|
+| requirements | Claude Sonnet 5.5, Claude Opus 5.5 | included in 02, 16 | included in 02, 16 | 0 % |
+| plan | Claude Sonnet 5.5 | 5.22 M | CHF 1.86 (222 credits) | 11.7 % |
+| implementation | Claude Sonnet 5.5 | 185.12 M | CHF 36.53 (4354 credits) | 229.2 % |
+| review | N/A | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| **Total** | | **190.34 M** | **CHF 38.39 (4576 credits)** | **240.8 %** |
+
+**Implementation by Step**
+
+| Step | Model | Tokens | Cost (CHF) | Share of Copilot Business |
+|------|-------|--------|------------|---------------------------|
+| Step 1 | Claude Sonnet 5.5 | 2.87 M | CHF 0.63 (76 credits) | 4.0 % |
+| Step 2 | Claude Sonnet 5.5 | 2.25 M | CHF 0.55 (65 credits) | 3.4 % |
+| Step 3 | Claude Sonnet 5.5 | 2.67 M | CHF 0.62 (74 credits) | 3.9 % |
+| Step 4 | Claude Sonnet 5.5 | 7.30 M | CHF 1.43 (171 credits) | 9.0 % |
+| Step 5 | Claude Sonnet 5.5 | 2.93 M | CHF 0.62 (73 credits) | 3.8 % |
+| Step 6 | Claude Sonnet 5.5 | 2.34 M | CHF 0.67 (80 credits) | 4.2 % |
+| Step 7 | Claude Sonnet 5.5 | 4.50 M | CHF 0.88 (104 credits) | 5.5 % |
+| Step 8 | Claude Sonnet 5.5 | 2.32 M | CHF 0.55 (65 credits) | 3.4 % |
+| Step 9 | Claude Sonnet 5.5 | 4.45 M | CHF 0.85 (101 credits) | 5.3 % |
+| Step 10 | Claude Sonnet 5.5 | 5.11 M | CHF 1.88 (224 credits) | 11.8 % |
+| Step 11 | Claude Sonnet 5.5 | 10.23 M | CHF 1.76 (210 credits) | 11.1 % |
+| Step 12 | Claude Sonnet 5.5 | 5.23 M | CHF 1.03 (123 credits) | 6.5 % |
+| Step 13 | Claude Sonnet 5.5 | 7.82 M | CHF 1.50 (179 credits) | 9.4 % |
+| Step 14 | Claude Sonnet 5.5 | 4.28 M | CHF 0.84 (100 credits) | 5.3 % |
+| Step 15 | Claude Sonnet 5.5 | 4.41 M | CHF 0.90 (107 credits) | 5.6 % |
+| Step 16 | Claude Sonnet 5.5 | 8.60 M | CHF 1.95 (233 credits) | 12.3 % |
+| Step 17 | Claude Sonnet 5.5 | 14.36 M | CHF 2.64 (315 credits) | 16.6 % |
+| Step 18 | Claude Sonnet 5.5 | 10.16 M | CHF 1.92 (229 credits) | 12.1 % |
+| Step 19 | Claude Sonnet 5.5 | 8.64 M | CHF 1.61 (191 credits) | 10.1 % |
+| Step 20 | Claude Sonnet 5.5 | 13.20 M | CHF 2.28 (272 credits) | 14.3 % |
+| Step 21 | Claude Sonnet 5.5 | 9.00 M | CHF 2.22 (264 credits) | 13.9 % |
+| Step 22 | Claude Sonnet 5.5 | 7.36 M | CHF 1.66 (198 credits) | 10.4 % |
+| Step 23 | Claude Sonnet 5.5 | 13.35 M | CHF 3.02 (361 credits) | 19.0 % |
+| Step 24 | Claude Sonnet 5.5 | 31.74 M | CHF 4.52 (539 credits) | 28.4 % |
+| CLOSE | Claude Sonnet 5.5 | N/A — closed in one batch run without review; counted in the PR run | N/A | N/A |
+| **Total implementation** | | **185.12 M** | **CHF 36.53 (4354 credits)** | **229.2 %** |
 
 ---
 
@@ -55,26 +100,26 @@ The QR password and the hack codes are visible in the public source on GitHub an
 agreed as enough.
 
 **Already in the repository** (found by the requirements stage — reuse, don't rebuild):
-- How the Python + Svelte game did it: [original spec](../../../.specs/features/done/2026_11_13_accounts_fighters_and_languages_spec.md) (#15).
-- Saved progress per device, from [Trophies](done/2026_11_21_08_trophies_spec.md),
+- How the Python + Svelte game did it: [original spec](../../../../.specs/features/done/2026_11_13_accounts_fighters_and_languages_spec.md) (#15).
+- Saved progress per device, from [Trophies](2026_11_21_08_trophies_spec.md),
   [Unlock and upgrade](2026_11_22_09_unlock_and_upgrade_spec.md) and
   [Skins Shop](2026_11_22_10_skins_shop_spec.md): credits, trophies per fighter, power levels,
   unlocked fighters, skins, active hack codes. There is only **one** progress per device. A new
   player starts with 500 credits and sample trophies.
 - The Settings screen with bot level and number of bots, saved per device, from
   [Overtime and match options](2026_11_22_11_overtime_and_match_options_spec.md).
-- The fighters with their rarities, skins and 3D looks from [Basic UI](done/2026_11_21_04_basic_ui_spec.md);
+- The fighters with their rarities, skins and 3D looks from [Basic UI](2026_11_21_04_basic_ui_spec.md);
   Blaze, Rocko and Turbo are unlocked at the start. The 4 fighters and the 5 types (Tank,
   Sharpshooter, Speedy, Thrower, Spreader) come from
   [More fighters](2026_11_22_13_more_fighters_spec.md), so there are 10 fighters.
 - The Shop with the skin of the day, from [Skins Shop](2026_11_22_10_skins_shop_spec.md).
-- The hack codes and the QR codes, from [Hack codes](done/2026_11_21_05_hack_codes_spec.md) and
+- The hack codes and the QR codes, from [Hack codes](2026_11_21_05_hack_codes_spec.md) and
   [Super and Hypercharge](2026_11_22_12_super_and_hypercharge_spec.md): INFINITY, OPENSESAME,
   POWER22, HYPERCHARGE, typed or scanned, and the printable QR codes with no password.
 - Play with friends, from [Play with friends](2026_11_22_14_play_with_friends_spec.md), sends
   each player's fighter id, skin and power to the others.
 - All text is in English; the Info page has the game vocabulary.
-- [MVP and architecture spec](done/2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
+- [MVP and architecture spec](2026_11_21_03_mvp_and_architecture_spec.md) — the Godot
   architecture document `hack_star_godot/docs/architecture.md` (where the parts are) and how
   to run the game (S12–S14).
 
@@ -88,9 +133,9 @@ agreed as enough.
 
 | Document | Purpose |
 |----------|---------|
-| [overall_req.md](../../../.specs/overall_req.md) | Overall game idea and planned specs |
+| [overall_req.md](../../../../.specs/overall_req.md) | Overall game idea and planned specs |
 | `hack_star_godot/docs/architecture.md` | How the Godot game is organised (spec 03) |
-| [README](../../README.md) | How to open, run, test and export the Godot game |
+| [README](../../../README.md) | How to open, run, test and export the Godot game |
 
 ## 1 · Specs
 
@@ -221,7 +266,7 @@ agreed as enough.
 - **S28 — Created fighters across tabs:** A created fighter, a change to it and the credits paid
   for it in one tab are not lost because of another tab of the same game, and the other tab
   shows them at the latest when it comes back to the front, as for hacks and trophies
-  ([spec 16](done/2026_11_21_16_bug_fixes_spec.md), S4); per account. `(added from spec 16,
+  ([spec 16](2026_11_21_16_bug_fixes_spec.md), S4); per account. `(added from spec 16,
   2026-11-22)`
 - **S29 — Created fighter is usable at once:** Right after it is created, the created fighter has
   no lock: its card in the Fighters list looks like the other unlocked fighters, it can be
@@ -255,7 +300,7 @@ agreed as enough.
   _(added from spec 16, 2026-11-22)_
 - **S38 — CREATOR lasts 3 days:** CREATOR is a 3-day code: it turns off by itself 3 days after it
   is entered, entering it again while it is active starts a new 3 days, and the hack screen shows
-  its time left, like INFINITY and OPENSESAME ([spec 16](done/2026_11_21_16_bug_fixes_spec.md),
+  its time left, like INFINITY and OPENSESAME ([spec 16](2026_11_21_16_bug_fixes_spec.md),
   S16–S18). _(added from spec 16, 2026-11-22)_
 - **S39 — Created fighters wait for CREATOR:** When CREATOR turns off, the extra created fighters
   (all but the first) stay in the Fighters list, keep their trophies and power, but cannot be
@@ -275,6 +320,12 @@ _None._
 ---
 
 # Part 2 · Plan
+
+## Closing summary
+
+**Built:** The game has up to 5 accounts per device (save format 4 under its own key, migrated from the old save, merged across tabs per account, with a new `Profile` autoload for add, rename, switch, reset and language), a reset of coins and trophies in Settings, the creator screen and 3D model for fighters the player designs (first one free and always usable, extras only with the CREATOR hack at 500 C each, up to 15; they work in matches and rooms), five more fighters (Marina, Drako, Spectra, Mecha Max, Zeus Jr.) and 45 more skins with extras and a shine on top of the older ones, a password (`M6D2`) in front of the QR codes, and five languages (English, German, Swiss German, Spanish, Italian) through a pure `Strings` table with live switching; a test (`test_no_hardcoded_text`) now keeps every screen text a key.
+**Differs from the plan:** Nothing in the behaviour. Along the way: the Step 24 final check found order-dependent test failures (a leftover match whose clean-up was guarded by a `null` scene under GUT) and fixed them in the tests and in a per-script clean-up of `tests/pre_run_hook.gd`; Step 24 also added the new words and sections to the Info page. The intermittent hang in one full run is not explained (Deferred Items). Part 1 got no new statements.
+**Files:** `game/` (`accounts.gd`, `accounts_data.gd`, `progress.gd`, `created_fighters.gd`, `languages.gd`, `strings.gd`, `qr_password.gd`, `i18n/*.gd`, `fighters.gd`, `hacks.gd`, `room_protocol.gd`), `scenes/autoload/profile.gd` and `game_state.gd`, the creator (`creator_screen.gd`, `created_model.gd`), `create_card`, `accounts_panel`, `scenes/shapes/*_model.gd` and `skin_extras.gd`, `settings`, `qr_page`, `home` and the translated screens, `tests/` (many new scripts and the pre-run hook), `README.md` and `docs/architecture.md`. **Left to the author:** the look of the new fighters and skins (Mattia's "they look nicer", S16), the iPad smoothness (S17), and a play-test of the creator, accounts and the five languages on a real device; the headless tests could not judge them.
 
 ## 2 · Spec Overview
 
@@ -862,6 +913,6 @@ Started: 2026-11-30 12:37
 - [x] Requirements · Part 1 agreed (S1..Sn testable, open questions answered)
 - [x] Plan · Part 2 written; every Step has a goal and tasks
 - [x] Implementation · every Step's tasks checked; `tools/test.ps1`, `tools/lint.ps1` and `tools/export_web.ps1` pass; README / `docs/architecture.md` updated where affected
-- [ ] Review · review page written; no Blocking finding open
-- [ ] Spec closed · moved to `hack_star_godot/.specs/features/done/`
+- [ ] Review · skipped by the author (closed without review)
+- [x] Spec closed · moved to `hack_star_godot/.specs/features/done/`
 - [ ] Pull request · opened with the spec summary; reviewed; merged; branch deleted
