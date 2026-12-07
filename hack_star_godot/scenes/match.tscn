@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="1_arena"]
+[ext_resource type="Script" path="res://scenes/match_arena.gd" id="2_match"]
+[ext_resource type="PackedScene" path="res://scenes/ui/icon_chip.tscn" id="3_chip"]
+
+[node name="Match" instance=ExtResource("1_arena")]
+script = ExtResource("2_match")
+training = false
+
+[node name="Bots" type="Node3D" parent="." index="7"]
+
+[node name="MatchHud" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CountdownLabel" type="Label" parent="Hud/MatchHud"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.3
+anchor_right = 0.5
+anchor_bottom = 0.3
+offset_left = -200.0
+offset_top = -60.0
+offset_right = 200.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 120
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SettingsLabel" type="Label" parent="Hud/MatchHud"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.3
+anchor_right = 0.5
+anchor_bottom = 0.3
+offset_left = -200.0
+offset_top = 92.0
+offset_right = 200.0
+offset_bottom = 140.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OvertimeBanner" type="Label" parent="Hud/MatchHud"]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.45
+anchor_right = 0.5
+anchor_bottom = 0.45
+offset_left = -280.0
+offset_top = -70.0
+offset_right = 280.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HudLabel"
+theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
+theme_override_font_sizes/font_size = 88
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TimerChip" parent="Hud/MatchHud" instance=ExtResource("3_chip")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -60.0
+offset_top = 24.0
+offset_right = 60.0
+offset_bottom = 72.0
+grow_horizontal = 2
+mouse_filter = 2
+icon_name = "clock"
+icon_color = Color(1, 1, 1, 1)
+text = "2:00"
+
+[node name="FightersLeftChip" parent="Hud/MatchHud" instance=ExtResource("3_chip")]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 72.0
+grow_horizontal = 0
+mouse_filter = 2
+icon_name = "fighters"
+icon_color = Color(1, 0.45, 0.45, 1)
+text = "4"

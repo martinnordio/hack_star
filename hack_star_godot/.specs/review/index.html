@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code reviews · Hack star (Godot)</title>
+<style>
+  body { margin: 0; padding: 1.5rem; font: 15px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; color: #1a1d21; background: #f7f8fa; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { border-left: 5px solid #2563eb; padding-left: 0.75rem; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 0.9rem; }
+  th, td { border: 1px solid #d5d9e0; padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: #f7f8fa; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; font-variant-ligatures: none; }
+  a { color: #1d4ed8; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e6e8eb; background: #111418; } table { background: #1a1e24; }
+    th { background: #111418; } th, td { border-color: #343a44; } a { color: #6ea2ff; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Code reviews</h1>
+  <p>Written by the review stage (<code>REVIEW:</code>). Newest first.</p>
+  <table>
+    <thead>
+      <tr><th>Date</th><th>Scope</th><th>Mode</th><th>Range</th><th>Snippets</th><th>Open findings</th></tr>
+    </thead>
+    <tbody>
+      <tr data-branch="feature/godot-unlock-to-worlds">
+        <td><a href="2026-12-07_godot-unlock-to-worlds.html">2026-12-07</a></td>
+        <td><code>hack_star_godot/</code> · specs 09–18, short summary only</td>
+        <td>branch <code>feature/godot-unlock-to-worlds</code> · closed without review</td>
+        <td><code>4dd77a5..HEAD</code></td>
+        <td>no record blocks</td>
+        <td>not reviewed</td>
+      </tr>
+      <tr data-branch="feature/better-graphics" data-spec="2026_11_21_09_better_graphics_spec.md">
+            <td><a href="2026-11-23_better-graphics-3.html">2026-11-23</a></td>
+            <td><code>hack_star_godot/</code> · spec 09 Better Graphics, reopened twice more (animated characters; palette, colour variations, views, Beatbolt2; Steps 30–49)</td>
+            <td>branch <code>feature/better-graphics</code> + semantic diff</td>
+            <td><code>ef31576..46b29e0</code></td>
+            <td>12 + 15 record blocks</td>
+            <td>12 (3 should-fix, 9 nit)</td>
+          </tr>
+          <tr data-branch="feature/better-graphics" data-spec="2026_11_21_09_better_graphics_spec.md">
+        <td><a href="2026-11-22_better-graphics-2.html">2026-11-22</a></td>
+        <td><code>hack_star_godot/</code> · spec 09 Better Graphics, reopened (two characters, views, lighting; Steps 21–29)</td>
+        <td>branch <code>feature/better-graphics</code> + semantic diff</td>
+        <td><code>bccd2ed..f10d71c</code></td>
+        <td>12 + 13 record blocks</td>
+        <td>5 (1 should-fix, 4 nit)</td>
+      </tr>
+      <tr data-branch="feature/better-graphics" data-spec="2026_11_21_09_better_graphics_spec.md">
+        <td><a href="2026-11-22_better-graphics.html">2026-11-22</a></td>
+        <td><code>hack_star_godot/</code> · spec 09 Better Graphics</td>
+        <td>branch <code>feature/better-graphics</code> + semantic diff</td>
+        <td><code>91cc8be..060ff79</code></td>
+        <td>12 + 16 record blocks</td>
+        <td>10 (2 should-fix, 8 nit)</td>
+      </tr>
+      <tr data-branch="feature/godot-mvp" data-spec="2026_11_21_16_bug_fixes_spec.md">
+        <td><a href="2026-11-22_godot-mvp-16-bug-fixes-2.html">2026-11-22</a></td>
+        <td><code>hack_star_godot/</code> · spec 16 Bug Fixes, the author's reports (S26–S32)</td>
+        <td>branch <code>feature/godot-mvp</code> + semantic diff</td>
+        <td><code>e175dfe..ccf39a1</code></td>
+        <td>12 + 6 record blocks</td>
+        <td>5 (3 should-fix, 2 nit)</td>
+      </tr>
+      <tr data-branch="feature/godot-mvp" data-spec="2026_11_21_16_bug_fixes_spec.md">
+        <td><a href="2026-11-21_godot-mvp-16-bug-fixes.html">2026-11-22</a></td>
+        <td><code>hack_star_godot/</code> · spec 16 Bug Fixes</td>
+        <td>branch <code>feature/godot-mvp</code> + semantic diff</td>
+        <td><code>235f93c..dfb85cb</code></td>
+        <td>12 + 7 record blocks</td>
+        <td>5 (3 should-fix, 2 nit)</td>
+      </tr>
+      <tr data-branch="feature/godot-mvp" data-spec="2026_11_21_08_trophies_spec.md">
+        <td><a href="2026-11-21_godot-mvp-08-trophies.html">2026-11-22</a></td>
+        <td><code>hack_star_godot/</code> · spec 08 Trophies and Prestige</td>
+        <td>branch <code>feature/godot-mvp</code> + semantic diff</td>
+        <td><code>bc0147e..a0efdc2</code></td>
+        <td>12 + 7 record blocks</td>
+        <td>7 (2 should-fix, 5 nit)</td>
+      </tr>
+      <tr data-branch="feature/godot-mvp" data-spec="2026_11_21_07_first_match_spec.md">
+        <td><a href="2026-11-21_godot-mvp-07-first-match.html">2026-11-21</a></td>
+        <td><code>hack_star_godot/</code> · spec 07 First Match</td>
+        <td>branch <code>feature/godot-mvp</code> + semantic diff</td>
+        <td><code>369a9f2..ec6f78d</code></td>
+        <td>12 + 8 record blocks</td>
+        <td>9 (3 should-fix, 6 nit)</td>
+      </tr>
+      <tr data-branch="feature/godot-mvp" data-spec="2026_11_21_06_graphics_demo_spec.md">
+        <td><a href="2026-11-21_godot-mvp-06-graphics-demo.html">2026-11-21</a></td>
+        <td><code>hack_star_godot/</code> · spec 06 Graphics Demo</td>
+        <td>branch <code>feature/godot-mvp</code> + semantic diff</td>
+        <td><code>0a05959..c38a544</code></td>
+        <td>11 + 6 record blocks</td>
+        <td>6 (1 blocking, 2 should-fix, 3 nit)</td>
+      </tr>
+      <tr data-branch="feature/godot-mvp" data-spec="2026_11_21_05_hack_codes_spec.md">
+        <td><a href="2026-11-21_godot-mvp-05-hack-codes.html">2026-11-21</a></td>
+        <td><code>hack_star_godot/</code> · spec 05 Hack Codes</td>
+        <td>branch <code>feature/godot-mvp</code> + semantic diff</td>
+        <td><code>94ba207..b0bdc6d</code></td>
+        <td>11 + 13 record blocks</td>
+        <td>8 (2 should-fix, 6 nit)</td>
+      </tr>
+      <tr data-branch="feature/godot-mvp" data-spec="2026_11_21_04_basic_ui_spec.md">
+        <td><a href="2026-11-21_godot-mvp-04-basic-ui.html">2026-11-21</a></td>
+        <td><code>hack_star_godot/</code> · spec 04 Basic UI</td>
+        <td>branch <code>feature/godot-mvp</code> + semantic diff</td>
+        <td><code>ad1fa1a..5585efb</code></td>
+        <td>12 + 9 record blocks</td>
+        <td>8 (4 should-fix, 4 nit)</td>
+      </tr>
+      <tr data-branch="feature/godot-mvp" data-spec="2026_11_21_03_mvp_and_architecture_spec.md">
+        <td><a href="2026-11-21_godot-mvp-03-mvp-and-architecture.html">2026-11-21</a></td>
+        <td><code>hack_star_godot/</code> · spec 03 MVP and Architecture</td>
+        <td>branch <code>feature/godot-mvp</code> + semantic diff</td>
+        <td><code>89ada86..d0c9ac2</code></td>
+        <td>8 + 2 record blocks</td>
+        <td>7 (4 should-fix, 3 nit)</td>
+      </tr>
+      <tr data-branch="main" data-spec="2026_11_21_02_move_specs_to_godot_spec.md">
+        <td><a href="2026-11-21_main-move-specs-to-godot.html">2026-11-21</a></td>
+        <td><code>hack_star_godot/.specs/features/</code></td>
+        <td><code>main</code> (no branch, no PR) · specs and documents only, no change record</td>
+        <td><code>c2ff04c..5cccaae</code></td>
+        <td>12 + 0 record blocks</td>
+        <td>8 (3 should-fix, 5 nit)</td>
+      </tr>
+      <tr data-branch="feature/godot-setup-and-first-game">
+        <td><a href="2026-11-21_feature-godot-setup-and-first-game.html">2026-11-21</a></td>
+        <td><code>hack_star_godot/</code></td>
+        <td>branch <code>feature/godot-setup-and-first-game</code> + semantic diff</td>
+        <td><code>a6a0f64..ea844ad</code></td>
+        <td>12 + 17 record blocks</td>
+        <td>10 (4 should-fix, 6 nit)</td>
+      </tr>
+      <!-- REPEAT per page, newest first:
+      <tr>
+        <td><a href="{{yyyy-mm-dd}}_{{branch-slug}}.html">{{yyyy-mm-dd}}</a></td>
+        <td><code>{{scope folder, or the repository}}</code></td>
+        <td>branch <code>{{branch}}</code> + semantic diff</td>
+        <td><code>{{base}}..{{head}}</code></td>
+        <td>{{n highlights}} + {{n record blocks}} record blocks</td>
+        <td>{{n}} ({{n should-fix, n nit}})</td>
+      </tr>
+      -->
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

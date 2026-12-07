@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/fighter_screen.gd" id="1_screen"]
+[ext_resource type="PackedScene" path="res://scenes/ui/back_button.tscn" id="2_back"]
+[ext_resource type="PackedScene" path="res://scenes/ui/fighter_stage.tscn" id="3_stage"]
+[ext_resource type="PackedScene" path="res://scenes/ui/prestige_badge.tscn" id="4_badge"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="5_background"]
+[ext_resource type="PackedScene" path="res://scenes/ui/icon_chip.tscn" id="6_chip"]
+
+[node name="FighterScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+
+[node name="Background" parent="." instance=ExtResource("5_background")]
+layout_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+
+[node name="BackButton" parent="Margin/Column/Header" instance=ExtResource("2_back")]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingLabel"
+horizontal_alignment = 1
+
+[node name="CreditsChip" parent="Margin/Column/Header" instance=ExtResource("6_chip")]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_vertical = 4
+icon_name = "coin"
+text = "0"
+
+[node name="Body" type="BoxContainer" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="StageFrame" type="PanelContainer" parent="Margin/Column/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"StageFramePanel"
+
+[node name="FighterStage" parent="Margin/Column/Body/StageFrame" instance=ExtResource("3_stage")]
+custom_minimum_size = Vector2(240, 160)
+layout_mode = 2
+
+[node name="Details" type="VBoxContainer" parent="Margin/Column/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="RarityLabel" type="Label" parent="Margin/Column/Body/Details"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="TypeLabel" type="Label" parent="Margin/Column/Body/Details"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.84, 0.97, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="UnlockedLabel" type="Label" parent="Margin/Column/Body/StageFrame"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stats" type="HFlowContainer" parent="Margin/Column/Body/Details"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+alignment = 1
+
+[node name="TrophiesChip" parent="Margin/Column/Body/Details/Stats" instance=ExtResource("6_chip")]
+layout_mode = 2
+text = "0"
+
+[node name="PowerChip" parent="Margin/Column/Body/Details/Stats" instance=ExtResource("6_chip")]
+layout_mode = 2
+icon_name = "bolt"
+icon_color = Color(1, 0.6, 0.15, 1)
+text = "1 / 11"
+
+[node name="HealthChip" parent="Margin/Column/Body/Details/Stats" instance=ExtResource("6_chip")]
+layout_mode = 2
+icon_name = "heart"
+icon_color = Color(1, 0.35, 0.4, 1)
+text = "3200"
+
+[node name="DamageChip" parent="Margin/Column/Body/Details/Stats" instance=ExtResource("6_chip")]
+layout_mode = 2
+icon_name = "sword"
+icon_color = Color(0.7, 0.85, 1, 1)
+text = "480"
+[node name="PrestigeBadge" parent="Margin/Column/Body/Details/Stats" instance=ExtResource("4_badge")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="SkinsLabel" type="Label" parent="Margin/Column/Body/Details"]
+layout_mode = 2
+theme_type_variation = &"RarityLabel"
+horizontal_alignment = 1
+
+[node name="SkinScroll" type="ScrollContainer" parent="Margin/Column/Body/Details"]
+layout_mode = 2
+vertical_scroll_mode = 0
+
+[node name="SkinRow" type="HBoxContainer" parent="Margin/Column/Body/Details/SkinScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="SkinActions" type="HFlowContainer" parent="Margin/Column/Body/Details"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+alignment = 1
+
+[node name="ChangeButton" type="Button" parent="Margin/Column/Body/Details/SkinActions"]
+visible = false
+custom_minimum_size = Vector2(200, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="MakeSkinButton" type="Button" parent="Margin/Column/Body/Details/SkinActions"]
+visible = false
+custom_minimum_size = Vector2(200, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_font_sizes/font_size = 24
+
+[node name="ChangeSkinButton" type="Button" parent="Margin/Column/Body/Details/SkinActions"]
+visible = false
+custom_minimum_size = Vector2(200, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_font_sizes/font_size = 24
+
+[node name="UnlockButton" type="Button" parent="Margin/Column/Body/Details"]
+visible = false
+custom_minimum_size = Vector2(320, 76)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BlueButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="UpgradeButton" type="Button" parent="Margin/Column/Body/Details"]
+custom_minimum_size = Vector2(320, 76)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BlueButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="SelectButton" type="Button" parent="Margin/Column/Body/Details"]
+custom_minimum_size = Vector2(320, 76)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"GreenButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="BuySkinButton" type="Button" parent="Margin/Column/Body/Details"]
+visible = false
+custom_minimum_size = Vector2(320, 76)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BlueButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="InactiveLabel" type="Label" parent="Margin/Column/Body/Details"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3

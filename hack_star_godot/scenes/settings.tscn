@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/settings.gd" id="1_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/back_button.tscn" id="2_back"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="3_background"]
+[ext_resource type="Script" path="res://scenes/ui/screen_header.gd" id="9_header"]
+
+[sub_resource type="StyleBoxFlat" id="Dialog_panel"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.16, 0.14, 0.3, 1)
+
+[node name="Settings" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Background" parent="." instance=ExtResource("3_background")]
+layout_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+script = ExtResource("9_header")
+
+[node name="BackButton" parent="Margin/Column/Header" instance=ExtResource("2_back")]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingLabel"
+horizontal_alignment = 1
+
+[node name="Balance" type="Control" parent="Margin/Column/Header"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+
+[node name="ContentScroll" type="ScrollContainer" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"ContentScroll"
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Margin/Column/ContentScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="LevelHeading" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="LevelRow" type="HFlowContainer" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="CountHeading" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="CountRow" type="HFlowContainer" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="LanguageHeading" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="LanguageRow" type="HFlowContainer" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="MusicHeading" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="MusicSwitch" type="Button" parent="Margin/Column/ContentScroll/Rows"]
+custom_minimum_size = Vector2(190, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+toggle_mode = true
+
+[node name="MusicTrackHeading" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+
+[node name="MusicTracksRow" type="HFlowContainer" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="MusicNone" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+autowrap_mode = 3
+
+[node name="AboutButton" type="Button" parent="Margin/Column/ContentScroll/Rows"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="DeveloperSwitch" type="Button" parent="Margin/Column/ContentScroll/Rows"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+toggle_mode = true
+
+[node name="DeveloperPageButton" type="Button" parent="Margin/Column/ContentScroll/Rows"]
+visible = false
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ResetButton" type="Button" parent="Margin/Column/ContentScroll/Rows"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ResetMessage" type="Label" parent="Margin/Column/ContentScroll/Rows"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+autowrap_mode = 3
+
+[node name="ChoiceLabel" type="Label" parent="Margin/Column"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+horizontal_alignment = 1
+
+[node name="ConfirmDialog" type="ConfirmationDialog" parent="."]
+theme_override_styles/panel = SubResource("Dialog_panel")
+dialog_autowrap = true

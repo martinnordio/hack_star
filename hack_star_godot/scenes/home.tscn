@@ -1,0 +1,208 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/home.gd" id="1_home"]
+[ext_resource type="PackedScene" path="res://scenes/ui/fighter_stage.tscn" id="2_stage"]
+[ext_resource type="PackedScene" path="res://scenes/ui/prestige_badge.tscn" id="3_badge"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="4_background"]
+[ext_resource type="PackedScene" path="res://scenes/ui/icon_chip.tscn" id="5_chip"]
+[ext_resource type="PackedScene" path="res://scenes/ui/accounts_panel.tscn" id="7_accounts"]
+
+[node name="Home" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_home")
+
+[node name="Background" parent="." instance=ExtResource("4_background")]
+layout_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 16
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+
+[node name="TrophiesChip" parent="Margin/Column/TopBar" instance=ExtResource("5_chip")]
+layout_mode = 2
+size_flags_vertical = 4
+text = "0"
+
+[node name="AccountButton" type="Button" parent="Margin/Column/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Spacer" type="Control" parent="Margin/Column/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WorldButton" type="Button" parent="Margin/Column/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"TealButton"
+
+[node name="SpacerRight" type="Control" parent="Margin/Column/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="FriendsButton" type="Button" parent="Margin/Column/TopBar"]
+custom_minimum_size = Vector2(88, 76)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"BlueButton"
+
+[node name="WorldCoinsChip" parent="Margin/Column/TopBar" instance=ExtResource("5_chip")]
+layout_mode = 2
+size_flags_vertical = 4
+icon_name = "world_coin"
+text = "0"
+
+[node name="CreditsChip" parent="Margin/Column/TopBar" instance=ExtResource("5_chip")]
+layout_mode = 2
+size_flags_vertical = 4
+icon_name = "coin"
+text = "0"
+
+[node name="AccountRow" type="HBoxContainer" parent="Margin/Column"]
+visible = false
+layout_mode = 2
+alignment = 1
+
+[node name="Title" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Hack" type="Label" parent="Margin/Column/Title"]
+layout_mode = 2
+theme_type_variation = &"LogoHackLabel"
+text = "Hack"
+
+[node name="Star" type="Label" parent="Margin/Column/Title"]
+layout_mode = 2
+theme_type_variation = &"LogoStarLabel"
+text = "star"
+
+[node name="Body" type="BoxContainer" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="FighterStage" parent="Margin/Column/Body" instance=ExtResource("2_stage")]
+custom_minimum_size = Vector2(240, 160)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Controls" type="VBoxContainer" parent="Margin/Column/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="NameRow" type="HBoxContainer" parent="Margin/Column/Body/Controls"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="NameLabel" type="Label" parent="Margin/Column/Body/Controls/NameRow"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+
+[node name="PrestigeBadge" parent="Margin/Column/Body/Controls/NameRow" instance=ExtResource("3_badge")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="MoreRow" type="HFlowContainer" parent="Margin/Column/Body/Controls"]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 16
+alignment = 1
+
+[node name="TrainingButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
+custom_minimum_size = Vector2(200, 84)
+layout_mode = 2
+theme_type_variation = &"PinkButton"
+
+[node name="FightersButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
+custom_minimum_size = Vector2(200, 84)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+
+[node name="SettingsButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
+custom_minimum_size = Vector2(88, 84)
+layout_mode = 2
+
+[node name="ShopButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
+custom_minimum_size = Vector2(200, 84)
+layout_mode = 2
+theme_type_variation = &"TealButton"
+
+[node name="InfoButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
+custom_minimum_size = Vector2(200, 84)
+layout_mode = 2
+
+[node name="HackButton" type="Button" parent="Margin/Column/Body/Controls/MoreRow"]
+custom_minimum_size = Vector2(200, 84)
+layout_mode = 2
+theme_type_variation = &"GreenButton"
+
+[node name="PlayButton" type="Button" parent="Margin/Column/Body/Controls"]
+custom_minimum_size = Vector2(360, 120)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_type_variation = &"PlayButton"
+
+[node name="AccountsPanel" parent="." instance=ExtResource("7_accounts")]
+layout_mode = 1
+
+[node name="Flash" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.96, 0.85, 0)
+
+[node name="SkipHint" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -64.0
+offset_right = 120.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+horizontal_alignment = 1
+vertical_alignment = 1

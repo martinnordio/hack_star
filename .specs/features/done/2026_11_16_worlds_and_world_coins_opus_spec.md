@@ -25,6 +25,7 @@
 | 2026-11-16 | implementation | `IMPLEMENT:` | Claude Opus 5.5 | ~2.16 M (50 k in · 2.10 M cached · 10 k out) | ~CHF 0.73 (87 credits) | Step 8 done |
 | 2026-11-16 | review | `REVIEW:` | Claude Opus 5.5 | ~3.20 M (47 k in · 3.13 M cached · 26 k out) | ~CHF 1.16 (138 credits) | semantic diff written |
 | 2026-11-16 | implementation | `CLOSE:` | Claude Opus 5.5 | ~1.49 M (11 k in · 1.47 M cached · 7 k out) | ~CHF 0.41 (48 credits) | spec closed |
+| 2026-12-07 | pr | `PR:` | Claude Sonnet 5.5 | N/A | N/A | pull request opened in the merge run: `main` merged in, the other runs' specs kept in `.specs/experiments/model-comparison/` as documentation (not integrated); cost of this run not measured |
 
 ---
 

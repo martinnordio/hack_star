@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/creator_screen.gd" id="1_screen"]
+[ext_resource type="PackedScene" path="res://scenes/ui/back_button.tscn" id="2_back"]
+[ext_resource type="PackedScene" path="res://scenes/ui/fighter_stage.tscn" id="3_stage"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="4_background"]
+[ext_resource type="PackedScene" path="res://scenes/ui/icon_chip.tscn" id="5_chip"]
+
+[sub_resource type="StyleBoxFlat" id="Dialog_panel"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.16, 0.14, 0.3, 1)
+
+[node name="Creator" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+
+[node name="Background" parent="." instance=ExtResource("4_background")]
+layout_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+
+[node name="BackButton" parent="Margin/Column/Header" instance=ExtResource("2_back")]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditsChip" parent="Margin/Column/Header" instance=ExtResource("5_chip")]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_vertical = 4
+icon_name = "coin"
+text = "0"
+
+[node name="Body" type="BoxContainer" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="StageFrame" type="PanelContainer" parent="Margin/Column/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"StageFramePanel"
+
+[node name="FighterStage" parent="Margin/Column/Body/StageFrame" instance=ExtResource("3_stage")]
+custom_minimum_size = Vector2(200, 110)
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Column/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.4
+theme_type_variation = &"ContentScroll"
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Margin/Column/Body/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="NameHeading" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="NameEdit" type="LineEdit" parent="Margin/Column/Body/Scroll/Rows"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+max_length = 12
+
+[node name="Notice" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
+autowrap_mode = 3
+
+[node name="TypeHeading" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="TypeRow" type="HFlowContainer" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="MainHeading" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="MainRow" type="HFlowContainer" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="SecondHeading" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="SecondRow" type="HFlowContainer" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="HeadHeading" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="HeadRow" type="HFlowContainer" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="BodyHeading" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="BodyRow" type="HFlowContainer" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="HandsHeading" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="HandsRow" type="HFlowContainer" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="LegsHeading" type="Label" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+
+[node name="LegsRow" type="HFlowContainer" parent="Margin/Column/Body/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="Footer" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PriceChip" parent="Margin/Column/Footer" instance=ExtResource("5_chip")]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_vertical = 4
+icon_name = "coin"
+text = "0"
+
+[node name="SaveButton" type="Button" parent="Margin/Column/Footer"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GreenButton"
+theme_override_constants/icon_max_width = 32
+theme_override_font_sizes/font_size = 28
+
+[node name="DeleteSkinButton" type="Button" parent="Margin/Column/Footer"]
+visible = false
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+theme_override_font_sizes/font_size = 24
+
+[node name="ConfirmDialog" type="ConfirmationDialog" parent="."]
+theme_override_styles/panel = SubResource("Dialog_panel")
+dialog_autowrap = true

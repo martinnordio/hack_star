@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/fighter_card.gd" id="1_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/prestige_badge.tscn" id="2_badge"]
+[ext_resource type="Shader" path="res://scenes/ui/fighter_picture.gdshader" id="3_picture"]
+[ext_resource type="PackedScene" path="res://scenes/ui/icon_chip.tscn" id="4_chip"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_picture"]
+resource_local_to_scene = true
+shader = ExtResource("3_picture")
+shader_parameter/grey = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backdrop"]
+resource_local_to_scene = true
+bg_color = Color(0.35, 0.8, 0.4, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.05, 0.03, 0.12, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_open"]
+
+[node name="FighterCard" type="PanelContainer"]
+custom_minimum_size = Vector2(280, 0)
+theme_type_variation = &"CardPanel"
+script = ExtResource("1_card")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Backdrop" type="PanelContainer" parent="Column"]
+custom_minimum_size = Vector2(0, 210)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_backdrop")
+
+[node name="Picture" type="TextureRect" parent="Column/Backdrop"]
+material = SubResource("ShaderMaterial_picture")
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LockIcon" type="TextureRect" parent="Column/Backdrop"]
+visible = false
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="Column"]
+layout_mode = 2
+theme_type_variation = &"SubheadingLabel"
+horizontal_alignment = 1
+
+[node name="RarityLabel" type="Label" parent="Column"]
+layout_mode = 2
+theme_type_variation = &"RarityLabel"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="TypeLabel" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.84, 0.97, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="PrestigeBadge" parent="Column" instance=ExtResource("2_badge")]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Stats" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="TrophiesChip" parent="Column/Stats" instance=ExtResource("4_chip")]
+layout_mode = 2
+text = "0"
+
+[node name="PowerChip" parent="Column/Stats" instance=ExtResource("4_chip")]
+layout_mode = 2
+icon_name = "bolt"
+icon_color = Color(1, 0.6, 0.15, 1)
+text = "1 / 11"
+
+[node name="LockChip" parent="Column" instance=ExtResource("4_chip")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+icon_name = "lock"
+icon_color = Color(1, 0.72, 0.25, 1)
+
+[node name="OpenButton" type="Button" parent="."]
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxEmpty_open")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_open")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_open")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_open")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_open")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_open")
